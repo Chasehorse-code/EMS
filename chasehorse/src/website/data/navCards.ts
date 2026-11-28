@@ -97,6 +97,11 @@ export const NAV_DROPDOWNS: Record<string, NavDropdown> = {
   discover: {
     cards: [
       {
+        title: 'About Us',
+        description: 'Our story, mission and the people behind it.',
+        path: '/discover/about',
+      },
+      {
         title: 'India Logistics Network',
         description: 'Hubs, locations and routes across India.',
         path: '/discover/network',
@@ -107,24 +112,14 @@ export const NAV_DROPDOWNS: Record<string, NavDropdown> = {
         path: '/discover/stories',
       },
       {
-        title: 'Find Us',
-        description: 'Our hubs and offices on the India map.',
-        path: '/locations',
-      },
-      {
-        title: 'About Us',
-        description: 'Our story, mission and the people behind it.',
-        path: '/discover/about',
+        title: 'Careers',
+        description: 'Build the backbone of Indian logistics with us.',
+        path: '/careers',
       },
       {
         title: 'Contact Us',
         description: 'Talk to our team — we reply within a day.',
         path: '/contact',
-      },
-      {
-        title: 'Careers',
-        description: 'Build the backbone of Indian logistics with us.',
-        path: '/careers',
       },
     ],
   },
