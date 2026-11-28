@@ -28,7 +28,6 @@ public class SecurityConfig {
                     "/actuator/health",
                     "/actuator/health/**",
                     "/error",
-                    "/api/v1/tms/tracking/**",
                     "/api/v1/partners/register",
                     "/api/v1/partners/status/**"
                 ).permitAll()

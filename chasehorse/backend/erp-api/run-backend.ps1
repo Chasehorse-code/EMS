@@ -1,3 +1,14 @@
+Set-Location $PSScriptRoot
+
+# Free port 8080 if an old instance is already running
+$port = if ($env:PORT) { [int]$env:PORT } else { 8080 }
+$busyProc = (Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue | Select-Object -ExpandProperty OwningProcess -Unique)
+if ($busyProc) {
+    Write-Host "Stopping existing process on port $port (PID: $busyProc)..."
+    Stop-Process -Id $busyProc -Force -ErrorAction SilentlyContinue
+    Start-Sleep -Seconds 1
+}
+
 $envFile = Join-Path $PSScriptRoot ".env"
 if (Test-Path $envFile) {
     Get-Content $envFile | ForEach-Object {

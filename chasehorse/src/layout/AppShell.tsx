@@ -52,10 +52,78 @@ export function AppShell() {
   }
 
   if (!user) {
+    if (location.pathname === '/tms' || location.pathname.startsWith('/tms/')) {
+      return (
+        <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: '#F3F1EB' }}>
+          <header style={{
+            height: '56px',
+            background: '#ffffff',
+            borderBottom: '1px solid #DDD8CC',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            padding: '0 1.5rem',
+            position: 'sticky',
+            top: 0,
+            zIndex: 40,
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+              <Link to="/" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none' }}>
+                <ChaseHorseLogo size="sm" theme="light" />
+              </Link>
+              <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#D9531E', background: 'rgba(217, 83, 30, 0.08)', padding: '3px 8px', borderRadius: '4px', letterSpacing: '0.04em' }}>
+                TMS
+              </span>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+              <Link
+                to="/"
+                style={{
+                  fontSize: '0.8125rem',
+                  fontWeight: 600,
+                  color: '#5E5B53',
+                  textDecoration: 'none',
+                  padding: '6px 12px',
+                }}
+              >
+                Website
+              </Link>
+              <Link
+                to="/login"
+                style={{
+                  fontSize: '0.8125rem',
+                  fontWeight: 700,
+                  color: '#ffffff',
+                  background: '#D9531E',
+                  textDecoration: 'none',
+                  padding: '6px 14px',
+                  borderRadius: '6px',
+                  boxShadow: '0 2px 6px rgba(217, 83, 30, 0.25)',
+                }}
+              >
+                Sign In
+              </Link>
+            </div>
+          </header>
+          <main style={{ flex: 1 }}>
+            <Outlet />
+          </main>
+        </div>
+      );
+    }
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
   if (!profile) {
+    if (location.pathname === '/tms' || location.pathname.startsWith('/tms/')) {
+      return (
+        <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: '#F3F1EB' }}>
+          <main style={{ flex: 1 }}>
+            <Outlet />
+          </main>
+        </div>
+      );
+    }
     // A session without a server-verified profile must never receive a role.
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
@@ -100,7 +168,15 @@ function AuthedShell() {
   });
 
   // Use specialized enterprise customer navigation when role is customer
-  const items = role === 'customer' ? customerNavItems : navItems.filter((n) => n.roles.includes(role));
+  // One portal: TMS (transport) and EMS (field workforce) groups, in a fixed order.
+  const SECTION_ORDER = ['Platform', 'TMS · Transport', 'EMS · Field work', 'Account'];
+  const items = role === 'customer'
+    ? customerNavItems
+    : navItems
+        .filter((n) => n.roles.includes(role))
+        .map((n, i) => ({ n, i }))
+        .sort((a, b) => (SECTION_ORDER.indexOf(a.n.section ?? 'Account') - SECTION_ORDER.indexOf(b.n.section ?? 'Account')) || a.i - b.i)
+        .map(({ n }) => n);
   const allowed = canAccessPath(role, location.pathname);
 
   // Close drawers & dropdowns on route changes
@@ -201,6 +277,7 @@ function AuthedShell() {
     if (n.entityType === 'ENQUIRY' && n.entityId) return `/enquiries?open=${encodeURIComponent(n.entityId)}`;
     if (n.entityType === 'TICKET') return supportPath;
     if (n.entityType === 'WALLET') return '/wallet';
+    if (n.entityType === 'TMS_BOOKING') return '/tms';
     if (n.entityType === 'TASK') {
       if (role === 'customer') return n.entityId ? `/customer/tasks/${n.entityId}` : '/customer/tasks';
       if (role === 'employee' || role === 'field_worker') return '/tasks';
@@ -271,8 +348,9 @@ function AuthedShell() {
         {/* Nav Links */}
         <nav className="sidebar__nav" aria-label="Main navigation" style={{ flex: 1, padding: '0.5rem 0.85rem' }}>
           <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '4px' }}>
-            {items.map(({ to, label, icon: Icon, end }) => (
-              <li key={to}>
+            {items.map(({ to, label, icon: Icon, end, section }, idx) => (
+              <li key={`${to}-${label}`}>
+                {section && section !== items[idx - 1]?.section && <p className="nav-section">{section}</p>}
                 <NavLink
                   to={to}
                   end={end}

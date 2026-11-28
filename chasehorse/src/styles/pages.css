@@ -428,3 +428,51 @@
 @media (max-width: 760px) {
   .zone-manager { grid-template-columns: 1fr; }
 }
+
+/* ---------- TMS (shipments, fleet, trips) ---------- */
+.mono { font-family: var(--font-mono); }
+.row--click { cursor: pointer; }
+.row--click:hover td { background: var(--surface-elevated); }
+.route-line { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink); }
+.route-line--to { color: var(--muted); }
+.route-line svg { flex: none; color: var(--accent-orange); }
+.route-line--to svg { color: var(--muted); }
+.shipment-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.route-card { display: grid; gap: 6px; padding: 12px 14px; border-radius: 12px; background: var(--surface-2); font-size: 13.5px; }
+.route-card span { display: flex; align-items: center; gap: 8px; }
+.ship-progress { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.ship-progress li { display: flex; flex-direction: column; align-items: center; gap: 6px; position: relative; text-align: center; }
+.ship-progress li::before {
+  content: ''; position: absolute; top: 6px; left: -50%; width: 100%; height: 2px; background: var(--line); z-index: 0;
+}
+.ship-progress li:first-child::before { display: none; }
+.ship-progress li.is-done::before { background: var(--accent-orange); }
+.ship-progress__dot { width: 14px; height: 14px; border-radius: 50%; background: var(--surface); border: 2px solid var(--line); z-index: 1; }
+.ship-progress li.is-done .ship-progress__dot { background: var(--accent-orange); border-color: var(--accent-orange); }
+.ship-progress li[aria-current='step'] .ship-progress__dot { box-shadow: 0 0 0 4px rgba(217, 83, 30, .2); }
+.ship-progress__label { font-size: 11px; color: var(--muted); line-height: 1.2; }
+.ship-progress li.is-done .ship-progress__label { color: var(--ink); font-weight: 600; }
+.ship-timeline { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
+.ship-timeline li { display: grid; grid-template-columns: 150px 1fr; gap: 10px; font-size: 13px; padding: 8px 0; border-top: 1px solid var(--line); }
+.ship-timeline__when { color: var(--muted); }
+.ship-timeline__what { display: flex; flex-direction: column; gap: 2px; color: var(--ink); }
+.fleet-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-bottom: 1.25rem; }
+.fleet-card {
+  display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 16px; background: var(--surface);
+  border: 1px solid var(--line); transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease;
+}
+.fleet-card:hover { border-color: var(--border-strong); box-shadow: 0 8px 22px rgba(21, 21, 21, .06); transform: translateY(-1px); }
+.fleet-card--maintenance { border-left: 4px solid #C2410C; }
+.fleet-card--in_transit { border-left: 4px solid var(--accent-orange); }
+.fleet-card__top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.fleet-card__reg { font-family: var(--font-mono); font-weight: 700; font-size: 15px; color: var(--ink); }
+.fleet-card__price { font-weight: 800; color: var(--accent-orange); }
+.trip-card .btn { width: 100%; justify-content: center; }
+.nav-section {
+  margin: 14px 14px 4px; font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #8a8f98;
+}
+.nav-section:first-child { margin-top: 4px; }
+@media (max-width: 640px) {
+  .ship-timeline li { grid-template-columns: 1fr; gap: 2px; }
+  .ship-progress__label { font-size: 10px; }
+}

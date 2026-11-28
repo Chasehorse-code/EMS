@@ -11,6 +11,8 @@ import { PartnerRegistrationPage } from '@/pages/PartnerRegistrationPage';
 import { OverviewPage } from '@/pages/OverviewPage';
 import { EmployeesPage } from '@/pages/EmployeesPage';
 import { TasksPage } from '@/pages/TasksPage';
+import { TmsPage } from '@/pages/TmsPage';
+import { DriverTripPage } from '@/pages/DriverTripPage';
 import { CreateTaskPage } from '@/pages/CreateTaskPage';
 import { NearbyPage } from '@/pages/NearbyPage';
 import { ChecklistsPage } from '@/pages/ChecklistsPage';
@@ -61,6 +63,8 @@ export default function App() {
                 {/* Auth & real partner registration (Supabase / backend) */}
                 <Route path="partners/register" element={<Navigate to="/partners" replace />} />
                 <Route path="partners/register/:partnerType" element={<PartnerRegistrationPage />} />
+                {/* Driver phone page: no login, only works with a valid active-trip link */}
+                <Route path="driver/:token" element={<DriverTripPage />} />
                 <Route path="login" element={<LoginPage />} />
                 <Route path="register" element={<RegisterEmployeePage />} />
                 <Route path="register/worker" element={<RegisterEmployeePage />} />
@@ -99,6 +103,8 @@ export default function App() {
                   {/* Core Field Task Execution Engine */}
                   <Route path="nearby" element={<NearbyPage />} />
                   <Route path="tasks" element={<TasksPage />} />
+                  <Route path="tms" element={<TmsPage />} />
+                  <Route path="tms/*" element={<TmsPage />} />
                   <Route path="tasks/:taskId" element={<CustomerTaskDetailsPage />} />
                   <Route path="tasks/new" element={<CreateTaskPage />} />
                   <Route path="checklists" element={<ChecklistsPage />} />

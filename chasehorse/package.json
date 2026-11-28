@@ -10,6 +10,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "backend": "powershell -ExecutionPolicy Bypass -File ./backend/erp-api/run-backend.ps1",
     "build": "tsc -b && vite build",
     "typecheck": "tsc -b --noEmit",
     "test": "npx tsx scripts/test-parity-suite.mjs && node scripts/verify-mobile-openapi.mjs",

@@ -17,6 +17,7 @@ import {
   User,
   Truck,
   Inbox,
+  Package,
 } from 'lucide-react';
 import type { Role } from '@/types';
 
@@ -131,83 +132,105 @@ export interface NavItem {
   icon: LucideIcon;
   roles: Role[];
   end?: boolean;
+  /** Sidebar group heading: the platform is TMS (transport) + EMS (field workforce) in one portal. */
+  section?: string;
 }
 
 export const navItems: NavItem[] = [
   {
     to: '/enquiries',
+    section: 'Platform',
     label: 'Enquiries',
     icon: Inbox,
     roles: ['admin', 'enquiry_manager'],
   },
   {
+    to: '/tms',
+    label: 'Transport (TMS)',
+    icon: Package,
+    roles: ['admin', 'operations_manager', 'manager', 'operations', 'employee', 'field_worker', 'customer', 'enquiry_manager'],
+    section: 'TMS · Transport',
+  },
+  {
     to: '/admin/portal',
+    section: 'TMS · Transport',
     label: 'Partners & Telemetry',
     icon: Truck,
     roles: ['admin', 'operations_manager', 'manager', 'operations'],
   },
   {
     to: '/overview',
+    section: 'Platform',
     label: 'Operations Overview',
     icon: LayoutDashboard,
     roles: ['admin', 'operations_manager', 'manager', 'operations'],
   },
   {
     to: '/admin/areas',
+    section: 'Platform',
     label: 'State Areas',
     icon: MapPin,
     roles: ['admin'],
   },
   {
     to: '/employee/dashboard',
+    section: 'EMS · Field work',
     label: 'Home',
     icon: Home,
     roles: ['employee', 'field_worker'],
   },
   {
     to: '/nearby',
+    section: 'EMS · Field work',
     label: 'Nearby Tasks',
     icon: MapPin,
     roles: ['admin', 'employee', 'field_worker'],
   },
   {
     to: '/tasks',
+    section: 'EMS · Field work',
     label: 'Tasks',
     icon: ClipboardList,
     roles: ['admin', 'operations_manager', 'manager', 'operations', 'customer', 'employee', 'field_worker'],
   },
   {
     to: '/approvals',
+    section: 'EMS · Field work',
     label: 'Review Queue',
     icon: ShieldCheck,
     roles: ['admin', 'operations_manager', 'manager', 'operations'],
   },
   {
     to: '/employees',
+    section: 'EMS · Field work',
     label: 'Workers & Staff',
     icon: Users,
     roles: ['admin', 'operations_manager', 'manager'],
   },
   {
     to: '/checklists',
+    section: 'EMS · Field work',
     label: 'Checklist Templates',
     icon: ListChecks,
     roles: ['admin'],
   },
   {
     to: '/wallet',
+    section: 'Account',
     label: 'Wallets',
     icon: Wallet,
     roles: ['admin', 'operations_manager', 'manager', 'operations', 'employee', 'field_worker'],
   },
   {
     to: '/employee/profile',
+    section: 'Account',
     label: 'Profile',
     icon: User,
     roles: ['employee', 'field_worker'],
   },
   {
     to: '/support',
+    section: 'Account',
     label: 'Support Tickets',
     icon: HelpCircle,
     roles: ['employee', 'field_worker', 'admin', 'operations_manager', 'manager', 'operations'],
@@ -250,6 +273,12 @@ export const customerNavItems: NavItem[] = [
     roles: ['customer'],
   },
   {
+    to: '/tms',
+    label: 'Shipments (TMS)',
+    icon: Package,
+    roles: ['customer'],
+  },
+  {
     to: '/customer/reports',
     label: 'Reports',
     icon: BarChart3,
@@ -271,9 +300,10 @@ export const customerNavItems: NavItem[] = [
 
 export function canAccessPath(role: Role, pathname: string): boolean {
   if (pathname === '/pending-approval') return true;
-  // The enquiry desk sees only the Enquiry Management System.
+  if (pathname === '/tms' || pathname.startsWith('/tms/')) return true;
+  // The enquiry desk sees only the Enquiry Management System and TMS.
   if (role === 'enquiry_manager') {
-    return pathname === '/enquiries' || pathname.startsWith('/enquiries/');
+    return pathname === '/enquiries' || pathname.startsWith('/enquiries/') || pathname === '/tms' || pathname.startsWith('/tms/');
   }
   if (pathname === '/tasks/new') return true;
   if (pathname === '/pending-approval') return true;
@@ -308,9 +338,12 @@ export function canAccessPath(role: Role, pathname: string): boolean {
   }
 
   const allItems = [...navItems, ...customerNavItems];
-  const match = allItems
+  const matches = allItems
     .filter((n) => (n.end ? pathname === n.to : pathname === n.to || pathname.startsWith(n.to + '/')))
-    .sort((a, b) => b.to.length - a.to.length)[0];
-
-  return match ? match.roles.includes(role) : true;
+    .sort((a, b) => b.to.length - a.to.length);
+  if (matches.length === 0) return true;
+  // Several menu entries can share a page (e.g. /tms is "Transport" for staff and "My Trips" for
+  // drivers): any of them grants access.
+  const longest = matches[0].to.length;
+  return matches.filter((m) => m.to.length === longest).some((m) => m.roles.includes(role));
 }

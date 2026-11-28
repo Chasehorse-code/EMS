@@ -11,7 +11,6 @@ import com.chasehorse.evidence.EvidenceController;
 import com.chasehorse.health.HealthController;
 import com.chasehorse.tasks.TaskController;
 import com.chasehorse.tasks.TaskService;
-import com.chasehorse.tms.TmsController;
 import com.chasehorse.wallets.WalletController;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -47,8 +46,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
     WalletController.class,
     EmployeeController.class,
     EvidenceController.class,
-    DashboardController.class,
-    TmsController.class
+    DashboardController.class
 })
 @Import({SecurityConfig.class, MethodSecurityConfig.class})
 @TestPropertySource(properties = {
@@ -59,6 +57,7 @@ class SecurityAuthorizationTest {
 
     @Autowired private MockMvc mvc;
     @MockBean private JwtDecoder jwtDecoder;
+    @MockBean private com.chasehorse.notifications.InAppNotifier inAppNotifier;
     @MockBean private JdbcTemplate jdbc;
     @MockBean private AuditService audit;
     @MockBean(name = "roleAuthorization") private RoleAuthorization roleAuth;
@@ -111,9 +110,6 @@ class SecurityAuthorizationTest {
 
         mvc.perform(get("/api/v1/dashboard/stats"))
            .andExpect(status().isUnauthorized());
-
-        mvc.perform(get("/api/v1/tms/plans"))
-           .andExpect(status().isUnauthorized());
     }
 
     // -------------------------------------------------------------
@@ -124,10 +120,6 @@ class SecurityAuthorizationTest {
     void publicEndpointsAllowAnonymousAccess() throws Exception {
         mvc.perform(get("/api/v1/health"))
            .andExpect(status().isOk());
-
-        // Tracking endpoint is public but returns 404 for unknown codes
-        mvc.perform(get("/api/v1/tms/tracking/TRACK-NONEXISTENT"))
-           .andExpect(status().isNotFound());
     }
 
     // -------------------------------------------------------------
@@ -682,32 +674,5 @@ class SecurityAuthorizationTest {
                    }
                    """.formatted(taskId)))
            .andExpect(status().isForbidden());
-    }
-
-    @Test
-    @DisplayName("TMS create shipment computes server price from transport plan")
-    void tmsCreateShipmentCalculatesServerPrice() throws Exception {
-        UUID customerId = UUID.randomUUID();
-        UUID planId = UUID.randomUUID();
-
-        Mockito.when(roleAuth.getRoles(customerId.toString())).thenReturn(List.of("CUSTOMER"));
-        Mockito.when(jdbc.query(contains("FROM tms_transport_plans WHERE id = ?"), any(RowMapper.class), eq(planId)))
-               .thenReturn(List.of(BigDecimal.valueOf(1850)));
-
-        mvc.perform(post("/api/v1/tms/shipments")
-               .with(jwt().jwt(j -> j.subject(customerId.toString())))
-               .contentType(MediaType.APPLICATION_JSON)
-               .content("""
-                   {
-                     "originAddress": "123 Warehouse Rd, Tenali",
-                     "destinationAddress": "456 Market St, Guntur",
-                     "cargoDescription": "Electronics pallet",
-                     "cargoWeightKg": 850,
-                     "transportPlanId": "%s"
-                   }
-                   """.formatted(planId)))
-           .andExpect(status().isOk())
-           .andExpect(jsonPath("$.status").value("CONFIRMED"))
-           .andExpect(jsonPath("$.totalPrice").value(1850));
     }
 }

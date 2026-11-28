@@ -58,6 +58,34 @@ public class GlobalExceptionHandler {
             .body(new ErrorResponse(404, "Not Found", "The requested resource was not found"));
     }
 
+    /** A malformed path or query value (e.g. a non-UUID id) is the caller's mistake, not a server error. */
+    @ExceptionHandler({
+        org.springframework.web.method.annotation.MethodArgumentTypeMismatchException.class,
+        org.springframework.web.bind.MissingServletRequestParameterException.class,
+        org.springframework.http.converter.HttpMessageNotReadableException.class
+    })
+    public ResponseEntity<ErrorResponse> handleBadInput(Exception ex) {
+        String message = ex instanceof org.springframework.web.method.annotation.MethodArgumentTypeMismatchException m
+            ? "Invalid value for '" + m.getName() + "'"
+            : ex instanceof org.springframework.web.bind.MissingServletRequestParameterException p
+                ? "Missing parameter '" + p.getParameterName() + "'"
+                : "The request body is missing or malformed";
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ErrorResponse(400, "Bad Request", message));
+    }
+
+    /** Wrong HTTP method or unknown route: 405 / 404, not 500. */
+    @ExceptionHandler(org.springframework.web.HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<ErrorResponse> handleMethod(Exception ex) {
+        return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED)
+            .body(new ErrorResponse(405, "Method Not Allowed", ex.getMessage()));
+    }
+
+    @ExceptionHandler(org.springframework.web.servlet.resource.NoResourceFoundException.class)
+    public ResponseEntity<ErrorResponse> handleNoRoute(Exception ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+            .body(new ErrorResponse(404, "Not Found", "No such endpoint"));
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleGeneric(Exception ex) {
         log.error("Unhandled exception", ex);
