@@ -55,6 +55,10 @@ export const ServiceHoverCard: React.FC<ServiceHoverCardProps> = ({
           ...floatingStyles,
           zIndex: 9999,
           pointerEvents: 'auto',
+          // .ch-site paints a cream page background; keep the wrapper see-through
+          // so only the rounded card shows (no square corners behind it).
+          backgroundColor: 'transparent',
+          overflow: 'visible',
           boxSizing: 'border-box',
         }}
         {...getFloatingProps()}
@@ -89,8 +93,10 @@ export const ServiceHoverCard: React.FC<ServiceHoverCardProps> = ({
             boxShadow: '0 20px 48px -10px rgba(0, 0, 0, 0.14), 0 4px 16px rgba(0, 0, 0, 0.05)',
             boxSizing: 'border-box',
           }}
-          className="relative w-[320px] sm:w-[350px] rounded-[28px] border border-[#eae6dd] px-6 py-5 bg-white overflow-hidden"
+          className="relative flex flex-col w-full max-h-[inherit] rounded-[28px] border border-[#eae6dd] bg-white overflow-hidden"
         >
+          {/* Scroll inside the rounded shell so the scrollbar never pokes past the corners */}
+          <div className="min-h-0 flex-1 overflow-y-auto px-5 sm:px-6 py-5">
           {/* Header Tag: TIER · GROUP */}
           <div className="flex items-center gap-2">
             <span
@@ -125,7 +131,7 @@ export const ServiceHoverCard: React.FC<ServiceHoverCardProps> = ({
           >
             {service.description}
           </p>
-
+          </div>
         </motion.div>
       </div>
     </FloatingPortal>
