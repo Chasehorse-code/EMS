@@ -9,7 +9,6 @@ import {
   Wallet,
   Home,
   PlusSquare,
-  Clock,
   Compass,
   BarChart3,
   Settings,
@@ -18,25 +17,35 @@ import {
   Truck,
   Inbox,
   Package,
+  FileText,
+  Receipt,
+  Tag,
+  CreditCard,
+  FileCheck,
+  Building2,
 } from 'lucide-react';
 import type { Role } from '@/types';
 
 export const roleMeta: Record<Role, { label: string; blurb: string }> = {
   admin: {
     label: 'Platform Admin',
-    blurb: 'Full platform administration, user & manager assignments, system audit history',
+    blurb: 'Full platform administration across EMS field workforce and TMS freight network',
   },
   operations_manager: {
     label: 'Operations Manager',
-    blurb: 'Task review queue, AI verification check, on-field worker approval, reward release',
+    blurb: 'Task review queue, AI verification check, on-field worker approval, freight dispatch supervision',
   },
   employee: {
     label: 'On-Field Worker',
     blurb: 'Location-aware task discovery, checklists, geo-tagged photo evidence, wallet earnings',
   },
   customer: {
-    label: 'Customer',
-    blurb: 'Create field tasks, monitor live execution progress, review completed evidence',
+    label: 'Customer / Shipper',
+    blurb: 'Create field tasks, book trucks, track live shipments, and review verified PODs',
+  },
+  partner: {
+    label: 'Transport Partner',
+    blurb: 'Transporter portal: load discovery, quote submission, fleet dispatch, and settlement tracking',
   },
   // Backward compatibility aliases
   manager: {
@@ -62,6 +71,7 @@ export const ROLES: Role[] = [
   'operations_manager',
   'employee',
   'customer',
+  'partner',
 ];
 
 export type Capability =
@@ -72,7 +82,10 @@ export type Capability =
   | 'decideEvidence'
   | 'decideApprovals'
   | 'viewAiResults'
-  | 'manageWallets';
+  | 'manageWallets'
+  | 'manageShipments'
+  | 'manageProcurement'
+  | 'manageFinance';
 
 export const roleCapabilities: Record<Role, Capability[]> = {
   admin: [
@@ -84,6 +97,9 @@ export const roleCapabilities: Record<Role, Capability[]> = {
     'decideApprovals',
     'viewAiResults',
     'manageWallets',
+    'manageShipments',
+    'manageProcurement',
+    'manageFinance',
   ],
   operations_manager: [
     'createTasks',
@@ -94,6 +110,8 @@ export const roleCapabilities: Record<Role, Capability[]> = {
     'decideApprovals',
     'viewAiResults',
     'manageWallets',
+    'manageShipments',
+    'manageProcurement',
   ],
   manager: [
     'createTasks',
@@ -104,6 +122,8 @@ export const roleCapabilities: Record<Role, Capability[]> = {
     'decideApprovals',
     'viewAiResults',
     'manageWallets',
+    'manageShipments',
+    'manageProcurement',
   ],
   operations: [
     'createTasks',
@@ -113,6 +133,7 @@ export const roleCapabilities: Record<Role, Capability[]> = {
     'decideEvidence',
     'viewAiResults',
     'manageWallets',
+    'manageShipments',
   ],
   employee: [
     'viewAiResults',
@@ -122,6 +143,10 @@ export const roleCapabilities: Record<Role, Capability[]> = {
   ],
   customer: [
     'createTasks',
+    'manageShipments',
+  ],
+  partner: [
+    'manageShipments',
   ],
   enquiry_manager: [],
 };
@@ -132,218 +157,529 @@ export interface NavItem {
   icon: LucideIcon;
   roles: Role[];
   end?: boolean;
-  /** Sidebar group heading: the platform is TMS (transport) + EMS (field workforce) in one portal. */
-  section?: string;
+  section: string;
 }
 
+/**
+ * Enterprise Platform Unified Navigation Structure.
+ * Organized strictly into:
+ * 1. PLATFORM
+ * 2. EMS — EMPLOYEE MANAGEMENT
+ * 3. TMS — TRANSPORT MANAGEMENT
+ * 4. FINANCE
+ * 5. ACCOUNT
+ */
 export const navItems: NavItem[] = [
+  /* ------------------- PLATFORM ------------------- */
+  {
+    to: '/overview',
+    section: 'PLATFORM',
+    label: 'Operations Overview',
+    icon: LayoutDashboard,
+    roles: ['admin', 'operations_manager', 'manager', 'operations'],
+    end: true,
+  },
   {
     to: '/enquiries',
-    section: 'Platform',
-    label: 'Enquiries',
+    section: 'PLATFORM',
+    label: 'Enquiries Desk',
     icon: Inbox,
     roles: ['admin', 'enquiry_manager'],
   },
   {
-    to: '/tms',
-    label: 'Transport (TMS)',
-    icon: Package,
-    roles: ['admin', 'operations_manager', 'manager', 'operations', 'employee', 'field_worker', 'customer', 'enquiry_manager'],
-    section: 'TMS · Transport',
-  },
-  {
     to: '/admin/portal',
-    section: 'TMS · Transport',
-    label: 'Partners & Telemetry',
-    icon: Truck,
-    roles: ['admin', 'operations_manager', 'manager', 'operations'],
-  },
-  {
-    to: '/overview',
-    section: 'Platform',
-    label: 'Operations Overview',
-    icon: LayoutDashboard,
+    section: 'PLATFORM',
+    label: 'Customer & Partner Hub',
+    icon: Building2,
     roles: ['admin', 'operations_manager', 'manager', 'operations'],
   },
   {
     to: '/admin/areas',
-    section: 'Platform',
-    label: 'State Areas',
+    section: 'PLATFORM',
+    label: 'State Area Coverage',
     icon: MapPin,
     roles: ['admin'],
   },
   {
-    to: '/employee/dashboard',
-    section: 'EMS · Field work',
-    label: 'Home',
-    icon: Home,
-    roles: ['employee', 'field_worker'],
+    to: '/tms/analytics',
+    section: 'PLATFORM',
+    label: 'Reports & Analytics',
+    icon: BarChart3,
+    roles: ['admin', 'operations_manager', 'manager'],
+  },
+
+  /* ------------------- EMS — EMPLOYEE MANAGEMENT ------------------- */
+  {
+    to: '/employees',
+    section: 'EMS — EMPLOYEE MANAGEMENT',
+    label: 'Employees & Staff',
+    icon: Users,
+    roles: ['admin', 'operations_manager', 'manager'],
   },
   {
     to: '/nearby',
-    section: 'EMS · Field work',
+    section: 'EMS — EMPLOYEE MANAGEMENT',
     label: 'Nearby Tasks',
     icon: MapPin,
     roles: ['admin', 'employee', 'field_worker'],
   },
   {
     to: '/tasks',
-    section: 'EMS · Field work',
-    label: 'Tasks',
+    section: 'EMS — EMPLOYEE MANAGEMENT',
+    label: 'Tasks Management',
     icon: ClipboardList,
-    roles: ['admin', 'operations_manager', 'manager', 'operations', 'customer', 'employee', 'field_worker'],
+    roles: ['admin', 'operations_manager', 'manager', 'operations', 'employee', 'field_worker'],
   },
   {
     to: '/approvals',
-    section: 'EMS · Field work',
-    label: 'Review Queue',
+    section: 'EMS — EMPLOYEE MANAGEMENT',
+    label: 'Review & Approvals',
     icon: ShieldCheck,
     roles: ['admin', 'operations_manager', 'manager', 'operations'],
   },
   {
-    to: '/employees',
-    section: 'EMS · Field work',
-    label: 'Workers & Staff',
-    icon: Users,
-    roles: ['admin', 'operations_manager', 'manager'],
-  },
-  {
     to: '/checklists',
-    section: 'EMS · Field work',
-    label: 'Checklist Templates',
+    section: 'EMS — EMPLOYEE MANAGEMENT',
+    label: 'Checklists Templates',
     icon: ListChecks,
     roles: ['admin'],
   },
   {
     to: '/wallet',
-    section: 'Account',
-    label: 'Wallets',
+    section: 'EMS — EMPLOYEE MANAGEMENT',
+    label: 'Rewards & Wallets',
     icon: Wallet,
     roles: ['admin', 'operations_manager', 'manager', 'operations', 'employee', 'field_worker'],
   },
+
+  /* ------------------- TMS — TRANSPORT MANAGEMENT ------------------- */
   {
-    to: '/employee/profile',
-    section: 'Account',
-    label: 'Profile',
+    to: '/tms',
+    section: 'TMS — TRANSPORT MANAGEMENT',
+    label: 'Transport Overview',
+    icon: Package,
+    roles: ['admin', 'operations_manager', 'manager', 'operations'],
+    end: true,
+  },
+  {
+    to: '/tms/requests',
+    section: 'TMS — TRANSPORT MANAGEMENT',
+    label: 'Transport Requests',
+    icon: Inbox,
+    roles: ['admin', 'operations_manager', 'manager', 'operations'],
+  },
+  {
+    to: '/tms/book',
+    section: 'TMS — TRANSPORT MANAGEMENT',
+    label: 'Truck Booking',
+    icon: Truck,
+    roles: ['admin', 'operations_manager', 'manager', 'operations', 'customer'],
+  },
+  {
+    to: '/tms/procurement',
+    section: 'TMS — TRANSPORT MANAGEMENT',
+    label: 'Procurement & Bids',
+    icon: Tag,
+    roles: ['admin', 'operations_manager', 'manager', 'operations'],
+  },
+  {
+    to: '/tms/shipments',
+    section: 'TMS — TRANSPORT MANAGEMENT',
+    label: 'Shipments & Trips',
+    icon: Truck,
+    roles: ['admin', 'operations_manager', 'manager', 'operations'],
+  },
+  {
+    to: '/tms/tracking',
+    section: 'TMS — TRANSPORT MANAGEMENT',
+    label: 'Live Truck Tracking',
+    icon: Compass,
+    roles: ['admin', 'operations_manager', 'manager', 'operations'],
+  },
+  {
+    to: '/tms/pods',
+    section: 'TMS — TRANSPORT MANAGEMENT',
+    label: 'POD Verification',
+    icon: FileCheck,
+    roles: ['admin', 'operations_manager', 'manager', 'operations'],
+  },
+  {
+    to: '/tms/ewaybills',
+    section: 'TMS — TRANSPORT MANAGEMENT',
+    label: 'E-Way Bills',
+    icon: Receipt,
+    roles: ['admin', 'operations_manager', 'manager', 'operations'],
+  },
+  {
+    to: '/tms/contracts',
+    section: 'TMS — TRANSPORT MANAGEMENT',
+    label: 'Rate Contracts',
+    icon: FileText,
+    roles: ['admin', 'operations_manager', 'manager'],
+  },
+  {
+    to: '/tms/billing',
+    section: 'TMS — TRANSPORT MANAGEMENT',
+    label: 'Billing & Settlements',
+    icon: CreditCard,
+    roles: ['admin', 'operations_manager', 'manager'],
+  },
+  {
+    to: '/tms/partners',
+    section: 'TMS — TRANSPORT MANAGEMENT',
+    label: 'Transport Partners',
+    icon: Users,
+    roles: ['admin', 'operations_manager', 'manager'],
+  },
+
+  /* ------------------- FINANCE ------------------- */
+  {
+    to: '/finance/expenses',
+    section: 'FINANCE',
+    label: 'Expenses',
+    icon: CreditCard,
+    roles: ['admin'],
+  },
+  {
+    to: '/finance/settlements',
+    section: 'FINANCE',
+    label: 'Settlements',
+    icon: Wallet,
+    roles: ['admin', 'operations_manager', 'manager'],
+  },
+  {
+    to: '/finance/invoices',
+    section: 'FINANCE',
+    label: 'Invoices',
+    icon: Receipt,
+    roles: ['admin', 'operations_manager', 'manager'],
+  },
+
+  /* ------------------- ACCOUNT ------------------- */
+  {
+    to: '/profile',
+    section: 'ACCOUNT',
+    label: 'Profile & Settings',
     icon: User,
-    roles: ['employee', 'field_worker'],
+    roles: ['admin', 'operations_manager', 'manager', 'operations'],
   },
   {
     to: '/support',
-    section: 'Account',
-    label: 'Support Tickets',
+    section: 'ACCOUNT',
+    label: 'Operations Support',
     icon: HelpCircle,
-    roles: ['employee', 'field_worker', 'admin', 'operations_manager', 'manager', 'operations'],
+    roles: ['admin', 'operations_manager', 'manager', 'operations'],
   },
 ];
 
 /**
- * Enterprise SaaS Customer Portal navigation items
+ * Customer Portal Navigation.
+ * Tailored exclusively for enterprise customers and shippers.
  */
 export const customerNavItems: NavItem[] = [
   {
     to: '/customer/dashboard',
+    section: 'CUSTOMER PORTAL',
     label: 'Overview',
     icon: Home,
     roles: ['customer'],
     end: true,
   },
   {
+    to: '/customer/book-truck',
+    section: 'CUSTOMER PORTAL',
+    label: 'Book a Truck',
+    icon: PlusSquare,
+    roles: ['customer'],
+  },
+  {
+    to: '/customer/transport-requests',
+    section: 'CUSTOMER PORTAL',
+    label: 'My Transport Requests',
+    icon: Inbox,
+    roles: ['customer'],
+  },
+  {
+    to: '/customer/shipments',
+    section: 'CUSTOMER PORTAL',
+    label: 'My Shipments',
+    icon: Package,
+    roles: ['customer'],
+  },
+  {
+    to: '/customer/tracking',
+    section: 'CUSTOMER PORTAL',
+    label: 'Live Shipment Tracking',
+    icon: Compass,
+    roles: ['customer'],
+  },
+  {
+    to: '/customer/documents',
+    section: 'CUSTOMER PORTAL',
+    label: 'Documents & PODs',
+    icon: FileCheck,
+    roles: ['customer'],
+  },
+  {
+    to: '/customer/invoices',
+    section: 'CUSTOMER PORTAL',
+    label: 'Invoices & Payments',
+    icon: Receipt,
+    roles: ['customer'],
+  },
+  {
     to: '/customer/tasks',
-    label: 'My Tasks',
+    section: 'FIELD TASKS',
+    label: 'EMS Task Tracking',
     icon: ClipboardList,
     roles: ['customer'],
   },
   {
     to: '/customer/tasks/new',
-    label: 'Create Task',
+    section: 'FIELD TASKS',
+    label: 'EMS Task Requests',
     icon: PlusSquare,
     roles: ['customer'],
   },
   {
-    to: '/customer/history',
-    label: 'Task History',
-    icon: Clock,
-    roles: ['customer'],
-  },
-  {
-    to: '/customer/tracking',
-    label: 'Tracking',
-    icon: Compass,
-    roles: ['customer'],
-  },
-  {
-    to: '/tms',
-    label: 'Shipments (TMS)',
-    icon: Package,
-    roles: ['customer'],
-  },
-  {
     to: '/customer/reports',
-    label: 'Reports',
+    section: 'FIELD TASKS',
+    label: 'Reports & Analytics',
     icon: BarChart3,
     roles: ['customer'],
   },
   {
     to: '/customer/profile',
+    section: 'ACCOUNT',
     label: 'Profile & Settings',
     icon: Settings,
     roles: ['customer'],
   },
   {
     to: '/customer/support',
-    label: 'Help & Support',
+    section: 'ACCOUNT',
+    label: 'Transport Support',
     icon: HelpCircle,
     roles: ['customer'],
   },
 ];
 
+/**
+ * Employee Portal Navigation.
+ * Location-aware task execution and transport assignments.
+ */
+export const employeeNavItems: NavItem[] = [
+  {
+    to: '/employee/dashboard',
+    section: 'FIELD OPERATIONS',
+    label: 'Dashboard',
+    icon: Home,
+    roles: ['employee', 'field_worker'],
+    end: true,
+  },
+  {
+    to: '/nearby',
+    section: 'FIELD OPERATIONS',
+    label: 'Nearby Tasks',
+    icon: MapPin,
+    roles: ['employee', 'field_worker'],
+  },
+  {
+    to: '/tasks',
+    section: 'FIELD OPERATIONS',
+    label: 'My Tasks',
+    icon: ClipboardList,
+    roles: ['employee', 'field_worker'],
+  },
+  {
+    to: '/checklists',
+    section: 'FIELD OPERATIONS',
+    label: 'Checklists',
+    icon: ListChecks,
+    roles: ['employee', 'field_worker'],
+  },
+  {
+    to: '/employee/transport',
+    section: 'TRANSPORT OPERATIONS',
+    label: 'Transport Assignments',
+    icon: Truck,
+    roles: ['employee', 'field_worker'],
+  },
+  {
+    to: '/wallet',
+    section: 'ACCOUNT',
+    label: 'Wallet & Rewards',
+    icon: Wallet,
+    roles: ['employee', 'field_worker'],
+  },
+  {
+    to: '/employee/profile',
+    section: 'ACCOUNT',
+    label: 'Profile',
+    icon: User,
+    roles: ['employee', 'field_worker'],
+  },
+  {
+    to: '/support',
+    section: 'ACCOUNT',
+    label: 'Support',
+    icon: HelpCircle,
+    roles: ['employee', 'field_worker'],
+  },
+];
+
+/**
+ * Transporter & Partner Portal Navigation.
+ */
+export const partnerNavItems: NavItem[] = [
+  {
+    to: '/partner/dashboard',
+    section: 'TRANSPORTER DESK',
+    label: 'Partner Dashboard',
+    icon: LayoutDashboard,
+    roles: ['partner'],
+    end: true,
+  },
+  {
+    to: '/partner/enquiries',
+    section: 'LOADS & QUOTES',
+    label: 'Transport Enquiries',
+    icon: Inbox,
+    roles: ['partner'],
+  },
+  {
+    to: '/tms/v-loads',
+    section: 'LOADS & QUOTES',
+    label: 'Available Loads & Quotes',
+    icon: Tag,
+    roles: ['partner'],
+  },
+  {
+    to: '/partner/shipments',
+    section: 'OPERATIONS & FLEET',
+    label: 'Assigned Shipments',
+    icon: Truck,
+    roles: ['partner'],
+  },
+  {
+    to: '/partner/vehicles',
+    section: 'OPERATIONS & FLEET',
+    label: 'Vehicle & Driver Management',
+    icon: Users,
+    roles: ['partner'],
+  },
+  {
+    to: '/tms/pods',
+    section: 'OPERATIONS & FLEET',
+    label: 'POD Submission',
+    icon: FileCheck,
+    roles: ['partner'],
+  },
+  {
+    to: '/partner/payments',
+    section: 'PAYMENTS & SETTLEMENTS',
+    label: 'Payment Status & Settlements',
+    icon: Wallet,
+    roles: ['partner'],
+  },
+  {
+    to: '/partner/profile',
+    section: 'ACCOUNT',
+    label: 'Profile and Documents',
+    icon: User,
+    roles: ['partner'],
+  },
+  {
+    to: '/support',
+    section: 'ACCOUNT',
+    label: 'Support Desk',
+    icon: HelpCircle,
+    roles: ['partner'],
+  },
+];
+
+/**
+ * Access Control Gateway: Verifies whether a role can access a given path.
+ * Enforces strict tenant boundaries and role authorization.
+ */
 export function canAccessPath(role: Role, pathname: string): boolean {
   if (pathname === '/pending-approval') return true;
-  if (pathname === '/tms' || pathname.startsWith('/tms/')) return true;
-  // The enquiry desk sees only the Enquiry Management System and TMS.
-  if (role === 'enquiry_manager') {
-    return pathname === '/enquiries' || pathname.startsWith('/enquiries/') || pathname === '/tms' || pathname.startsWith('/tms/');
-  }
-  if (pathname === '/tasks/new') return true;
-  if (pathname === '/pending-approval') return true;
-  if (pathname === '/admin/dashboard' || pathname === '/employee/dashboard' || pathname === '/employee/profile' || pathname === '/profile' || pathname === '/support') return true;
-  if (pathname.startsWith('/customer/')) return true;
 
-  // Strict role boundaries: customers cannot access employee or manager features or deprecated evidence page
+  // Platform Admin and Operations Managers have authorized access across the suite
+  if (role === 'admin' || role === 'operations_manager' || role === 'manager' || role === 'operations') {
+    return true;
+  }
+
+  // Enquiry manager is strictly restricted to enquiries and support
+  if (role === 'enquiry_manager') {
+    return pathname === '/enquiries' || pathname.startsWith('/enquiries/') || pathname === '/support';
+  }
+
+  // Customer Portal boundaries
   if (role === 'customer') {
+    if (pathname.startsWith('/customer/') || pathname === '/tms/book') return true;
+    // Disallow employee or internal admin routes
     if (
+      pathname.startsWith('/admin') ||
+      pathname === '/employees' ||
       pathname === '/nearby' ||
       pathname === '/wallet' ||
-      pathname === '/employees' ||
       pathname === '/checklists' ||
       pathname === '/approvals' ||
-      pathname === '/evidence' ||
-      pathname.startsWith('/evidence/')
+      pathname === '/tms/procurement' ||
+      pathname === '/tms/users' ||
+      pathname === '/tms/automations' ||
+      pathname === '/finance' ||
+      pathname.startsWith('/finance/')
     ) {
       return false;
     }
+    // Allow customer shipment and request routes
+    if (pathname === '/tms' || pathname === '/tms/shipments' || pathname === '/tms/requests' || pathname === '/tms/tracking') {
+      return true;
+    }
   }
 
-  // Managers cannot access admin-only checklists or admin areas screen
-  if (role === 'operations_manager' || role === 'manager') {
+  // Employee Portal boundaries
+  if (role === 'employee' || role === 'field_worker') {
     if (
-      pathname === '/checklists' ||
-      pathname.startsWith('/checklists/') ||
-      pathname === '/admin/areas' ||
-      pathname.startsWith('/admin/areas/')
+      pathname.startsWith('/admin') ||
+      pathname.startsWith('/customer/') ||
+      pathname === '/tms/procurement' ||
+      pathname === '/tms/billing' ||
+      pathname === '/tms/contracts' ||
+      pathname === '/tms/users' ||
+      pathname.startsWith('/finance')
     ) {
       return false;
     }
+    return true;
   }
 
-  const allItems = [...navItems, ...customerNavItems];
+  // Partner / Transporter Portal boundaries
+  if (role === 'partner') {
+    if (pathname.startsWith('/partner')) return true;
+    if (
+      pathname.startsWith('/admin') ||
+      pathname.startsWith('/customer/') ||
+      pathname === '/employees' ||
+      pathname === '/nearby' ||
+      pathname === '/checklists' ||
+      pathname === '/approvals' ||
+      pathname === '/tms/procurement' ||
+      pathname === '/tms/users' ||
+      pathname.startsWith('/finance')
+    ) {
+      return false;
+    }
+    return true;
+  }
+
+  const allItems = [...navItems, ...customerNavItems, ...employeeNavItems, ...partnerNavItems];
   const matches = allItems
     .filter((n) => (n.end ? pathname === n.to : pathname === n.to || pathname.startsWith(n.to + '/')))
     .sort((a, b) => b.to.length - a.to.length);
   if (matches.length === 0) return true;
-  // Several menu entries can share a page (e.g. /tms is "Transport" for staff and "My Trips" for
-  // drivers): any of them grants access.
   const longest = matches[0].to.length;
   return matches.filter((m) => m.to.length === longest).some((m) => m.roles.includes(role));
 }

@@ -10,11 +10,14 @@ import {
   MapPin,
   Truck,
   Eye,
+  ExternalLink,
 } from 'lucide-react';
 import { api } from '@/api';
 import { useAsync } from '@/hooks/useAsync';
 import { useAuth } from '@/context/AuthContext';
 import { useRole } from '@/context/RoleContext';
+import { useTms } from '@/context/TmsContext';
+import { pct } from '@/api/tmsData';
 import { PageHeader, Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Skeleton, EmptyState } from '@/components/ui/States';
@@ -76,6 +79,7 @@ const STAGE_ORDER: Record<TaskStatus, number> = {
 export function CustomerTrackingPage() {
   const { user, profile } = useAuth();
   const { customerId: contextCustomerId } = useRole();
+  const { data: tmsData } = useTms();
   const customerId = user?.id || profile?.id || contextCustomerId;
 
   // Active tracking mode: 'task' | 'consignment'
@@ -96,6 +100,20 @@ export function CustomerTrackingPage() {
       return !t.customerId || t.customerId === customerId || t.customerId === user?.id || t.customerId === profile?.id;
     });
   }, [rawTasks, customerId, user?.id, profile?.id]);
+
+  const customerTrips = useMemo(() => {
+    const allTrips = tmsData.trips || [];
+    if (!searchedId) return allTrips;
+    const q = searchedId.toLowerCase();
+    return allTrips.filter(
+      (t: any) =>
+        t.ref?.toLowerCase().includes(q) ||
+        t.from_name?.toLowerCase().includes(q) ||
+        t.to_name?.toLowerCase().includes(q) ||
+        t.vehicle_no?.toLowerCase().includes(q) ||
+        t.status?.toLowerCase().includes(q)
+    );
+  }, [tmsData.trips, searchedId]);
 
   // Selected task for live lifecycle tracking
   const [selectedTaskId, setSelectedTaskId] = useState<string>('');
@@ -439,50 +457,128 @@ export function CustomerTrackingPage() {
       {/* Mode 2: Carrier & Freight Consignment */}
       {trackingMode === 'consignment' && (
         <Card>
-          <div style={{ padding: '2rem 1rem', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1rem' }}>
-            <div
-              style={{
-                width: '64px',
-                height: '64px',
-                borderRadius: '50%',
-                backgroundColor: 'rgba(2, 132, 199, 0.1)',
-                color: '#0284c7',
-                display: 'grid',
-                placeItems: 'center',
-              }}
-            >
-              <Truck size={32} />
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
+              <div>
+                <h3 style={{ margin: 0, fontSize: '1.125rem', fontWeight: 700, color: 'var(--ink, #151515)' }}>
+                  Freight Consignments Telemetry
+                </h3>
+                <p style={{ margin: '4px 0 0 0', fontSize: '0.85rem', color: 'var(--muted, #5E5B53)' }}>
+                  Direct GPS transponder pings, route milestones, and driver tracking updates
+                </p>
+              </div>
+              <div style={{ display: 'flex', gap: '8px' }}>
+                <Link to="/customer/book-truck" className="btn btn--primary btn--sm">
+                  + Book a Truck
+                </Link>
+                <Link to="/tms/tracking" className="btn btn--secondary btn--sm">
+                  Interactive Live Map →
+                </Link>
+              </div>
             </div>
 
-            <div style={{ maxWidth: '540px' }}>
-              <h3 style={{ margin: '0 0 8px 0', fontSize: '1.25rem', fontWeight: 700, color: 'var(--color-text, #111315)' }}>
-                Carrier Telemetry Not Connected
-              </h3>
-              <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--muted)', lineHeight: 1.6 }}>
-                {searchedId
-                  ? `No live GPS transponder stream or webhook feed is connected for consignment reference "${searchedId}".`
-                  : 'Third-party logistics carrier feeds (BlueDart, Delhivery, Porter) must be provisioned with API webhook credentials.'}
-              </p>
-              <p style={{ margin: '8px 0 0 0', fontSize: '0.825rem', color: 'var(--muted)' }}>
-                ChaseHorse TMS requires real transponder ping authentication. Fabricated tracking points or mock GPS telemetry are strictly disabled in production.
-              </p>
-            </div>
-
-            <div style={{ display: 'flex', gap: '10px', marginTop: '0.5rem' }}>
-              <a
-                href="mailto:operations@chasehorse.com?subject=Carrier%20Webhook%20Integration%20Request"
-                className="btn btn--secondary btn--md"
-              >
-                Request Carrier Webhook Integration
-              </a>
-              <button
-                type="button"
-                className="btn btn--primary btn--md"
-                onClick={() => setTrackingMode('task')}
-              >
-                Track Field Operations Instead
-              </button>
-            </div>
+            {customerTrips.length > 0 ? (
+              <div className="table-wrap" role="region" aria-label="Customer Consignments" tabIndex={0}>
+                <table className="table table--stack">
+                  <thead>
+                    <tr>
+                      <th scope="col">Consignment Ref</th>
+                      <th scope="col">Route</th>
+                      <th scope="col">Assigned Vehicle</th>
+                      <th scope="col">Driver Contact</th>
+                      <th scope="col">Live Progress</th>
+                      <th scope="col">Status</th>
+                      <th scope="col" className="actions">Live Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {customerTrips.map((t) => (
+                      <tr key={`cons-${t.id}`}>
+                        <td data-label="Consignment Ref">
+                          <strong>{t.ref}</strong>
+                        </td>
+                        <td data-label="Route">
+                          <span>{t.from_name} → {t.to_name}</span>
+                        </td>
+                        <td data-label="Assigned Vehicle">
+                          <span className="cell-sub">{t.vehicle_no || 'Allocation pending'}</span>
+                        </td>
+                        <td data-label="Driver Contact">
+                          <span className="cell-sub">
+                            {t.driver_name ? `${t.driver_name} (${t.driver_phone || 'N/A'})` : 'Driver assigned on dispatch'}
+                          </span>
+                        </td>
+                        <td data-label="Live Progress" style={{ minWidth: 130 }}>
+                          <div
+                            style={{
+                              height: 6,
+                              width: '100%',
+                              backgroundColor: 'rgba(0,0,0,0.06)',
+                              borderRadius: 3,
+                              overflow: 'hidden',
+                              marginBottom: 4,
+                            }}
+                          >
+                            <div
+                              style={{
+                                height: '100%',
+                                width: `${pct(t)}%`,
+                                backgroundColor: '#D9531E',
+                                borderRadius: 3,
+                              }}
+                            />
+                          </div>
+                          <span style={{ fontSize: '0.75rem', color: 'var(--muted, #5E5B53)' }}>
+                            {pct(t)}% completed
+                          </span>
+                        </td>
+                        <td data-label="Status">
+                          <Badge tone={t.status === 'delivered' ? 'success' : 'info'}>
+                            {t.status.replace(/_/g, ' ').toUpperCase()}
+                          </Badge>
+                        </td>
+                        <td data-label="Live Actions" className="actions">
+                          <div style={{ display: 'flex', gap: '6px', justifyContent: 'flex-end' }}>
+                            <Link
+                              to="/tms/tracking"
+                              className="btn btn--secondary btn--sm"
+                              title="View on interactive live map"
+                            >
+                              Live Map
+                            </Link>
+                            {t.driver_token && (
+                              <Link
+                                to={`/driver/${t.driver_token}`}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="btn btn--ghost btn--sm"
+                                title="Open driver phone view"
+                              >
+                                <ExternalLink size={13} />
+                              </Link>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <EmptyState
+                title="No consignments found"
+                description={
+                  searchedId
+                    ? `No freight consignment matched "${searchedId}". Try checking the consignment reference code.`
+                    : 'You currently have no transport consignments booked.'
+                }
+                action={
+                  <Link to="/customer/book-truck" className="btn btn--primary btn--md">
+                    <Truck size={16} /> Book a Truck
+                  </Link>
+                }
+              />
+            )}
           </div>
         </Card>
       )}

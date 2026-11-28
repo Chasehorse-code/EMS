@@ -1,25 +1,35 @@
-import { useEffect, useRef, useState, useCallback } from 'react';
+import { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import { NavLink, Outlet, useLocation, Link, useNavigate, Navigate } from 'react-router-dom';
 import {
   Menu,
   ShieldAlert,
   X,
-  LogIn,
   LogOut,
   Home,
   Search,
   Bell,
   ChevronDown,
+  ChevronRight,
   Headphones,
   User,
   Settings,
   MapPin,
+  RefreshCw,
 } from 'lucide-react';
 import { api } from '@/api';
 import { AppNotification, ManagerAreaBanner } from '@/types';
-import { canAccessPath, navItems, customerNavItems, roleMeta } from '@/config/access';
+import {
+  canAccessPath,
+  navItems,
+  customerNavItems,
+  employeeNavItems,
+  partnerNavItems,
+  roleMeta,
+  NavItem,
+} from '@/config/access';
 import { useRole } from '@/context/RoleContext';
 import { useAuth } from '@/context/AuthContext';
+import { useTms } from '@/context/TmsContext';
 import { Avatar } from '@/components/ui/Avatar';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { ChaseHorseLogo } from '@/components/ui/ChaseHorseLogo';
@@ -34,96 +44,32 @@ export function AppShell() {
   const { user, profile, loading } = useAuth();
   const location = useLocation();
 
-  // Fail closed: enforce authentication and approved status for all protected routes
   if (loading) {
     return (
-      <div style={{
-        minHeight: '100vh',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        background: 'var(--bg)',
-        color: 'var(--muted)',
-        fontFamily: 'Inter, system-ui, sans-serif',
-      }}>
-        Verifying authenticated credentials...
+      <div
+        style={{
+          minHeight: '100vh',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          background: 'var(--bg, #F3F1EB)',
+          color: 'var(--muted, #5E5B53)',
+          fontFamily: 'Inter, system-ui, sans-serif',
+          gap: '12px',
+        }}
+      >
+        <RefreshCw size={24} className="animate-spin" style={{ color: '#D9531E' }} />
+        <span>Verifying authenticated credentials…</span>
       </div>
     );
   }
 
   if (!user) {
-    if (location.pathname === '/tms' || location.pathname.startsWith('/tms/')) {
-      return (
-        <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: '#F3F1EB' }}>
-          <header style={{
-            height: '56px',
-            background: '#ffffff',
-            borderBottom: '1px solid #DDD8CC',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            padding: '0 1.5rem',
-            position: 'sticky',
-            top: 0,
-            zIndex: 40,
-          }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-              <Link to="/" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none' }}>
-                <ChaseHorseLogo size="sm" theme="light" />
-              </Link>
-              <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#D9531E', background: 'rgba(217, 83, 30, 0.08)', padding: '3px 8px', borderRadius: '4px', letterSpacing: '0.04em' }}>
-                TMS
-              </span>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-              <Link
-                to="/"
-                style={{
-                  fontSize: '0.8125rem',
-                  fontWeight: 600,
-                  color: '#5E5B53',
-                  textDecoration: 'none',
-                  padding: '6px 12px',
-                }}
-              >
-                Website
-              </Link>
-              <Link
-                to="/login"
-                style={{
-                  fontSize: '0.8125rem',
-                  fontWeight: 700,
-                  color: '#ffffff',
-                  background: '#D9531E',
-                  textDecoration: 'none',
-                  padding: '6px 14px',
-                  borderRadius: '6px',
-                  boxShadow: '0 2px 6px rgba(217, 83, 30, 0.25)',
-                }}
-              >
-                Sign In
-              </Link>
-            </div>
-          </header>
-          <main style={{ flex: 1 }}>
-            <Outlet />
-          </main>
-        </div>
-      );
-    }
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
   if (!profile) {
-    if (location.pathname === '/tms' || location.pathname.startsWith('/tms/')) {
-      return (
-        <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: '#F3F1EB' }}>
-          <main style={{ flex: 1 }}>
-            <Outlet />
-          </main>
-        </div>
-      );
-    }
     // A session without a server-verified profile must never receive a role.
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
@@ -140,6 +86,7 @@ export function AppShell() {
 function AuthedShell() {
   const { role, actorName } = useRole();
   const { user, profile, signOut } = useAuth();
+  const tms = useTms();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -150,6 +97,31 @@ function AuthedShell() {
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [unreadCount, setUnreadCount] = useState<number>(0);
   const [areaBanner, setAreaBanner] = useState<ManagerAreaBanner | null>(null);
+
+  // Expandable / Collapsible Navigation Groups state
+  const [openSections, setOpenSections] = useState<Record<string, boolean>>({
+    'PLATFORM': true,
+    'EMS — EMPLOYEE MANAGEMENT': true,
+    'TMS — TRANSPORT MANAGEMENT': true,
+    'FINANCE': true,
+    'ACCOUNT': true,
+    'CUSTOMER PORTAL': true,
+    'FIELD TASKS': true,
+    'FIELD OPERATIONS': true,
+    'TRANSPORT OPERATIONS': true,
+    'TRANSPORTER DESK': true,
+    'LOADS & QUOTES': true,
+    'FLEET & PODS': true,
+    'PAYMENTS & SETTLEMENTS': true,
+  });
+
+  const isSectionOpen = (sec: string) => openSections[sec] ?? true;
+  const toggleSection = (sec: string) => {
+    setOpenSections((prev) => ({
+      ...prev,
+      [sec]: !isSectionOpen(sec),
+    }));
+  };
 
   const mainRef = useRef<HTMLElement>(null);
   const firstRender = useRef(true);
@@ -167,17 +139,43 @@ function AuthedShell() {
     enabled: Boolean(user && profile),
   });
 
-  // Use specialized enterprise customer navigation when role is customer
-  // One portal: TMS (transport) and EMS (field workforce) groups, in a fixed order.
-  const SECTION_ORDER = ['Platform', 'TMS · Transport', 'EMS · Field work', 'Account'];
-  const items = role === 'customer'
-    ? customerNavItems
-    : navItems
-        .filter((n) => n.roles.includes(role))
-        .map((n, i) => ({ n, i }))
-        .sort((a, b) => (SECTION_ORDER.indexOf(a.n.section ?? 'Account') - SECTION_ORDER.indexOf(b.n.section ?? 'Account')) || a.i - b.i)
-        .map(({ n }) => n);
+  // Select the appropriate navigation list strictly based on the user's authoritative role
+  const items = useMemo(() => {
+    if (role === 'customer') {
+      return customerNavItems;
+    }
+    if (role === 'partner') {
+      return partnerNavItems;
+    }
+    if (role === 'employee' || role === 'field_worker') {
+      return employeeNavItems;
+    }
+    // Platform Admin & Operations Manager
+    return navItems.filter((n) => n.roles.includes(role));
+  }, [role]);
+
+  // Group items by their section in the exact order specified
+  const groupedSections = useMemo(() => {
+    const map = new Map<string, NavItem[]>();
+    items.forEach((it) => {
+      const list = map.get(it.section) || [];
+      list.push(it);
+      map.set(it.section, list);
+    });
+    return Array.from(map.entries());
+  }, [items]);
+
   const allowed = canAccessPath(role, location.pathname);
+
+  // Auto-expand section containing current route
+  useEffect(() => {
+    const activeItem = items.find((it) =>
+      it.end ? location.pathname === it.to : location.pathname.startsWith(it.to)
+    );
+    if (activeItem && activeItem.section) {
+      setOpenSections((prev) => ({ ...prev, [activeItem.section]: true }));
+    }
+  }, [location.pathname, items]);
 
   // Close drawers & dropdowns on route changes
   useEffect(() => {
@@ -205,17 +203,18 @@ function AuthedShell() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
+  // Real-time polling for notifications
   useEffect(() => {
     if (!user) return;
     let active = true;
     const fetchNotifs = async () => {
       try {
-        const [items, count] = await Promise.all([
+        const [itemsList, count] = await Promise.all([
           api.getNotifications(),
           api.getUnreadNotificationCount(),
         ]);
         if (active) {
-          setNotifications(items);
+          setNotifications(itemsList);
           setUnreadCount(count);
         }
       } catch (err) {
@@ -233,13 +232,19 @@ function AuthedShell() {
   // Load manager area jurisdiction banner if manager role
   useEffect(() => {
     if (!user) return;
-    const isManagerRole = role === 'operations_manager' || role === 'manager' || (profile?.roles?.includes('MANAGER') ?? false);
+    const isManagerRole =
+      role === 'operations_manager' ||
+      role === 'manager' ||
+      (profile?.roles?.includes('MANAGER') ?? false);
     if (isManagerRole) {
-      api.getMyArea().then((res) => {
-        setAreaBanner(res);
-      }).catch((err) => {
-        console.warn('Failed to load manager area banner', err);
-      });
+      api
+        .getMyArea()
+        .then((res) => {
+          setAreaBanner(res);
+        })
+        .catch((err) => {
+          console.warn('Failed to load manager area banner', err);
+        });
     }
   }, [user, role, profile]);
 
@@ -265,19 +270,31 @@ function AuthedShell() {
     }
   };
 
-  const profilePath = role === 'employee' ? '/employee/profile' : role === 'customer' ? '/customer/profile' : '/profile';
-  const settingsPath = role === 'employee' ? '/employee/profile?tab=account' : role === 'customer' ? '/customer/profile?tab=security' : '/profile';
+  const profilePath =
+    role === 'employee' || role === 'field_worker'
+      ? '/employee/profile'
+      : role === 'customer'
+        ? '/customer/profile'
+        : '/profile';
+  const settingsPath =
+    role === 'employee' || role === 'field_worker'
+      ? '/employee/profile?tab=account'
+      : role === 'customer'
+        ? '/customer/profile?tab=security'
+        : '/profile';
   const supportPath = role === 'customer' ? '/customer/support' : '/support';
 
-  // Field workers who agreed to share location: keep their task radius live on every page.
-  useLiveLocationSync((role === 'employee' || role === 'field_worker') && Boolean(profile?.locationConsent));
+  // Field workers location synchronization
+  useLiveLocationSync(
+    (role === 'employee' || role === 'field_worker') && Boolean(profile?.locationConsent)
+  );
 
   /** Where a notification leads, per role. */
   const notificationHref = (n: AppNotification): string | null => {
     if (n.entityType === 'ENQUIRY' && n.entityId) return `/enquiries?open=${encodeURIComponent(n.entityId)}`;
     if (n.entityType === 'TICKET') return supportPath;
     if (n.entityType === 'WALLET') return '/wallet';
-    if (n.entityType === 'TMS_BOOKING') return '/tms';
+    if (n.entityType === 'TMS_BOOKING') return role === 'customer' ? '/customer/shipments' : '/tms/shipments';
     if (n.entityType === 'TASK') {
       if (role === 'customer') return n.entityId ? `/customer/tasks/${n.entityId}` : '/customer/tasks';
       if (role === 'employee' || role === 'field_worker') return '/tasks';
@@ -294,6 +311,8 @@ function AuthedShell() {
         navigate(supportPath);
       } else if (q.startsWith('CH') && role === 'customer') {
         navigate('/customer/tracking');
+      } else if (q.startsWith('TRIP') || q.startsWith('LOAD')) {
+        navigate(role === 'customer' ? '/customer/shipments' : '/tms/shipments');
       } else {
         navigate('/tasks');
       }
@@ -301,38 +320,72 @@ function AuthedShell() {
   };
 
   const displayName = profile?.displayName || (user?.email ? user.email.split('@')[0] : actorName);
-  const userInitials = displayName
-    .split(' ')
-    .map((w: string) => w[0])
-    .slice(0, 2)
-    .join('')
-    .toUpperCase() || 'CH';
+  const userInitials =
+    displayName
+      .split(' ')
+      .map((w: string) => w[0])
+      .slice(0, 2)
+      .join('')
+      .toUpperCase() || 'CH';
 
-  const getPageTitle = (pathname: string): string => {
-    if (pathname.includes('/employee/dashboard')) return 'Worker Home';
-    if (pathname.includes('/customer/dashboard')) return 'Customer Portal';
-    if (pathname.includes('/nearby')) return 'Nearby Tasks';
-    if (pathname.includes('/tasks')) return role === 'customer' ? 'My Requests' : (role === 'employee' || role === 'field_worker' ? 'My Tasks' : 'Field Operations');
-    if (pathname.includes('/wallet')) return 'Rewards Wallet';
-    if (pathname.includes('/profile')) return 'Profile & Settings';
-    if (pathname.includes('/support')) return 'Operations Support';
-    if (pathname.includes('/checklists')) return 'Checklists';
-    if (pathname.includes('/approvals')) return 'Review & Approvals';
-    if (pathname.includes('/employees')) return 'Workers & Staff';
-    if (pathname.includes('/overview')) return 'Operations Overview';
-    if (pathname.includes('/admin/areas')) return 'State Area Coverage & Jurisdiction';
-    return 'Dashboard';
+  const getPageTitle = (pathname: string): { title: string; section?: string } => {
+    const item = [
+      ...navItems,
+      ...customerNavItems,
+      ...employeeNavItems,
+      ...partnerNavItems,
+    ].find((it) => (it.end ? pathname === it.to : pathname === it.to || pathname.startsWith(it.to + '/')));
+
+    if (item) {
+      return { title: item.label, section: item.section };
+    }
+    if (pathname.includes('/customer/tasks/')) return { title: 'Task Execution Details', section: 'CUSTOMER PORTAL' };
+    if (pathname.includes('/tasks/')) return { title: 'Task Execution Details', section: 'EMS' };
+    if (pathname.includes('/tms/')) return { title: 'Transport Management', section: 'TMS' };
+    return { title: 'Platform Dashboard', section: 'CHASEHORSE' };
+  };
+
+  const { title: pageTitle, section: pageSection } = getPageTitle(location.pathname);
+
+  // Count badges for TMS tabs if data is available
+  const getBadgeCount = (to: string): number | null => {
+    if (to === '/tms/requests' && tms?.data?.requests) {
+      const cnt = tms.data.requests.filter((r: any) => r.status === 'pending').length;
+      return cnt > 0 ? cnt : null;
+    }
+    if (to === '/tms/procurement' && tms?.data?.loads) {
+      const cnt = tms.data.loads.filter((l: any) => l.status === 'bidding').length;
+      return cnt > 0 ? cnt : null;
+    }
+    if (to === '/tms/pods' && tms?.data?.trips && tms?.data?.docs) {
+      const cnt = tms.data.trips.filter(
+        (t: any) => t.status === 'arrived' && tms.data.docs.some((d: any) => d.trip_id === t.id && d.kind === 'pod')
+      ).length;
+      return cnt > 0 ? cnt : null;
+    }
+    return null;
   };
 
   return (
     <div className="shell">
-      <a href="#main" className="skip-link">Skip to main content</a>
+      <a href="#main" className="skip-link">
+        Skip to main content
+      </a>
 
-      {/* Primary Sidebar */}
+      {/* Unified Enterprise Sidebar */}
       <aside id="primary-nav" className={`sidebar ${navOpen ? 'sidebar--open' : ''}`} aria-label="Primary">
         {/* Brand */}
         <div className="sidebar__brand" style={{ padding: '1.25rem 1.15rem' }}>
-          <Link to="/" style={{ display: 'flex', flexDirection: 'column', gap: '4px', textDecoration: 'none', color: 'inherit' }}>
+          <Link
+            to="/"
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '4px',
+              textDecoration: 'none',
+              color: 'inherit',
+            }}
+          >
             <ChaseHorseLogo theme="dark" size="sm" withSubtitle={true} />
           </Link>
           <button
@@ -345,84 +398,167 @@ function AuthedShell() {
           </button>
         </div>
 
-        {/* Nav Links */}
-        <nav className="sidebar__nav" aria-label="Main navigation" style={{ flex: 1, padding: '0.5rem 0.85rem' }}>
-          <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '4px' }}>
-            {items.map(({ to, label, icon: Icon, end, section }, idx) => (
-              <li key={`${to}-${label}`}>
-                {section && section !== items[idx - 1]?.section && <p className="nav-section">{section}</p>}
-                <NavLink
-                  to={to}
-                  end={end}
-                  className={({ isActive }) => `nav-link ${isActive ? 'nav-link--active' : ''}`}
-                  style={({ isActive }) => ({
+        {/* Expandable Navigation Groups */}
+        <nav
+          className="sidebar__nav"
+          aria-label="Main navigation"
+          style={{ flex: 1, padding: '0.5rem 0.65rem', overflowY: 'auto' }}
+        >
+          {groupedSections.map(([sectionTitle, sectionItems]) => {
+            const isOpen = isSectionOpen(sectionTitle);
+            const hasActiveChild = sectionItems.some((it) =>
+              it.end ? location.pathname === it.to : location.pathname.startsWith(it.to)
+            );
+
+            return (
+              <div key={sectionTitle} style={{ marginBottom: '0.65rem' }}>
+                <button
+                  type="button"
+                  onClick={() => toggleSection(sectionTitle)}
+                  style={{
+                    width: '100%',
                     display: 'flex',
                     alignItems: 'center',
-                    gap: '12px',
-                    padding: '10px 14px',
-                    borderRadius: '10px',
-                    fontSize: '0.875rem',
-                    fontWeight: 600,
-                    textDecoration: 'none',
-                    color: isActive ? '#ffffff' : '#94a3b8',
-                    backgroundColor: isActive ? 'var(--accent-orange)' : 'transparent',
-                    boxShadow: isActive ? '0 2px 8px rgba(232, 84, 30, 0.4)' : 'none',
-                    transition: 'all 0.2s cubic-bezier(0.22, 1, 0.36, 1)',
-                  })}
+                    justifyContent: 'space-between',
+                    padding: '6px 8px',
+                    fontSize: '0.6875rem',
+                    fontWeight: 700,
+                    color: hasActiveChild ? '#D9531E' : '#94a3b8',
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.06em',
+                    background: 'none',
+                    border: 'none',
+                    cursor: 'pointer',
+                    borderRadius: '6px',
+                    transition: 'color 150ms ease',
+                  }}
                 >
-                  <Icon size={18} aria-hidden />
-                  <span>{label}</span>
-                </NavLink>
-              </li>
-            ))}
-          </ul>
+                  <span>{sectionTitle}</span>
+                  {isOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+                </button>
+
+                {isOpen && (
+                  <ul
+                    style={{
+                      listStyle: 'none',
+                      padding: 0,
+                      margin: '2px 0 0 0',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '2px',
+                    }}
+                  >
+                    {sectionItems.map(({ to, label, icon: Icon, end }) => {
+                      const isActive = end
+                        ? location.pathname === to
+                        : location.pathname === to || location.pathname.startsWith(to + '/');
+                      const badge = getBadgeCount(to);
+
+                      return (
+                        <li key={`${to}-${label}`}>
+                          <NavLink
+                            to={to}
+                            end={end}
+                            className={`nav-link ${isActive ? 'nav-link--active' : ''}`}
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: '10px',
+                              padding: '8px 12px',
+                              borderRadius: '8px',
+                              fontSize: '0.8125rem',
+                              fontWeight: isActive ? 700 : 500,
+                              textDecoration: 'none',
+                              color: isActive ? '#ffffff' : '#cbd5e1',
+                              backgroundColor: isActive ? 'var(--accent-orange, #D9531E)' : 'transparent',
+                              boxShadow: isActive ? '0 2px 6px rgba(217, 83, 30, 0.35)' : 'none',
+                              transition: 'all 150ms ease',
+                            }}
+                          >
+                            <Icon size={16} aria-hidden />
+                            <span
+                              style={{
+                                flex: 1,
+                                whiteSpace: 'nowrap',
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis',
+                              }}
+                            >
+                              {label}
+                            </span>
+                            {badge !== null && (
+                              <span
+                                style={{
+                                  fontSize: '0.6875rem',
+                                  fontWeight: 700,
+                                  background: isActive ? '#ffffff' : 'rgba(217, 83, 30, 0.25)',
+                                  color: isActive ? '#D9531E' : '#ff8a50',
+                                  padding: '1px 6px',
+                                  borderRadius: '999px',
+                                }}
+                              >
+                                {badge}
+                              </span>
+                            )}
+                          </NavLink>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </div>
+            );
+          })}
         </nav>
 
-        {/* Customer Sidebar Bottom Widget: Need Help? */}
+        {/* Customer Quick Help Desk */}
         {role === 'customer' && (
-          <div style={{ padding: '0.85rem 1.15rem 1rem 1.15rem' }}>
+          <div style={{ padding: '0.75rem 0.85rem' }}>
             <div
               style={{
                 background: 'linear-gradient(135deg, rgba(30, 41, 59, 0.8) 0%, rgba(15, 23, 42, 0.9) 100%)',
                 border: '1px solid rgba(56, 189, 248, 0.2)',
                 borderRadius: '12px',
-                padding: '1rem',
+                padding: '0.85rem',
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '8px',
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <div style={{
-                  width: '28px',
-                  height: '28px',
-                  borderRadius: '50%',
-                  background: 'rgba(56, 189, 248, 0.15)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: '#38bdf8',
-                }}>
-                  <Headphones size={15} />
+                <div
+                  style={{
+                    width: '26px',
+                    height: '26px',
+                    borderRadius: '50%',
+                    background: 'rgba(56, 189, 248, 0.15)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    color: '#38bdf8',
+                  }}
+                >
+                  <Headphones size={14} />
                 </div>
                 <div>
-                  <p style={{ margin: 0, fontSize: '0.85rem', fontWeight: 700, color: '#f8fafc' }}>
-                    Need Help?
+                  <p style={{ margin: 0, fontSize: '0.8rem', fontWeight: 700, color: '#f8fafc' }}>
+                    Shipper Desk
                   </p>
-                  <p style={{ margin: 0, fontSize: '0.725rem', color: '#94a3b8' }}>
-                    Get support for your tasks
+                  <p style={{ margin: 0, fontSize: '0.7rem', color: '#94a3b8' }}>
+                    Direct freight assistance
                   </p>
                 </div>
               </div>
               <Link
                 to="/customer/support"
-                className="btn btn--primary"
                 style={{
                   width: '100%',
-                  fontSize: '0.775rem',
-                  padding: '6px 12px',
+                  fontSize: '0.75rem',
+                  fontWeight: 600,
+                  padding: '5px 10px',
                   borderRadius: '6px',
-                  backgroundColor: '#eb5724',
+                  backgroundColor: '#D9531E',
+                  color: '#ffffff',
                   textAlign: 'center',
                   textDecoration: 'none',
                   display: 'block',
@@ -436,22 +572,62 @@ function AuthedShell() {
         )}
 
         {/* Sidebar Footer Identity */}
-        <div className="sidebar__foot" style={{ borderTop: '1px solid rgba(255, 255, 255, 0.08)', padding: '12px 18px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.35rem' }}>
-            <p className="sidebar__foot-label" style={{ margin: 0, fontSize: '0.7rem', color: '#64748b', textTransform: 'uppercase' }}>
+        <div
+          className="sidebar__foot"
+          style={{ borderTop: '1px solid rgba(255, 255, 255, 0.08)', padding: '12px 16px' }}
+        >
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              marginBottom: '0.35rem',
+            }}
+          >
+            <p
+              className="sidebar__foot-label"
+              style={{
+                margin: 0,
+                fontSize: '0.6875rem',
+                color: '#64748b',
+                textTransform: 'uppercase',
+                fontWeight: 700,
+                letterSpacing: '0.04em',
+              }}
+            >
               {roleMeta[role]?.label || 'OPERATOR'}
             </p>
-            <Link to="/" className="icon-btn" title="Back to Public Site" aria-label="Public website" style={{ color: '#94a3b8' }}>
+            <Link
+              to="/"
+              className="icon-btn"
+              title="Back to Public Site"
+              aria-label="Public website"
+              style={{ color: '#94a3b8' }}
+            >
               <Home size={14} />
             </Link>
           </div>
           <div className="sidebar__who" style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             <Avatar name={displayName} size={32} />
             <div style={{ flex: 1, minWidth: 0 }}>
-              <p className="sidebar__who-name" style={{ margin: 0, fontSize: '0.85rem', fontWeight: 600, color: '#f8fafc', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+              <p
+                className="sidebar__who-name"
+                style={{
+                  margin: 0,
+                  fontSize: '0.8125rem',
+                  fontWeight: 600,
+                  color: '#f8fafc',
+                  whiteSpace: 'nowrap',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                }}
+              >
                 {displayName}
               </p>
-              <p className="sidebar__who-sub" style={{ margin: 0, fontSize: '0.75rem', color: '#38bdf8' }}>
+              <p
+                className="sidebar__who-sub"
+                style={{ margin: 0, fontSize: '0.7rem', color: '#D9531E', fontWeight: 600 }}
+              >
                 {roleMeta[role]?.label || role}
               </p>
             </div>
@@ -475,7 +651,7 @@ function AuthedShell() {
 
       {/* Main Shell Content & Topbar */}
       <div className="shell__main">
-        {/* Polished Topbar Navigation */}
+        {/* Polished Enterprise Topbar */}
         <header
           className="topbar"
           style={{
@@ -486,13 +662,13 @@ function AuthedShell() {
             alignItems: 'center',
             justifyContent: 'space-between',
             gap: '16px',
-            padding: '12px clamp(16px, 3vw, 32px)',
-            background: 'var(--surface, #0f1b30)',
-            borderBottom: '1px solid var(--border, #1e3354)',
+            padding: '10px clamp(16px, 3vw, 32px)',
+            background: 'var(--surface, #FFFFFF)',
+            borderBottom: '1px solid var(--border, #DDD8CC)',
             backdropFilter: 'blur(12px)',
           }}
         >
-          {/* Left: Mobile hamburger menu & Page Title / Breadcrumbs */}
+          {/* Left: Mobile menu & Breadcrumbs */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <button
               type="button"
@@ -501,63 +677,106 @@ function AuthedShell() {
               aria-label="Open navigation"
               aria-expanded={navOpen}
               aria-controls="primary-nav"
-              style={{ color: 'var(--color-text, #f8fafc)' }}
+              style={{ color: 'var(--ink, #151515)' }}
             >
               <Menu size={20} aria-hidden />
             </button>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span style={{ fontSize: '0.8rem', color: 'var(--muted)', fontWeight: 500 }}>ChaseHorse</span>
-              <span style={{ fontSize: '0.8rem', color: 'var(--ink)' }}>/</span>
-              <h2 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 700, color: 'var(--color-text, #f8fafc)' }}>
-                {getPageTitle(location.pathname)}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8125rem' }}>
+              <span style={{ color: 'var(--muted, #5E5B53)', fontWeight: 500 }}>ChaseHorse</span>
+              <span style={{ color: 'var(--line, #DDD8CC)' }}>/</span>
+              {pageSection && (
+                <>
+                  <span style={{ color: 'var(--muted, #5E5B53)', fontWeight: 600 }}>{pageSection}</span>
+                  <span style={{ color: 'var(--line, #DDD8CC)' }}>/</span>
+                </>
+              )}
+              <h2
+                style={{
+                  margin: 0,
+                  fontSize: '0.875rem',
+                  fontWeight: 700,
+                  color: 'var(--ink, #151515)',
+                }}
+              >
+                {pageTitle}
               </h2>
             </div>
           </div>
 
           {/* Search bar */}
-          <form onSubmit={handleSearchSubmit} style={{ flex: '1', maxWidth: '420px', position: 'relative' }}>
-            <Search size={16} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--muted)' }} />
+          <form onSubmit={handleSearchSubmit} style={{ flex: '1', maxWidth: '380px', position: 'relative' }}>
+            <Search
+              size={15}
+              style={{
+                position: 'absolute',
+                left: '12px',
+                top: '50%',
+                transform: 'translateY(-50%)',
+                color: 'var(--muted, #8E8B82)',
+              }}
+            />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search tasks, tracking ID, or support..."
+              placeholder="Search tasks, shipments, tickets…"
               className="input"
               style={{
                 width: '100%',
-                paddingLeft: '36px',
+                paddingLeft: '34px',
                 paddingRight: '12px',
-                fontSize: '0.825rem',
+                fontSize: '0.8125rem',
                 borderRadius: '8px',
-                height: '38px',
+                height: '36px',
                 boxSizing: 'border-box',
-                background: 'rgba(15, 23, 42, 0.4)',
-                border: '1px solid var(--color-border, #334155)',
+                background: 'var(--surface-elevated, #FBFAF7)',
+                border: '1px solid var(--border, #DDD8CC)',
+                color: 'var(--ink, #151515)',
               }}
             />
           </form>
 
           {/* Right Header Actions */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            {/* Single GPS & Connectivity Status Dot */}
-            <div
-              title="Online • GPS Telemetry High Accuracy"
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px',
-                padding: '6px 10px',
-                borderRadius: '999px',
-                background: 'rgba(16, 185, 129, 0.1)',
-                border: '1px solid rgba(16, 185, 129, 0.25)',
-                fontSize: '0.75rem',
-                fontWeight: 600,
-                color: '#10b981',
-              }}
-            >
-              <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#10b981', boxShadow: '0 0 8px #10b981' }} />
-              <span style={{ display: 'none' }} className="user-text-wrap">GPS High</span>
-            </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            {/* Quick Action button for customer / admin */}
+            {role === 'customer' ? (
+              <Link
+                to="/customer/book-truck"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  padding: '6px 12px',
+                  borderRadius: '6px',
+                  background: '#D9531E',
+                  color: '#ffffff',
+                  fontSize: '0.75rem',
+                  fontWeight: 700,
+                  textDecoration: 'none',
+                  boxShadow: '0 2px 4px rgba(217, 83, 30, 0.25)',
+                }}
+              >
+                <span>+ Book a Truck</span>
+              </Link>
+            ) : (role === 'admin' || role === 'operations_manager') ? (
+              <Link
+                to="/tms/book"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  padding: '6px 12px',
+                  borderRadius: '6px',
+                  background: '#151515',
+                  color: '#ffffff',
+                  fontSize: '0.75rem',
+                  fontWeight: 700,
+                  textDecoration: 'none',
+                }}
+              >
+                <span>+ New Load</span>
+              </Link>
+            ) : null}
 
             {/* Theme Toggle */}
             <ThemeToggle />
@@ -571,36 +790,38 @@ function AuthedShell() {
                 aria-label="Notifications"
                 style={{
                   position: 'relative',
-                  width: '38px',
-                  height: '38px',
+                  width: '36px',
+                  height: '36px',
                   borderRadius: '8px',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  color: 'var(--color-text-muted, #94a3b8)',
-                  background: notifMenuOpen ? 'rgba(255, 255, 255, 0.08)' : 'transparent',
-                  border: '1px solid var(--color-border, #334155)',
+                  color: 'var(--ink, #151515)',
+                  background: notifMenuOpen ? 'var(--surface-hover, #E7E3D8)' : 'transparent',
+                  border: '1px solid var(--border, #DDD8CC)',
                   cursor: 'pointer',
                 }}
               >
-                <Bell size={18} />
+                <Bell size={16} />
                 {unreadCount > 0 && (
-                  <span style={{
-                    position: 'absolute',
-                    top: '4px',
-                    right: '4px',
-                    minWidth: '16px',
-                    height: '16px',
-                    padding: '0 4px',
-                    borderRadius: '8px',
-                    backgroundColor: 'var(--accent-orange)',
-                    color: '#ffffff',
-                    fontSize: '0.625rem',
-                    fontWeight: 800,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}>
+                  <span
+                    style={{
+                      position: 'absolute',
+                      top: '4px',
+                      right: '4px',
+                      minWidth: '15px',
+                      height: '15px',
+                      padding: '0 3px',
+                      borderRadius: '8px',
+                      backgroundColor: '#D9531E',
+                      color: '#ffffff',
+                      fontSize: '0.625rem',
+                      fontWeight: 800,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
                     {unreadCount > 9 ? '9+' : unreadCount}
                   </span>
                 )}
@@ -612,27 +833,43 @@ function AuthedShell() {
                   style={{
                     position: 'absolute',
                     right: 0,
-                    top: '46px',
-                    width: '340px',
-                    maxHeight: '440px',
+                    top: '44px',
+                    width: '320px',
+                    maxHeight: '420px',
                     display: 'flex',
                     flexDirection: 'column',
-                    background: 'var(--color-surface, #1e293b)',
+                    background: 'var(--surface, #FFFFFF)',
                     borderRadius: '12px',
-                    border: '1px solid var(--color-border, #334155)',
-                    boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.4)',
+                    border: '1px solid var(--border, #DDD8CC)',
+                    boxShadow: '0 15px 30px -5px rgba(0, 0, 0, 0.15)',
                     padding: '1rem',
                     zIndex: 50,
                   }}
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      marginBottom: '0.75rem',
+                    }}
+                  >
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      <h4 style={{ margin: 0, fontSize: '0.9rem', fontWeight: 700, color: 'var(--color-text, #f8fafc)' }}>
+                      <h4 style={{ margin: 0, fontSize: '0.875rem', fontWeight: 700, color: 'var(--ink, #151515)' }}>
                         Notifications
                       </h4>
                       {unreadCount > 0 && (
-                        <span style={{ fontSize: '0.7rem', padding: '2px 6px', borderRadius: '999px', background: 'rgba(232, 84, 30, 0.15)', color: 'var(--accent-orange)', fontWeight: 700 }}>
+                        <span
+                          style={{
+                            fontSize: '0.6875rem',
+                            padding: '2px 6px',
+                            borderRadius: '999px',
+                            background: 'rgba(217, 83, 30, 0.1)',
+                            color: '#D9531E',
+                            fontWeight: 700,
+                          }}
+                        >
                           {unreadCount} new
                         </span>
                       )}
@@ -641,18 +878,33 @@ function AuthedShell() {
                       <button
                         type="button"
                         onClick={handleMarkAllRead}
-                        style={{ background: 'none', border: 'none', fontSize: '0.725rem', color: '#38bdf8', cursor: 'pointer', fontWeight: 600 }}
+                        style={{
+                          background: 'none',
+                          border: 'none',
+                          fontSize: '0.725rem',
+                          color: '#3A5BA0',
+                          cursor: 'pointer',
+                          fontWeight: 600,
+                        }}
                       >
                         Mark all read
                       </button>
                     )}
                   </div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', overflowY: 'auto', maxHeight: '340px' }}>
+                  <div
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '8px',
+                      overflowY: 'auto',
+                      maxHeight: '320px',
+                    }}
+                  >
                     {notifications.length === 0 ? (
-                      <div style={{ padding: '2rem 1rem', textAlign: 'center', color: 'var(--muted)' }}>
-                        <Bell size={24} style={{ opacity: 0.4, margin: '0 auto 8px auto', display: 'block' }} />
-                        <p style={{ margin: 0, fontSize: '0.825rem', fontWeight: 600 }}>No notifications</p>
-                        <p style={{ margin: '4px 0 0 0', fontSize: '0.725rem' }}>Real field events will appear here</p>
+                      <div style={{ padding: '2rem 1rem', textAlign: 'center', color: 'var(--muted, #5E5B53)' }}>
+                        <Bell size={20} style={{ opacity: 0.4, margin: '0 auto 8px auto', display: 'block' }} />
+                        <p style={{ margin: 0, fontSize: '0.8125rem', fontWeight: 600 }}>No notifications</p>
+                        <p style={{ margin: '4px 0 0 0', fontSize: '0.725rem' }}>Real-time updates will appear here</p>
                       </div>
                     ) : (
                       notifications.map((n) => (
@@ -669,26 +921,57 @@ function AuthedShell() {
                           style={{
                             padding: '10px',
                             borderRadius: '8px',
-                            background: n.read ? 'rgba(255, 255, 255, 0.02)' : 'rgba(232, 84, 30, 0.08)',
-                            border: n.read ? '1px solid transparent' : '1px solid rgba(232, 84, 30, 0.25)',
+                            background: n.read ? 'transparent' : 'rgba(217, 83, 30, 0.05)',
+                            border: n.read ? '1px solid transparent' : '1px solid rgba(217, 83, 30, 0.2)',
                             fontSize: '0.8rem',
                             cursor: n.read && !notificationHref(n) ? 'default' : 'pointer',
                             transition: 'all 0.15s ease',
                           }}
                         >
-                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px' }}>
-                            <p style={{ margin: '0 0 2px 0', fontWeight: 700, color: 'var(--color-text, #f8fafc)', fontSize: '0.825rem' }}>
+                          <div
+                            style={{
+                              display: 'flex',
+                              justifyContent: 'space-between',
+                              alignItems: 'flex-start',
+                              gap: '8px',
+                            }}
+                          >
+                            <p
+                              style={{
+                                margin: '0 0 2px 0',
+                                fontWeight: 700,
+                                color: 'var(--ink, #151515)',
+                                fontSize: '0.8125rem',
+                              }}
+                            >
                               {n.title}
                             </p>
                             {!n.read && (
-                              <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: 'var(--accent-orange)', flexShrink: 0, marginTop: '4px' }} />
+                              <span
+                                style={{
+                                  width: '6px',
+                                  height: '6px',
+                                  borderRadius: '50%',
+                                  backgroundColor: '#D9531E',
+                                  flexShrink: 0,
+                                  marginTop: '4px',
+                                }}
+                              />
                             )}
                           </div>
-                          <p style={{ margin: 0, color: 'var(--muted)', fontSize: '0.75rem', lineHeight: 1.35 }}>
+                          <p style={{ margin: 0, color: 'var(--muted, #5E5B53)', fontSize: '0.75rem', lineHeight: 1.35 }}>
                             {n.body}
                           </p>
-                          <span style={{ display: 'block', marginTop: '4px', fontSize: '0.675rem', color: 'var(--muted)' }}>
-                            {new Date(n.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} • {new Date(n.createdAt).toLocaleDateString()}
+                          <span
+                            style={{
+                              display: 'block',
+                              marginTop: '4px',
+                              fontSize: '0.675rem',
+                              color: 'var(--muted, #8E8B82)',
+                            }}
+                          >
+                            {new Date(n.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} •{' '}
+                            {new Date(n.createdAt).toLocaleDateString()}
                           </span>
                         </div>
                       ))
@@ -706,38 +989,48 @@ function AuthedShell() {
                 style={{
                   display: 'flex',
                   alignItems: 'center',
-                  gap: '10px',
+                  gap: '8px',
                   background: 'none',
                   border: 'none',
                   cursor: 'pointer',
-                  padding: '4px 8px',
+                  padding: '4px 6px',
                   borderRadius: '8px',
                 }}
               >
-                <div style={{
-                  width: '36px',
-                  height: '36px',
-                  borderRadius: '50%',
-                  background: 'linear-gradient(135deg, #102443 0%, #1769F5 100%)',
-                  color: '#ffffff',
-                  fontWeight: 700,
-                  fontSize: '0.85rem',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  border: '1.5px solid rgba(56, 189, 248, 0.4)',
-                }}>
+                <div
+                  style={{
+                    width: '34px',
+                    height: '34px',
+                    borderRadius: '50%',
+                    background: '#151515',
+                    color: '#ffffff',
+                    fontWeight: 700,
+                    fontSize: '0.8125rem',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    border: '1.5px solid #DDD8CC',
+                  }}
+                >
                   {userInitials}
                 </div>
-                <div style={{ textAlign: 'left', display: 'none', minWidth: '80px' }} className="user-text-wrap">
-                  <p style={{ margin: 0, fontSize: '0.85rem', fontWeight: 700, color: 'var(--color-text, #f8fafc)', lineHeight: 1.2 }}>
+                <div style={{ textAlign: 'left', display: 'none', minWidth: '70px' }} className="user-text-wrap">
+                  <p
+                    style={{
+                      margin: 0,
+                      fontSize: '0.8125rem',
+                      fontWeight: 700,
+                      color: 'var(--ink, #151515)',
+                      lineHeight: 1.2,
+                    }}
+                  >
                     {displayName}
                   </p>
-                  <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--muted)' }}>
-                    {roleMeta[role]?.label || 'Customer'}
+                  <p style={{ margin: 0, fontSize: '0.6875rem', color: 'var(--muted, #5E5B53)' }}>
+                    {roleMeta[role]?.label || 'User'}
                   </p>
                 </div>
-                <ChevronDown size={14} color="#94a3b8" />
+                <ChevronDown size={14} color="#8E8B82" />
               </button>
 
               {/* Profile Dropdown */}
@@ -746,27 +1039,50 @@ function AuthedShell() {
                   style={{
                     position: 'absolute',
                     right: 0,
-                    top: '46px',
-                    width: '230px',
-                    background: 'var(--color-surface, #1e293b)',
+                    top: '44px',
+                    width: '240px',
+                    background: 'var(--surface, #FFFFFF)',
                     borderRadius: '12px',
-                    border: '1px solid var(--color-border, #334155)',
-                    boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.4)',
+                    border: '1px solid var(--border, #DDD8CC)',
+                    boxShadow: '0 15px 30px -5px rgba(0, 0, 0, 0.15)',
                     padding: '0.75rem',
                     zIndex: 50,
                   }}
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <div style={{ padding: '0.5rem 0.75rem', borderBottom: '1px solid var(--color-border, #334155)', marginBottom: '0.5rem' }}>
-                    <p style={{ margin: 0, fontWeight: 700, fontSize: '0.875rem', color: 'var(--color-text, #f8fafc)' }}>
+                  <div
+                    style={{
+                      padding: '0.5rem 0.75rem',
+                      borderBottom: '1px solid var(--border, #DDD8CC)',
+                      marginBottom: '0.5rem',
+                    }}
+                  >
+                    <p style={{ margin: 0, fontWeight: 700, fontSize: '0.875rem', color: 'var(--ink, #151515)' }}>
                       {displayName}
                     </p>
-                    <p style={{ margin: '2px 0 0 0', fontSize: '0.75rem', color: 'var(--muted)' }}>
+                    <p style={{ margin: '2px 0 0 0', fontSize: '0.75rem', color: 'var(--muted, #5E5B53)' }}>
                       {user?.email || ''}
                     </p>
-                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', marginTop: '6px', fontSize: '0.725rem', color: '#10b981', fontWeight: 600 }}>
-                      <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#10b981' }} />
-                      Account: {profile?.accountStatus || 'ACTIVE'}
+                    <div
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '4px',
+                        marginTop: '6px',
+                        fontSize: '0.6875rem',
+                        color: '#2F7D5B',
+                        fontWeight: 600,
+                      }}
+                    >
+                      <span
+                        style={{
+                          width: '6px',
+                          height: '6px',
+                          borderRadius: '50%',
+                          backgroundColor: '#2F7D5B',
+                        }}
+                      />
+                      Role: {roleMeta[role]?.label || role}
                     </div>
                   </div>
 
@@ -779,12 +1095,12 @@ function AuthedShell() {
                       gap: '8px',
                       padding: '8px 12px',
                       borderRadius: '6px',
-                      color: 'var(--color-text, #f8fafc)',
-                      fontSize: '0.825rem',
+                      color: 'var(--ink, #151515)',
+                      fontSize: '0.8125rem',
                       textDecoration: 'none',
                     }}
                   >
-                    <User size={15} color="#94a3b8" /> Profile
+                    <User size={15} color="#5E5B53" /> Profile & Account
                   </Link>
                   <Link
                     to={settingsPath}
@@ -795,12 +1111,12 @@ function AuthedShell() {
                       gap: '8px',
                       padding: '8px 12px',
                       borderRadius: '6px',
-                      color: 'var(--color-text, #f8fafc)',
-                      fontSize: '0.825rem',
+                      color: 'var(--ink, #151515)',
+                      fontSize: '0.8125rem',
                       textDecoration: 'none',
                     }}
                   >
-                    <Settings size={15} color="#94a3b8" /> Settings
+                    <Settings size={15} color="#5E5B53" /> Security Settings
                   </Link>
                   <Link
                     to={supportPath}
@@ -811,53 +1127,41 @@ function AuthedShell() {
                       gap: '8px',
                       padding: '8px 12px',
                       borderRadius: '6px',
-                      color: 'var(--color-text, #f8fafc)',
-                      fontSize: '0.825rem',
+                      color: 'var(--ink, #151515)',
+                      fontSize: '0.8125rem',
                       textDecoration: 'none',
                     }}
                   >
-                    <Headphones size={15} color="#94a3b8" /> Support
+                    <Headphones size={15} color="#5E5B53" /> Support
                   </Link>
 
-                  <div style={{ borderTop: '1px solid var(--color-border, #334155)', marginTop: '0.5rem', paddingTop: '0.5rem' }}>
-                    {user ? (
-                      <button
-                        type="button"
-                        onClick={() => signOut()}
-                        style={{
-                          width: '100%',
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '8px',
-                          padding: '8px 12px',
-                          borderRadius: '6px',
-                          color: '#f87171',
-                          background: 'none',
-                          border: 'none',
-                          fontSize: '0.825rem',
-                          fontWeight: 600,
-                          cursor: 'pointer',
-                        }}
-                      >
-                        <LogOut size={15} /> Sign Out
-                      </button>
-                    ) : (
-                      <Link
-                        to="/login"
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '8px',
-                          padding: '8px 12px',
-                          borderRadius: '6px',
-                          color: '#38bdf8',
-                          fontSize: '0.825rem',
-                          textDecoration: 'none',
-                        }}
-                      >
-                        <LogIn size={15} /> Sign In
-                      </Link>
-                    )}
+                  <div
+                    style={{
+                      borderTop: '1px solid var(--border, #DDD8CC)',
+                      marginTop: '0.5rem',
+                      paddingTop: '0.5rem',
+                    }}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => signOut()}
+                      style={{
+                        width: '100%',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '8px',
+                        padding: '8px 12px',
+                        borderRadius: '6px',
+                        color: '#B04A3A',
+                        background: 'none',
+                        border: 'none',
+                        fontSize: '0.8125rem',
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      <LogOut size={15} /> Sign Out
+                    </button>
                   </div>
                 </div>
               )}
@@ -866,13 +1170,15 @@ function AuthedShell() {
         </header>
 
         {/* Manager Operational State Jurisdiction Banner */}
-        {(role === 'operations_manager' || role === 'manager' || (profile?.roles?.includes('MANAGER') ?? false)) && (
+        {(role === 'operations_manager' ||
+          role === 'manager' ||
+          (profile?.roles?.includes('MANAGER') ?? false)) && (
           <aside
             aria-label="Operational Area Jurisdiction"
             style={{
-              background: 'linear-gradient(90deg, #101c30 0%, #0d1524 100%)',
-              borderBottom: '1px solid rgba(232, 84, 30, 0.35)',
-              padding: '10px clamp(16px, 3vw, 32px)',
+              background: '#151515',
+              borderBottom: '1px solid rgba(217, 83, 30, 0.35)',
+              padding: '8px clamp(16px, 3vw, 32px)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
@@ -886,38 +1192,51 @@ function AuthedShell() {
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '6px',
-                  padding: '4px 10px',
+                  padding: '3px 8px',
                   borderRadius: '9999px',
-                  background: areaBanner?.isAssigned ? 'rgba(232, 84, 30, 0.15)' : 'rgba(245, 158, 11, 0.15)',
-                  border: `1px solid ${areaBanner?.isAssigned ? 'rgba(232, 84, 30, 0.45)' : 'rgba(245, 158, 11, 0.45)'}`,
+                  background: areaBanner?.isAssigned
+                    ? 'rgba(217, 83, 30, 0.15)'
+                    : 'rgba(245, 158, 11, 0.15)',
+                  border: `1px solid ${
+                    areaBanner?.isAssigned ? 'rgba(217, 83, 30, 0.45)' : 'rgba(245, 158, 11, 0.45)'
+                  }`,
                   color: areaBanner?.isAssigned ? '#ff8a50' : '#fbbf24',
                   fontWeight: 700,
-                  fontSize: '0.775rem',
+                  fontSize: '0.75rem',
                   letterSpacing: '0.04em',
                 }}
               >
-                <MapPin size={13} />
+                <MapPin size={12} />
                 {areaBanner?.isAssigned && areaBanner.stateCode
                   ? `Area: ${areaBanner.stateName} (${areaBanner.stateCode})`
                   : 'Area: Unassigned'}
               </span>
-              <span style={{ color: '#94a3b8', fontSize: '0.8125rem', fontWeight: 500 }}>
+              <span style={{ color: '#94a3b8', fontSize: '0.775rem', fontWeight: 500 }}>
                 {areaBanner?.isAssigned
-                  ? '(Assigned by admin • Exclusive operational jurisdiction over field workers, tasks, wallets & tickets in this state)'
+                  ? 'Assigned by admin • Exclusive operational jurisdiction over field workers, tasks, wallets & dispatches'
                   : 'No operational jurisdiction assigned. Contact Platform Admin to allocate your state.'}
               </span>
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.725rem', color: '#10b981', fontWeight: 600 }}>
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
+                fontSize: '0.725rem',
+                color: '#10b981',
+                fontWeight: 600,
+              }}
+            >
               <ShieldAlert size={14} style={{ color: '#10b981' }} />
-              <span>Area Scope Enforced by Database</span>
+              <span>Area Scope Enforced</span>
             </div>
           </aside>
         )}
 
-        {/* Page Main Content */}
-        <main id="main" ref={mainRef} tabIndex={-1} className="content">
+        {/* Page Main Content Area */}
+        <main id="main" ref={mainRef} tabIndex={-1} className="content" style={{ minWidth: 0, flex: 1 }}>
           {allowed ? (
-            <div key={location.pathname} className="page-enter">
+            <div key={location.pathname} className="page-enter" style={{ minWidth: 0, width: '100%' }}>
               <ErrorBoundary>
                 <Outlet />
               </ErrorBoundary>
@@ -929,10 +1248,11 @@ function AuthedShell() {
 
         <footer className="footer">
           <ShieldAlert size={14} aria-hidden />
-          <span>ChaseHorse ERP • End-to-End Field Task Lifecycle & Immutable Reward Ledger • Pan-India</span>
+          <span>ChaseHorse Enterprise Management • Unified EMS Workforce & TMS Transport Logistics</span>
         </footer>
       </div>
 
+      {/* Inactivity warning modal */}
       {showWarning && (
         <div
           role="dialog"
@@ -953,71 +1273,46 @@ function AuthedShell() {
           <div
             style={{
               backgroundColor: '#1E293B',
-              border: '1px solid var(--line)',
+              border: '1px solid var(--line, #DDD8CC)',
               borderRadius: '16px',
               padding: '2rem',
               maxWidth: '420px',
               width: '100%',
-              textAlign: 'center',
               boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5)',
-              color: 'var(--ink)',
             }}
           >
-            <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>⏱️</div>
-            <h3 id="inactivity-title" style={{ fontSize: '1.25rem', fontWeight: 700, marginBottom: '0.5rem', color: 'var(--ink)' }}>
-              Session Expiring Soon
+            <h3 id="inactivity-title" style={{ margin: '0 0 0.5rem 0', color: '#FFFFFF', fontSize: '1.25rem' }}>
+              Session Expiring
             </h3>
-            <p style={{ fontSize: '0.875rem', color: 'var(--muted)', marginBottom: '1.5rem', lineHeight: 1.5 }}>
-              You have been inactive. For enterprise security, your ChaseHorse session will automatically disconnect in{' '}
-              <strong style={{ color: '#F97316', fontSize: '1.1rem' }}>
-                {Math.floor(secondsRemaining / 60)}:{(secondsRemaining % 60).toString().padStart(2, '0')}
-              </strong>
-              .
+            <p style={{ margin: '0 0 1.5rem 0', color: '#94A3B8', fontSize: '0.875rem' }}>
+              For enterprise security, you will be automatically signed out in {secondsRemaining} seconds due to
+              inactivity.
             </p>
-            <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'center' }}>
-              <button
-                type="button"
-                onClick={resetTimer}
-                style={{
-                  padding: '0.75rem 1.5rem',
-                  backgroundColor: '#D9531E',
-                  color: '#FFFFFF',
-                  border: 'none',
-                  borderRadius: '10px',
-                  fontWeight: 600,
-                  fontSize: '0.875rem',
-                  cursor: 'pointer',
-                  transition: 'background-color 0.15s',
-                }}
-              >
-                Stay Logged In
-              </button>
-              <button
-                type="button"
-                onClick={handleInactivityTimeout}
-                style={{
-                  padding: '0.75rem 1.25rem',
-                  backgroundColor: 'transparent',
-                  color: 'var(--muted)',
-                  border: '1px solid #475569',
-                  borderRadius: '10px',
-                  fontWeight: 500,
-                  fontSize: '0.875rem',
-                  cursor: 'pointer',
-                }}
-              >
-                Sign Out Now
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={resetTimer}
+              style={{
+                width: '100%',
+                padding: '10px 16px',
+                borderRadius: '8px',
+                background: '#D9531E',
+                color: '#ffffff',
+                border: 'none',
+                fontWeight: 700,
+                cursor: 'pointer',
+              }}
+            >
+              Keep Me Signed In
+            </button>
           </div>
         </div>
       )}
+
+      {/* Real-time Toast Notifications */}
       <NotificationPopups
         notifications={notifications}
         hrefFor={notificationHref}
-        onOpen={(n) => {
-          if (!n.read) handleMarkOneRead(n.id);
-        }}
+        onOpen={(n) => handleMarkOneRead(n.id)}
       />
     </div>
   );

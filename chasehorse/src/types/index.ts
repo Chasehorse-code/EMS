@@ -8,6 +8,7 @@ export type Role =
   | 'operations_manager'
   | 'employee'
   | 'customer'
+  | 'partner'
   // Backward-compatibility aliases:
   | 'manager'
   | 'operations'

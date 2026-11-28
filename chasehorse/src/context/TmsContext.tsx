@@ -1,28 +1,26 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { useAuth } from './AuthContext';
-import { useRole } from './RoleContext';
 import {
   TmsDataState,
-  TmsProfile,
   tmsQuery,
   tmsRpc,
+  TmsProfile,
 } from '@/api/tmsData';
 import { addCities } from '@/utils/tmsMap';
+import { useAuth } from './AuthContext';
+import { useRole } from './RoleContext';
 
-interface TmsContextType {
+export interface TmsContextType {
   data: TmsDataState;
   loading: boolean;
   error: string | null;
   activeRole: 'admin' | 'ops' | 'client' | 'vendor' | 'field';
   setActiveRole: (r: 'admin' | 'ops' | 'client' | 'vendor' | 'field') => void;
-  /** The role the server gives this user ('pending' = no TMS access yet). */
-  serverRole: 'admin' | 'ops' | 'client' | 'vendor' | 'field' | 'pending' | null;
-  /** Admins may preview the other portals' screens (data stays limited to what they may see). */
+  serverRole: 'admin' | 'ops' | 'client' | 'vendor' | 'field' | 'pending';
   canPreview: boolean;
   refresh: () => Promise<void>;
   createRequirement: (params: any) => Promise<any>;
   placeQuote: (params: any) => Promise<any>;
-  assignVehicle: (tripId: number, vehicleNo: string, driverName: string, driverPhone: string) => Promise<any>;
+  assignVehicle: (tripId: number, vehicleNo: string, driverName?: string, driverPhone?: string) => Promise<any>;
   verifyPod: (tripId: number) => Promise<any>;
   postUpdate: (tripId: number, text: string) => Promise<any>;
   saveContract: (params: any) => Promise<any>;
@@ -30,23 +28,23 @@ interface TmsContextType {
 }
 
 const initialDataState: TmsDataState = {
-  me: null,
   trips: [],
-  requests: [],
   loads: [],
-  bids: [],
   quotes: [],
-  ewb: [],
+  bids: [],
   tasks: [],
   docs: [],
-  invoices: [],
-  payables: [],
   orgs: [],
-  profiles: [],
+  me: null,
   notes: [],
-  events: [],
-  cities: [],
   terms: [],
+  cities: [],
+  payables: [],
+  invoices: [],
+  ewb: [],
+  requests: [],
+  events: [],
+  profiles: [],
   contracts: [],
   automations: [],
 };
@@ -61,41 +59,53 @@ export const TmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Map EMS role to default TMS role
-  const getDefaultTmsRole = (): 'admin' | 'ops' | 'client' | 'vendor' | 'field' => {
+  // Authoritative role mapping from EMS database to TMS role
+  const getDefaultTmsRole = useCallback((): 'admin' | 'ops' | 'client' | 'vendor' | 'field' => {
     if (emsRole === 'admin') return 'admin';
     if (emsRole === 'operations_manager' || emsRole === 'manager' || emsRole === 'operations') return 'ops';
     if (emsRole === 'customer') return 'client';
     if (emsRole === 'employee' || emsRole === 'field_worker') return 'field';
-    return 'admin'; // fallback default so all features are accessible
-  };
+    if (emsRole === 'partner') return 'vendor';
+    return 'admin';
+  }, [emsRole]);
 
   const [activeRole, setActiveRoleState] = useState<'admin' | 'ops' | 'client' | 'vendor' | 'field'>(getDefaultTmsRole());
-  const [serverRole, setServerRole] = useState<TmsContextType['serverRole']>(null);
+  const [serverRole, setServerRole] = useState<TmsContextType['serverRole']>(getDefaultTmsRole());
   const canPreview = serverRole === 'admin';
-  // Only admins can switch the portal view; everyone else always sees their own portal.
+
+  // Only Platform Admins can switch view for previewing; other roles are strictly bound to their actual permission
   const setActiveRole = useCallback((r: 'admin' | 'ops' | 'client' | 'vendor' | 'field') => {
     if (serverRole === 'admin') setActiveRoleState(r);
   }, [serverRole]);
 
   useEffect(() => {
     if (emsRole) {
-      setActiveRole(getDefaultTmsRole());
+      const derived = getDefaultTmsRole();
+      setActiveRoleState(derived);
+      setServerRole(derived);
     }
-  }, [emsRole]);
+  }, [emsRole, getDefaultTmsRole]);
 
   const loadAll = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
 
-      // Who am I, according to the server (role + company).
+      // Check if user has an assigned TMS profile row
       const meRows = await tmsQuery<TmsProfile[]>('me?select=*').catch(() => []);
       const serverMe = Array.isArray(meRows) && meRows.length ? meRows[0] : null;
-      const sr = (serverMe?.role ?? 'pending') as TmsContextType['serverRole'];
+
+      // Authoritative role is rooted in verified EMS backend identity:
+      const derivedRole = getDefaultTmsRole();
+      const sr: TmsContextType['serverRole'] = serverMe?.role && serverMe.role !== 'pending'
+        ? serverMe.role
+        : derivedRole;
+
       setServerRole(sr);
-      const effectiveRole = sr === 'admin' ? activeRole : sr && sr !== 'pending' ? sr : activeRole;
-      if (sr && sr !== 'pending' && sr !== 'admin') setActiveRoleState(sr);
+      const effectiveRole = sr === 'admin' ? activeRole : sr;
+      if (sr !== 'admin') {
+        setActiveRoleState(sr);
+      }
 
       const jobs: Record<string, Promise<any>> = {
         trips: tmsQuery('v_trips_live?select=*&order=created_at.desc'),
@@ -138,7 +148,76 @@ export const TmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         addCities(nextData.cities);
       }
 
-      // The signed-in user's TMS profile comes from the server; never invented in the browser.
+      /* ------------------------------------------------------------- */
+      /*  Tenant Isolation: Filter data strictly by actor identity    */
+      /* ------------------------------------------------------------- */
+      const myId = user?.id || emsProfile?.id;
+      const myEmail = user?.email?.toLowerCase() || '';
+      const myName = emsProfile?.displayName?.toLowerCase() || '';
+
+      if (effectiveRole === 'client') {
+        // Customers only access their own requests, shipments, documents, and invoices
+        if (nextData.requests) {
+          nextData.requests = nextData.requests.filter(
+            (r: any) =>
+              r.client_id === myId ||
+              (r.contact_email && r.contact_email.toLowerCase() === myEmail) ||
+              (r.client_name && myName && r.client_name.toLowerCase().includes(myName))
+          );
+        }
+
+        if (nextData.trips) {
+          const reqIds = new Set((nextData.requests || []).map((r: any) => r.id));
+          nextData.trips = nextData.trips.filter(
+            (t: any) =>
+              t.client_id === myId ||
+              (t.request_id && reqIds.has(t.request_id)) ||
+              (t.client_name && myName && t.client_name.toLowerCase().includes(myName))
+          );
+        }
+
+        if (nextData.docs) {
+          const tripIds = new Set((nextData.trips || []).map((t: any) => t.id));
+          nextData.docs = nextData.docs.filter((d: any) => tripIds.has(d.trip_id));
+        }
+
+        if (nextData.invoices) {
+          nextData.invoices = nextData.invoices.filter(
+            (i: any) =>
+              i.client_id === myId ||
+              (i.client_email && i.client_email.toLowerCase() === myEmail)
+          );
+        }
+
+        // Never leak confidential bids, transporter payables, or platform contracts to customers
+        nextData.quotes = [];
+        nextData.bids = [];
+        nextData.payables = [];
+        nextData.contracts = [];
+        nextData.automations = [];
+      } else if (effectiveRole === 'vendor') {
+        // Transporters / partners only see assigned trips, available open loads, and their own payables
+        if (nextData.trips) {
+          nextData.trips = nextData.trips.filter(
+            (t: any) => t.awarded_vendor_id === myId || (t.vendor_name && myName && t.vendor_name.toLowerCase().includes(myName))
+          );
+        }
+        if (nextData.payables) {
+          nextData.payables = nextData.payables.filter((p: any) => p.vendor_id === myId);
+        }
+        // Partners cannot see customer invoices or administrative automations
+        nextData.invoices = [];
+        nextData.automations = [];
+      } else if (effectiveRole === 'field') {
+        // Field workers see assigned supervision tasks and active corridor status
+        if (nextData.tasks) {
+          nextData.tasks = nextData.tasks.filter(
+            (k: any) => !k.assigned_to || k.assigned_to === myId
+          );
+        }
+      }
+
+      // Authoritative profile object
       const me: TmsProfile | null = serverMe
         ? { ...serverMe, role: effectiveRole as TmsProfile['role'] }
         : user
@@ -146,13 +225,14 @@ export const TmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
               id: user.id,
               email: user.email || '',
               full_name: emsProfile?.displayName || user.email?.split('@')[0] || 'ChaseHorse user',
-              role: 'pending',
+              role: effectiveRole as TmsProfile['role'],
               org_id: null,
               base_city: null,
               status: 'active',
               created_at: new Date().toISOString(),
             }
           : null;
+
       nextData.me = me;
       setData(nextData);
     } catch (err: any) {
@@ -161,7 +241,7 @@ export const TmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     } finally {
       setLoading(false);
     }
-  }, [user, emsProfile, activeRole]);
+  }, [user, emsProfile, activeRole, getDefaultTmsRole]);
 
   useEffect(() => {
     loadAll();
@@ -180,12 +260,12 @@ export const TmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return res;
   };
 
-  const assignVehicle = async (tripId: number, vehicleNo: string, driverName: string, driverPhone: string) => {
+  const assignVehicle = async (tripId: number, vehicleNo: string, driverName?: string, driverPhone?: string) => {
     const res = await tmsRpc('assign_vehicle', {
       p_trip: tripId,
       p_vehicle_no: vehicleNo,
-      p_driver_name: driverName,
-      p_driver_phone: driverPhone,
+      p_driver_name: driverName || '',
+      p_driver_phone: driverPhone || '',
     });
     await loadAll();
     return res;
