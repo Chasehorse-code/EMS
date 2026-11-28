@@ -428,7 +428,7 @@ function AuthedShell() {
               <Menu size={20} aria-hidden />
             </button>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span style={{ fontSize: '0.8rem', color: 'var(--muted)', fontWeight: 500 }}>ChaseHorse</span>
+              <span style={{ fontSize: '0.8rem', color: 'var(--muted)', fontWeight: 500 }}>Chasehorse</span>
               <span style={{ fontSize: '0.8rem', color: 'var(--ink)' }}>/</span>
               <h2 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 700, color: 'var(--color-text, #f8fafc)' }}>
                 {getPageTitle(location.pathname)}
@@ -851,7 +851,7 @@ function AuthedShell() {
 
         <footer className="footer">
           <ShieldAlert size={14} aria-hidden />
-          <span>ChaseHorse ERP • End-to-End Field Task Lifecycle & Immutable Reward Ledger • Pan-India</span>
+          <span>Chasehorse ERP • End-to-End Field Task Lifecycle & Immutable Reward Ledger • Pan-India</span>
         </footer>
       </div>
 
@@ -890,7 +890,7 @@ function AuthedShell() {
               Session Expiring Soon
             </h3>
             <p style={{ fontSize: '0.875rem', color: 'var(--muted)', marginBottom: '1.5rem', lineHeight: 1.5 }}>
-              You have been inactive. For enterprise security, your ChaseHorse session will automatically disconnect in{' '}
+              You have been inactive. For enterprise security, your Chasehorse session will automatically disconnect in{' '}
               <strong style={{ color: '#F97316', fontSize: '1.1rem' }}>
                 {Math.floor(secondsRemaining / 60)}:{(secondsRemaining % 60).toString().padStart(2, '0')}
               </strong>

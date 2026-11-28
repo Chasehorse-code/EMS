@@ -81,7 +81,7 @@ export async function verifyEvidenceWithGemini(params: VerifyEvidenceParams): Pr
     cleanBase64 = parts[1];
   }
 
-  const prompt = `You are the ChaseHorse Automated Field Task Evidence Verification Agent.
+  const prompt = `You are the Chasehorse Automated Field Task Evidence Verification Agent.
 You are evaluating a photographic evidence submission from an on-field worker in India.
 
 Task Context:

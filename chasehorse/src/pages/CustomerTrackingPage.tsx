@@ -464,7 +464,7 @@ export function CustomerTrackingPage() {
                   : 'Third-party logistics carrier feeds (BlueDart, Delhivery, Porter) must be provisioned with API webhook credentials.'}
               </p>
               <p style={{ margin: '8px 0 0 0', fontSize: '0.825rem', color: 'var(--muted)' }}>
-                ChaseHorse TMS requires real transponder ping authentication. Fabricated tracking points or mock GPS telemetry are strictly disabled in production.
+                Chasehorse TMS requires real transponder ping authentication. Fabricated tracking points or mock GPS telemetry are strictly disabled in production.
               </p>
             </div>
 

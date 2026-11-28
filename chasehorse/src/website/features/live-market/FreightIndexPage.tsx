@@ -21,8 +21,8 @@ export const FreightIndexPage: React.FC = () => {
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="space-y-2">
-            <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white text-[#FF4D16] text-xs font-mono font-bold uppercase border border-[#E2DED5]">
-              <span className="w-2 h-2 rounded-full bg-[#FF4D16] animate-pulse" />
+            <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white text-[#C8582F] text-xs font-mono font-bold uppercase border border-[#E2DED5]">
+              <span className="w-2 h-2 rounded-full bg-[#C8582F] animate-pulse" />
               <span>TODAY FREIGHT INDEX (CH-FI)</span>
             </div>
             <h1 className="text-3xl sm:text-5xl font-extrabold text-[#171717]">
@@ -127,8 +127,8 @@ export const FreightIndexPage: React.FC = () => {
               <AreaChart data={FREIGHT_INDEX_DATA}>
                 <defs>
                   <linearGradient id="colorRate" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#FF4D16" stopOpacity={0.3} />
-                    <stop offset="95%" stopColor="#FF4D16" stopOpacity={0.0} />
+                    <stop offset="5%" stopColor="#C8582F" stopOpacity={0.3} />
+                    <stop offset="95%" stopColor="#C8582F" stopOpacity={0.0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2DED5" />
@@ -153,7 +153,7 @@ export const FreightIndexPage: React.FC = () => {
                       const data = payload[0].payload;
                       return (
                         <div className="bg-[#171717] text-white p-3 rounded-xl border border-white/10 shadow-xl text-xs font-mono space-y-1">
-                          <p className="font-bold text-[#FF4D16]">{data.date}</p>
+                          <p className="font-bold text-[#C8582F]">{data.date}</p>
                           <p>Avg Rate: ₹{data.ratePerKm}/km</p>
                           <p className="text-[11px] text-[#E2DED5]/70">Diesel Index: {data.dieselIndex}</p>
                         </div>
@@ -165,7 +165,7 @@ export const FreightIndexPage: React.FC = () => {
                 <Area
                   type="monotone"
                   dataKey="ratePerKm"
-                  stroke="#FF4D16"
+                  stroke="#C8582F"
                   strokeWidth={3}
                   fillOpacity={1}
                   fill="url(#colorRate)"
@@ -219,7 +219,7 @@ export const FreightIndexPage: React.FC = () => {
 
         {/* Advisory Note */}
         <div className="p-4 bg-white rounded-2xl border border-[#E2DED5] flex items-center space-x-3 text-xs text-[#625E58]">
-          <Info className="w-5 h-5 text-[#FF4D16] shrink-0" />
+          <Info className="w-5 h-5 text-[#C8582F] shrink-0" />
           <span>
             Notice: All index rates displayed represent normalized sample market intelligence data calibrated for enterprise planning. For live contractual API feeds or custom lane telemetry, connect with our solutions desk.
           </span>

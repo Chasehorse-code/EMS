@@ -12,9 +12,9 @@ export default {
         brand: {
           ivory: '#F4F1EA',
           charcoal: '#171717',
-          orange: '#FF4D16',
-          'orange-hover': '#E53E0B',
-          'orange-light': '#FFF0EB',
+          orange: '#C8582F',
+          'orange-hover': '#AE4A26',
+          'orange-light': '#F7ECE6',
           border: '#E2DED5',
           'border-dark': '#333333',
           muted: '#625E58',
@@ -43,7 +43,7 @@ export default {
         subtle: '0 2px 10px rgba(0, 0, 0, 0.03)',
         premium: '0 10px 30px -5px rgba(23, 23, 23, 0.05), 0 4px 6px -2px rgba(23, 23, 23, 0.02)',
         floating: '0 20px 40px -10px rgba(23, 23, 23, 0.1)',
-        'glow-orange': '0 0 25px rgba(255, 77, 22, 0.25)',
+        'glow-orange': '0 0 25px rgba(200,  88,  47, 0.25)',
       },
       borderRadius: {
         xl: '0.875rem',

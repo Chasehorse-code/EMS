@@ -180,7 +180,7 @@ export function TaskDetailsModal({ task, onClose }: TaskDetailsModalProps) {
         }}>
           <Shield size={18} color="#38bdf8" style={{ flexShrink: 0, marginTop: '2px' }} />
           <div style={{ fontSize: '0.8rem', color: 'var(--muted)', lineHeight: 1.4 }}>
-            <strong style={{ color: '#e2e8f0' }}>Customer Review Permissions:</strong> Per ChaseHorse implementation blueprint, customer accounts have view-only access to audit logs and verified photographic evidence once uploaded by assigned field staff.
+            <strong style={{ color: '#e2e8f0' }}>Customer Review Permissions:</strong> Per Chasehorse implementation blueprint, customer accounts have view-only access to audit logs and verified photographic evidence once uploaded by assigned field staff.
           </div>
         </div>
 

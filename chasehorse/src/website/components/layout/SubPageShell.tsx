@@ -30,11 +30,11 @@ export const SubPageShell: React.FC<SubPageShellProps> = ({ navId, eyebrow, titl
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Breadcrumb */}
         <nav className="mb-6 flex items-center space-x-2 text-xs text-[#625E58] overflow-x-auto whitespace-nowrap">
-          <Link to="/" className="hover:text-[#FF4D16]">Home</Link>
+          <Link to="/" className="hover:text-[#C8582F]">Home</Link>
           <ChevronRight className="w-3.5 h-3.5 text-[#8C877D]" />
           {nav && (
             <>
-              <Link to={nav.path} className="hover:text-[#FF4D16]">{nav.label}</Link>
+              <Link to={nav.path} className="hover:text-[#C8582F]">{nav.label}</Link>
               <ChevronRight className="w-3.5 h-3.5 text-[#8C877D]" />
             </>
           )}
@@ -46,7 +46,7 @@ export const SubPageShell: React.FC<SubPageShellProps> = ({ navId, eyebrow, titl
           className="relative overflow-hidden rounded-3xl bg-[#141414] text-white border border-white/10 shadow-2xl mb-10"
           style={{
             backgroundImage: [
-              'radial-gradient(90% 120% at 100% 0%, rgba(255,77,22,0.22) 0%, rgba(255,77,22,0) 55%)',
+              'radial-gradient(90% 120% at 100% 0%, rgba(200, 88, 47,0.22) 0%, rgba(200, 88, 47,0) 55%)',
               'linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px)',
               'linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px)',
             ].join(','),
@@ -54,7 +54,7 @@ export const SubPageShell: React.FC<SubPageShellProps> = ({ navId, eyebrow, titl
           }}
         >
           <div className="relative p-8 sm:p-12 space-y-4 max-w-3xl">
-            <span className="text-xs font-mono font-bold uppercase tracking-[0.18em] text-[#FF4D16]">
+            <span className="text-xs font-mono font-bold uppercase tracking-[0.18em] text-[#C8582F]">
               {nav ? `${nav.label} · ` : ''}{eyebrow}
             </span>
             <h1 className="font-hero text-4xl sm:text-5xl font-extrabold tracking-[-0.03em] leading-[1.05]">{title}</h1>
@@ -91,7 +91,7 @@ export const SubPageShell: React.FC<SubPageShellProps> = ({ navId, eyebrow, titl
                 <div key={section.title} className={sIdx > 0 ? 'mt-2 pt-2 border-t border-[#E2DED5]' : ''}>
                   <div
                     className={`px-3 pt-2 pb-1.5 text-[11px] font-mono font-bold uppercase tracking-widest flex items-center gap-2 ${
-                      section.highlight ? 'text-[#FF4D16]' : 'text-[#8C877D]'
+                      section.highlight ? 'text-[#C8582F]' : 'text-[#8C877D]'
                     }`}
                   >
                     {section.title}
@@ -108,7 +108,7 @@ export const SubPageShell: React.FC<SubPageShellProps> = ({ navId, eyebrow, titl
                       </a>
                     ) : (
                       <Link key={l.path + l.title} to={l.path} aria-current={active ? 'page' : undefined} className={cls}>
-                        {active && <span className="absolute left-0 top-2 bottom-2 w-1 rounded-full bg-[#FF4D16]" />}
+                        {active && <span className="absolute left-0 top-2 bottom-2 w-1 rounded-full bg-[#C8582F]" />}
                         {l.title}
                       </Link>
                     );
@@ -129,7 +129,7 @@ export const SubPageShell: React.FC<SubPageShellProps> = ({ navId, eyebrow, titl
 
 export const SubSectionHeading: React.FC<{ eyebrow: string; title: string; text?: string }> = ({ eyebrow, title, text }) => (
   <div className="space-y-2 max-w-3xl">
-    <span className="text-xs font-mono uppercase tracking-widest text-[#FF4D16] font-bold">● {eyebrow}</span>
+    <span className="text-xs font-mono uppercase tracking-widest text-[#C8582F] font-bold">● {eyebrow}</span>
     <h2 className="text-2xl sm:text-3xl font-extrabold text-[#171717] tracking-tight">{title}</h2>
     {text && <p className="text-sm sm:text-base text-[#625E58] leading-relaxed">{text}</p>}
   </div>
@@ -143,13 +143,13 @@ export const InfoCard: React.FC<{ icon?: React.ElementType; title: string; text:
 }) => (
   <div className="bg-white rounded-2xl border border-[#E2DED5] p-6 space-y-3 shadow-sm">
     {Icon && (
-      <div className="w-10 h-10 rounded-xl bg-[#FFF0EB] text-[#FF4D16] flex items-center justify-center">
+      <div className="w-10 h-10 rounded-xl bg-[#F7ECE6] text-[#C8582F] flex items-center justify-center">
         <Icon className="w-5 h-5" />
       </div>
     )}
     <h4 className="font-bold text-base text-[#171717]">{title}</h4>
     <p className="text-xs sm:text-sm text-[#625E58] leading-relaxed">{text}</p>
-    {footer && <div className="pt-1 text-xs font-mono font-bold text-[#FF4D16]">{footer}</div>}
+    {footer && <div className="pt-1 text-xs font-mono font-bold text-[#C8582F]">{footer}</div>}
   </div>
 );
 

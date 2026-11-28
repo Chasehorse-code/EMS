@@ -70,7 +70,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
         >
           {/* Search Input Bar */}
           <div className="p-4 border-b border-[#E2DED5] flex items-center space-x-3 bg-[#FAF8F5]">
-            <Search className="w-5 h-5 text-[#FF4D16] shrink-0" />
+            <Search className="w-5 h-5 text-[#C8582F] shrink-0" />
             <input
               type="text"
               autoFocus
@@ -92,7 +92,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
             
             {/* Services Section */}
             <div>
-              <div className="flex items-center space-x-2 text-xs font-bold uppercase tracking-wider text-[#FF4D16] mb-3">
+              <div className="flex items-center space-x-2 text-xs font-bold uppercase tracking-wider text-[#C8582F] mb-3">
                 <Layers className="w-3.5 h-3.5" />
                 <span>Services & Solutions ({filteredServices.length})</span>
               </div>
@@ -105,7 +105,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
                   >
                     <div>
                       <div className="flex items-center space-x-2">
-                        <span className="text-sm font-bold text-[#171717] group-hover:text-[#FF4D16]">
+                        <span className="text-sm font-bold text-[#171717] group-hover:text-[#C8582F]">
                           {service.title}
                         </span>
                         <span className="text-[10px] px-2 py-0.5 rounded bg-white text-[#625E58] border border-[#E2DED5]">
@@ -124,7 +124,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
 
             {/* HSE Shop Products Section */}
             <div>
-              <div className="flex items-center space-x-2 text-xs font-bold uppercase tracking-wider text-[#FF4D16] mb-3">
+              <div className="flex items-center space-x-2 text-xs font-bold uppercase tracking-wider text-[#C8582F] mb-3">
                 <ShoppingBag className="w-3.5 h-3.5" />
                 <span>HSE Shop Products ({filteredProducts.length})</span>
               </div>
@@ -140,10 +140,10 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
                       alt={prod.name}
                       className="w-full h-20 object-cover rounded-lg mb-2"
                     />
-                    <span className="text-xs font-bold text-[#171717] line-clamp-1 group-hover:text-[#FF4D16]">
+                    <span className="text-xs font-bold text-[#171717] line-clamp-1 group-hover:text-[#C8582F]">
                       {prod.name}
                     </span>
-                    <span className="text-xs font-bold text-[#FF4D16] mt-1">₹{prod.price}</span>
+                    <span className="text-xs font-bold text-[#C8582F] mt-1">₹{prod.price}</span>
                   </button>
                 ))}
               </div>
@@ -151,32 +151,32 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
 
             {/* Live Market Quick Navigation */}
             <div>
-              <div className="flex items-center space-x-2 text-xs font-bold uppercase tracking-wider text-[#FF4D16] mb-3">
+              <div className="flex items-center space-x-2 text-xs font-bold uppercase tracking-wider text-[#C8582F] mb-3">
                 <Truck className="w-3.5 h-3.5" />
                 <span>Quick Actions</span>
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 <button
                   onClick={() => handleSelect('/live-market/book-truck')}
-                  className="p-2 text-xs font-semibold bg-[#F4F1EA] hover:bg-[#FF4D16] hover:text-white rounded-lg text-center transition-colors"
+                  className="p-2 text-xs font-semibold bg-[#F4F1EA] hover:bg-[#C8582F] hover:text-white rounded-lg text-center transition-colors"
                 >
                   Book Truck Now
                 </button>
                 <button
                   onClick={() => handleSelect('/live-market/terminal-space')}
-                  className="p-2 text-xs font-semibold bg-[#F4F1EA] hover:bg-[#FF4D16] hover:text-white rounded-lg text-center transition-colors"
+                  className="p-2 text-xs font-semibold bg-[#F4F1EA] hover:bg-[#C8582F] hover:text-white rounded-lg text-center transition-colors"
                 >
                   Terminal Space
                 </button>
                 <button
                   onClick={() => handleSelect('/design-your-solution')}
-                  className="p-2 text-xs font-semibold bg-[#F4F1EA] hover:bg-[#FF4D16] hover:text-white rounded-lg text-center transition-colors"
+                  className="p-2 text-xs font-semibold bg-[#F4F1EA] hover:bg-[#C8582F] hover:text-white rounded-lg text-center transition-colors"
                 >
                   DIY Solution
                 </button>
                 <button
                   onClick={() => handleSelect('/locations')}
-                  className="p-2 text-xs font-semibold bg-[#F4F1EA] hover:bg-[#FF4D16] hover:text-white rounded-lg text-center transition-colors"
+                  className="p-2 text-xs font-semibold bg-[#F4F1EA] hover:bg-[#C8582F] hover:text-white rounded-lg text-center transition-colors"
                 >
                   Find Hubs
                 </button>

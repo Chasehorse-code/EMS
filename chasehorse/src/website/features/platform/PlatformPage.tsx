@@ -20,10 +20,10 @@ export const PlatformPage: React.FC = () => {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-16">
         <div className="bg-[#171717] rounded-3xl text-white p-8 sm:p-12 lg:p-16 relative overflow-hidden shadow-2xl border border-white/10">
           
-          <div className="absolute top-0 right-0 w-96 h-96 bg-[#FF4D16]/10 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute top-0 right-0 w-96 h-96 bg-[#C8582F]/10 rounded-full blur-3xl pointer-events-none" />
 
           <div className="relative z-10 max-w-3xl space-y-5">
-            <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white/10 text-[#FF4D16] text-xs font-mono font-bold uppercase tracking-wider">
+            <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white/10 text-[#C8582F] text-xs font-mono font-bold uppercase tracking-wider">
               <span>● THE CHASEHORSE ENGINE</span>
             </div>
 
@@ -38,7 +38,7 @@ export const PlatformPage: React.FC = () => {
             <div className="pt-4 flex flex-wrap items-center gap-3">
               <button
                 onClick={() => openModal('Request GELP Enterprise Trial')}
-                className="px-6 py-3.5 bg-[#FF4D16] text-white font-bold rounded-xl hover:bg-[#E53E0B] transition-all text-sm flex items-center space-x-2 shadow-lg"
+                className="px-6 py-3.5 bg-[#C8582F] text-white font-bold rounded-xl hover:bg-[#AE4A26] transition-all text-sm flex items-center space-x-2 shadow-lg"
               >
                 <span>Get Started — Ask for Trials</span>
                 <ArrowRight className="w-4 h-4" />
@@ -82,17 +82,17 @@ export const PlatformPage: React.FC = () => {
               {/* Mockup Dashboard Content */}
               <div className="pt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div className="bg-[#171717] p-4 rounded-xl border border-white/5 space-y-2">
-                  <span className="text-[10px] font-mono text-[#FF4D16] uppercase">Fleet & Docks</span>
+                  <span className="text-[10px] font-mono text-[#C8582F] uppercase">Fleet & Docks</span>
                   <div className="text-2xl font-bold text-white">1,420 Active</div>
                   <p className="text-xs text-[#E2DED5]/70">Live consignments with verified GPS & E-way bills</p>
                 </div>
                 <div className="bg-[#171717] p-4 rounded-xl border border-white/5 space-y-2">
-                  <span className="text-[10px] font-mono text-[#FF4D16] uppercase">Field Personnel</span>
+                  <span className="text-[10px] font-mono text-[#C8582F] uppercase">Field Personnel</span>
                   <div className="text-2xl font-bold text-white">412 Stationed</div>
                   <p className="text-xs text-[#E2DED5]/70">CH Deploy leads actively supervising docks today</p>
                 </div>
                 <div className="bg-[#171717] p-4 rounded-xl border border-white/5 space-y-2">
-                  <span className="text-[10px] font-mono text-[#FF4D16] uppercase">8D Quality OTIF</span>
+                  <span className="text-[10px] font-mono text-[#C8582F] uppercase">8D Quality OTIF</span>
                   <div className="text-2xl font-bold text-white">99.82%</div>
                   <p className="text-xs text-[#E2DED5]/70">Zero-defect compliance on automotive & retail lanes</p>
                 </div>
@@ -106,7 +106,7 @@ export const PlatformPage: React.FC = () => {
       {/* Platform topics — each opens its own page */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-16">
         <div className="max-w-3xl mb-8 space-y-3">
-          <span className="text-xs font-mono uppercase tracking-widest text-[#FF4D16] font-bold">
+          <span className="text-xs font-mono uppercase tracking-widest text-[#C8582F] font-bold">
             ● EXPLORE THE PLATFORM
           </span>
           <h2 className="text-3xl sm:text-4xl font-extrabold text-[#171717] tracking-tight">
@@ -126,15 +126,15 @@ export const PlatformPage: React.FC = () => {
                 to={`/platform/${t.slug}`}
                 className="group relative p-6 rounded-2xl bg-white border border-[#E2DED5] hover:border-[#171717] hover:shadow-lg hover:-translate-y-1 transition-all flex flex-col"
               >
-                <span className="absolute top-5 right-5 font-mono text-xs font-bold text-[#E2DED5] group-hover:text-[#FF4D16] transition-colors">
+                <span className="absolute top-5 right-5 font-mono text-xs font-bold text-[#E2DED5] group-hover:text-[#C8582F] transition-colors">
                   {String(i + 1).padStart(2, '0')}
                 </span>
-                <div className="w-11 h-11 rounded-xl bg-[#FFF0EB] text-[#FF4D16] flex items-center justify-center mb-4">
+                <div className="w-11 h-11 rounded-xl bg-[#F7ECE6] text-[#C8582F] flex items-center justify-center mb-4">
                   <TIcon className="w-5 h-5" />
                 </div>
                 <h3 className="font-bold text-base text-[#171717]">{t.title}</h3>
                 <p className="mt-1.5 text-xs text-[#625E58] leading-relaxed flex-1">{t.summary}</p>
-                <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-[#171717] group-hover:text-[#FF4D16] transition-colors">
+                <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-[#171717] group-hover:text-[#C8582F] transition-colors">
                   Open page
                   <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
                 </span>

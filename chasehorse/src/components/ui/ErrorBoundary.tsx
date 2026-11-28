@@ -23,7 +23,7 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   public override componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-    console.error('[ChaseHorse ErrorBoundary] Uncaught render error:', error, errorInfo);
+    console.error('[Chasehorse ErrorBoundary] Uncaught render error:', error, errorInfo);
   }
 
   private handleReset = () => {

@@ -48,7 +48,7 @@ export const DeployLeadPage: React.FC = () => {
         
         {/* Header */}
         <div className="space-y-2">
-          <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white text-[#FF4D16] text-xs font-mono font-bold uppercase border border-[#E2DED5]">
+          <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white text-[#C8582F] text-xs font-mono font-bold uppercase border border-[#E2DED5]">
             <span>RAPID FIELD SUPERVISION DISPATCH</span>
           </div>
           <h1 className="text-3xl sm:text-5xl font-extrabold text-[#171717]">
@@ -70,7 +70,7 @@ export const DeployLeadPage: React.FC = () => {
                 Field Lead Request Received
               </h2>
               <p className="text-xs text-[#625E58]">
-                Reference: <span className="font-mono font-bold text-[#FF4D16]">{ticketId}</span>
+                Reference: <span className="font-mono font-bold text-[#C8582F]">{ticketId}</span>
               </p>
             </div>
 
@@ -85,7 +85,7 @@ export const DeployLeadPage: React.FC = () => {
 
             <button
               onClick={() => { setDeployed(false); enquiry.reset(); }}
-              className="px-6 py-3 bg-[#171717] text-white rounded-xl text-xs font-bold hover:bg-[#FF4D16] transition-colors"
+              className="px-6 py-3 bg-[#171717] text-white rounded-xl text-xs font-bold hover:bg-[#C8582F] transition-colors"
             >
               Deploy Another Lead
             </button>
@@ -109,19 +109,19 @@ export const DeployLeadPage: React.FC = () => {
                       onClick={() => setSelectedSkillId(skill.id)}
                       className={`p-5 rounded-2xl border transition-all cursor-pointer space-y-3 ${
                         isSelected
-                          ? 'bg-[#FFF0EB]/50 border-[#FF4D16] shadow-sm'
+                          ? 'bg-[#F7ECE6]/50 border-[#C8582F] shadow-sm'
                           : 'bg-[#FAF8F5] border-[#E2DED5] hover:border-[#171717]'
                       }`}
                     >
                       <div className="flex items-start justify-between">
                         <h4 className="font-bold text-sm text-[#171717]">{skill.title}</h4>
-                        <span className="text-xs font-mono font-bold text-[#FF4D16] shrink-0 ml-2">
+                        <span className="text-xs font-mono font-bold text-[#C8582F] shrink-0 ml-2">
                           {skill.ratePerShift}
                         </span>
                       </div>
 
                       <div className="flex items-center space-x-2 text-xs text-[#625E58]">
-                        <Award className="w-3.5 h-3.5 text-[#FF4D16]" />
+                        <Award className="w-3.5 h-3.5 text-[#C8582F]" />
                         <span>Experience: {skill.experience}</span>
                       </div>
 
@@ -145,7 +145,7 @@ export const DeployLeadPage: React.FC = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
                 <label className="text-xs font-bold text-[#171717] flex items-center space-x-1.5">
-                  <MapPin className="w-3.5 h-3.5 text-[#FF4D16]" />
+                  <MapPin className="w-3.5 h-3.5 text-[#C8582F]" />
                   <span>Deployment City / Regional Zone *</span>
                 </label>
                 <select
@@ -163,7 +163,7 @@ export const DeployLeadPage: React.FC = () => {
 
               <div className="space-y-1.5">
                 <label className="text-xs font-bold text-[#171717] flex items-center space-x-1.5">
-                  <Clock className="w-3.5 h-3.5 text-[#FF4D16]" />
+                  <Clock className="w-3.5 h-3.5 text-[#C8582F]" />
                   <span>Number of Shifts *</span>
                 </label>
                 <select
@@ -185,7 +185,7 @@ export const DeployLeadPage: React.FC = () => {
             <button
               type="submit"
               disabled={!enquiry.token || enquiry.submitting}
-              className="w-full py-4 bg-[#FF4D16] text-white font-bold rounded-xl hover:bg-[#E53E0B] transition-colors flex items-center justify-center space-x-2 shadow-md text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full py-4 bg-[#C8582F] text-white font-bold rounded-xl hover:bg-[#AE4A26] transition-colors flex items-center justify-center space-x-2 shadow-md text-sm disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <span>{enquiry.submitting ? 'Submitting…' : enquiry.token ? 'Request Certified Field Lead' : 'Verify your e-mail to submit'}</span>
               <ArrowRight className="w-4 h-4" />

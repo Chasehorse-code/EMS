@@ -37,11 +37,11 @@ export const VerifiedEmailField: React.FC<VerifiedEmailFieldProps> = ({
 
   const dark = tone === 'dark';
   const inputCls = dark
-    ? 'w-full px-3 py-2.5 bg-[#222] border border-[#333] text-white rounded-xl focus:outline-none focus:border-[#FF4D16] placeholder:text-[#777]'
-    : 'w-full px-3 py-2.5 bg-[#FAF8F5] border border-[#E2DED5] text-[#171717] rounded-xl focus:outline-none focus:border-[#FF4D16]';
+    ? 'w-full px-3 py-2.5 bg-[#222] border border-[#333] text-white rounded-xl focus:outline-none focus:border-[#C8582F] placeholder:text-[#777]'
+    : 'w-full px-3 py-2.5 bg-[#FAF8F5] border border-[#E2DED5] text-[#171717] rounded-xl focus:outline-none focus:border-[#C8582F]';
   const labelCls = dark ? 'font-bold text-white' : 'font-bold text-[#171717]';
   const hintCls = dark ? 'text-[11px] text-[#AAA]' : 'text-[11px] text-[#625E58]';
-  const btnCls = 'shrink-0 px-3 py-2.5 rounded-xl text-xs font-bold bg-[#171717] text-white hover:bg-[#FF4D16] disabled:opacity-50 disabled:cursor-not-allowed transition-colors';
+  const btnCls = 'shrink-0 px-3 py-2.5 rounded-xl text-xs font-bold bg-[#171717] text-white hover:bg-[#C8582F] disabled:opacity-50 disabled:cursor-not-allowed transition-colors';
 
   const sendCode = async () => {
     setError(null);
@@ -128,7 +128,7 @@ export const VerifiedEmailField: React.FC<VerifiedEmailFieldProps> = ({
       {(stage === 'sent' || stage === 'verifying') && (
         <div className={`mt-2 p-3 rounded-xl border ${dark ? 'border-[#333] bg-[#1a1a1a]' : 'border-[#E2DED5] bg-white'} space-y-2`}>
           <p className={`${hintCls} flex items-start gap-1.5`}>
-            <Mail className="w-3.5 h-3.5 mt-0.5 shrink-0 text-[#FF4D16]" />
+            <Mail className="w-3.5 h-3.5 mt-0.5 shrink-0 text-[#C8582F]" />
             <span>We sent a 6-digit code from <strong>noreply@chasehorse.com</strong> to {value.trim()}. Check spam if you can't see it.</span>
           </p>
           <div className="flex gap-2">
@@ -152,7 +152,7 @@ export const VerifiedEmailField: React.FC<VerifiedEmailFieldProps> = ({
               {stage === 'verifying' ? <Loader2 className="w-4 h-4 animate-spin" /> : <span className="flex items-center gap-1"><ShieldCheck className="w-3.5 h-3.5" />Verify</span>}
             </button>
           </div>
-          <button type="button" onClick={sendCode} disabled={cooldown > 0} className="text-[11px] font-bold text-[#FF4D16] disabled:text-[#8C877D] hover:underline">
+          <button type="button" onClick={sendCode} disabled={cooldown > 0} className="text-[11px] font-bold text-[#C8582F] disabled:text-[#8C877D] hover:underline">
             {cooldown > 0 ? `Resend code in ${cooldown}s` : 'Resend code'}
           </button>
         </div>

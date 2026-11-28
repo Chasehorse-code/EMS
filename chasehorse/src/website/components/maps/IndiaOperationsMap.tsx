@@ -183,7 +183,7 @@ export const IndiaOperationsMap: React.FC<IndiaOperationsMapProps> = ({ compact 
       {/* Top Header Strip */}
       <div className="relative z-10 flex items-center justify-between pb-3 mb-2 border-b border-[#E2DED5]">
         <div className="flex items-center space-x-2">
-          <span className="w-2.5 h-2.5 border-2 border-[#FF4D16] rounded-sm bg-[#FF4D16]/20 inline-block" />
+          <span className="w-2.5 h-2.5 border-2 border-[#C8582F] rounded-sm bg-[#C8582F]/20 inline-block" />
           <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#171717]">
             Live Operations Across India
           </span>
@@ -205,7 +205,7 @@ export const IndiaOperationsMap: React.FC<IndiaOperationsMapProps> = ({ compact 
           <defs>
             {/* Arterial Freight Corridors Gradient */}
             <linearGradient id="corridorArcGlow" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#FF4D16" stopOpacity="0.85" />
+              <stop offset="0%" stopColor="#C8582F" stopOpacity="0.85" />
               <stop offset="100%" stopColor="#8C5338" stopOpacity="0.5" />
             </linearGradient>
 
@@ -222,19 +222,19 @@ export const IndiaOperationsMap: React.FC<IndiaOperationsMapProps> = ({ compact 
 
             {/* Intense radiant outline shine beam gradient with bright white core */}
             <linearGradient id="outlineShineGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#FF4D16" stopOpacity="0" />
-              <stop offset="25%" stopColor="#FF4D16" stopOpacity="0.9" />
+              <stop offset="0%" stopColor="#C8582F" stopOpacity="0" />
+              <stop offset="25%" stopColor="#C8582F" stopOpacity="0.9" />
               <stop offset="50%" stopColor="#FFFFFF" stopOpacity="1" />
               <stop offset="75%" stopColor="#FFA64D" stopOpacity="0.9" />
-              <stop offset="100%" stopColor="#FF4D16" stopOpacity="0" />
+              <stop offset="100%" stopColor="#C8582F" stopOpacity="0" />
             </linearGradient>
 
             {/* Moving corridor beam gradient from point to point */}
             <linearGradient id="corridorFlowGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#FF4D16" stopOpacity="0.1" />
+              <stop offset="0%" stopColor="#C8582F" stopOpacity="0.1" />
               <stop offset="50%" stopColor="#FFFFFF" stopOpacity="1" />
-              <stop offset="85%" stopColor="#FF4D16" stopOpacity="0.95" />
-              <stop offset="100%" stopColor="#FF4D16" stopOpacity="0.1" />
+              <stop offset="85%" stopColor="#C8582F" stopOpacity="0.95" />
+              <stop offset="100%" stopColor="#C8582F" stopOpacity="0.1" />
             </linearGradient>
 
             {/* Subtle glow filter */}
@@ -256,7 +256,7 @@ export const IndiaOperationsMap: React.FC<IndiaOperationsMapProps> = ({ compact 
           <path
             d={INDIA_MAP_OUTLINE_PATH}
             fill="none"
-            stroke="#FF4D16"
+            stroke="#C8582F"
             strokeWidth="3.5"
             strokeOpacity="0.22"
             strokeLinejoin="round"
@@ -266,7 +266,7 @@ export const IndiaOperationsMap: React.FC<IndiaOperationsMapProps> = ({ compact 
           <path
             d={INDIA_MAP_OUTLINE_PATH}
             fill="none"
-            stroke="#FF4D16"
+            stroke="#C8582F"
             strokeWidth="1.8"
             strokeOpacity="0.85"
             strokeLinejoin="round"
@@ -277,7 +277,7 @@ export const IndiaOperationsMap: React.FC<IndiaOperationsMapProps> = ({ compact 
             d={INDIA_MAP_OUTLINE_PATH}
             fill="none"
             pathLength="1000"
-            stroke="#FF4D16"
+            stroke="#C8582F"
             strokeWidth="4.5"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -319,7 +319,7 @@ export const IndiaOperationsMap: React.FC<IndiaOperationsMapProps> = ({ compact 
               <path
                 d={c.d}
                 fill="none"
-                stroke="#FF4D16"
+                stroke="#C8582F"
                 strokeWidth="1.4"
                 strokeOpacity="0.25"
                 strokeDasharray="4 3"
@@ -364,7 +364,7 @@ export const IndiaOperationsMap: React.FC<IndiaOperationsMapProps> = ({ compact 
                   cx={hub.x}
                   cy={hub.y}
                   r={isActive ? 18 : isHQ ? 13 : 9}
-                  fill={isActive ? '#FF4D16' : '#171717'}
+                  fill={isActive ? '#C8582F' : '#171717'}
                   fillOpacity={isActive ? 0.35 : 0.12}
                   className={isActive ? 'animate-ping' : ''}
                 />
@@ -375,7 +375,7 @@ export const IndiaOperationsMap: React.FC<IndiaOperationsMapProps> = ({ compact 
                   y1={hub.y}
                   x2={hub.x}
                   y2={hub.y - 12}
-                  stroke={isActive ? '#FF4D16' : '#171717'}
+                  stroke={isActive ? '#C8582F' : '#171717'}
                   strokeWidth={isActive ? 2.5 : 1.8}
                 />
 
@@ -394,7 +394,7 @@ export const IndiaOperationsMap: React.FC<IndiaOperationsMapProps> = ({ compact 
                   cx={hub.x}
                   cy={hub.y - 12}
                   r={isActive ? 6.5 : isHQ ? 5.5 : 4.5}
-                  fill={isActive ? '#FF4D16' : isHQ ? '#FF4D16' : '#FFFFFF'}
+                  fill={isActive ? '#C8582F' : isHQ ? '#C8582F' : '#FFFFFF'}
                   stroke={isActive ? '#FFFFFF' : '#171717'}
                   strokeWidth="1.8"
                   filter="url(#hubPinGlow)"
@@ -406,7 +406,7 @@ export const IndiaOperationsMap: React.FC<IndiaOperationsMapProps> = ({ compact 
                   cx={hub.x}
                   cy={hub.y - 12}
                   r="1.8"
-                  fill={isActive ? '#FFFFFF' : isHQ ? '#FFFFFF' : '#FF4D16'}
+                  fill={isActive ? '#FFFFFF' : isHQ ? '#FFFFFF' : '#C8582F'}
                 />
 
                 {/* Monospace City Label Pill */}
@@ -418,7 +418,7 @@ export const IndiaOperationsMap: React.FC<IndiaOperationsMapProps> = ({ compact 
                     height="16"
                     rx="4"
                     fill={isActive ? '#171717' : '#FFFFFF'}
-                    stroke={isActive ? '#FF4D16' : '#E2DED5'}
+                    stroke={isActive ? '#C8582F' : '#E2DED5'}
                     strokeWidth="1"
                     className="drop-shadow-sm transition-all"
                   />
@@ -508,17 +508,17 @@ export const IndiaOperationsMap: React.FC<IndiaOperationsMapProps> = ({ compact 
                       {activeHub.state}
                     </span>
                     {activeHub.isHQ && (
-                      <span className="text-[9px] font-mono font-bold px-1.5 py-0.2 rounded bg-[#FF4D16] text-white">
+                      <span className="text-[9px] font-mono font-bold px-1.5 py-0.2 rounded bg-[#C8582F] text-white">
                         HQ
                       </span>
                     )}
                   </div>
-                  <p className="text-[10px] font-semibold text-[#FF4D16] mt-0.5 line-clamp-1">
+                  <p className="text-[10px] font-semibold text-[#C8582F] mt-0.5 line-clamp-1">
                     {activeHub.role}
                   </p>
                 </div>
 
-                <div className="p-1 rounded-md bg-[#FFF0EB] text-[#FF4D16] shrink-0">
+                <div className="p-1 rounded-md bg-[#F7ECE6] text-[#C8582F] shrink-0">
                   <MapPin className="w-3.5 h-3.5" />
                 </div>
               </div>
@@ -559,7 +559,7 @@ export const IndiaOperationsMap: React.FC<IndiaOperationsMapProps> = ({ compact 
                   href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(activeHub.address)}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full py-2 px-3 bg-[#FF4D16] hover:bg-[#E53E0B] text-white text-xs font-bold rounded-xl transition-all flex items-center justify-center space-x-1.5 shadow-md shadow-[#FF4D16]/20 group"
+                  className="w-full py-2 px-3 bg-[#C8582F] hover:bg-[#AE4A26] text-white text-xs font-bold rounded-xl transition-all flex items-center justify-center space-x-1.5 shadow-md shadow-[#C8582F]/20 group"
                   title={`Open ${activeHub.name} in Google Maps`}
                 >
                   <Navigation className="w-3.5 h-3.5 transition-transform group-hover:rotate-45" />
@@ -575,7 +575,7 @@ export const IndiaOperationsMap: React.FC<IndiaOperationsMapProps> = ({ compact 
       {/* Bottom Hint */}
       <div className="relative z-10 pt-2 flex items-center justify-between text-[10px] text-[#8C877D] font-mono border-t border-[#E2DED5]/80 mt-1">
         <span className="flex items-center space-x-1">
-          <Compass className="w-3 h-3 text-[#FF4D16]" />
+          <Compass className="w-3 h-3 text-[#C8582F]" />
           <span>Hover pin to anchor card</span>
         </span>
         <span className="text-[#171717] font-bold">

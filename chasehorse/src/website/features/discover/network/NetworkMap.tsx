@@ -223,8 +223,8 @@ export const NetworkMap: React.FC<NetworkMapProps> = ({
             <circle cx={2.5 * s} cy={2.5 * s} r={0.85 * s} fill="rgba(255,255,255,0.22)" />
           </pattern>
           <radialGradient id="lnGlow" cx="50%" cy="45%" r="60%">
-            <stop offset="0%" stopColor="rgba(255,77,22,0.10)" />
-            <stop offset="100%" stopColor="rgba(255,77,22,0)" />
+            <stop offset="0%" stopColor="rgba(200, 88, 47,0.10)" />
+            <stop offset="100%" stopColor="rgba(200, 88, 47,0)" />
           </radialGradient>
         </defs>
 
@@ -239,7 +239,7 @@ export const NetworkMap: React.FC<NetworkMapProps> = ({
             cx={projected.get(selected.id)![0]}
             cy={projected.get(selected.id)![1]}
             r={radiusKm * unitsPerKm(selected.lat, selected.lng)}
-            fill="rgba(255,77,22,0.07)"
+            fill="rgba(200, 88, 47,0.07)"
             stroke="rgba(255,122,77,0.55)"
             strokeWidth={1 * s}
             strokeDasharray={`${3 * s} ${3 * s}`}
@@ -274,15 +274,15 @@ export const NetworkMap: React.FC<NetworkMapProps> = ({
               {/* larger invisible hit area */}
               <circle cx={x} cy={y} r={Math.max(r * 2.2, 5 * s)} fill="transparent" />
               {(l.chasehorseHub || isSel || stopNo) && (
-                <circle cx={x} cy={y} r={r * 2} fill="none" stroke={stopNo ? '#FFFFFF' : '#FF4D16'} strokeOpacity={dim ? 0.15 : 0.45} strokeWidth={0.8 * s} />
+                <circle cx={x} cy={y} r={r * 2} fill="none" stroke={stopNo ? '#FFFFFF' : '#C8582F'} strokeOpacity={dim ? 0.15 : 0.45} strokeWidth={0.8 * s} />
               )}
               <circle
                 cx={x}
                 cy={y}
                 r={r}
-                fill={stopNo ? '#FFFFFF' : isSel || isEmph || isHover ? '#FF7A4D' : '#FF4D16'}
+                fill={stopNo ? '#FFFFFF' : isSel || isEmph || isHover ? '#DB8160' : '#C8582F'}
                 fillOpacity={dim ? 0.18 : stopNo || isSel || isEmph || isHover || l.chasehorseHub ? 1 : 0.75}
-                stroke={stopNo ? '#FF4D16' : 'none'}
+                stroke={stopNo ? '#C8582F' : 'none'}
                 strokeWidth={stopNo ? 1.4 * s : 0}
               />
               {stopNo !== undefined && (
@@ -313,13 +313,13 @@ export const NetworkMap: React.FC<NetworkMapProps> = ({
       {/* Legend */}
       <div className="absolute bottom-3 left-3 z-10 flex flex-wrap items-center gap-x-4 gap-y-1.5 px-3 py-2 rounded-lg bg-[#141414]/90 border border-white/10 text-[10.5px] text-white/70">
         <span className="flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-full bg-[#FF4D16] ring-2 ring-[#FF4D16]/40" /> Chasehorse hub
+          <span className="w-2.5 h-2.5 rounded-full bg-[#C8582F] ring-2 ring-[#C8582F]/40" /> Chasehorse hub
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="w-2 h-2 rounded-full bg-[#FF4D16]/75" /> Potential location
+          <span className="w-2 h-2 rounded-full bg-[#C8582F]/75" /> Potential location
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-full bg-white border-2 border-[#FF4D16]" /> Path stop
+          <span className="w-2.5 h-2.5 rounded-full bg-white border-2 border-[#C8582F]" /> Path stop
         </span>
       </div>
     </div>

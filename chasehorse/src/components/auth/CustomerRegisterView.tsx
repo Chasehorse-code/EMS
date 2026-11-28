@@ -193,7 +193,7 @@ export function CustomerRegisterView({ onSwitchView, onClose }: CustomerRegister
           Account Active
         </h2>
         <p className="auth-view__subtitle" style={{ maxWidth: '420px', margin: '0.75rem auto 1.5rem' }}>
-          Welcome to ChaseHorse Field Ops, <strong>{companyName}</strong>. Your enterprise portal is ready to create, dispatch, and monitor nationwide field tasks.
+          Welcome to Chasehorse Field Ops, <strong>{companyName}</strong>. Your enterprise portal is ready to create, dispatch, and monitor nationwide field tasks.
         </p>
 
         <div className="pending-details-box">

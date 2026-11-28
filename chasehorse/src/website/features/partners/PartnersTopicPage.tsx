@@ -42,7 +42,7 @@ export const PartnersTopicPage: React.FC<{ topic: PartnersTopic }> = ({ topic })
         <>
           <Link
             to={`/partners/apply?type=${topic}`}
-            className="px-6 py-3.5 bg-[#FF4D16] text-white font-bold rounded-xl hover:bg-[#E53E0B] transition-colors text-sm inline-flex items-center gap-2 shadow-lg"
+            className="px-6 py-3.5 bg-[#C8582F] text-white font-bold rounded-xl hover:bg-[#AE4A26] transition-colors text-sm inline-flex items-center gap-2 shadow-lg"
           >
             Complete Partner Onboarding Form <ArrowRight className="w-4 h-4" />
           </Link>

@@ -443,7 +443,7 @@ export function LoginPage() {
             </button>
           </form>
 
-          {/* New to ChaseHorse Section */}
+          {/* New to Chasehorse Section */}
           <div
             style={{
               marginTop: '1.5rem',

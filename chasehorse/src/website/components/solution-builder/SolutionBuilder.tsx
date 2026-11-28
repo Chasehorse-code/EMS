@@ -118,8 +118,8 @@ export const SolutionBuilder: React.FC<SolutionBuilderProps> = ({ initialSelecte
       <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         {/* Hero */}
         <div className="relative">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
-            <div className="max-w-3xl">
+          <div className="flex flex-col items-center text-center gap-8">
+            <div className="max-w-3xl mx-auto">
               <div
                 className="inline-flex items-center gap-2 pl-2 pr-3 py-1 rounded-full text-[11px] font-mono font-bold tracking-[0.14em] uppercase"
                 style={{ background: 'var(--card)', border: '1px solid var(--line)', color: 'var(--acc)' }}
@@ -138,7 +138,7 @@ export const SolutionBuilder: React.FC<SolutionBuilderProps> = ({ initialSelecte
                 Design your <span style={{ color: 'var(--acc)' }}>solution.</span>
               </h1>
 
-              <p className="mt-5 text-[15px] sm:text-lg leading-relaxed max-w-2xl" style={{ color: 'var(--mut)' }}>
+              <p className="mt-5 text-[15px] sm:text-lg leading-relaxed max-w-2xl mx-auto" style={{ color: 'var(--mut)' }}>
                 Build your logistics stack from the full Chasehorse catalogue. Pick services across all four tiers —
                 they collect in your blueprint, and our team turns it into a plan for your operations.
               </p>
@@ -147,7 +147,7 @@ export const SolutionBuilder: React.FC<SolutionBuilderProps> = ({ initialSelecte
 
           {/* Stats + steps strip */}
           <div
-            className="mt-8 rounded-[20px] grid grid-cols-3 lg:grid-cols-[repeat(3,auto)_1fr] overflow-hidden"
+            className="mt-8 mx-auto lg:w-fit max-w-full rounded-[20px] grid grid-cols-3 lg:grid-cols-[repeat(3,auto)_auto] overflow-hidden"
             style={{ background: 'var(--card)', border: '1px solid var(--line)', boxShadow: 'var(--shadow-card)' }}
           >
             {[
@@ -155,7 +155,7 @@ export const SolutionBuilder: React.FC<SolutionBuilderProps> = ({ initialSelecte
               [categoryCount, 'Categories'],
               [services.length, 'Services'],
             ].map(([n, label]) => (
-              <div key={label} className="px-4 sm:px-7 py-4 border-r last-of-type:border-r-0 lg:last-of-type:border-r" style={{ borderColor: 'var(--line)' }}>
+              <div key={label} className="px-4 sm:px-7 py-4 text-center border-r last-of-type:border-r-0 lg:last-of-type:border-r" style={{ borderColor: 'var(--line)' }}>
                 <div className="text-2xl sm:text-3xl font-black tracking-tight tabular-nums" style={{ color: 'var(--ink)' }}>
                   {n}
                 </div>
@@ -164,7 +164,7 @@ export const SolutionBuilder: React.FC<SolutionBuilderProps> = ({ initialSelecte
                 </div>
               </div>
             ))}
-            <ol className="col-span-3 lg:col-span-1 px-4 sm:px-7 py-4 flex flex-wrap items-center gap-x-5 gap-y-2 border-t lg:border-t-0" style={{ borderColor: 'var(--line)' }}>
+            <ol className="col-span-3 lg:col-span-1 px-4 sm:px-7 py-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 border-t lg:border-t-0" style={{ borderColor: 'var(--line)' }}>
               {['Tick services', 'Review blueprint', 'Send to our team'].map((step, i) => (
                 <li key={step} className="flex items-center gap-2 text-[13px] font-semibold" style={{ color: 'var(--ink)' }}>
                   <span className="w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold text-white sb-accent-bg">

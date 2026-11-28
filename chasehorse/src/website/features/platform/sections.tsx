@@ -29,12 +29,12 @@ const Container: React.FC<{ children: React.ReactNode }> = ({ children }) => (
 );
 
 const Eyebrow: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <span className="text-xs font-mono uppercase tracking-widest text-[#FF4D16] font-bold">● {children}</span>
+  <span className="text-xs font-mono uppercase tracking-widest text-[#C8582F] font-bold">● {children}</span>
 );
 
 const FeatureCard: React.FC<{ icon: React.ElementType; title: string; text: string }> = ({ icon: Icon, title, text }) => (
   <div className="p-5 rounded-2xl bg-[#FAF8F5] border border-[#E2DED5] space-y-2">
-    <div className="w-8 h-8 rounded-lg bg-[#FF4D16]/10 text-[#FF4D16] flex items-center justify-center">
+    <div className="w-8 h-8 rounded-lg bg-[#C8582F]/10 text-[#C8582F] flex items-center justify-center">
       <Icon className="w-4 h-4" />
     </div>
     <h4 className="font-bold text-base text-[#171717]">{title}</h4>
@@ -44,7 +44,7 @@ const FeatureCard: React.FC<{ icon: React.ElementType; title: string; text: stri
 
 const CheckItem: React.FC<{ title: string; text: string }> = ({ title, text }) => (
   <div className="flex items-start space-x-3">
-    <CheckCircle2 className="w-5 h-5 text-[#FF4D16] shrink-0 mt-0.5" />
+    <CheckCircle2 className="w-5 h-5 text-[#C8582F] shrink-0 mt-0.5" />
     <div>
       <h5 className="font-bold text-sm text-[#171717]">{title}</h5>
       <p className="text-xs text-[#625E58]">{text}</p>
@@ -61,7 +61,7 @@ const FlowPanel: React.FC<{ title: string; icon: React.ElementType; steps: { tit
 }) => (
   <div className="bg-[#171717] rounded-3xl p-6 sm:p-8 text-white border border-white/10">
     <h4 className="font-bold text-lg text-white flex items-center space-x-2 mb-6">
-      <Icon className="w-5 h-5 text-[#FF4D16]" />
+      <Icon className="w-5 h-5 text-[#C8582F]" />
       <span>{title}</span>
     </h4>
     <ol className="relative">
@@ -72,13 +72,13 @@ const FlowPanel: React.FC<{ title: string; icon: React.ElementType; steps: { tit
             {!last && <span aria-hidden className="absolute left-[13px] top-7 bottom-0 w-px bg-white/15" />}
             <span
               className={`relative z-10 shrink-0 w-7 h-7 rounded-full flex items-center justify-center font-mono text-[11px] font-bold ${
-                last ? 'bg-[#FF4D16] text-white shadow-[0_0_16px_rgba(255,77,22,0.5)]' : 'bg-white/10 text-white/80 border border-white/15'
+                last ? 'bg-[#C8582F] text-white shadow-[0_0_16px_rgba(200, 88, 47,0.5)]' : 'bg-white/10 text-white/80 border border-white/15'
               }`}
             >
               {String(i + 1).padStart(2, '0')}
             </span>
             <div className="pt-0.5">
-              <div className={`font-bold text-sm ${last ? 'text-[#FF4D16]' : 'text-white'}`}>{st.title}</div>
+              <div className={`font-bold text-sm ${last ? 'text-[#C8582F]' : 'text-white'}`}>{st.title}</div>
               <div className="text-xs text-[#E2DED5]/60 leading-relaxed">{st.text}</div>
             </div>
           </li>
@@ -111,7 +111,7 @@ export const WhatIsGelpSection: React.FC = () => (
           { n: '03', t: 'Capital & Scalability', d: 'Integrated freight financing, invoice discounting, and instant terminal space access in 6 metro hubs.' },
         ].map((c) => (
           <div key={c.n} className="p-6 rounded-2xl bg-[#FAF8F5] border border-[#E2DED5] space-y-3">
-            <div className="w-10 h-10 rounded-xl bg-[#FFF0EB] text-[#FF4D16] flex items-center justify-center font-bold">{c.n}</div>
+            <div className="w-10 h-10 rounded-xl bg-[#F7ECE6] text-[#C8582F] flex items-center justify-center font-bold">{c.n}</div>
             <h3 className="font-bold text-lg text-[#171717]">{c.t}</h3>
             <p className="text-xs sm:text-sm text-[#625E58] leading-relaxed">{c.d}</p>
           </div>
@@ -158,13 +158,13 @@ export const HowItWorksSection: React.FC = () => (
     <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
       {STEPS.map((s, i) => (
         <div key={s.n} className="bg-white rounded-2xl border border-[#E2DED5] p-8 space-y-4 shadow-sm">
-          <span className={`text-4xl font-extrabold font-mono ${i === 1 ? 'text-[#FF4D16]' : 'text-[#E2DED5]'}`}>{s.n}</span>
+          <span className={`text-4xl font-extrabold font-mono ${i === 1 ? 'text-[#C8582F]' : 'text-[#E2DED5]'}`}>{s.n}</span>
           <h3 className="text-xl font-bold text-[#171717]">{s.t}</h3>
           <p className="text-xs sm:text-sm text-[#625E58] leading-relaxed">{s.d}</p>
           <ul className="text-xs text-[#625E58] space-y-1.5 pt-2">
             {s.points.map((p) => (
               <li key={p} className="flex items-center space-x-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-[#FF4D16]" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-[#C8582F]" />
                 <span>{p}</span>
               </li>
             ))}
@@ -254,7 +254,7 @@ export const TechnologySection: React.FC = () => (
 
       <div className="bg-[#171717] rounded-3xl p-6 sm:p-8 text-white border border-white/10 space-y-6">
         <h4 className="font-bold text-lg text-white flex items-center space-x-2">
-          <Terminal className="w-5 h-5 text-[#FF4D16]" />
+          <Terminal className="w-5 h-5 text-[#C8582F]" />
           <span>GELP Integration Architecture</span>
         </h4>
         <div className="space-y-3 font-mono text-xs">
@@ -275,7 +275,7 @@ export const TechnologySection: React.FC = () => (
         </div>
         <div className="pt-2 flex justify-between items-center text-xs text-[#E2DED5]/70 border-t border-white/10">
           <span>99.98% System Uptime SLA</span>
-          <span className="text-[#FF4D16] font-bold">Encrypted End-to-End</span>
+          <span className="text-[#C8582F] font-bold">Encrypted End-to-End</span>
         </div>
       </div>
     </div>

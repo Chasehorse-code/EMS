@@ -54,7 +54,7 @@ export const TripFinancePage: React.FC = () => {
         
         {/* Header */}
         <div className="space-y-2">
-          <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white text-[#FF4D16] text-xs font-mono font-bold uppercase border border-[#E2DED5]">
+          <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white text-[#C8582F] text-xs font-mono font-bold uppercase border border-[#E2DED5]">
             <span>WORKING CAPITAL ACCELERATION</span>
           </div>
           <h1 className="text-3xl sm:text-5xl font-extrabold text-[#171717]">
@@ -76,14 +76,14 @@ export const TripFinancePage: React.FC = () => {
                 Trip Finance Application Received
               </h2>
               <p className="text-xs text-[#625E58]">
-                Reference: <span className="font-mono font-bold text-[#FF4D16]">{appId}</span>
+                Reference: <span className="font-mono font-bold text-[#C8582F]">{appId}</span>
               </p>
             </div>
 
             <div className="p-5 bg-[#FAF8F5] rounded-2xl border border-[#E2DED5] text-xs text-[#625E58] text-left space-y-2">
               <p><strong>Gross Invoice Value:</strong> ₹{invoiceAmount.toLocaleString('en-IN')}</p>
               <p><strong>Advance requested ({advancePercent}%):</strong> ₹{advanceAmount.toLocaleString('en-IN')}</p>
-              <p><strong>Indicative net disbursal:</strong> <span className="text-[#FF4D16] font-bold">₹{netDisbursement.toLocaleString('en-IN')}</span></p>
+              <p><strong>Indicative net disbursal:</strong> <span className="text-[#C8582F] font-bold">₹{netDisbursement.toLocaleString('en-IN')}</span></p>
               <p className="pt-2 text-[11px] text-[#8C877D] border-t border-[#E2DED5]">
                 These figures are indicative and subject to document and credit verification. Our finance team will reach you shortly with next steps. A copy of this application has been sent to {enquiry.email}.
               </p>
@@ -91,7 +91,7 @@ export const TripFinancePage: React.FC = () => {
 
             <button
               onClick={() => { setApplied(false); enquiry.reset(); }}
-              className="px-6 py-3 bg-[#171717] text-white rounded-xl text-xs font-bold hover:bg-[#FF4D16] transition-colors"
+              className="px-6 py-3 bg-[#171717] text-white rounded-xl text-xs font-bold hover:bg-[#C8582F] transition-colors"
             >
               Simulate Another Invoice
             </button>
@@ -107,7 +107,7 @@ export const TripFinancePage: React.FC = () => {
                     <label className="text-xs font-bold uppercase tracking-wider text-[#171717]">
                       Freight Invoice Amount
                     </label>
-                    <span className="text-lg font-mono font-extrabold text-[#FF4D16]">
+                    <span className="text-lg font-mono font-extrabold text-[#C8582F]">
                       ₹{invoiceAmount.toLocaleString('en-IN')}
                     </span>
                   </div>
@@ -119,7 +119,7 @@ export const TripFinancePage: React.FC = () => {
                     step={25000}
                     value={invoiceAmount}
                     onChange={(e) => setInvoiceAmount(parseInt(e.target.value))}
-                    className="w-full accent-[#FF4D16] cursor-pointer"
+                    className="w-full accent-[#C8582F] cursor-pointer"
                   />
                   <div className="flex justify-between text-[10px] text-[#8C877D] font-mono">
                     <span>₹50,000</span>
@@ -169,7 +169,7 @@ export const TripFinancePage: React.FC = () => {
                 </div>
                 <div className="flex justify-between items-baseline pt-2 border-t border-[#E2DED5]">
                   <span className="font-extrabold text-sm text-[#171717]">Net Cash Disbursed to Bank</span>
-                  <span className="font-mono font-extrabold text-xl text-[#FF4D16]">
+                  <span className="font-mono font-extrabold text-xl text-[#C8582F]">
                     ₹{netDisbursement.toLocaleString('en-IN')}
                   </span>
                 </div>
@@ -181,7 +181,7 @@ export const TripFinancePage: React.FC = () => {
               <button
                 type="submit"
                 disabled={!enquiry.token || enquiry.submitting}
-                className="w-full py-4 bg-[#FF4D16] text-white font-bold rounded-xl hover:bg-[#E53E0B] transition-colors flex items-center justify-center space-x-2 shadow-md text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full py-4 bg-[#C8582F] text-white font-bold rounded-xl hover:bg-[#AE4A26] transition-colors flex items-center justify-center space-x-2 shadow-md text-sm disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <span>{enquiry.submitting ? 'Submitting…' : enquiry.token ? 'Apply for Trip Advance' : 'Verify your e-mail to apply'}</span>
                 <ArrowRight className="w-4 h-4" />
@@ -199,22 +199,22 @@ export const TripFinancePage: React.FC = () => {
                 <h3 className="font-bold text-base text-[#171717]">Why Transporters Choose Chasehorse</h3>
                 <ul className="space-y-3 text-xs text-[#625E58]">
                   <li className="flex items-start space-x-2">
-                    <CheckCircle2 className="w-4 h-4 text-[#FF4D16] shrink-0 mt-0.5" />
+                    <CheckCircle2 className="w-4 h-4 text-[#C8582F] shrink-0 mt-0.5" />
                     <span><strong>Sub-24h Liquidity:</strong> Don’t wait 60–90 days for corporate client bill settlements.</span>
                   </li>
                   <li className="flex items-start space-x-2">
-                    <CheckCircle2 className="w-4 h-4 text-[#FF4D16] shrink-0 mt-0.5" />
+                    <CheckCircle2 className="w-4 h-4 text-[#C8582F] shrink-0 mt-0.5" />
                     <span><strong>Zero Physical Paperwork:</strong> 100% digital KYC and electronic LR validation.</span>
                   </li>
                   <li className="flex items-start space-x-2">
-                    <CheckCircle2 className="w-4 h-4 text-[#FF4D16] shrink-0 mt-0.5" />
+                    <CheckCircle2 className="w-4 h-4 text-[#C8582F] shrink-0 mt-0.5" />
                     <span><strong>Keep Drivers Moving:</strong> Fund diesel, Fastags, and driver trip allowances without stress.</span>
                   </li>
                 </ul>
               </div>
 
               <div className="p-6 bg-[#171717] rounded-3xl text-white space-y-2 border border-white/10">
-                <span className="text-[10px] font-mono uppercase tracking-widest text-[#FF4D16] font-bold">
+                <span className="text-[10px] font-mono uppercase tracking-widest text-[#C8582F] font-bold">
                   ● STATUTORY TRANSPARENCY
                 </span>
                 <h4 className="font-bold text-sm text-white">NBFC Regulated Facility</h4>

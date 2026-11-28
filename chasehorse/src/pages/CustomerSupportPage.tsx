@@ -627,7 +627,7 @@ export function CustomerSupportPage() {
                   Create Support Ticket
                 </h3>
                 <p style={{ margin: '2px 0 0 0', fontSize: '0.85rem', color: 'var(--muted)' }}>
-                  Log an operational or technical issue directly with the ChaseHorse duty desk.
+                  Log an operational or technical issue directly with the Chasehorse duty desk.
                 </p>
               </div>
               <button

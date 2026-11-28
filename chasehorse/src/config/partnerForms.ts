@@ -27,7 +27,7 @@ export const PARTNER_FORM_CONFIGS: Record<PartnerType, PartnerFormConfig> = {
     title: 'On-Field Logistics Professional Registration',
     category: 'Field Operations',
     badge: 'On-Field',
-    description: 'Join the ChaseHorse on-field logistics network. Audit retail shelves, inspect transport hubs, and verify shipments with real-time GPS rewards.',
+    description: 'Join the Chasehorse on-field logistics network. Audit retail shelves, inspect transport hubs, and verify shipments with real-time GPS rewards.',
     googleFormUrl: 'https://forms.gle/ArkdU5CZbxvWgZJAA',
     fields: [
       { name: 'fullName', label: 'Full Name', type: 'text', required: true, placeholder: 'e.g. Rahul Sharma' },
@@ -80,7 +80,7 @@ export const PARTNER_FORM_CONFIGS: Record<PartnerType, PartnerFormConfig> = {
         type: 'masked',
         required: true,
         placeholder: '15-character GSTIN (e.g. 36AAAAA0000A1Z5)',
-        helperText: 'Masked for security. Verified only by authorized ChaseHorse operations managers.',
+        helperText: 'Masked for security. Verified only by authorized Chasehorse operations managers.',
       },
       { name: 'fleetSize', label: 'Active Fleet Size', type: 'number', required: true, placeholder: 'Number of active commercial vehicles (e.g. 15)' },
     ],
@@ -116,7 +116,7 @@ export const PARTNER_FORM_CONFIGS: Record<PartnerType, PartnerFormConfig> = {
     title: 'Commercial Driver Registration',
     category: 'Transportation',
     badge: 'Driver',
-    description: 'Drive with ChaseHorse TMS. On-time payouts, GPS route assistance, and direct trip assignments.',
+    description: 'Drive with Chasehorse TMS. On-time payouts, GPS route assistance, and direct trip assignments.',
     fields: [
       { name: 'fullName', label: 'Full Name', type: 'text', required: true, placeholder: 'As per Driving License (e.g. Vikram Singh)' },
       { name: 'phone', label: 'Mobile Number', type: 'tel', required: true, placeholder: '10-digit number for SMS dispatch' },
@@ -201,7 +201,7 @@ export const PARTNER_FORM_CONFIGS: Record<PartnerType, PartnerFormConfig> = {
     title: 'Truck Terminal Space Registration',
     category: 'Terminal Infrastructure',
     badge: 'Terminal Space',
-    description: 'List your yard, parking plaza, or logistics hub on ChaseHorse to host commercial fleets.',
+    description: 'List your yard, parking plaza, or logistics hub on Chasehorse to host commercial fleets.',
     fields: [
       { name: 'companyName', label: 'Company / Facility Owner Name', type: 'text', required: true, placeholder: 'e.g. Deccan Logistics Park' },
       { name: 'contactPerson', label: 'Contact Person Name', type: 'text', required: true, placeholder: 'e.g. K. Srinivas Rao' },

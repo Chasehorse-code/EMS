@@ -83,7 +83,7 @@ export function IntroAnimation({ onComplete }: IntroAnimationProps) {
         opacity: phase === 'gliding' ? 0 : 1,
         pointerEvents: phase === 'gliding' ? 'none' : 'auto',
       }}
-      aria-label="ChaseHorse Intro Animation (Click or press ESC to skip)"
+      aria-label="Chasehorse Intro Animation (Click or press ESC to skip)"
       role="banner"
     >
       <div

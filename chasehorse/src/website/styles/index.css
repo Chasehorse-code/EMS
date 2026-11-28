@@ -11,7 +11,7 @@
 :root {
   --brand-ivory: #F4F1EA;
   --brand-charcoal: #171717;
-  --brand-orange: #FF4D16;
+  --brand-orange: #C8582F;
   --brand-border: #E2DED5;
   --brand-muted: #625E58;
 }
@@ -43,7 +43,7 @@
 }
 
 .ch-site ::-webkit-scrollbar-thumb:hover {
-  background: #FF4D16;
+  background: #C8582F;
 }
 
 /* Card glass / surface utilities */
@@ -73,23 +73,23 @@
 
 /* Accent badge */
 .badge-orange {
-  background-color: #FFF0EB;
-  color: #FF4D16;
-  border: 1px solid rgba(255, 77, 22, 0.2);
+  background-color: #F7ECE6;
+  color: #C8582F;
+  border: 1px solid rgba(200, 88, 47, 0.2);
 }
 
 /* Button primary */
 .btn-primary {
-  background-color: #FF4D16;
+  background-color: #C8582F;
   color: #FFFFFF;
   font-weight: 600;
   transition: all 0.2s ease;
 }
 
 .btn-primary:hover {
-  background-color: #E53E0B;
+  background-color: #AE4A26;
   transform: translateY(-1px);
-  box-shadow: 0 4px 14px rgba(255, 77, 22, 0.3);
+  box-shadow: 0 4px 14px rgba(200, 88, 47, 0.3);
 }
 
 .btn-secondary {
@@ -109,15 +109,15 @@
 @keyframes map-pulse {
   0% {
     transform: scale(0.95);
-    box-shadow: 0 0 0 0 rgba(255, 77, 22, 0.7);
+    box-shadow: 0 0 0 0 rgba(200, 88, 47, 0.7);
   }
   70% {
     transform: scale(1);
-    box-shadow: 0 0 0 10px rgba(255, 77, 22, 0);
+    box-shadow: 0 0 0 10px rgba(200, 88, 47, 0);
   }
   100% {
     transform: scale(0.95);
-    box-shadow: 0 0 0 0 rgba(255, 77, 22, 0);
+    box-shadow: 0 0 0 0 rgba(200, 88, 47, 0);
   }
 }
 

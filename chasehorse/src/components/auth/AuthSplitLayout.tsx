@@ -141,7 +141,7 @@ export function AuthSplitLayout({
           }}
         />
 
-        {/* Top: Futuristic ChaseHorse Branding with Logiworx Subtitle */}
+        {/* Top: Futuristic Chasehorse Branding with Logiworx Subtitle */}
         <div style={{ position: 'relative', zIndex: 2 }}>
           <ChaseHorseLogo theme="dark" size="lg" withSubtitle={true} />
         </div>

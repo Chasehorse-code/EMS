@@ -87,7 +87,7 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({
           {/* Header */}
           <div className="p-6 border-b border-[#E2DED5] flex items-center justify-between bg-[#FAF8F5]">
             <div>
-              <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#FF4D16] block">
+              <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#C8582F] block">
                 ● ENTERPRISE INQUIRY
               </span>
               <h3 className="font-bold text-lg text-[#171717]">{title}</h3>
@@ -121,7 +121,7 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                     placeholder="e.g. Anand Verma"
-                    className="w-full px-3 py-2 text-xs bg-white border border-[#E2DED5] rounded-xl focus:outline-none focus:border-[#FF4D16]"
+                    className="w-full px-3 py-2 text-xs bg-white border border-[#E2DED5] rounded-xl focus:outline-none focus:border-[#C8582F]"
                   />
                 </div>
 
@@ -133,7 +133,7 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({
                     value={formData.company}
                     onChange={(e) => setFormData({ ...formData, company: e.target.value })}
                     placeholder="e.g. Tata Autocomp"
-                    className="w-full px-3 py-2 text-xs bg-white border border-[#E2DED5] rounded-xl focus:outline-none focus:border-[#FF4D16]"
+                    className="w-full px-3 py-2 text-xs bg-white border border-[#E2DED5] rounded-xl focus:outline-none focus:border-[#C8582F]"
                   />
                 </div>
               </div>
@@ -151,7 +151,7 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                     placeholder="+91 98765 43210"
-                    className="w-full px-3 py-2 text-xs bg-white border border-[#E2DED5] rounded-xl focus:outline-none focus:border-[#FF4D16]"
+                    className="w-full px-3 py-2 text-xs bg-white border border-[#E2DED5] rounded-xl focus:outline-none focus:border-[#C8582F]"
                   />
                 </div>
               </div>
@@ -162,7 +162,7 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({
                   <select
                     value={formData.city}
                     onChange={(e) => setFormData({ ...formData, city: e.target.value })}
-                    className="w-full px-3 py-2 text-xs bg-white border border-[#E2DED5] rounded-xl focus:outline-none focus:border-[#FF4D16]"
+                    className="w-full px-3 py-2 text-xs bg-white border border-[#E2DED5] rounded-xl focus:outline-none focus:border-[#C8582F]"
                   >
                     <option value="Bengaluru">Bengaluru (HQ & South)</option>
                     <option value="New Delhi">New Delhi / NCR</option>
@@ -180,7 +180,7 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({
                     value={formData.serviceNeeded}
                     onChange={(e) => setFormData({ ...formData, serviceNeeded: e.target.value })}
                     placeholder="e.g. CH Deploy, TMS, 8D Root Cause"
-                    className="w-full px-3 py-2 text-xs bg-white border border-[#E2DED5] rounded-xl focus:outline-none focus:border-[#FF4D16]"
+                    className="w-full px-3 py-2 text-xs bg-white border border-[#E2DED5] rounded-xl focus:outline-none focus:border-[#C8582F]"
                   />
                 </div>
               </div>
@@ -192,7 +192,7 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({
                   value={formData.message}
                   onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                   placeholder="Tell us about your facility locations, shipment volumes, or specific pain points..."
-                  className="w-full px-3 py-2 text-xs bg-white border border-[#E2DED5] rounded-xl focus:outline-none focus:border-[#FF4D16]"
+                  className="w-full px-3 py-2 text-xs bg-white border border-[#E2DED5] rounded-xl focus:outline-none focus:border-[#C8582F]"
                 />
               </div>
 
@@ -200,7 +200,7 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({
               <button
                 type="submit"
                 disabled={!enquiry.token || enquiry.submitting}
-                className="w-full py-3.5 bg-[#FF4D16] text-white font-bold rounded-xl hover:bg-[#E53E0B] transition-colors text-sm shadow-md flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full py-3.5 bg-[#C8582F] text-white font-bold rounded-xl hover:bg-[#AE4A26] transition-colors text-sm shadow-md flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <span>{enquiry.submitting ? 'Submitting…' : enquiry.token ? 'Request Operations Consultation' : 'Verify your e-mail to submit'}</span>
                 <ArrowRight className="w-4 h-4" />

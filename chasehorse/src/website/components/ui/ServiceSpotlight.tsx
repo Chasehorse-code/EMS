@@ -29,8 +29,8 @@ export const HighlightMetrics: React.FC<{ text: string; tone?: 'dark' | 'light' 
         i % 2 === 1 && part ? (
           <strong
             key={i}
-            className={`font-extrabold text-[#FF4D16] ${
-              tone === 'dark' ? 'bg-[#FF4D16]/10 px-1 rounded' : ''
+            className={`font-extrabold text-[#C8582F] ${
+              tone === 'dark' ? 'bg-[#C8582F]/10 px-1 rounded' : ''
             }`}
           >
             {part}
@@ -50,9 +50,9 @@ export const AccentTitle: React.FC<{ title: string }> = ({ title }) => {
   return (
     <>
       {words.length > 0 && <>{words.join(' ')} </>}
-      <span className="relative inline-block text-[#FF4D16]">
+      <span className="relative inline-block text-[#C8582F]">
         {last}
-        <span className="absolute left-0 right-0 -bottom-1 h-[3px] rounded-full bg-[#FF4D16]/40" />
+        <span className="absolute left-0 right-0 -bottom-1 h-[3px] rounded-full bg-[#C8582F]/40" />
       </span>
     </>
   );
@@ -61,7 +61,7 @@ export const AccentTitle: React.FC<{ title: string }> = ({ title }) => {
 const panelBackground: React.CSSProperties = {
   backgroundColor: '#141414',
   backgroundImage: [
-    'radial-gradient(120% 80% at 100% 0%, rgba(255,77,22,0.28) 0%, rgba(255,77,22,0) 55%)',
+    'radial-gradient(120% 80% at 100% 0%, rgba(200, 88, 47,0.28) 0%, rgba(200, 88, 47,0) 55%)',
     'linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px)',
     'linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px)',
   ].join(','),
@@ -113,7 +113,7 @@ export const ServiceSpotlight: React.FC<ServiceSpotlightProps> = ({
       style={panelBackground}
     >
       {/* Orange accent rail */}
-      <span aria-hidden className="absolute left-0 top-0 h-full w-1 bg-gradient-to-b from-[#FF4D16] via-[#FF4D16]/40 to-transparent" />
+      <span aria-hidden className="absolute left-0 top-0 h-full w-1 bg-gradient-to-b from-[#C8582F] via-[#C8582F]/40 to-transparent" />
 
       {/* Outlined index number, fully inside the panel */}
       <span
@@ -127,8 +127,8 @@ export const ServiceSpotlight: React.FC<ServiceSpotlightProps> = ({
       {/* Header */}
       <div className="relative space-y-2.5 pr-16 sm:pr-24">
         <div className="flex items-center gap-2 min-w-0 whitespace-nowrap">
-          <span className="w-1.5 h-1.5 shrink-0 rounded-full bg-[#FF4D16] shadow-[0_0_8px_#FF4D16]" />
-          <span className="shrink-0 text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-[0.18em] text-[#FF4D16]">
+          <span className="w-1.5 h-1.5 shrink-0 rounded-full bg-[#C8582F] shadow-[0_0_8px_#C8582F]" />
+          <span className="shrink-0 text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-[0.18em] text-[#C8582F]">
             {tierLabel}
           </span>
           <span className="shrink-0 text-white/25">/</span>
@@ -145,7 +145,7 @@ export const ServiceSpotlight: React.FC<ServiceSpotlightProps> = ({
           {hero.metric ? (
             <>
               <div
-                className={`font-black tracking-tight leading-none bg-gradient-to-br from-[#FF7A4D] to-[#FF4D16] bg-clip-text text-transparent ${s.metric}`}
+                className={`font-black tracking-tight leading-none bg-gradient-to-br from-[#DB8160] to-[#C8582F] bg-clip-text text-transparent ${s.metric}`}
               >
                 {hero.metric}
               </div>
@@ -154,7 +154,7 @@ export const ServiceSpotlight: React.FC<ServiceSpotlightProps> = ({
               </p>
             </>
           ) : (
-            <p className={`font-semibold leading-snug text-white border-l-2 border-[#FF4D16] pl-3 ${s.caption}`}>
+            <p className={`font-semibold leading-snug text-white border-l-2 border-[#C8582F] pl-3 ${s.caption}`}>
               {hero.rest}
             </p>
           )}
@@ -166,7 +166,7 @@ export const ServiceSpotlight: React.FC<ServiceSpotlightProps> = ({
         <ul className="relative divide-y divide-white/10 border-y border-white/10">
           {points.map((p, i) => (
             <li key={i} className="flex items-start gap-3 py-3 text-sm text-white/85 leading-snug">
-              <span className="font-mono text-[11px] font-bold text-[#FF4D16] pt-0.5 shrink-0">
+              <span className="font-mono text-[11px] font-bold text-[#C8582F] pt-0.5 shrink-0">
                 {String(i + 1).padStart(2, '0')}
               </span>
               <span>

@@ -59,7 +59,7 @@ export const BookTruckPage: React.FC = () => {
         
         {/* Header */}
         <div className="space-y-2">
-          <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white text-[#FF4D16] text-xs font-mono font-bold uppercase border border-[#E2DED5]">
+          <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white text-[#C8582F] text-xs font-mono font-bold uppercase border border-[#E2DED5]">
             <span>SPOT FREIGHT DISPATCH</span>
           </div>
           <h1 className="text-3xl sm:text-5xl font-extrabold text-[#171717]">
@@ -81,7 +81,7 @@ export const BookTruckPage: React.FC = () => {
                 Truck Capacity Request Reserved!
               </h2>
               <p className="text-xs text-[#625E58]">
-                Booking Reference ID: <span className="font-mono font-bold text-[#FF4D16]">{bookingRef}</span>
+                Booking Reference ID: <span className="font-mono font-bold text-[#C8582F]">{bookingRef}</span>
               </p>
             </div>
 
@@ -97,7 +97,7 @@ export const BookTruckPage: React.FC = () => {
 
             <button
               onClick={() => { setBooked(false); enquiry.reset(); }}
-              className="px-6 py-3 bg-[#171717] text-white rounded-xl text-xs font-bold hover:bg-[#FF4D16] transition-colors"
+              className="px-6 py-3 bg-[#171717] text-white rounded-xl text-xs font-bold hover:bg-[#C8582F] transition-colors"
             >
               Book Another Vehicle
             </button>
@@ -108,13 +108,13 @@ export const BookTruckPage: React.FC = () => {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="space-y-1.5">
                 <label className="text-xs font-bold text-[#171717] flex items-center space-x-1.5">
-                  <MapPin className="w-3.5 h-3.5 text-[#FF4D16]" />
+                  <MapPin className="w-3.5 h-3.5 text-[#C8582F]" />
                   <span>Origin City / Hub *</span>
                 </label>
                 <select
                   value={origin}
                   onChange={(e) => setOrigin(e.target.value)}
-                  className="w-full px-3 py-2.5 text-xs bg-[#FAF8F5] border border-[#E2DED5] rounded-xl focus:outline-none focus:border-[#FF4D16]"
+                  className="w-full px-3 py-2.5 text-xs bg-[#FAF8F5] border border-[#E2DED5] rounded-xl focus:outline-none focus:border-[#C8582F]"
                 >
                   <option value="Delhi NCR">Delhi NCR / Gurugram</option>
                   <option value="Mumbai (Bhiwandi)">Mumbai / Bhiwandi</option>
@@ -127,13 +127,13 @@ export const BookTruckPage: React.FC = () => {
 
               <div className="space-y-1.5">
                 <label className="text-xs font-bold text-[#171717] flex items-center space-x-1.5">
-                  <MapPin className="w-3.5 h-3.5 text-[#FF4D16]" />
+                  <MapPin className="w-3.5 h-3.5 text-[#C8582F]" />
                   <span>Destination City *</span>
                 </label>
                 <select
                   value={destination}
                   onChange={(e) => setDestination(e.target.value)}
-                  className="w-full px-3 py-2.5 text-xs bg-[#FAF8F5] border border-[#E2DED5] rounded-xl focus:outline-none focus:border-[#FF4D16]"
+                  className="w-full px-3 py-2.5 text-xs bg-[#FAF8F5] border border-[#E2DED5] rounded-xl focus:outline-none focus:border-[#C8582F]"
                 >
                   <option value="Mumbai (Bhiwandi)">Mumbai (Bhiwandi)</option>
                   <option value="Bengaluru">Bengaluru</option>
@@ -146,7 +146,7 @@ export const BookTruckPage: React.FC = () => {
 
               <div className="space-y-1.5">
                 <label className="text-xs font-bold text-[#171717] flex items-center space-x-1.5">
-                  <Calendar className="w-3.5 h-3.5 text-[#FF4D16]" />
+                  <Calendar className="w-3.5 h-3.5 text-[#C8582F]" />
                   <span>Scheduled Loading Date *</span>
                 </label>
                 <input
@@ -154,7 +154,7 @@ export const BookTruckPage: React.FC = () => {
                   required
                   value={dispatchDate}
                   onChange={(e) => setDispatchDate(e.target.value)}
-                  className="w-full px-3 py-2.5 text-xs bg-[#FAF8F5] border border-[#E2DED5] rounded-xl focus:outline-none focus:border-[#FF4D16]"
+                  className="w-full px-3 py-2.5 text-xs bg-[#FAF8F5] border border-[#E2DED5] rounded-xl focus:outline-none focus:border-[#C8582F]"
                 />
               </div>
             </div>
@@ -174,12 +174,12 @@ export const BookTruckPage: React.FC = () => {
                       onClick={() => setSelectedTruckId(truck.id)}
                       className={`p-4 rounded-2xl border transition-all cursor-pointer space-y-2 ${
                         isSelected
-                          ? 'bg-[#FFF0EB]/50 border-[#FF4D16] shadow-sm'
+                          ? 'bg-[#F7ECE6]/50 border-[#C8582F] shadow-sm'
                           : 'bg-[#FAF8F5] border-[#E2DED5] hover:border-[#171717]'
                       }`}
                     >
                       <div className="flex items-center justify-between">
-                        <Truck className={`w-5 h-5 ${isSelected ? 'text-[#FF4D16]' : 'text-[#8C877D]'}`} />
+                        <Truck className={`w-5 h-5 ${isSelected ? 'text-[#C8582F]' : 'text-[#8C877D]'}`} />
                         <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-white text-[#171717] border border-[#E2DED5]">
                           {truck.capacity}
                         </span>
@@ -208,7 +208,7 @@ export const BookTruckPage: React.FC = () => {
               <button
                 type="submit"
                 disabled={!enquiry.token || enquiry.submitting}
-                className="w-full sm:w-auto px-8 py-3.5 bg-[#FF4D16] text-white font-bold rounded-xl hover:bg-[#E53E0B] transition-colors text-sm flex items-center justify-center space-x-2 shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full sm:w-auto px-8 py-3.5 bg-[#C8582F] text-white font-bold rounded-xl hover:bg-[#AE4A26] transition-colors text-sm flex items-center justify-center space-x-2 shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <span>{enquiry.submitting ? 'Submitting…' : enquiry.token ? 'Confirm Spot Booking Request' : 'Verify your e-mail to submit'}</span>
                 <ArrowRight className="w-4 h-4" />

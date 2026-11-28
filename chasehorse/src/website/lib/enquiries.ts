@@ -46,7 +46,7 @@ async function post<T>(path: string, body: unknown): Promise<T> {
       body: JSON.stringify(body),
     });
   } catch {
-    throw new EnquiryError('Could not reach ChaseHorse. Check your connection and try again.', 0);
+    throw new EnquiryError('Could not reach Chasehorse. Check your connection and try again.', 0);
   }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {

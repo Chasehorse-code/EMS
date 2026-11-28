@@ -7,7 +7,7 @@ export const SERVICE_TIERS = [
     subtitle: 'Essential on-ground field execution, digital visibility, quality audits, and complaint resolution.',
     target: 'Enterprises, manufacturers, retailers, and 3PLs requiring guaranteed field operational excellence.',
     badge: 'Operational Foundation',
-    color: '#FF4D16',
+    color: '#C8582F',
     description: 'Foundational operational and digital logistics services engineered to streamline everyday movement, enforce site compliance, verify warehouse inventory, and systematically resolve delivery discrepancies.',
   },
   {
@@ -25,7 +25,7 @@ export const SERVICE_TIERS = [
     subtitle: 'Frontier technologies including AI agent orchestration, drone surveying, IoT telemetry, and robotics.',
     target: 'Industry leaders and large supply networks transforming into future-ready, autonomous logistics ecosystems.',
     badge: 'Frontier Tech & Automation',
-    color: '#FF4D16',
+    color: '#C8582F',
     description: 'High-end specialized operations combining autonomous warehouse robotics, drone-assisted yard surveys, IoT telemetry, specialized express transhipment, and deep supply chain re-engineering.',
   },
 ];

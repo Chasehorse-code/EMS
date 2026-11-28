@@ -29,14 +29,14 @@ interface Props {
 export const EnquiryContactFields: React.FC<Props> = ({ value, onChange, emailField, withCompany = true, tone = 'light', idPrefix }) => {
   const dark = tone === 'dark';
   const inputCls = dark
-    ? 'w-full px-3 py-2.5 bg-[#222] border border-[#333] text-white rounded-xl focus:outline-none focus:border-[#FF4D16] placeholder:text-[#777]'
-    : 'w-full px-3 py-2.5 bg-[#FAF8F5] border border-[#E2DED5] text-[#171717] rounded-xl focus:outline-none focus:border-[#FF4D16]';
+    ? 'w-full px-3 py-2.5 bg-[#222] border border-[#333] text-white rounded-xl focus:outline-none focus:border-[#C8582F] placeholder:text-[#777]'
+    : 'w-full px-3 py-2.5 bg-[#FAF8F5] border border-[#E2DED5] text-[#171717] rounded-xl focus:outline-none focus:border-[#C8582F]';
   const labelCls = dark ? 'font-bold text-white' : 'font-bold text-[#171717]';
   const set = (key: keyof EnquiryContact) => (e: React.ChangeEvent<HTMLInputElement>) => onChange({ ...value, [key]: e.target.value });
 
   return (
     <fieldset className="space-y-3 text-xs">
-      <legend className={`mb-2 text-[11px] font-mono uppercase tracking-widest font-bold ${dark ? 'text-[#FF4D16]' : 'text-[#FF4D16]'}`}>
+      <legend className={`mb-2 text-[11px] font-mono uppercase tracking-widest font-bold ${dark ? 'text-[#C8582F]' : 'text-[#C8582F]'}`}>
         Your details
       </legend>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
