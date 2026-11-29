@@ -23,6 +23,11 @@ import {
   CreditCard,
   FileCheck,
   Building2,
+  Radio,
+  Smartphone,
+  Repeat,
+  KeyRound,
+  Archive,
 } from 'lucide-react';
 import type { Role } from '@/types';
 
@@ -184,6 +189,8 @@ export const navItems: NavItem[] = [
   { to: '/checklists', section: 'Workforce', label: 'Checklist Templates', icon: ListChecks, roles: ['admin'] },
   { to: '/wallet', section: 'Workforce', label: 'Rewards & Wallets', icon: Wallet, roles: STAFF },
   { to: '/admin/areas', section: 'Workforce', label: 'Zones & Managers', icon: MapPin, roles: ['admin'] },
+  { to: '/live-locations', section: 'Workforce', label: 'Live Locations', icon: Radio, roles: STAFF },
+  { to: '/devices', section: 'Workforce', label: 'Devices', icon: Smartphone, roles: STAFF },
 
   /* ------------------- Transport (TMS) ------------------- */
   { to: '/tms', section: 'Transport', label: 'Transport Dashboard', icon: Package, roles: STAFF, end: true },
@@ -194,12 +201,17 @@ export const navItems: NavItem[] = [
   { to: '/tms/tracking', section: 'Transport', label: 'Live Tracking', icon: Compass, roles: STAFF },
   { to: '/tms/pods', section: 'Transport', label: 'Proof of Delivery', icon: FileCheck, roles: STAFF },
   { to: '/tms/ewaybills', section: 'Transport', label: 'E-Way Bills', icon: Receipt, roles: STAFF },
+  { to: '/tms/drivers-app', section: 'Transport', label: 'Drivers & Handovers', icon: Repeat, roles: STAFF },
 
   /* ------------------- Business ------------------- */
   { to: '/admin/portal', section: 'Business', label: 'Customers & Partners', icon: Building2, roles: STAFF },
   { to: '/tms/partners', section: 'Business', label: 'Transport Partners', icon: Truck, roles: MANAGERS },
   { to: '/tms/contracts', section: 'Business', label: 'Rate Contracts', icon: FileText, roles: MANAGERS },
   { to: '/tms/billing', section: 'Business', label: 'Billing & Invoices', icon: CreditCard, roles: MANAGERS },
+
+  /* ------------------- Administration ------------------- */
+  { to: '/admin/access', section: 'Administration', label: 'Module Access', icon: KeyRound, roles: ['admin'] },
+  { to: '/admin/retention', section: 'Administration', label: 'Data Retention', icon: Archive, roles: ['admin'] },
 
   /* ------------------- Account ------------------- */
   { to: '/profile', section: 'Account', label: 'Profile', icon: User, roles: STAFF },
@@ -246,6 +258,8 @@ export const partnerNavItems: NavItem[] = [
   { to: '/partner/shipments', section: 'Work', label: 'My Shipments', icon: Truck, roles: ['partner'] },
   { to: '/tms/pods', section: 'Work', label: 'Submit POD', icon: FileCheck, roles: ['partner'] },
   { to: '/partner/payments', section: 'Work', label: 'Payments', icon: Wallet, roles: ['partner'] },
+  { to: '/partner/drivers-app', section: 'Work', label: 'Drivers & Handovers', icon: Repeat, roles: ['partner'] },
+  { to: '/partner/devices', section: 'Work', label: 'Driver Phones', icon: Smartphone, roles: ['partner'] },
 
   { to: '/partner/profile', section: 'Account', label: 'Profile & Documents', icon: User, roles: ['partner'] },
   { to: '/support', section: 'Account', label: 'Support', icon: HelpCircle, roles: ['partner'] },
@@ -261,6 +275,11 @@ export function canAccessPath(role: Role, pathname: string): boolean {
   // Platform Admin and Operations Managers have authorized access across the suite
   if (role === 'admin' || role === 'operations_manager' || role === 'manager' || role === 'operations') {
     return true;
+  }
+
+  // Staff-only platform pages (the API enforces the same rule).
+  if (['/live-locations', '/devices', '/tms/drivers-app'].some((p) => pathname === p || pathname.startsWith(p + '/'))) {
+    return false;
   }
 
   // Enquiry manager is strictly restricted to enquiries and support

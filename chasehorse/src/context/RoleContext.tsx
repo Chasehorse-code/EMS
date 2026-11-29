@@ -25,7 +25,7 @@ export function resolveAuthenticatedRole(roles: string[] | undefined): Role | nu
     return 'operations_manager';
   }
   if (assigned.has('ENQUIRY_MANAGER')) return 'enquiry_manager';
-  if (assigned.has('PARTNER')) return 'partner';
+  if (assigned.has('PARTNER') || assigned.has('VENDOR')) return 'partner';
   if (assigned.has('CUSTOMER')) return 'customer';
   if (assigned.has('FIELD_WORKER')) return 'field_worker';
   if (assigned.has('EMPLOYEE')) return 'employee';

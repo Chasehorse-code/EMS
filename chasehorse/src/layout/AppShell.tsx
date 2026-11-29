@@ -18,6 +18,7 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { api } from '@/api';
+import { platformApi, type ModuleName } from '@/api/platformApi';
 import { AppNotification, ManagerAreaBanner } from '@/types';
 import {
   canAccessPath,
@@ -87,6 +88,17 @@ export function AppShell() {
 function AuthedShell() {
   const { role, actorName } = useRole();
   const { user, profile, signOut } = useAuth();
+
+  // EMS / TMS module switches set by the platform admin (the API enforces them too).
+  const [modules, setModules] = useState<Record<ModuleName, boolean>>({ EMS: true, TMS: true });
+  useEffect(() => {
+    if (!user) return;
+    let alive = true;
+    platformApi.myAccess()
+      .then((a) => { if (alive) setModules(a.modules); })
+      .catch(() => { /* keep defaults; the API still enforces access */ });
+    return () => { alive = false; };
+  }, [user]);
   const tms = useTms();
   const location = useLocation();
   const navigate = useNavigate();
@@ -129,18 +141,28 @@ function AuthedShell() {
 
   // Select the appropriate navigation list strictly based on the user's authoritative role
   const items = useMemo(() => {
+    let list: NavItem[];
     if (role === 'customer') {
-      return customerNavItems;
+      list = customerNavItems;
+    } else if (role === 'partner') {
+      list = partnerNavItems;
+    } else if (role === 'employee' || role === 'field_worker') {
+      list = employeeNavItems;
+    } else {
+      // Platform Admin & Operations Manager
+      list = navItems.filter((n) => n.roles.includes(role));
     }
-    if (role === 'partner') {
-      return partnerNavItems;
-    }
-    if (role === 'employee' || role === 'field_worker') {
-      return employeeNavItems;
-    }
-    // Platform Admin & Operations Manager
-    return navItems.filter((n) => n.roles.includes(role));
-  }, [role]);
+    const moduleOf = (n: NavItem): ModuleName | null => {
+      if (n.to === '/employee/transport') return 'TMS';
+      if (n.section === 'Workforce' || n.section === 'Field Tasks' || n.section === 'My Work') return 'EMS';
+      if (n.section === 'Transport' || role === 'partner' || n.to === '/employee/transport') return n.section === 'Account' ? null : 'TMS';
+      return null;
+    };
+    return list.filter((n) => {
+      const m = moduleOf(n);
+      return m === null || modules[m];
+    });
+  }, [role, modules]);
 
   // Group items by their section in the exact order specified
   const groupedSections = useMemo(() => {

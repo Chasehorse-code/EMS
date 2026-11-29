@@ -51,6 +51,13 @@ const EmployeesPage = page(() => import('@/pages/EmployeesPage'), 'EmployeesPage
 const ChecklistsPage = page(() => import('@/pages/ChecklistsPage'), 'ChecklistsPage');
 const WalletPage = page(() => import('@/pages/WalletPage'), 'WalletPage');
 
+// Platform (module access, devices, live locations, drivers & handovers, retention)
+const AdminModuleAccessPage = page(() => import('@/pages/AdminModuleAccessPage'), 'AdminModuleAccessPage');
+const AdminRetentionPage = page(() => import('@/pages/AdminRetentionPage'), 'AdminRetentionPage');
+const DevicesPage = page(() => import('@/pages/DevicesPage'), 'DevicesPage');
+const LiveLocationsPage = page(() => import('@/pages/LiveLocationsPage'), 'LiveLocationsPage');
+const DriverHandoversPage = page(() => import('@/pages/DriverHandoversPage'), 'DriverHandoversPage');
+
 // Field worker
 const EmployeeDashboardPage = page(() => import('@/pages/EmployeeDashboardPage'), 'EmployeeDashboardPage');
 const NearbyPage = page(() => import('@/pages/NearbyPage'), 'NearbyPage');
@@ -113,6 +120,11 @@ export default function App() {
                       <Route path="wallet" element={<WalletPage />} />
                       <Route path="admin/areas" element={<AdminAreasPage />} />
                       <Route path="evidence" element={<Navigate to="/tasks" replace />} />
+                      <Route path="admin/access" element={<AdminModuleAccessPage />} />
+                      <Route path="admin/retention" element={<AdminRetentionPage />} />
+                      <Route path="devices" element={<DevicesPage />} />
+                      <Route path="live-locations" element={<LiveLocationsPage />} />
+                      <Route path="tms/drivers-app" element={<DriverHandoversPage />} />
 
                       {/* Admin & Operations Manager — Transport (TMS) & Business */}
                       <Route path="tms/*" element={<TmsPage />} />
@@ -151,6 +163,8 @@ export default function App() {
                       <Route path="partner/shipments" element={<TmsPage />} />
                       <Route path="partner/vehicles" element={<TmsPage />} />
                       <Route path="partner/drivers" element={<TmsPage />} />
+                      <Route path="partner/drivers-app" element={<DriverHandoversPage />} />
+                      <Route path="partner/devices" element={<DevicesPage />} />
                       <Route path="partner/payments" element={<TmsPage />} />
                       <Route path="partner/profile" element={<EmployeeProfilePage />} />
 
