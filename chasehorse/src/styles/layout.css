@@ -209,7 +209,7 @@
 }
 
 .grid--stats {
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
 }
 
 .grid--stats-3 {
@@ -336,4 +336,9 @@
   to {
     background-position: -200% 0;
   }
+}
+
+/* Phones: show only the page name in the top bar breadcrumb. */
+@media (max-width: 640px) {
+  .crumb-section { display: none !important; }
 }

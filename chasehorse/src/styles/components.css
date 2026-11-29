@@ -67,29 +67,49 @@
 
 .stat-card {
   display: flex;
-  gap: 14px;
-  align-items: flex-start;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 112px;
   padding: 16px 18px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
-  transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
 }
 
 .stat-card:hover {
-  transform: translateY(-2px);
   box-shadow: var(--shadow);
+}
+
+/* Label on the left, small icon on the right — one clean row. */
+.stat-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
 }
 
 .stat-card__icon {
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
   flex: none;
 }
+
+/* The shared <StatCard> passes a bare icon: render it as a quiet glyph. */
+.stat-card__head > svg.stat-card__icon {
+  width: 18px;
+  height: 18px;
+  color: var(--text-faint);
+}
+.stat-card--brand .stat-card__head > svg.stat-card__icon { color: var(--info-fg); }
+.stat-card--success .stat-card__head > svg.stat-card__icon { color: var(--success-fg); }
+.stat-card--warning .stat-card__head > svg.stat-card__icon { color: var(--warning-fg); }
+.stat-card--danger .stat-card__head > svg.stat-card__icon { color: var(--danger-fg); }
+.stat-card--ai .stat-card__head > svg.stat-card__icon { color: var(--ai-fg); }
 
 .stat-card__icon--brand { background: var(--info-bg); color: var(--info-fg); }
 .stat-card__icon--warning { background: var(--warning-bg); color: var(--warning-fg); }
@@ -99,12 +119,14 @@
 
 .stat-card__label {
   font-size: 13px;
+  line-height: 1.35;
   color: var(--text-muted);
   font-weight: 500;
 }
 
 .stat-card__value {
-  font-size: 26px;
+  margin: 2px 0 0;
+  font-size: 28px;
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.2;
@@ -112,6 +134,8 @@
 }
 
 .stat-card__hint {
+  margin: 0;
+  margin-top: auto;
   font-size: 12.5px;
   color: var(--text-faint);
 }
@@ -679,3 +703,6 @@
 .notify-pop__close { background: none; border: 0; color: var(--muted); cursor: pointer; padding: 2px; }
 @keyframes notify-in { from { opacity: 0; transform: translateY(12px) scale(.97); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .notify-pop { animation: none; } }
+
+/* Compact filter controls sit side by side in a toolbar instead of stacking full-width. */
+.toolbar .input--compact { width: auto; flex: 0 0 auto; display: inline-block; }

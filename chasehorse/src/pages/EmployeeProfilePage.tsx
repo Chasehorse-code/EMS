@@ -187,7 +187,7 @@ export function EmployeeProfilePage() {
 
       setNewPassword('');
       setConfirmPassword('');
-      notify('Password updated successfully via Supabase Auth', 'success');
+      notify('Password updated successfully', 'success');
     } catch (err: unknown) {
       notify(err instanceof Error ? err.message : 'Password update failed', 'danger');
     } finally {
@@ -675,7 +675,7 @@ export function EmployeeProfilePage() {
               Change Password
             </h3>
             <p style={{ margin: '0 0 1rem 0', fontSize: '0.8rem', color: 'var(--muted)' }}>
-              Update your Supabase authentication credentials.
+              Change the password you use to sign in.
             </p>
 
             <form onSubmit={handlePasswordChange} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>

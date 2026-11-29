@@ -293,7 +293,7 @@ export function TrackTruckModule() {
           };
           setSelectedTrip(liveTrip);
         } else {
-          setTrackingError(`No active shipment found matching "${q}" in database or Traqo gateway.`);
+          setTrackingError(`No active shipment found matching "${q}" .`);
         }
       } else if (res.status === 403) {
         setIsLowBalance(true);
@@ -567,7 +567,7 @@ export function TrackTruckModule() {
                 No Active Tracked Shipments in Database
               </h3>
               <p style={{ color: 'var(--ch-muted)', fontSize: '0.88rem', maxWidth: '420px', margin: '0 auto 1.5rem auto' }}>
-                All trips are stored authoritatively in PostgreSQL and dispatched through Traqo API. Click below to create your first shipment.
+                No shipments yet. Create your first shipment to start tracking.
               </p>
               <button
                 type="button"
@@ -709,7 +709,7 @@ export function TrackTruckModule() {
               Tracked Shipments (Database)
             </h3>
             <span style={{ fontSize: '0.8rem', color: 'var(--ch-muted)' }}>
-              Showing {filteredTrips.length} registered trips from PostgreSQL
+              Showing {filteredTrips.length} trips
             </span>
           </div>
 
@@ -753,7 +753,7 @@ export function TrackTruckModule() {
               ) : filteredTrips.length === 0 ? (
                 <tr>
                   <td colSpan={6} style={{ padding: '2.5rem', textAlign: 'center', color: 'var(--ch-muted)' }}>
-                    No tracked shipments found in database. Click "+ Create Trip" to register a shipment.
+                    No tracked shipments yet. Click "+ Create Trip" to add one.
                   </td>
                 </tr>
               ) : (

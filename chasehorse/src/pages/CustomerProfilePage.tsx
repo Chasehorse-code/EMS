@@ -306,7 +306,7 @@ export function CustomerProfilePage() {
               type="email"
               value={user?.email || ''}
               disabled
-              hint="Managed via Supabase Identity."
+              hint="Managed by your sign-in account."
             />
 
             <TextField

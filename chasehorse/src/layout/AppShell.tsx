@@ -99,21 +99,8 @@ function AuthedShell() {
   const [areaBanner, setAreaBanner] = useState<ManagerAreaBanner | null>(null);
 
   // Expandable / Collapsible Navigation Groups state
-  const [openSections, setOpenSections] = useState<Record<string, boolean>>({
-    'PLATFORM': true,
-    'EMS — EMPLOYEE MANAGEMENT': true,
-    'TMS — TRANSPORT MANAGEMENT': true,
-    'FINANCE': true,
-    'ACCOUNT': true,
-    'CUSTOMER PORTAL': true,
-    'FIELD TASKS': true,
-    'FIELD OPERATIONS': true,
-    'TRANSPORT OPERATIONS': true,
-    'TRANSPORTER DESK': true,
-    'LOADS & QUOTES': true,
-    'FLEET & PODS': true,
-    'PAYMENTS & SETTLEMENTS': true,
-  });
+  // Collapsible sidebar groups — every group starts open.
+  const [openSections, setOpenSections] = useState<Record<string, boolean>>({});
 
   const isSectionOpen = (sec: string) => openSections[sec] ?? true;
   const toggleSection = (sec: string) => {
@@ -329,20 +316,20 @@ function AuthedShell() {
       .toUpperCase() || 'CH';
 
   const getPageTitle = (pathname: string): { title: string; section?: string } => {
-    const item = [
-      ...navItems,
-      ...customerNavItems,
-      ...employeeNavItems,
-      ...partnerNavItems,
-    ].find((it) => (it.end ? pathname === it.to : pathname === it.to || pathname.startsWith(it.to + '/')));
+    const matches = (it: NavItem) =>
+      it.end ? pathname === it.to : pathname === it.to || pathname.startsWith(it.to + '/');
+    // Prefer the signed-in portal's own labels (e.g. "My Tasks" for workers).
+    const item =
+      items.find(matches) ||
+      [...navItems, ...customerNavItems, ...employeeNavItems, ...partnerNavItems].find(matches);
 
     if (item) {
       return { title: item.label, section: item.section };
     }
-    if (pathname.includes('/customer/tasks/')) return { title: 'Task Execution Details', section: 'CUSTOMER PORTAL' };
-    if (pathname.includes('/tasks/')) return { title: 'Task Execution Details', section: 'EMS' };
-    if (pathname.includes('/tms/')) return { title: 'Transport Management', section: 'TMS' };
-    return { title: 'Platform Dashboard', section: 'CHASEHORSE' };
+    if (pathname.includes('/tasks/')) return { title: 'Task Details', section: 'Field Tasks' };
+    if (pathname.startsWith('/finance')) return { title: 'Billing & Invoices', section: 'Business' };
+    if (pathname.includes('/tms/')) return { title: 'Transport', section: 'Transport' };
+    return { title: 'Dashboard' };
   };
 
   const { title: pageTitle, section: pageSection } = getPageTitle(location.pathname);
@@ -411,7 +398,7 @@ function AuthedShell() {
             );
 
             return (
-              <div key={sectionTitle} style={{ marginBottom: '0.65rem' }}>
+              <div key={sectionTitle} style={{ marginBottom: '0.9rem' }}>
                 <button
                   type="button"
                   onClick={() => toggleSection(sectionTitle)}
@@ -422,10 +409,11 @@ function AuthedShell() {
                     justifyContent: 'space-between',
                     padding: '6px 8px',
                     fontSize: '0.6875rem',
-                    fontWeight: 700,
-                    color: hasActiveChild ? '#D9531E' : '#94a3b8',
+                    fontWeight: 600,
+                    color: hasActiveChild ? '#e2e8f0' : '#7c8799',
                     textTransform: 'uppercase',
-                    letterSpacing: '0.06em',
+                    letterSpacing: '0.08em',
+                    textAlign: 'left',
                     background: 'none',
                     border: 'none',
                     cursor: 'pointer',
@@ -682,13 +670,15 @@ function AuthedShell() {
               <Menu size={20} aria-hidden />
             </button>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8125rem' }}>
-              <span style={{ color: 'var(--muted, #5E5B53)', fontWeight: 500 }}>Chasehorse</span>
-              <span style={{ color: 'var(--line, #DDD8CC)' }}>/</span>
+              <span className="crumb-section" style={{ display: 'inline-flex', gap: '6px' }}>
+                <span style={{ color: 'var(--muted, #5E5B53)', fontWeight: 500 }}>Chasehorse</span>
+                <span style={{ color: 'var(--line, #DDD8CC)' }}>/</span>
+              </span>
               {pageSection && (
-                <>
+                <span className="crumb-section" style={{ display: 'inline-flex', gap: '6px', whiteSpace: 'nowrap' }}>
                   <span style={{ color: 'var(--muted, #5E5B53)', fontWeight: 600 }}>{pageSection}</span>
                   <span style={{ color: 'var(--line, #DDD8CC)' }}>/</span>
-                </>
+                </span>
               )}
               <h2
                 style={{

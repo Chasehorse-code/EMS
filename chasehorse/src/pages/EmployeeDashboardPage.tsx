@@ -263,11 +263,11 @@ export function EmployeeDashboardPage() {
         </div>
       </div>
 
-      {/* 2. Stat Tiles (Count-Up Animation) */}
+      {/* 2. Stat Tiles (Count-Up Animation) — 3 per row on desktop, 2 on phones */}
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(150px, 100%), 1fr))',
           gap: '1rem',
         }}
       >

@@ -59,7 +59,7 @@ export const TmsOverview: React.FC<TmsOverviewProps> = ({ onNavigate, onOpenTrip
       <div className="tms-head">
         <div>
           <h1>Transport Control Desk</h1>
-          <p>Every shipment, load and document, live from the Supabase TMS database.</p>
+          <p>Every shipment, load and document in one place, updated live.</p>
         </div>
         <div>
           <button className="tms-btn" onClick={() => onNavigate('tracking')}>

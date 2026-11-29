@@ -412,7 +412,7 @@ export function PartnerApprovalsView() {
               ) : filteredPartners.length === 0 ? (
                 <tr>
                   <td colSpan={7} style={{ padding: '3rem', textAlign: 'center', color: 'var(--ch-muted)' }}>
-                    No partner applications found in database matching the selected filters.
+                    No partner applications match these filters.
                   </td>
                 </tr>
               ) : (

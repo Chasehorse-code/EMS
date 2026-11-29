@@ -105,7 +105,7 @@ export function AuthSplitLayout({
             lineHeight: 1.4,
           }}
         >
-          Secured by Supabase Authentication · PostgreSQL Row-Level Security
+          Secure sign-in · Your data is protected
         </div>
       </div>
 

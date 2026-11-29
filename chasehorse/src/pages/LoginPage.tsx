@@ -538,7 +538,7 @@ export function LoginPage() {
             fontFamily: "'JetBrains Mono', 'SF Mono', Consolas, monospace",
           }}
         >
-          Protected by Supabase Authentication · PostgreSQL RLS
+          Secure sign-in · Your data is protected
         </div>
       </div>
     </div>

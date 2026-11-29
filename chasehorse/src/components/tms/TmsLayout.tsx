@@ -150,68 +150,24 @@ export const TmsLayout: React.FC = () => {
 
   return (
     <div className="tms-unified-container" style={{ width: '100%', minHeight: '100%', display: 'flex', flexDirection: 'column' }}>
-      {/* Contextual TMS Header */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          padding: '0.85rem 1.5rem',
-          background: 'var(--surface, #FFFFFF)',
-          borderBottom: '1px solid var(--border, #DDD8CC)',
-          marginBottom: '1.25rem',
-          borderRadius: '12px',
-          boxShadow: '0 1px 3px rgba(0, 0, 0, 0.04)',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <span
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              fontSize: '0.8125rem',
-              fontWeight: 700,
-              color: '#D9531E',
-              backgroundColor: 'rgba(217, 83, 30, 0.08)',
-              padding: '4px 10px',
-              borderRadius: '6px',
-              letterSpacing: '0.02em',
-            }}
-          >
-            <Radio size={13} className="animate-pulse" />
-            LIVE TRANSPORT DESK
+      {/* Slim status row: live indicator + refresh (no technical jargon). */}
+      {currentView !== 'tracking' && (
+        <div className="tms-statusbar">
+          <span className="tms-statusbar__live">
+            <Radio size={13} aria-hidden />
+            {error ? 'Live data unavailable' : 'Live transport data'}
           </span>
-          <span style={{ fontSize: '0.8125rem', color: 'var(--muted, #5E5B53)' }}>
-            Supabase PostgREST Connected
-          </span>
-        </div>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           <button
             type="button"
+            className="tms-statusbar__refresh"
             onClick={() => refresh()}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              fontSize: '0.75rem',
-              fontWeight: 600,
-              padding: '6px 12px',
-              borderRadius: '6px',
-              border: '1px solid var(--border, #DDD8CC)',
-              background: 'var(--surface-elevated, #FBFAF7)',
-              color: 'var(--ink, #151515)',
-              cursor: 'pointer',
-              transition: 'all 150ms ease',
-            }}
-            title="Sync latest live records"
+            title="Load the latest records"
           >
-            <RefreshCw size={13} className={loading ? 'animate-spin' : ''} />
-            <span>Sync Data</span>
+            <RefreshCw size={13} className={loading ? 'animate-spin' : ''} aria-hidden />
+            <span>Refresh</span>
           </button>
         </div>
-      </div>
+      )}
 
       {/* Main View Area */}
       <div className={`tms-wrap ${currentView === 'tracking' ? 'full' : ''}`} style={{ flex: 1, minWidth: 0 }}>

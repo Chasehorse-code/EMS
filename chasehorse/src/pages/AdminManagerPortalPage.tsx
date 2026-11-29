@@ -120,7 +120,7 @@ export function AdminManagerPortalPage() {
   };
 
   return (
-    <div style={{ padding: '1.5rem', maxWidth: '1440px', margin: '0 auto', fontFamily: "var(--ch-font-sans, 'Inter', sans-serif)" }}>
+    <div style={{ maxWidth: '1440px', fontFamily: "var(--ch-font-sans, 'Inter', sans-serif)" }}>
       {/* Portal Header */}
       <div
         style={{
@@ -135,39 +135,20 @@ export function AdminManagerPortalPage() {
         }}
       >
         <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span className="ch-mono-badge" style={{ margin: 0 }}>
-              {isAdmin ? 'Platform Admin Portal' : 'Operational Manager Portal'}
-            </span>
-            <span
-              style={{
-                fontFamily: 'var(--ch-font-mono)',
-                fontSize: '0.72rem',
-                fontWeight: 700,
-                padding: '2px 8px',
-                borderRadius: '9999px',
-                background: 'rgba(47, 125, 91, 0.12)',
-                color: 'var(--ch-green)',
-                border: '1px solid var(--ch-green)',
-              }}
-            >
-              Enterprise Tier
-            </span>
-          </div>
           <h1
             style={{
               fontSize: '1.85rem',
               fontWeight: 800,
-              margin: '0.4rem 0 0.2rem 0',
+              margin: '0 0 0.2rem 0',
               fontFamily: "var(--ch-font-heading, 'Plus Jakarta Sans', sans-serif)",
             }}
           >
-            {isAdmin ? 'Administration & Telemetry Console' : 'Operations Management Console'}
+            Customers & Partners
           </h1>
           <p style={{ color: 'var(--ch-muted)', fontSize: '0.88rem', margin: 0 }}>
             {isAdmin
-              ? 'Complete system governance, partner approvals, Traqo fleet dispatch, and audit records.'
-              : 'Review and approve partner applications, monitor transit shipments, and release operational rewards.'}
+              ? 'Approve partners, track shipments and review the audit log.'
+              : 'Approve partner applications and monitor shipments on the road.'}
           </p>
         </div>
 
@@ -293,7 +274,7 @@ export function AdminManagerPortalPage() {
                 {loadingStats ? <Loader2 size={28} className="animate-spin" /> : (stats?.pending ?? 0)}
               </div>
               <div style={{ fontSize: '0.82rem', color: 'var(--ch-muted)', marginTop: '0.35rem' }}>
-                Partners in PostgreSQL awaiting operational approval
+                Partners waiting for approval
               </div>
             </div>
 
@@ -310,7 +291,7 @@ export function AdminManagerPortalPage() {
                 {loadingStats ? <Loader2 size={28} className="animate-spin" /> : (stats?.activeTrips ?? 0)}
               </div>
               <div style={{ fontSize: '0.82rem', color: 'var(--ch-muted)', marginTop: '0.35rem' }}>
-                Active in-transit trips logged in database
+                Trips currently on the road
               </div>
             </div>
 
@@ -327,7 +308,7 @@ export function AdminManagerPortalPage() {
                 {loadingStats ? <Loader2 size={28} className="animate-spin" /> : (stats?.total ?? 0)}
               </div>
               <div style={{ fontSize: '0.82rem', color: 'var(--ch-muted)', marginTop: '0.35rem' }}>
-                Total registered partner records in database
+                All registered partners
               </div>
             </div>
           </div>
@@ -346,7 +327,7 @@ export function AdminManagerPortalPage() {
                 </div>
               ) : !stats?.distribution || stats.distribution.length === 0 ? (
                 <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--ch-muted)', fontSize: '0.88rem' }}>
-                  No registered partners in database yet. Applications will be grouped here automatically.
+                  No partners registered yet. New applications will appear here.
                 </div>
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
@@ -386,7 +367,7 @@ export function AdminManagerPortalPage() {
                 </div>
               ) : !stats?.recentActivity || stats.recentActivity.length === 0 ? (
                 <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--ch-muted)', fontSize: '0.88rem' }}>
-                  No recent operational events recorded in database yet.
+                  No recent activity yet.
                 </div>
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', fontSize: '0.84rem' }}>
@@ -429,7 +410,7 @@ export function AdminManagerPortalPage() {
             </button>
           </div>
           <p style={{ color: 'var(--ch-muted)', fontSize: '0.86rem', marginBottom: '1.5rem' }}>
-            Append-only tamper-resistant record of every partner registration, approval decision, role elevation, and shipment dispatch fetched directly from PostgreSQL.
+            A permanent record of every partner registration, approval, role change and shipment dispatch.
           </p>
 
           <div style={{ overflowX: 'auto' }}>
@@ -453,7 +434,7 @@ export function AdminManagerPortalPage() {
                 ) : auditLogs.length === 0 ? (
                   <tr>
                     <td colSpan={5} style={{ padding: '2.5rem', textAlign: 'center', color: 'var(--ch-muted)' }}>
-                      No audit events recorded in database yet.
+                      No audit events yet.
                     </td>
                   </tr>
                 ) : (
