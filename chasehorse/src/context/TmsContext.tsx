@@ -87,6 +87,12 @@ export const TmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [emsRole, getDefaultTmsRole]);
 
   const loadAll = useCallback(async () => {
+    // Signed out: nothing to load (TMS data is readable only by signed-in users).
+    if (!user) {
+      setData(initialDataState);
+      setLoading(false);
+      return;
+    }
     try {
       setLoading(true);
       setError(null);
