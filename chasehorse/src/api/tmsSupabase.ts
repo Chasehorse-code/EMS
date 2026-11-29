@@ -1,7 +1,7 @@
 import { supabase } from '@/config/supabase';
 
 /**
- * The TMS now lives in the ChaseHorse platform database (Chasehorse_db) next to EMS, so it
+ * The TMS now lives in the Chasehorse platform database (Chasehorse_db) next to EMS, so it
  * uses the same Supabase project and the same signed-in session as the rest of the portal.
  * TMS tables, views and actions carry a tms_ prefix there (see V13/V14 migrations).
  */

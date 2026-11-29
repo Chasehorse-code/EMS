@@ -63,12 +63,12 @@ public class EnquiryEmails {
         EmailLayout.Bodies ack = EmailLayout.render(
             "Dear " + e.name() + ",",
             List.of(
-                "Thank you for contacting ChaseHorse. We have received your " + e.formType().label().toLowerCase(Locale.ROOT)
+                "Thank you for contacting Chasehorse. We have received your " + e.formType().label().toLowerCase(Locale.ROOT)
                     + " and a member of our team will reach you shortly, usually within one business day.",
                 "For your records, here is a copy of the details you submitted. Please quote your reference "
                     + e.reference() + " if you get in touch with us."),
             all, null, null,
-            "ChaseHorse Support · " + mail.fromAddress(),
+            "Chasehorse Support · " + mail.fromAddress(),
             "You are receiving this because this address was verified on a chasehorse.com form. "
                 + "Reply to this e-mail if anything above needs correcting.");
         outbox.enqueue(new EmailMessage("ENQUIRY_ACK", "enquiry-ack:" + e.id(), List.of(e.email()), List.of(),
@@ -79,8 +79,8 @@ public class EnquiryEmails {
             "New website enquiry: " + e.formType().label(),
             List.of("A new enquiry was submitted on chasehorse.com. The sender's e-mail address was verified with a one-time code."),
             all, "Open in Enquiry Management", mail.appUrl() + "/enquiries?open=" + e.id(),
-            "ChaseHorse Enquiry Management · " + mail.fromAddress(),
-            "Internal notification. Contains the visitor's personal details — do not forward outside ChaseHorse.");
+            "Chasehorse Enquiry Management · " + mail.fromAddress(),
+            "Internal notification. Contains the visitor's personal details — do not forward outside Chasehorse.");
         outbox.enqueue(new EmailMessage("ENQUIRY_ALERT", "enquiry-alert:" + e.id(), List.of(settings.alertTo()), List.of(),
             "[" + e.reference() + "] New " + e.formType().label() + " from " + e.name()
                 + (notBlank(e.company()) ? " (" + e.company() + ")" : ""),

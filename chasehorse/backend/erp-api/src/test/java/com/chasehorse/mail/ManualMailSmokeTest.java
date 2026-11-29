@@ -46,12 +46,12 @@ class ManualMailSmokeTest {
     @TestConfiguration
     static class Beans {
         @Bean MailSettings mailSettings() {
-            return new MailSettings(true, env("MAIL_FROM", "tech.support@chasehorse.com"), env("MAIL_FROM_NAME", "ChaseHorse Support"),
+            return new MailSettings(true, env("MAIL_FROM", "tech.support@chasehorse.com"), env("MAIL_FROM_NAME", "Chasehorse Support"),
                 env("MAIL_ADMIN_CC", "ems.admin@chasehorse.com"), env("APP_PUBLIC_URL", "http://localhost:5173"));
         }
         @Bean EnquirySettings enquirySettings() {
             return new EnquirySettings(env("ENQUIRY_ALERT_TO", "alerts@example.invalid"), "x".repeat(48),
-                env("NOREPLY_MAIL_USERNAME", "noreply@chasehorse.com"), env("NOREPLY_MAIL_FROM_NAME", "ChaseHorse"),
+                env("NOREPLY_MAIL_USERNAME", "noreply@chasehorse.com"), env("NOREPLY_MAIL_FROM_NAME", "Chasehorse"),
                 System.getenv("NOREPLY_MAIL_PASSWORD"), false);
         }
     }

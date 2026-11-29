@@ -1,7 +1,7 @@
 /* TMS Workspace Theme (Classic Light Desk & Enterprise Integration) */
 .tms-root,
 .tms-unified-container {
-  /* ChaseHorse website palette: warm cream paper, charcoal ink, one orange accent. */
+  /* Chasehorse website palette: warm cream paper, charcoal ink, one orange accent. */
   --tms-brand: #171717;
   --tms-onbrand: #fff;
   --tms-bg: var(--bg, #F4F1EA);
@@ -672,7 +672,7 @@
 .tms-action-row > button { flex: 0 0 auto; }
 .tms-ch h2 svg { vertical-align: -2px; margin-right: 4px; }
 
-/* ChaseHorse accents: primary actions in orange, cards lift on hover. */
+/* Chasehorse accents: primary actions in orange, cards lift on hover. */
 .tms-root .tms-btn:not(.s):not(.ok):not(.bad) { background: var(--tms-ac); border-color: var(--tms-ac); color: #fff; }
 .tms-root .tms-btn:not(.s):not(.ok):not(.bad):hover { background: #C93D0A; border-color: #C93D0A; }
 .tms-root .tms-btn:disabled { opacity: .55; cursor: not-allowed; }

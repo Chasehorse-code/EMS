@@ -1,4 +1,4 @@
-# ChaseHorse EMS — Complete API Contract Specification
+# Chasehorse EMS — Complete API Contract Specification
 
 **Base URL**: `/api/v1`  
 **Authentication**: Supabase Auth Bearer JWT in `Authorization` header (`Bearer <access-token>`).  

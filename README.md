@@ -1,6 +1,6 @@
-# ChaseHorse EMS — Employee Management System
+# Chasehorse EMS — Employee Management System
 
-Full-stack field-task management platform for ChaseHorse logistics.
+Full-stack field-task management platform for Chasehorse logistics.
 
 ## Architecture
 
@@ -119,4 +119,4 @@ The backend exposes REST endpoints under `/api/v1/`:
 
 ## License
 
-Proprietary — ChaseHorse Logistics Pvt. Ltd.
+Proprietary — Chasehorse Logistics Pvt. Ltd.

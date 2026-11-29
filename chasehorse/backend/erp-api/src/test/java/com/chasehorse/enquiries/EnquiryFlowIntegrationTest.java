@@ -46,12 +46,12 @@ class EnquiryFlowIntegrationTest {
     static class Beans {
         @Bean CapturingMailer otpMailer() { return new CapturingMailer(); }
         @Bean MailSettings mailSettings() {
-            return new MailSettings(false, "tech.support@chasehorse.com", "ChaseHorse Support",
+            return new MailSettings(false, "tech.support@chasehorse.com", "Chasehorse Support",
                 "ems.admin@chasehorse.com", "https://app.example.test");
         }
         @Bean EnquirySettings enquirySettings() {
             return new EnquirySettings("alerts@chasehorse.example", "x".repeat(48), "noreply@chasehorse.com",
-                "ChaseHorse", "", false);
+                "Chasehorse", "", false);
         }
     }
 

@@ -44,7 +44,7 @@ export const TmsTerms: React.FC = () => {
             <span>v1.0</span>
           </div>
           <div style={{ fontSize: 13.5, color: 'var(--tms-mute)', lineHeight: 1.6 }}>
-            1. All consignments booked via ChaseHorse Logistics must comply with national motor vehicle and GST regulations.
+            1. All consignments booked via Chasehorse Logistics must comply with national motor vehicle and GST regulations.
             <br />
             2. Valid E-Way Bills must accompany every commercial freight vehicle exceeding standard statutory valuation limits.
             <br />

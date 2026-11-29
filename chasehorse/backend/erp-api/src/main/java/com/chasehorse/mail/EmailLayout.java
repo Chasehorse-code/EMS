@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The branded ChaseHorse e-mail layout (plain-text + HTML). Every dynamic value is HTML-escaped,
+ * The branded Chasehorse e-mail layout (plain-text + HTML). Every dynamic value is HTML-escaped,
  * so user-entered text (names, messages, task titles) can never inject markup or links.
  */
 public final class EmailLayout {
@@ -18,7 +18,7 @@ public final class EmailLayout {
      * @param facts      label → value rows shown as a table (insertion order kept)
      * @param ctaLabel   button text, or null for no button
      * @param ctaUrl     button link, or null
-     * @param signature  e.g. "ChaseHorse Support · tech.support@chasehorse.com"
+     * @param signature  e.g. "Chasehorse Support · tech.support@chasehorse.com"
      * @param footerNote small print under the signature
      */
     public static Bodies render(String greeting, List<String> paragraphs, Map<String, String> facts,

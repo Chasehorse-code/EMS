@@ -91,7 +91,7 @@ export const TmsTrips: React.FC<TmsTripsProps> = ({
 
     const driverWebLink = selectedTrip.driver_token ? `${window.location.origin}/driver/${selectedTrip.driver_token}` : '';
     const waText = encodeURIComponent(
-      `ChaseHorse trip ${selectedTrip.ref} (${selectedTrip.from_name} to ${selectedTrip.to_name}). Open link for GPS: ${driverWebLink}`
+      `Chasehorse trip ${selectedTrip.ref} (${selectedTrip.from_name} to ${selectedTrip.to_name}). Open link for GPS: ${driverWebLink}`
     );
 
     return (

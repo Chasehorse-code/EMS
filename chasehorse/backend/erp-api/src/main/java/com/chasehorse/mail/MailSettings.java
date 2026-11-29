@@ -21,7 +21,7 @@ public record MailSettings(
 ) {
     public MailSettings {
         fromAddress = blankToDefault(fromAddress, "tech.support@chasehorse.com");
-        fromName = blankToDefault(fromName, "ChaseHorse Support");
+        fromName = blankToDefault(fromName, "Chasehorse Support");
         adminCc = blankToDefault(adminCc, "ems.admin@chasehorse.com");
         appUrl = blankToDefault(appUrl, "http://localhost:5173").replaceAll("/+$", "");
     }

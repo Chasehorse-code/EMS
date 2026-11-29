@@ -1,6 +1,6 @@
-# ChaseHorse EMS — Enterprise Field Operations & Logistics Platform
+# Chasehorse EMS — Enterprise Field Operations & Logistics Platform
 
-ChaseHorse EMS is an enterprise-grade workforce orchestration, field audit, and transport management platform designed for high-scale operations in India.
+Chasehorse EMS is an enterprise-grade workforce orchestration, field audit, and transport management platform designed for high-scale operations in India.
 
 The platform coordinates business customers, distributed on-field workers, operations managers, and commercial logistics transport through an authoritative Java Spring Boot REST API, real Supabase PostgreSQL persistence, cryptographic JWT authentication, and native mobile applications.
 

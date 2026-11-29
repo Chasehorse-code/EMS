@@ -284,7 +284,7 @@ export interface TmsDataState {
   automations: TmsAutomation[];
 }
 
-// Low-level calls to the TMS objects in the ChaseHorse database, as the signed-in user.
+// Low-level calls to the TMS objects in the Chasehorse database, as the signed-in user.
 export async function tmsQuery<T = any>(path: string): Promise<T> {
   const r = await fetch(`${TMS_CFG.url}/rest/v1/${tmsPath(path)}`, { headers: await tmsAuthHeaders() });
   const j = await r.json().catch(() => null);

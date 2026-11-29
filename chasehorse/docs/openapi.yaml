@@ -1,9 +1,9 @@
 openapi: 3.0.3
 info:
-  title: ChaseHorse EMS API
+  title: Chasehorse EMS API
   version: 0.1.0
   description: >
-    Complete REST API specification for ChaseHorse Enterprise Logistics &
+    Complete REST API specification for Chasehorse Enterprise Logistics &
     Field Workforce Orchestration platform. Enforces server-authoritative role
     authorization, row-level data scoping, and state machine validation.
 servers:

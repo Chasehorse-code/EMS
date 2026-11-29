@@ -224,7 +224,7 @@ export const TmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           ? {
               id: user.id,
               email: user.email || '',
-              full_name: emsProfile?.displayName || user.email?.split('@')[0] || 'ChaseHorse user',
+              full_name: emsProfile?.displayName || user.email?.split('@')[0] || 'Chasehorse user',
               role: effectiveRole as TmsProfile['role'],
               org_id: null,
               base_city: null,

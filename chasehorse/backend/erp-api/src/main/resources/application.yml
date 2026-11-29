@@ -55,7 +55,7 @@ chasehorse:
     # Sending stays off until SMTP credentials are configured; notifications still queue in email_outbox.
     enabled: ${MAIL_ENABLED:false}
     from-address: ${MAIL_FROM:tech.support@chasehorse.com}
-    from-name: ${MAIL_FROM_NAME:ChaseHorse Support}
+    from-name: ${MAIL_FROM_NAME:Chasehorse Support}
     admin-cc: ${MAIL_ADMIN_CC:ems.admin@chasehorse.com}
     # Public URL of the web app, used for links inside e-mails.
     app-url: ${APP_PUBLIC_URL:http://localhost:5173}
@@ -67,7 +67,7 @@ chasehorse:
     otp-secret: ${ENQUIRY_OTP_SECRET:}
     # Mailbox that sends the one-time codes (same SMTP host/port as spring.mail).
     noreply-address: ${NOREPLY_MAIL_USERNAME:noreply@chasehorse.com}
-    noreply-name: ${NOREPLY_MAIL_FROM_NAME:ChaseHorse}
+    noreply-name: ${NOREPLY_MAIL_FROM_NAME:Chasehorse}
     noreply-password: ${NOREPLY_MAIL_PASSWORD:}
     # Local development only: print one-time codes to the API log when SMTP isn't configured.
     log-codes-for-development: ${ENQUIRY_LOG_CODES_FOR_DEVELOPMENT:false}

@@ -108,7 +108,7 @@ public class NotificationEmails {
                 with(List.of(settings.adminCc()), managers),
                 "A verified professional has been assigned to " + code,
                 render("Hello " + nz(task.customerName()) + ",",
-                    List.of("Good news: a verified ChaseHorse on-field professional has accepted your task and "
+                    List.of("Good news: a verified Chasehorse on-field professional has accepted your task and "
                             + "will complete it to our professional standards.",
                         "You can follow progress, photo evidence and the review in your customer portal."),
                     customerFacts, "Track your task", settings.appUrl() + "/customer/tasks/" + task.id())));
@@ -301,7 +301,7 @@ public class NotificationEmails {
             cc,
             "[" + ticket.number() + "] We've received your request: " + ticket.subject(),
             render("Hello " + nz(ticket.raiserName()) + ",",
-                List.of("Thank you for contacting ChaseHorse support. Your ticket has been logged and our "
+                List.of("Thank you for contacting Chasehorse support. Your ticket has been logged and our "
                         + "operations team has been notified.",
                     "Reply in the support section of your portal to add details. Please quote "
                         + ticket.number() + " in any correspondence."),
@@ -326,8 +326,8 @@ public class NotificationEmails {
     private EmailLayout.Bodies render(String greeting, List<String> paragraphs, Map<String, String> facts,
                                       String ctaLabel, String ctaUrl) {
         return EmailLayout.render(greeting, paragraphs, facts, ctaLabel, ctaUrl,
-            "ChaseHorse Support · " + settings.fromAddress(),
-            "This is an automated message about your ChaseHorse account.");
+            "Chasehorse Support · " + settings.fromAddress(),
+            "This is an automated message about your Chasehorse account.");
     }
 
     private EmailMessage message(String template, String key, List<String> to, List<String> cc, String subject, EmailLayout.Bodies b) {

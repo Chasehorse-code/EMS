@@ -34,11 +34,11 @@ Create app-specific passwords (Zoho Mail → Settings → Security → App passw
 2. **Authentication → SMTP Settings**: enable custom SMTP
    - Host `smtp.zoho.in` (or `smtp.zoho.com` for a non-India Zoho account), port `465`
    - Username `noreply@chasehorse.com`, password = its Zoho app password
-   - Sender e-mail `noreply@chasehorse.com`, sender name `ChaseHorse`
+   - Sender e-mail `noreply@chasehorse.com`, sender name `Chasehorse`
 3. **Authentication → Email Templates → Confirm signup**: make the body show the code, e.g.
 
    ```html
-   <h2>Verify your ChaseHorse account</h2>
+   <h2>Verify your Chasehorse account</h2>
    <p>Your verification code is:</p>
    <p style="font-size:28px;font-weight:700;letter-spacing:6px">{{ .Token }}</p>
    <p>The code expires shortly. If you didn't sign up, ignore this e-mail.</p>

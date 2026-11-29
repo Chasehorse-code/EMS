@@ -55,7 +55,7 @@ export const TmsAutomations: React.FC = () => {
                   p_priority: 'normal',
                 });
                 setShowForm(false);
-                notify('Request sent. ChaseHorse will get in touch.', 'success');
+                notify('Request sent. Chasehorse will get in touch.', 'success');
               } catch (err) {
                 notify(err instanceof Error ? err.message : 'Could not send the request', 'danger');
               } finally {
@@ -124,7 +124,7 @@ export const TmsAutomations: React.FC = () => {
                 </div>
                 {a.staff_note && (
                   <div style={{ fontSize: 13, marginTop: 8, padding: '8px 10px', background: 'var(--tms-tint)', borderRadius: 8 }}>
-                    <b>ChaseHorse:</b> {a.staff_note}
+                    <b>Chasehorse:</b> {a.staff_note}
                   </div>
                 )}
                 {isStaff && (

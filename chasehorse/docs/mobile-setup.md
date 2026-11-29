@@ -1,6 +1,6 @@
-# ChaseHorse Mobile Setup & Deployment Guide
+# Chasehorse Mobile Setup & Deployment Guide
 
-This guide details configuration, security safeguards, environment profiles, EAS preview builds, and external service requirements for the ChaseHorse React Native (Expo) mobile application (`apps/mobile`).
+This guide details configuration, security safeguards, environment profiles, EAS preview builds, and external service requirements for the Chasehorse React Native (Expo) mobile application (`apps/mobile`).
 
 ---
 

@@ -69,14 +69,14 @@ public class SmtpOtpMailer implements OtpMailer {
                 List.of("Use this code to verify your e-mail address on chasehorse.com:"),
                 Map.of("Verification code", code, "Valid for", validMinutes + " minutes"),
                 null, null,
-                "ChaseHorse · " + settings.noreplyAddress(),
+                "Chasehorse · " + settings.noreplyAddress(),
                 "If you didn't request this code, you can ignore this e-mail. Never share it with anyone.");
 
             MimeMessage mime = sender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(mime, true, "UTF-8");
             helper.setFrom(new InternetAddress(settings.noreplyAddress(), settings.noreplyName(), "UTF-8"));
             helper.setTo(email);
-            helper.setSubject(code + " is your ChaseHorse verification code");
+            helper.setSubject(code + " is your Chasehorse verification code");
             helper.setText(body.text(), body.html());
             sender.send(mime);
         } catch (Exception e) {

@@ -50,7 +50,7 @@ class TaskLifecycleAndZonesIntegrationTest {
     @TestConfiguration
     static class Beans {
         @Bean MailSettings mailSettings() {
-            return new MailSettings(false, "tech.support@chasehorse.com", "ChaseHorse Support",
+            return new MailSettings(false, "tech.support@chasehorse.com", "Chasehorse Support",
                 "ems.admin@chasehorse.com", "https://app.example.test");
         }
         @Bean TaskRadiusSettings taskRadiusSettings() {

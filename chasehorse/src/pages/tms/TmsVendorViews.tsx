@@ -45,7 +45,7 @@ export const TmsVendorLoads: React.FC = () => {
       <div className="tms-head">
         <div>
           <h1>Open loads</h1>
-          <p>Loads on your lanes. Quote your all-inclusive price; ChaseHorse adds its service fee for the client.</p>
+          <p>Loads on your lanes. Quote your all-inclusive price; Chasehorse adds its service fee for the client.</p>
         </div>
       </div>
 

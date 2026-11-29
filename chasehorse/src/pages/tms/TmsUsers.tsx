@@ -11,8 +11,8 @@ const ROLES: Array<{ value: Role; label: string }> = [
   { value: 'client', label: 'Client (customer company)' },
   { value: 'vendor', label: 'Vendor (transporter / supplier)' },
   { value: 'field', label: 'Field (CH Deploy / driver)' },
-  { value: 'ops', label: 'ChaseHorse operations' },
-  { value: 'admin', label: 'ChaseHorse admin' },
+  { value: 'ops', label: 'Chasehorse operations' },
+  { value: 'admin', label: 'Chasehorse admin' },
   { value: 'pending', label: 'No access' },
 ];
 const roleTone: Record<string, string> = { admin: 'tms-p-ac', ops: 'tms-p-ac', client: 'tms-p-ok', vendor: 'tms-p-warn', field: 'tms-p-ok', pending: '' };
@@ -64,7 +64,7 @@ export const TmsUsers: React.FC = () => {
         <div>
           <h1>Users & access</h1>
           <p>
-            Everyone signs in with one ChaseHorse account. {isAdmin ? 'Set each person’s role and company here.' : 'Only admins can change access.'}
+            Everyone signs in with one Chasehorse account. {isAdmin ? 'Set each person’s role and company here.' : 'Only admins can change access.'}
           </p>
         </div>
         <div className="tms-search">
@@ -117,7 +117,7 @@ export const TmsUsers: React.FC = () => {
                             {orgs.map(o => <option key={o.id} value={o.id}>{o.name}</option>)}
                           </select>
                         ) : (
-                          org?.name || (needsOrg ? '—' : 'ChaseHorse')
+                          org?.name || (needsOrg ? '—' : 'Chasehorse')
                         )}
                       </td>
                       <td>

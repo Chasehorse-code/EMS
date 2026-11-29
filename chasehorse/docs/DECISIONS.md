@@ -1,6 +1,6 @@
-# ChaseHorse Architecture & System Decisions
+# Chasehorse Architecture & System Decisions
 
-This document formally records all architectural, identity, security, and operational decisions agreed upon for the ChaseHorse platform across web and mobile.
+This document formally records all architectural, identity, security, and operational decisions agreed upon for the Chasehorse platform across web and mobile.
 
 ---
 

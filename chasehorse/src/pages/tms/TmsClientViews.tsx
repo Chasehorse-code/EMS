@@ -144,7 +144,7 @@ export const TmsClientNewReq: React.FC<{ onSuccess: () => void }> = ({ onSuccess
         p_notes: v('notes') || null,
         p_terms_version: terms?.version ?? 'v1',
       });
-      notify('Requirement sent. ChaseHorse will confirm it and collect quotes.', 'success');
+      notify('Requirement sent. Chasehorse will confirm it and collect quotes.', 'success');
       onSuccess();
     } catch (err: any) {
       notify(err.message || 'Could not send the requirement', 'danger');
@@ -165,7 +165,7 @@ export const TmsClientNewReq: React.FC<{ onSuccess: () => void }> = ({ onSuccess
       <div className="tms-head">
         <div>
           <h1>New requirement</h1>
-          <p>Book a truck, or ask for delivered raw material. ChaseHorse checks it and invites verified vendors to quote.</p>
+          <p>Book a truck, or ask for delivered raw material. Chasehorse checks it and invites verified vendors to quote.</p>
         </div>
       </div>
 
@@ -235,17 +235,17 @@ export const TmsClientNewReq: React.FC<{ onSuccess: () => void }> = ({ onSuccess
             {field('Packing', <input name="packing" maxLength={80} placeholder="Drums, bags, pallets" />)}
           </div>
 
-          {field('Notes for ChaseHorse', <textarea name="notes" rows={2} maxLength={1000} placeholder="Anything the transporter should know" />)}
+          {field('Notes for Chasehorse', <textarea name="notes" rows={2} maxLength={1000} placeholder="Anything the transporter should know" />)}
 
           <label className="tms-check">
             <input type="checkbox" name="deploy" defaultChecked={reqType === 'freight'} />
-            Add CH Deploy: a ChaseHorse field officer supervises loading and unloading and records photos
+            Add CH Deploy: a Chasehorse field officer supervises loading and unloading and records photos
           </label>
 
           <div className="tms-terms">
             <label className="tms-check">
               <input type="checkbox" checked={accepted} onChange={e => setAccepted(e.target.checked)} />
-              I have read and accept the {terms?.title ?? 'ChaseHorse terms'}
+              I have read and accept the {terms?.title ?? 'Chasehorse terms'}
             </label>
             <button type="button" className="tms-link" onClick={() => setShowTerms(s => !s)}>
               {showTerms ? 'Hide terms' : 'Read terms'}

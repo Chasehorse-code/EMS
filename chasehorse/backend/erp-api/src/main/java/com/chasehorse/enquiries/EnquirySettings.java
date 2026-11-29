@@ -28,7 +28,7 @@ public record EnquirySettings(
     public EnquirySettings {
         alertTo = blank(alertTo) ? "shravan.vibhas@chasehorse.com" : alertTo.trim();
         noreplyAddress = blank(noreplyAddress) ? "noreply@chasehorse.com" : noreplyAddress.trim();
-        noreplyName = blank(noreplyName) ? "ChaseHorse" : noreplyName.trim();
+        noreplyName = blank(noreplyName) ? "Chasehorse" : noreplyName.trim();
         if (blank(otpSecret) || otpSecret.length() < 32) {
             byte[] random = new byte[48];
             new SecureRandom().nextBytes(random);

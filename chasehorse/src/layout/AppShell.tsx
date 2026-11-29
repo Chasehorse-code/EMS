@@ -682,7 +682,7 @@ function AuthedShell() {
               <Menu size={20} aria-hidden />
             </button>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8125rem' }}>
-              <span style={{ color: 'var(--muted, #5E5B53)', fontWeight: 500 }}>ChaseHorse</span>
+              <span style={{ color: 'var(--muted, #5E5B53)', fontWeight: 500 }}>Chasehorse</span>
               <span style={{ color: 'var(--line, #DDD8CC)' }}>/</span>
               {pageSection && (
                 <>
@@ -1248,7 +1248,7 @@ function AuthedShell() {
 
         <footer className="footer">
           <ShieldAlert size={14} aria-hidden />
-          <span>ChaseHorse Enterprise Management • Unified EMS Workforce & TMS Transport Logistics</span>
+          <span>Chasehorse Enterprise Management • Unified EMS Workforce & TMS Transport Logistics</span>
         </footer>
       </div>
 

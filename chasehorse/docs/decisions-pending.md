@@ -1,4 +1,4 @@
-# ChaseHorse Area (State) Based Access — Decisions & Configuration Switches
+# Chasehorse Area (State) Based Access — Decisions & Configuration Switches
 
 This document captures architectural design decisions and configuration toggles implemented for the Area (State) Based Access model for Managers.
 

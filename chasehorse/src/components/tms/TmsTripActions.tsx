@@ -18,7 +18,7 @@ const errMsg = (e: unknown) => (e instanceof Error ? e.message : 'Something went
 
 /**
  * Trip actions each party may take (the server checks again):
- * documents — everyone on the trip; e-way bill and "arrived" — the vendor and ChaseHorse staff.
+ * documents — everyone on the trip; e-way bill and "arrived" — the vendor and Chasehorse staff.
  */
 export function TmsTripActions({ trip, role, onChanged }: { trip: TmsTrip; role: Role; onChanged: () => Promise<void> | void }) {
   const { notify } = useToast();
@@ -63,7 +63,7 @@ export function TmsTripActions({ trip, role, onChanged }: { trip: TmsTrip; role:
             const ok = await run('doc', async () => {
               const path = await tmsUploadForMe(file);
               await tmsRpc('add_document', { p_trip: trip.id, p_kind: kind, p_path: path });
-            }, kind === 'pod' ? 'POD uploaded. ChaseHorse will verify it.' : 'Document attached to the trip.');
+            }, kind === 'pod' ? 'POD uploaded. Chasehorse will verify it.' : 'Document attached to the trip.');
             if (ok) {
               setFile(null);
               (e.currentTarget as HTMLFormElement).reset();
