@@ -58,6 +58,20 @@ public class GlobalExceptionHandler {
             .body(new ErrorResponse(404, "Not Found", "The requested resource was not found"));
     }
 
+    /**
+     * A database uniqueness rule stopped the write. The one-active-task rule (V17) gets a message
+     * the worker can act on; other unique violations are a generic 409. Never echoes the SQL error.
+     */
+    @ExceptionHandler(org.springframework.dao.DuplicateKeyException.class)
+    public ResponseEntity<ErrorResponse> handleDuplicateKey(org.springframework.dao.DuplicateKeyException ex) {
+        String detail = String.valueOf(ex.getMostSpecificCause().getMessage());
+        String message = detail.contains("uq_one_active_task_per_worker")
+            ? "You already have a task in progress. Submit or drop it before starting another."
+            : "This change conflicts with an existing record. Refresh and try again.";
+        log.warn("Unique constraint conflict: {}", message);
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(new ErrorResponse(409, "Conflict", message));
+    }
+
     /** A malformed path or query value (e.g. a non-UUID id) is the caller's mistake, not a server error. */
     @ExceptionHandler({
         org.springframework.web.method.annotation.MethodArgumentTypeMismatchException.class,
