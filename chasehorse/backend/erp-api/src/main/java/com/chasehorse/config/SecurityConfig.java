@@ -17,7 +17,16 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 @Configuration
 public class SecurityConfig {
     @Bean
-    SecurityFilterChain apiSecurity(HttpSecurity http) throws Exception {
+    SecurityFilterChain apiSecurity(
+        HttpSecurity http,
+        org.springframework.beans.factory.ObjectProvider<com.chasehorse.platform.access.ModuleAccessService> moduleAccess
+    ) throws Exception {
+        var access = moduleAccess.getIfAvailable();
+        if (access != null) {
+            // EMS / TMS module switches, checked after the JWT is authenticated.
+            http.addFilterAfter(new com.chasehorse.platform.access.ModuleAccessFilter(access),
+                org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter.class);
+        }
         return http
             .cors(Customizer.withDefaults())
             .csrf(csrf -> csrf.disable())
@@ -43,7 +52,7 @@ public class SecurityConfig {
     @Bean
     CorsConfigurationSource corsConfigurationSource(
         @Value("${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000,http://localhost:8081,http://localhost:8082,http://localhost:8083,http://localhost:8084,http://localhost:8085,http://localhost:19000,http://localhost:19006,http://127.0.0.1:5173}") String allowedOriginsStr,
-        @Value("${CORS_ALLOWED_ORIGIN_PATTERNS:https://*.vercel.app}") String allowedOriginPatternsStr
+        @Value("${CORS_ALLOWED_ORIGIN_PATTERNS:https://chasehorse*.vercel.app}") String allowedOriginPatternsStr
     ) {
         CorsConfiguration config = new CorsConfiguration();
         java.util.List<String> origins = java.util.Arrays.stream(allowedOriginsStr.split(","))
