@@ -1,4 +1,4 @@
-export type Role = 'admin' | 'manager' | 'operations' | 'employee' | 'customer' | 'partner' | 'verifier';
+export type Role = 'admin' | 'manager' | 'operations' | 'employee' | 'customer' | 'partner' | 'verifier' | 'driver';
 
 export type TaskStatus =
   | 'open'

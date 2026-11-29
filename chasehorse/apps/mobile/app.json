@@ -10,7 +10,19 @@
       "backgroundColor": "#ffffff"
     },
     "android": {
-      "package": "com.chasehorse.mobile"
+      "package": "com.chasehorse.mobile",
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_BACKGROUND_LOCATION",
+        "FOREGROUND_SERVICE",
+        "FOREGROUND_SERVICE_LOCATION"
+      ],
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.READ_CONTACTS"
+      ],
+      "allowBackup": false
     },
     "ios": {
       "bundleIdentifier": "com.chasehorse.mobile"
@@ -21,7 +33,16 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "ChaseHorse uses your location to show nearby assignments and update dispatch availability."
+          "locationWhenInUsePermission": "Chasehorse uses your location to show tasks near you and to verify you are on site.",
+          "locationAlwaysAndWhenInUsePermission": "Chasehorse shares your location only while you are available for tasks or driving a trip, so sharing keeps working when the screen is off. You can stop it at any time.",
+          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true
+        }
+      ],
+      [
+        "expo-sqlite",
+        {
+          "useSQLCipher": true
         }
       ]
     ]

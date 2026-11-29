@@ -19,12 +19,14 @@ interface LoginScreenProps {
   onBackToLanding?: () => void;
   onNavigateToRegisterEmployee: () => void;
   onNavigateToRegisterCustomer: () => void;
+  onNavigateToRegisterDriver?: () => void;
 }
 
 export const LoginScreen: React.FC<LoginScreenProps> = ({
   onBackToLanding,
   onNavigateToRegisterEmployee,
   onNavigateToRegisterCustomer,
+  onNavigateToRegisterDriver,
 }) => {
   const { login, verifyOtp, resendOtp, signInWithOtp, resetPassword } = useAuth();
 
@@ -381,6 +383,11 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
             <TouchableOpacity style={styles.linkBtn} onPress={onNavigateToRegisterCustomer}>
               <Text style={styles.linkText}>Register Client Entity</Text>
             </TouchableOpacity>
+            {onNavigateToRegisterDriver && (
+              <TouchableOpacity style={styles.linkBtn} onPress={onNavigateToRegisterDriver}>
+                <Text style={styles.linkText}>I'm a Truck Driver</Text>
+              </TouchableOpacity>
+            )}
           </View>
         </View>
       </ScrollView>

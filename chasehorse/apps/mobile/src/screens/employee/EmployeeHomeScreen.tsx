@@ -14,6 +14,7 @@ import { Header } from '../../components/ui/Header';
 import { useAuth } from '../../context/AuthContext';
 import { mobileApi } from '../../api/restApi';
 import type { WorkerDashboardStats } from '../../types';
+import { SharingCard } from '../../platform/SharingCard';
 
 interface EmployeeHomeScreenProps {
   onNavigateToNearby: () => void;
@@ -118,6 +119,9 @@ export const EmployeeHomeScreen: React.FC<EmployeeHomeScreenProps> = ({
         contentContainerStyle={styles.scrollContent}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.blueAccent} />}
       >
+        {/* Go available / offline: shares location only while available (feeds the 100 km task list). */}
+        <SharingCard module="EMS" />
+
         {/* Status bar chips */}
         <View style={styles.chipRow}>
           <View style={styles.chipGreen}>

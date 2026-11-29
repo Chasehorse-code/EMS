@@ -4,6 +4,7 @@ import type { UserProfile, Role, EmployeeSubRole } from '../types';
 import { supabase, isSupabaseConfigured, secureSessionStorage } from '../config/supabase';
 import { setMobileApiUnauthorizedHandler } from '../api/restApi';
 import { queryClient } from './QueryContext';
+import { stopSharing } from '../platform/tracking';
 
 export interface RegisterEmployeeInput {
   email: string;
@@ -12,6 +13,13 @@ export interface RegisterEmployeeInput {
   region: string;
   subRole: EmployeeSubRole;
   coords: { lat: number; lng: number };
+  password: string;
+}
+
+export interface RegisterDriverInput {
+  email: string;
+  name: string;
+  phone: string;
   password: string;
 }
 
@@ -40,6 +48,7 @@ interface AuthContextType {
   checkApprovalStatus: () => Promise<{ status: string; approved: boolean }>;
   registerEmployee: (data: RegisterEmployeeInput) => Promise<{ needsEmailVerification: boolean; email: string }>;
   registerCustomer: (data: RegisterCustomerInput) => Promise<{ needsEmailVerification: boolean; email: string }>;
+  registerDriver: (data: RegisterDriverInput) => Promise<{ needsEmailVerification: boolean; email: string }>;
   signOut: () => Promise<void>;
   pendingAccounts: UserProfile[];
   refreshPendingAccounts: () => Promise<void>;
@@ -77,6 +86,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const rawRoles: string[] = Array.isArray(data.roles) ? [...data.roles] : [];
     if (typeof data.role === 'string' && data.role) rawRoles.push(data.role);
     if (typeof data.accountType === 'string' && data.accountType) rawRoles.push(data.accountType);
+    if (rawRoles.length === 0) {
+      // A brand-new driver account has no role until the transporter confirms it; the sign-up
+      // account type in the token decides which screen to show (the server still enforces access).
+      try {
+        const payload = JSON.parse(globalThis.atob(accessToken.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+        const accountType = payload?.user_metadata?.account_type;
+        if (typeof accountType === 'string' && accountType.toUpperCase() === 'DRIVER') rawRoles.push('DRIVER_PENDING');
+      } catch { /* malformed token: fall through */ }
+    }
 
     // Normalize roles to uppercase with underscores
     const normalized = rawRoles.map((r) => String(r).trim().toUpperCase().replace(/[\s-]+/g, '_'));
@@ -128,6 +146,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       mappedRole = 'partner';
     } else if (normalized.some((r) => r === 'CUSTOMER' || r === 'CLIENT')) {
       mappedRole = 'customer';
+    } else if (
+      normalized.some((r) => r === 'DRIVER' || r === 'DRIVER_PENDING') &&
+      !normalized.some((r) => r === 'EMPLOYEE' || r === 'FIELD_WORKER')
+    ) {
+      mappedRole = 'driver';
     } else if (
       normalized.some(
         (r) =>
@@ -521,6 +544,36 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
+  const registerDriver = async (
+    data: RegisterDriverInput
+  ): Promise<{ needsEmailVerification: boolean; email: string }> => {
+    setLoading(true);
+    try {
+      if (!isSupabaseConfigured) throw new Error('Sign-up is not configured in this build.');
+      const email = data.email.trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Please enter a valid email address.');
+      if (!data.name.trim()) throw new Error('Please enter your full name.');
+      const digits = data.phone.replace(/\D/g, '').replace(/^91(?=\d{10}$)/, '');
+      if (!/^[6-9]\d{9}$/.test(digits)) throw new Error('Please enter your 10-digit mobile number.');
+      if (!data.password || data.password.length < 8) throw new Error('Password must be at least 8 characters long.');
+
+      const { data: signUpData, error } = await supabase.auth.signUp({
+        email,
+        password: data.password,
+        options: { data: { full_name: data.name.trim(), phone: digits, account_type: 'DRIVER' } },
+      });
+      if (error) throw new Error(error.message || 'Registration failed.');
+      if (signUpData.session?.access_token) {
+        setUser(await fetchServerProfile(signUpData.session.access_token));
+        return { needsEmailVerification: false, email };
+      }
+      setUser(null);
+      return { needsEmailVerification: true, email };
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const registerCustomer = async (
     data: RegisterCustomerInput
   ): Promise<{ needsEmailVerification: boolean; email: string }> => {
@@ -702,6 +755,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const signOut = async () => {
+    // Never keep sharing location after sign-out.
+    await stopSharing('SIGNED_OUT').catch(() => {});
     try {
       await supabase.auth.signOut();
     } catch {
@@ -735,6 +790,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         checkApprovalStatus,
         registerEmployee,
         registerCustomer,
+        registerDriver,
         signOut,
         pendingAccounts,
         refreshPendingAccounts,

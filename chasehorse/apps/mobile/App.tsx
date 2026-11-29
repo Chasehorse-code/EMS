@@ -28,6 +28,11 @@ import { LoginScreen } from './src/screens/auth/LoginScreen';
 import { RegisterEmployeeScreen } from './src/screens/auth/RegisterEmployeeScreen';
 import { RegisterCustomerScreen } from './src/screens/auth/RegisterCustomerScreen';
 import { PendingApprovalScreen } from './src/screens/auth/PendingApprovalScreen';
+import { RegisterDriverScreen } from './src/screens/auth/RegisterDriverScreen';
+
+// Truck driver (TMS mode)
+import { DriverHomeScreen } from './src/screens/driver/DriverHomeScreen';
+import { DriverLinkScreen } from './src/screens/driver/DriverLinkScreen';
 import { VerifierDashboardScreen } from './src/screens/verifier/VerifierDashboardScreen';
 
 // Customer Screens
@@ -62,14 +67,14 @@ import { TaskDetailsModal } from './src/components/TaskDetailsModal';
 import { TaskFeedbackModal } from './src/components/customer/TaskFeedbackModal';
 
 function MainAppNavigator() {
-  const { isAuthenticated, isPendingApproval, role, user, signOut } = useAuth();
+  const { isAuthenticated, isPendingApproval, role, user, signOut, checkApprovalStatus } = useAuth();
   const { colors: themeColors } = useTheme();
 
   // Intro animation state (once per app session)
   const [showIntro, setShowIntro] = useState(true);
 
   // Auth navigation state
-  const [authScreen, setAuthScreen] = useState<'landing' | 'login' | 'register_employee' | 'register_customer'>('landing');
+  const [authScreen, setAuthScreen] = useState<'landing' | 'login' | 'register_employee' | 'register_customer' | 'register_driver'>('landing');
 
   // Customer tab state
   const [customerTab, setCustomerTab] = useState<'dashboard' | 'create_task' | 'tracking' | 'transport' | 'profile'>('dashboard');
@@ -128,6 +133,13 @@ function MainAppNavigator() {
         </SafeAreaView>
       );
     }
+    if (authScreen === 'register_driver') {
+      return (
+        <SafeAreaView style={[styles.safe, { backgroundColor: themeColors.canvas }]}>
+          <RegisterDriverScreen onBackToLogin={() => setAuthScreen('login')} />
+        </SafeAreaView>
+      );
+    }
     if (authScreen === 'register_customer') {
       return (
         <SafeAreaView style={[styles.safe, { backgroundColor: themeColors.canvas }]}>
@@ -141,7 +153,17 @@ function MainAppNavigator() {
           onBackToLanding={() => setAuthScreen('landing')}
           onNavigateToRegisterEmployee={() => setAuthScreen('register_employee')}
           onNavigateToRegisterCustomer={() => setAuthScreen('register_customer')}
+          onNavigateToRegisterDriver={() => setAuthScreen('register_driver')}
         />
+      </SafeAreaView>
+    );
+  }
+
+  // 2a. New truck driver: link the account to the transporter's driver record.
+  if (role === 'driver' && isPendingApproval) {
+    return (
+      <SafeAreaView style={[styles.safe, { backgroundColor: themeColors.canvas }]}>
+        <DriverLinkScreen onLinked={() => { checkApprovalStatus(); }} onSignOut={signOut} />
       </SafeAreaView>
     );
   }
@@ -188,6 +210,34 @@ function MainAppNavigator() {
       </TouchableOpacity>
     </View>
   );
+
+  // 2b. Truck driver (TMS mode): trips, location tracking and handovers.
+  if (role === 'driver') {
+    return (
+      <SafeAreaView style={[styles.safe, { backgroundColor: themeColors.canvas }]}>
+        {renderQuickActions()}
+        <View style={styles.contentArea}>
+          <DriverHomeScreen />
+        </View>
+        <Modal visible={showNotifications} animationType="slide" onRequestClose={() => setShowNotifications(false)}>
+          <SafeAreaView style={styles.safe}>
+            <TouchableOpacity style={styles.modalCloseTop} onPress={() => setShowNotifications(false)}>
+              <Text style={styles.modalCloseTopText}>← Back to My trips</Text>
+            </TouchableOpacity>
+            <NotificationsScreen />
+          </SafeAreaView>
+        </Modal>
+        <Modal visible={showSupport} animationType="slide" onRequestClose={() => setShowSupport(false)}>
+          <SafeAreaView style={[styles.safe, { backgroundColor: themeColors.canvas }]}>
+            <TouchableOpacity style={styles.modalCloseTop} onPress={() => setShowSupport(false)}>
+              <Text style={styles.modalCloseTopText}>← Back to My trips</Text>
+            </TouchableOpacity>
+            <SupportTicketsScreen />
+          </SafeAreaView>
+        </Modal>
+      </SafeAreaView>
+    );
+  }
 
   // 3. Customer Portal Flow
   if (role === 'customer') {
