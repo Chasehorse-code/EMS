@@ -70,6 +70,33 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_one_active_task_per_worker
 
 ---
 
+## 0.1 Implementation status (2026-11-29, branch `ems+tms`)
+
+Migrations V17–V21 are applied to the live Supabase project. Backend: 119 tests pass (15 new for
+these phases). Web: `tsc` and `vite build` pass. Mobile: `tsc` passes and the Android JS bundle
+builds; the native APK has not been built or tried on a phone yet.
+
+| Phase | Built | Where |
+|---|---|---|
+| 0 Security | Function lockdown, search_path, one in-progress task (DB), CORS preview pattern, web security headers, append-only audit | `V17`, `V20`, `SecurityConfig`, `vercel.json` |
+| 1 Access | Per-user EMS/TMS switches with audited reason, checked on every request; `/me/access`; admin screen; sidebar hides switched-off modules | `platform/access`, `AdminModuleAccessPage` |
+| 2 Devices | Ed25519 phone keys, signed requests (replay + clock guard), first phone auto-approved, later phones approved by admin / in-zone manager / driver's transporter, one approved phone per user | `platform/devices`, `DevicesPage`, `apps/mobile/src/platform/deviceKey.ts` |
+| 3 EMS GPS | Work sessions ("Go available"), signed batch upload, dedupe, mock/accuracy/jump flags, partitioned history, `location_latest` + PostGIS, Live/Stale/Offline, interruption alerts, live view | `platform/location`, `LiveLocationsPage`, mobile `tracking.ts` |
+| 4 TMS drivers | DRIVER sign-up, transporter-confirmed link, driver trips, app pings share trip logic with the web driver link | `tmsapp/DriverService`, mobile `screens/driver` |
+| 5 Handover | Request / approve / OTP verify / cancel / resend, configurable approvers, one active driver + one open handover per trip, immutable history | `tmsapp/HandoverService`, `DriverHandoversPage` |
+| 6 Ops | Retention policies + nightly partition maintenance and GPS purge (legal hold), env config, k6 scripts | `platform/retention`, `AdminRetentionPage`, `loadtest/` |
+
+**Still needed before production** (cannot be finished from code alone):
+1. SMS: choose the provider, register the DLT template, set `SMS_PROVIDER`, `MSG91_*`, `OTP_SECRET`. Until then handovers are refused with a clear message.
+2. Build the APK (EAS dev/production build) and test background tracking on the target phones (Xiaomi/Realme/Samsung battery savers); add a native Kotlin service only if Expo's is killed.
+3. Staging environment: separate Supabase project and API; run `loadtest/` there and record results against §10.3.
+4. Supabase dashboard: leaked-password protection on, MFA for admins (then require `aal2` in the API for admin endpoints).
+5. Switch the API to the Supabase pooler (port 6543) and size `DB_POOL_SIZE` per instance.
+6. Monitoring and alerts (§12) and a PITR restore drill.
+7. Not changed by design: EMS task discovery still works for web-only workers without a work session (going available in the app is optional, not required).
+
+---
+
 ## 1. What exists today
 
 | Layer | In the repo | Notes |

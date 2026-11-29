@@ -46,3 +46,6 @@ blueprint_extracted.txt
 
 # Claude/AI
 .claude/
+
+# Load-test credentials (staging tokens and test phone keys)
+chasehorse/loadtest/users.json

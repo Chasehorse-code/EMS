@@ -74,6 +74,29 @@ chasehorse:
   tasks:
     # Field workers only see / accept open tasks within this distance of their location or zone.
     worker-radius-km: ${WORKER_TASK_RADIUS_KM:100}
+  # Shared locations (docs/SYSTEM_DESIGN.md §7): freshness windows shown to managers.
+  location:
+    fresh-minutes: ${LOCATION_FRESH_MINUTES:10}
+    offline-minutes: ${LOCATION_OFFLINE_MINUTES:30}
+    max-accuracy-m: ${LOCATION_MAX_ACCURACY_M:100}
+    max-speed-kmh: ${LOCATION_MAX_SPEED_KMH:200}
+    session-timeout-hours: ${LOCATION_SESSION_TIMEOUT_HOURS:24}
+    monitor-enabled: ${LOCATION_MONITOR_ENABLED:true}
+  tms:
+    # Who may approve a driver handover: any of vendor, ops, admin.
+    handover-approvers: ${HANDOVER_APPROVERS:vendor,ops,admin}
+  # One-time codes by SMS for driver handover. none | log (development only) | msg91
+  sms:
+    provider: ${SMS_PROVIDER:none}
+    msg91:
+      auth-key: ${MSG91_AUTH_KEY:}
+      otp-template-id: ${MSG91_OTP_TEMPLATE_ID:}
+  otp:
+    # Hashes handover codes. Set a long random value in production (openssl rand -base64 48).
+    secret: ${OTP_SECRET:}
+  retention:
+    enabled: ${RETENTION_ENABLED:true}
+    cron: ${RETENTION_CRON:0 30 2 * * *}
 management:
   endpoints:
     web:
