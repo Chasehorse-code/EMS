@@ -14,7 +14,7 @@ export const TmsPartners: React.FC = () => {
     <div>
       <div className="tms-head">
         <div>
-          <h1>Partners Directory: Vendors & Transporters</h1>
+          <h1>Transport Partners</h1>
           <p>Verified fleet operators, material suppliers, and registered commercial clients.</p>
         </div>
       </div>

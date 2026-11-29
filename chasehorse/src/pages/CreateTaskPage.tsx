@@ -353,7 +353,7 @@ export function CreateTaskPage() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', width: '100%', maxWidth: '1200px' }}>
       <PageHeader
-        title="Create Field Task Request"
+        title="New Field Task"
         description="Submit a verified field operation request. Field workers in the operational zone will receive instructions and complete required photo checklists."
         actions={
           <Link to="/customer/history" className="btn btn--ghost btn--md">

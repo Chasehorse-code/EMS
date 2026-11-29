@@ -32,7 +32,7 @@ export const TmsProcurement: React.FC = () => {
     <div>
       <div className="tms-head">
         <div>
-          <h1>Procurement & Bidding Control</h1>
+          <h1>Loads & Bids</h1>
           <p>Real-time quotes from invited vendors. Compare vendor prices, performance, and award loads.</p>
         </div>
       </div>

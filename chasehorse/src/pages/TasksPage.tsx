@@ -303,7 +303,7 @@ export function TasksPage() {
   return (
     <>
       <PageHeader
-        title={isCustomer ? 'My requests' : 'Field Operations Task Board'}
+        title={isCustomer ? 'My requests' : 'Tasks'}
         description={isCustomer ? 'Tasks requested by your organisation and their progress.' : 'Visual lifecycle management, employee assignment, and status dispatch.'}
         actions={
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>

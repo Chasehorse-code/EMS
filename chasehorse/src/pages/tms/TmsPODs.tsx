@@ -31,7 +31,7 @@ export const TmsPODs: React.FC = () => {
     <div>
       <div className="tms-head">
         <div>
-          <h1>Proof of Delivery (POD) Verification Desk</h1>
+          <h1>Proof of Delivery</h1>
           <p>Verify signed proof of delivery to finalize shipments and generate billing invoices.</p>
         </div>
       </div>

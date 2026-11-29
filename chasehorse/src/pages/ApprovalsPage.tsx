@@ -139,7 +139,7 @@ export function ApprovalsPage() {
   return (
     <>
       <PageHeader
-        title="Operations Review & Approvals Queue"
+        title="Approvals"
         description="Verify photographic proof, inspect AI validation results, and sign off on field task completion and reward credits."
         actions={
           <Button

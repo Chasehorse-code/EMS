@@ -192,7 +192,7 @@ export function CustomerReportsPage() {
   if (tasksState.loading && tasksState.data === undefined) {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', width: '100%' }}>
-        <PageHeader title="Field Operations & SLA Reports" description="Computing real operational analytics..." />
+        <PageHeader title="Reports" description="Computing real operational analytics..." />
         <Card><Skeleton lines={8} /></Card>
       </div>
     );
@@ -201,7 +201,7 @@ export function CustomerReportsPage() {
   if (tasksState.error && tasksState.data === undefined) {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', width: '100%' }}>
-        <PageHeader title="Field Operations & SLA Reports" description="Audit compliance and dispatch metrics" />
+        <PageHeader title="Reports" description="Audit compliance and dispatch metrics" />
         <Card><ErrorState message={tasksState.error} onRetry={tasksState.reload} /></Card>
       </div>
     );
@@ -212,7 +212,7 @@ export function CustomerReportsPage() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', width: '100%', maxWidth: '1200px' }}>
       <PageHeader
-        title="Field Operations & SLA Reports"
+        title="Reports"
         description="Comprehensive audit volume, turnaround time compliance, and regional field verification statistics."
         actions={
           <div style={{ display: 'flex', gap: '8px' }}>

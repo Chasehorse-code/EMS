@@ -13,7 +13,7 @@ export const TmsContracts: React.FC = () => {
     <div>
       <div className="tms-head">
         <div>
-          <h1>Service Level Agreements & Rate Contracts</h1>
+          <h1>Rate Contracts</h1>
           <p>Annual freight rate contracts, lane agreements, and validity schedules.</p>
         </div>
         <div>

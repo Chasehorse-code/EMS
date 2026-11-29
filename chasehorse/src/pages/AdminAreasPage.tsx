@@ -116,7 +116,7 @@ export function AdminAreasPage() {
   return (
     <>
       <PageHeader
-        title="Zones & Operations Managers"
+        title="Zones & Managers"
         description="Give each operations manager one or more zones. Managers only see the field workers, tasks, approvals and tickets inside their zones."
       />
 

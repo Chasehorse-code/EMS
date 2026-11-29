@@ -17,7 +17,7 @@ export const TmsClientDashboard: React.FC<{ onNavigate: (v: string) => void; onO
     <div>
       <div className="tms-head">
         <div>
-          <h1>Client Logistics Portal</h1>
+          <h1>Transport Dashboard</h1>
           <p>Monitor your active dispatches, view vendor quotes, and raise new transport requirements.</p>
         </div>
         <div>
@@ -164,7 +164,7 @@ export const TmsClientNewReq: React.FC<{ onSuccess: () => void }> = ({ onSuccess
     <div>
       <div className="tms-head">
         <div>
-          <h1>New requirement</h1>
+          <h1>Book a Truck</h1>
           <p>Book a truck, or ask for delivered raw material. Chasehorse checks it and invites verified vendors to quote.</p>
         </div>
       </div>
@@ -284,7 +284,7 @@ export const TmsClientReqs: React.FC = () => {
     <div>
       <div className="tms-head">
         <div>
-          <h1>My Requirements & Received Quotes</h1>
+          <h1>My Requests</h1>
           <p>Review quotes received from verified transporters for each of your posted requirements.</p>
         </div>
       </div>

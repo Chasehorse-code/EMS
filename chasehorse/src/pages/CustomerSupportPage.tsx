@@ -218,7 +218,7 @@ export function CustomerSupportPage() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', width: '100%', maxWidth: '1200px' }}>
       <PageHeader
-        title="Help & Operations Support"
+        title="Support"
         description="24x7 Enterprise assistance for field audit operations, worker dispatch exceptions, and task SLA management."
         actions={
           <div style={{ display: 'flex', gap: '8px' }}>

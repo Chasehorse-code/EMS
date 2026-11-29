@@ -44,7 +44,7 @@ export const TmsVendorLoads: React.FC = () => {
     <div>
       <div className="tms-head">
         <div>
-          <h1>Open loads</h1>
+          <h1>Open Loads</h1>
           <p>Loads on your lanes. Quote your all-inclusive price; Chasehorse adds its service fee for the client.</p>
         </div>
       </div>
@@ -143,7 +143,7 @@ export const TmsVendorTrips: React.FC<{ onOpenTrip: (id: number) => void }> = ({
     <div>
       <div className="tms-head">
         <div>
-          <h1>My Awarded Shipments</h1>
+          <h1>My Shipments</h1>
           <p>Trips awarded to your fleet. Assign truck registration and driver contact to enable live tracking.</p>
         </div>
       </div>
@@ -234,7 +234,7 @@ export const TmsVendorPayments: React.FC = () => {
     <div>
       <div className="tms-head">
         <div>
-          <h1>Vendor Payments & Settlements</h1>
+          <h1>Payments</h1>
           <p>Disbursements processed upon verified proof of delivery (POD).</p>
         </div>
       </div>

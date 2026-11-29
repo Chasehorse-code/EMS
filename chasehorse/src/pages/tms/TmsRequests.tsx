@@ -49,7 +49,7 @@ export const TmsRequests: React.FC = () => {
     <div>
       <div className="tms-head">
         <div>
-          <h1>Client Requirements & Procurement Desk</h1>
+          <h1>Transport Requests</h1>
           <p>Review incoming requirements. Approving opens bidding window and notifies qualified transporters.</p>
         </div>
       </div>

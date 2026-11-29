@@ -446,7 +446,7 @@ export const TmsTrips: React.FC<TmsTripsProps> = ({
     <div>
       <div className="tms-head">
         <div>
-          <h1>Transport Shipments & Fleet Movements</h1>
+          <h1>Shipments</h1>
           <p>Active and delivered shipments across national corridors.</p>
         </div>
         <div>

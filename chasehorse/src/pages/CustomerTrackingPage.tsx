@@ -143,7 +143,7 @@ export function CustomerTrackingPage() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', width: '100%', maxWidth: '1200px' }}>
       <PageHeader
-        title="Live Field Execution & Tracking"
+        title="Live Tracking"
         description="Monitor real task execution lifecycles, worker on-site verification, and freight consignment telemetry."
       />
 

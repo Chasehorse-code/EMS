@@ -29,7 +29,7 @@ export const TmsAnalytics: React.FC = () => {
     <div>
       <div className="tms-head">
         <div>
-          <h1>Transport Network Analytics</h1>
+          <h1>Reports</h1>
           <p>Corridor shipment volumes, freight expenditure, gross margin, and delivery reliability KPIs.</p>
         </div>
       </div>

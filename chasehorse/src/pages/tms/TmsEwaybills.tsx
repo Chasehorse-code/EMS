@@ -9,7 +9,7 @@ export const TmsEwaybills: React.FC<{ onOpenTrip: (id: number) => void }> = ({ o
     <div>
       <div className="tms-head">
         <div>
-          <h1>E-Way Bill Compliance Desk</h1>
+          <h1>E-Way Bills</h1>
           <p>Government E-Way Bills monitored against real-time vehicle GPS distance and validity deadlines.</p>
         </div>
       </div>

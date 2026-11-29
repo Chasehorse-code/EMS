@@ -58,7 +58,7 @@ export const TmsOverview: React.FC<TmsOverviewProps> = ({ onNavigate, onOpenTrip
     <div>
       <div className="tms-head">
         <div>
-          <h1>Transport Control Desk</h1>
+          <h1>Transport Dashboard</h1>
           <p>Every shipment, load and document in one place, updated live.</p>
         </div>
         <div>

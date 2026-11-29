@@ -56,7 +56,7 @@ export function OverviewPage() {
   return (
     <>
       <PageHeader
-        title="Field Operations Control Center"
+        title="Dashboard"
         description="Real-time operational dashboard for workforce orchestration, task dispatch, and approval velocity."
         actions={
           <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>

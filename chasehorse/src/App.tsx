@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, type ComponentType } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { websiteRoutes } from '@/website/app/router';
 import { AuthProvider } from '@/context/AuthContext';
@@ -7,39 +7,60 @@ import { TmsProvider } from '@/context/TmsContext';
 import { ToastProvider } from '@/context/ToastContext';
 import { ThemeProvider } from '@/context/ThemeContext';
 import { AppShell } from '@/layout/AppShell';
-import { NotFound } from '@/pages/AccessDenied';
-import { PartnerRegistrationPage } from '@/pages/PartnerRegistrationPage';
-import { OverviewPage } from '@/pages/OverviewPage';
-import { EmployeesPage } from '@/pages/EmployeesPage';
-import { TasksPage } from '@/pages/TasksPage';
-import { TmsPage } from '@/pages/TmsPage';
-import { DriverTripPage } from '@/pages/DriverTripPage';
-import { CreateTaskPage } from '@/pages/CreateTaskPage';
-import { NearbyPage } from '@/pages/NearbyPage';
-import { ChecklistsPage } from '@/pages/ChecklistsPage';
-import { ApprovalsPage } from '@/pages/ApprovalsPage';
-import { WalletPage } from '@/pages/WalletPage';
-import { PendingApprovalPage } from '@/pages/PendingApprovalPage';
-import { CustomerDashboardPage } from '@/pages/CustomerDashboardPage';
-import { CustomerTrackingPage } from '@/pages/CustomerTrackingPage';
-import { CustomerReportsPage } from '@/pages/CustomerReportsPage';
-import { CustomerProfilePage } from '@/pages/CustomerProfilePage';
-import { CustomerSupportPage } from '@/pages/CustomerSupportPage';
-import { CustomerTasksPage } from '@/pages/CustomerTasksPage';
-import { CustomerTaskDetailsPage } from '@/pages/CustomerTaskDetailsPage';
+import { PageLoader } from '@/components/ui/PageLoader';
 
-import { LoginPage } from '@/pages/LoginPage';
-import { RegisterEmployeePage } from '@/pages/RegisterEmployeePage';
-import { RegisterCustomerPage } from '@/pages/RegisterCustomerPage';
+/*
+ * Every page is loaded on demand, so a user only downloads the screens they
+ * actually open (a field worker never downloads the admin or TMS code).
+ * `page()` adapts the project's named exports to React.lazy.
+ */
+function page<K extends string>(
+  load: () => Promise<Record<K, ComponentType>>,
+  name: K,
+) {
+  return lazy(() => load().then((m) => ({ default: m[name] })));
+}
 
-import { EmployeeDashboardPage } from '@/pages/EmployeeDashboardPage';
-import { EmployeeProfilePage } from '@/pages/EmployeeProfilePage';
-import { AdminAreasPage } from '@/pages/AdminAreasPage';
-import { AdminManagerPortalPage } from '@/pages/AdminManagerPortalPage';
-import { EnquiriesPage } from '@/pages/EnquiriesPage';
-
-// The public website loads as its own bundle; portal users never download it.
+// Public website (its own bundle)
 const WebsiteLayout = lazy(() => import('@/website/WebsiteLayout'));
+
+// Sign-in, registration & public utility pages
+const LoginPage = page(() => import('@/pages/LoginPage'), 'LoginPage');
+const RegisterEmployeePage = page(() => import('@/pages/RegisterEmployeePage'), 'RegisterEmployeePage');
+const RegisterCustomerPage = page(() => import('@/pages/RegisterCustomerPage'), 'RegisterCustomerPage');
+const PendingApprovalPage = page(() => import('@/pages/PendingApprovalPage'), 'PendingApprovalPage');
+const PartnerRegistrationPage = page(() => import('@/pages/PartnerRegistrationPage'), 'PartnerRegistrationPage');
+const DriverTripPage = page(() => import('@/pages/DriverTripPage'), 'DriverTripPage');
+
+// Shared portal pages
+const NotFound = page(() => import('@/pages/AccessDenied'), 'NotFound');
+const TmsPage = page(() => import('@/pages/TmsPage'), 'TmsPage');
+const CustomerSupportPage = page(() => import('@/pages/CustomerSupportPage'), 'CustomerSupportPage');
+const EmployeeProfilePage = page(() => import('@/pages/EmployeeProfilePage'), 'EmployeeProfilePage');
+const CustomerTaskDetailsPage = page(() => import('@/pages/CustomerTaskDetailsPage'), 'CustomerTaskDetailsPage');
+const CreateTaskPage = page(() => import('@/pages/CreateTaskPage'), 'CreateTaskPage');
+
+// Admin & Operations Manager
+const OverviewPage = page(() => import('@/pages/OverviewPage'), 'OverviewPage');
+const EnquiriesPage = page(() => import('@/pages/EnquiriesPage'), 'EnquiriesPage');
+const AdminManagerPortalPage = page(() => import('@/pages/AdminManagerPortalPage'), 'AdminManagerPortalPage');
+const AdminAreasPage = page(() => import('@/pages/AdminAreasPage'), 'AdminAreasPage');
+const TasksPage = page(() => import('@/pages/TasksPage'), 'TasksPage');
+const ApprovalsPage = page(() => import('@/pages/ApprovalsPage'), 'ApprovalsPage');
+const EmployeesPage = page(() => import('@/pages/EmployeesPage'), 'EmployeesPage');
+const ChecklistsPage = page(() => import('@/pages/ChecklistsPage'), 'ChecklistsPage');
+const WalletPage = page(() => import('@/pages/WalletPage'), 'WalletPage');
+
+// Field worker
+const EmployeeDashboardPage = page(() => import('@/pages/EmployeeDashboardPage'), 'EmployeeDashboardPage');
+const NearbyPage = page(() => import('@/pages/NearbyPage'), 'NearbyPage');
+
+// Customer
+const CustomerDashboardPage = page(() => import('@/pages/CustomerDashboardPage'), 'CustomerDashboardPage');
+const CustomerTasksPage = page(() => import('@/pages/CustomerTasksPage'), 'CustomerTasksPage');
+const CustomerTrackingPage = page(() => import('@/pages/CustomerTrackingPage'), 'CustomerTrackingPage');
+const CustomerReportsPage = page(() => import('@/pages/CustomerReportsPage'), 'CustomerReportsPage');
+const CustomerProfilePage = page(() => import('@/pages/CustomerProfilePage'), 'CustomerProfilePage');
 
 export default function App() {
   return (
@@ -49,102 +70,99 @@ export default function App() {
           <TmsProvider>
             <ToastProvider>
               <BrowserRouter>
-                <Routes>
-                  {/* Public website (home, platform, solutions, partners, careers…).
-                      Its Login buttons open the existing /login page below. */}
-                  <Route
-                    element={
-                      <Suspense fallback={null}>
-                        <WebsiteLayout />
-                      </Suspense>
-                    }
-                  >
-                    {websiteRoutes}
-                  </Route>
+                <Suspense fallback={<PageLoader fullScreen />}>
+                  <Routes>
+                    {/* ---------- Public website ---------- */}
+                    <Route
+                      element={
+                        <Suspense fallback={null}>
+                          <WebsiteLayout />
+                        </Suspense>
+                      }
+                    >
+                      {websiteRoutes}
+                    </Route>
 
-                  {/* Auth & real partner registration (Supabase / backend) */}
-                  <Route path="partners/register" element={<Navigate to="/partners" replace />} />
-                  <Route path="partners/register/:partnerType" element={<PartnerRegistrationPage />} />
-                  {/* Driver phone page: no login, only works with a valid active-trip link */}
-                  <Route path="driver/:token" element={<DriverTripPage />} />
-                  <Route path="login" element={<LoginPage />} />
-                  <Route path="register" element={<RegisterEmployeePage />} />
-                  <Route path="register/worker" element={<RegisterEmployeePage />} />
-                  <Route path="register/employee" element={<RegisterEmployeePage />} />
-                  <Route path="register/customer" element={<RegisterCustomerPage />} />
-                  <Route path="pending-approval" element={<PendingApprovalPage />} />
+                    {/* ---------- Sign-in & registration ---------- */}
+                    <Route path="login" element={<LoginPage />} />
+                    <Route path="register" element={<RegisterEmployeePage />} />
+                    <Route path="register/worker" element={<RegisterEmployeePage />} />
+                    <Route path="register/employee" element={<RegisterEmployeePage />} />
+                    <Route path="register/customer" element={<RegisterCustomerPage />} />
+                    <Route path="pending-approval" element={<PendingApprovalPage />} />
+                    <Route path="partners/register" element={<Navigate to="/partners" replace />} />
+                    <Route path="partners/register/:partnerType" element={<PartnerRegistrationPage />} />
+                    {/* Driver phone page: no login, needs a valid active-trip link */}
+                    <Route path="driver/:token" element={<DriverTripPage />} />
 
-                  {/* Authenticated Application Shell */}
-                  <Route element={<AppShell />}>
-                    {/* Enquiry Management System (enquiry desk + admins) */}
-                    <Route path="enquiries" element={<EnquiriesPage />} />
+                    {/* ---------- Signed-in portals ---------- */}
+                    <Route element={<AppShell />}>
+                      {/* Admin & Operations Manager — Overview */}
+                      <Route path="overview" element={<OverviewPage />} />
+                      <Route path="admin/dashboard" element={<OverviewPage />} />
+                      <Route path="notifications" element={<OverviewPage />} />
+                      <Route path="enquiries" element={<EnquiriesPage />} />
 
-                    {/* Operations & Dashboards */}
-                    <Route path="admin/portal" element={<AdminManagerPortalPage />} />
-                    <Route path="manager/portal" element={<AdminManagerPortalPage />} />
-                    <Route path="admin/tracking" element={<AdminManagerPortalPage />} />
-                    <Route path="manager/tracking" element={<AdminManagerPortalPage />} />
-                    <Route path="admin/dashboard" element={<OverviewPage />} />
-                    <Route path="admin/areas" element={<AdminAreasPage />} />
-                    <Route path="overview" element={<OverviewPage />} />
+                      {/* Admin & Operations Manager — Workforce (EMS) */}
+                      <Route path="tasks" element={<TasksPage />} />
+                      <Route path="tasks/new" element={<CreateTaskPage />} />
+                      <Route path="tasks/:taskId" element={<CustomerTaskDetailsPage />} />
+                      <Route path="approvals" element={<ApprovalsPage />} />
+                      <Route path="employees" element={<EmployeesPage />} />
+                      <Route path="checklists" element={<ChecklistsPage />} />
+                      <Route path="wallet" element={<WalletPage />} />
+                      <Route path="admin/areas" element={<AdminAreasPage />} />
+                      <Route path="evidence" element={<Navigate to="/tasks" replace />} />
 
-                    {/* Customer Portal */}
-                    <Route path="customer/dashboard" element={<CustomerDashboardPage />} />
-                    <Route path="customer/book-truck" element={<TmsPage />} />
-                    <Route path="customer/transport-requests" element={<TmsPage />} />
-                    <Route path="customer/shipments" element={<TmsPage />} />
-                    <Route path="customer/documents" element={<TmsPage />} />
-                    <Route path="customer/invoices" element={<TmsPage />} />
-                    <Route path="customer/tasks" element={<CustomerTasksPage />} />
-                    <Route path="customer/tasks/:taskId" element={<CustomerTaskDetailsPage />} />
-                    <Route path="customer/tasks/new" element={<CreateTaskPage />} />
-                    <Route path="customer/tracking" element={<CustomerTrackingPage />} />
-                    <Route path="customer/reports" element={<CustomerReportsPage />} />
-                    <Route path="customer/profile" element={<CustomerProfilePage />} />
-                    <Route path="customer/support" element={<CustomerSupportPage />} />
-                    <Route path="customer/history" element={<CustomerTasksPage />} />
-                    <Route path="customer/evidence" element={<Navigate to="/customer/history" replace />} />
+                      {/* Admin & Operations Manager — Transport (TMS) & Business */}
+                      <Route path="tms/*" element={<TmsPage />} />
+                      <Route path="finance/*" element={<TmsPage />} />
+                      <Route path="admin/portal" element={<AdminManagerPortalPage />} />
+                      <Route path="admin/tracking" element={<AdminManagerPortalPage />} />
+                      <Route path="manager/portal" element={<AdminManagerPortalPage />} />
+                      <Route path="manager/tracking" element={<AdminManagerPortalPage />} />
 
-                    {/* Employee Portal */}
-                    <Route path="employee/dashboard" element={<EmployeeDashboardPage />} />
-                    <Route path="employee/transport" element={<TmsPage />} />
-                    <Route path="employee/profile" element={<EmployeeProfilePage />} />
+                      {/* Field worker */}
+                      <Route path="employee/dashboard" element={<EmployeeDashboardPage />} />
+                      <Route path="nearby" element={<NearbyPage />} />
+                      <Route path="employee/transport" element={<TmsPage />} />
+                      <Route path="employee/profile" element={<EmployeeProfilePage />} />
 
-                    {/* Partner Portal */}
-                    <Route path="partner/dashboard" element={<TmsPage />} />
-                    <Route path="partner/enquiries" element={<TmsPage />} />
-                    <Route path="partner/shipments" element={<TmsPage />} />
-                    <Route path="partner/vehicles" element={<TmsPage />} />
-                    <Route path="partner/drivers" element={<TmsPage />} />
-                    <Route path="partner/payments" element={<TmsPage />} />
-                    <Route path="partner/profile" element={<EmployeeProfilePage />} />
+                      {/* Customer */}
+                      <Route path="customer/dashboard" element={<CustomerDashboardPage />} />
+                      <Route path="customer/book-truck" element={<TmsPage />} />
+                      <Route path="customer/transport-requests" element={<TmsPage />} />
+                      <Route path="customer/shipments" element={<TmsPage />} />
+                      <Route path="customer/documents" element={<TmsPage />} />
+                      <Route path="customer/invoices" element={<TmsPage />} />
+                      <Route path="customer/tracking" element={<CustomerTrackingPage />} />
+                      <Route path="customer/tasks" element={<CustomerTasksPage />} />
+                      <Route path="customer/tasks/new" element={<CreateTaskPage />} />
+                      <Route path="customer/tasks/:taskId" element={<CustomerTaskDetailsPage />} />
+                      <Route path="customer/history" element={<CustomerTasksPage />} />
+                      <Route path="customer/evidence" element={<Navigate to="/customer/history" replace />} />
+                      <Route path="customer/reports" element={<CustomerReportsPage />} />
+                      <Route path="customer/profile" element={<CustomerProfilePage />} />
+                      <Route path="customer/support" element={<CustomerSupportPage />} />
 
-                    {/* Finance */}
-                    <Route path="finance" element={<TmsPage />} />
-                    <Route path="finance/*" element={<TmsPage />} />
+                      {/* Transport partner */}
+                      <Route path="partner/dashboard" element={<TmsPage />} />
+                      <Route path="partner/enquiries" element={<TmsPage />} />
+                      <Route path="partner/shipments" element={<TmsPage />} />
+                      <Route path="partner/vehicles" element={<TmsPage />} />
+                      <Route path="partner/drivers" element={<TmsPage />} />
+                      <Route path="partner/payments" element={<TmsPage />} />
+                      <Route path="partner/profile" element={<EmployeeProfilePage />} />
 
-                    {/* Account */}
-                    <Route path="profile" element={<EmployeeProfilePage />} />
-                    <Route path="support" element={<CustomerSupportPage />} />
-                    <Route path="settings" element={<EmployeeProfilePage />} />
-                    <Route path="notifications" element={<OverviewPage />} />
+                      {/* Account (all staff roles) */}
+                      <Route path="profile" element={<EmployeeProfilePage />} />
+                      <Route path="settings" element={<EmployeeProfilePage />} />
+                      <Route path="support" element={<CustomerSupportPage />} />
 
-                    {/* Core Field Task Execution Engine */}
-                    <Route path="nearby" element={<NearbyPage />} />
-                    <Route path="tasks" element={<TasksPage />} />
-                    <Route path="tms" element={<TmsPage />} />
-                    <Route path="tms/*" element={<TmsPage />} />
-                    <Route path="tasks/:taskId" element={<CustomerTaskDetailsPage />} />
-                    <Route path="tasks/new" element={<CreateTaskPage />} />
-                    <Route path="checklists" element={<ChecklistsPage />} />
-                    <Route path="evidence" element={<Navigate to="/tasks" replace />} />
-                    <Route path="approvals" element={<ApprovalsPage />} />
-                    <Route path="employees" element={<EmployeesPage />} />
-                    <Route path="wallet" element={<WalletPage />} />
-
-                    <Route path="*" element={<NotFound />} />
-                  </Route>
-                </Routes>
+                      <Route path="*" element={<NotFound />} />
+                    </Route>
+                  </Routes>
+                </Suspense>
               </BrowserRouter>
             </ToastProvider>
           </TmsProvider>

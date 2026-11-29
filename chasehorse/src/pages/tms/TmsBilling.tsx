@@ -31,7 +31,7 @@ export const TmsBilling: React.FC = () => {
     <div>
       <div className="tms-head">
         <div>
-          <h1>Invoicing & Financial Desk</h1>
+          <h1>Billing & Invoices</h1>
           <p>Client invoices generated upon POD delivery verification and vendor disbursements.</p>
         </div>
       </div>

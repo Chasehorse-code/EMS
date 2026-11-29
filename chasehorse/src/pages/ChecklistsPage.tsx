@@ -91,7 +91,7 @@ export function ChecklistsPage() {
   return (
     <>
       <PageHeader
-        title="Task checklists"
+        title="Checklist Templates"
         description="Configure the steps and photo requirements employees must complete for each task category."
         actions={
           <>

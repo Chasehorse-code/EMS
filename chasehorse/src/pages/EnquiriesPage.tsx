@@ -195,7 +195,7 @@ export function EnquiriesPage() {
   return (
     <div className="stack">
       <PageHeader
-        title="Enquiry Management"
+        title="Enquiries"
         description="Every website form — contact, partner onboarding, bookings, careers — with a verified e-mail. New entries appear here automatically."
         actions={
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>

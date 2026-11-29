@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, useCallback, useMemo } from 'react';
+import { Suspense, useEffect, useRef, useState, useCallback, useMemo } from 'react';
+import { PageLoader } from '@/components/ui/PageLoader';
 import { NavLink, Outlet, useLocation, Link, useNavigate, Navigate } from 'react-router-dom';
 import {
   Menu,
@@ -1228,7 +1229,10 @@ function AuthedShell() {
           {allowed ? (
             <div key={location.pathname} className="page-enter" style={{ minWidth: 0, width: '100%' }}>
               <ErrorBoundary>
-                <Outlet />
+                {/* Pages load on demand; keep the sidebar & top bar visible meanwhile. */}
+                <Suspense fallback={<PageLoader />}>
+                  <Outlet />
+                </Suspense>
               </ErrorBoundary>
             </div>
           ) : (

@@ -283,7 +283,7 @@ export function EmployeesPage() {
         title={
           isManager
             ? `Field Workers — ${managerArea?.stateName || 'Jurisdiction'}`
-            : 'Field Workers & Operational Staff'
+            : 'Employees'
         }
         description={
           isManager

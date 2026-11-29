@@ -238,17 +238,14 @@ export const employeeNavItems: NavItem[] = [
   { to: '/support', section: 'Account', label: 'Support', icon: HelpCircle, roles: ['employee', 'field_worker'] },
 ];
 
-/** Transport partner (transporter) portal. */
+/** Transport partner (transporter) portal.
+ *  Old links (/tms/v-loads, /partner/enquiries, /partner/vehicles) still open
+ *  the same pages; they are just not listed twice. */
 export const partnerNavItems: NavItem[] = [
-  { to: '/partner/dashboard', section: 'Overview', label: 'Dashboard', icon: LayoutDashboard, roles: ['partner'], end: true },
-
-  { to: '/tms/v-loads', section: 'Loads', label: 'Open Loads & Quotes', icon: Tag, roles: ['partner'] },
-  { to: '/partner/enquiries', section: 'Loads', label: 'Enquiries', icon: Inbox, roles: ['partner'] },
-
-  { to: '/partner/shipments', section: 'Fleet', label: 'My Shipments', icon: Truck, roles: ['partner'] },
-  { to: '/partner/vehicles', section: 'Fleet', label: 'Vehicles & Drivers', icon: Users, roles: ['partner'] },
-  { to: '/tms/pods', section: 'Fleet', label: 'Submit POD', icon: FileCheck, roles: ['partner'] },
-  { to: '/partner/payments', section: 'Fleet', label: 'Payments', icon: Wallet, roles: ['partner'] },
+  { to: '/partner/dashboard', section: 'Work', label: 'Open Loads & Quotes', icon: Tag, roles: ['partner'], end: true },
+  { to: '/partner/shipments', section: 'Work', label: 'My Shipments', icon: Truck, roles: ['partner'] },
+  { to: '/tms/pods', section: 'Work', label: 'Submit POD', icon: FileCheck, roles: ['partner'] },
+  { to: '/partner/payments', section: 'Work', label: 'Payments', icon: Wallet, roles: ['partner'] },
 
   { to: '/partner/profile', section: 'Account', label: 'Profile & Documents', icon: User, roles: ['partner'] },
   { to: '/support', section: 'Account', label: 'Support', icon: HelpCircle, roles: ['partner'] },

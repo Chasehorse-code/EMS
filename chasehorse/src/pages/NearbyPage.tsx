@@ -227,7 +227,7 @@ export function NearbyPage() {
       >
         <div>
           <h1 style={{ margin: 0, fontSize: '1.35rem', fontWeight: 800, color: 'var(--color-text, #0f172a)' }}>
-            Nearby Field Tasks (GPS)
+            Nearby Tasks
           </h1>
           <p style={{ margin: '4px 0 0 0', fontSize: '0.85rem', color: 'var(--muted)' }}>
             Instant on-field task discovery verified against your device coordinates.

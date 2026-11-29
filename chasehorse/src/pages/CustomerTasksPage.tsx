@@ -116,7 +116,7 @@ export function CustomerTasksPage() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', width: '100%', maxWidth: '1200px' }}>
       <PageHeader
-        title="Field Task History & Execution"
+        title="My Field Tasks"
         description="Monitor field execution telemetry, task lifecycles, and verification milestones for your campaigns."
         actions={
           <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
