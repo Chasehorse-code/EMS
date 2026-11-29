@@ -112,7 +112,7 @@ export async function stampGeotagOnImage(
   ctx.fillStyle = '#f8fafc';
   ctx.fillText(`TASK ${taskLabel} | EMP ${empCode} | ${timeIST}`, paddingX, stripY + Math.round(18 * scale));
 
-  // Verification code & ChaseHorse mark on right of Line 1
+  // Verification code & Chasehorse mark on right of Line 1
   const verCode = Math.abs(Math.sin(meta.lat * 100 + meta.lng * 10) * 10000).toFixed(0).padStart(4, '0');
   ctx.font = `700 ${Math.round(11 * scale)}px "JetBrains Mono", monospace`;
   ctx.fillStyle = '#e8541e';

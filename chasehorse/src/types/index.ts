@@ -1,5 +1,5 @@
 /**
- * Domain types for ChaseHorse Field Task & Employee Operations Platform.
+ * Domain types for Chasehorse Field Task & Employee Operations Platform.
  * Shaped to map 1:1 onto Spring Boot DTOs and Supabase PostgreSQL tables.
  */
 

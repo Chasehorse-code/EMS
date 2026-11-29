@@ -14,7 +14,7 @@ export const LocationsPage: React.FC = () => {
 
         {/* Header */}
         <div className="space-y-2">
-          <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white text-[#FF4D16] text-xs font-mono font-bold uppercase border border-[#E2DED5]">
+          <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white text-[#C8582F] text-xs font-mono font-bold uppercase border border-[#E2DED5]">
             <span>{isHseStores ? 'HSE SHOP · OFFLINE STORES' : 'PAN-INDIA OPERATIONAL NETWORK'}</span>
           </div>
           <h1 className="text-3xl sm:text-5xl font-extrabold text-[#171717]">
@@ -22,7 +22,7 @@ export const LocationsPage: React.FC = () => {
           </h1>
           <p className="text-sm sm:text-base text-[#625E58] max-w-2xl">
             {isHseStores
-              ? 'Walk into a ChaseHorse safety depot at any of our 6 metro hubs, or have us run a compliant HSE store inside your own facility.'
+              ? 'Walk into a Chasehorse safety depot at any of our 6 metro hubs, or have us run a compliant HSE store inside your own facility.'
               : 'Operating across 6 primary economic gateways in India with full-service zonal command centers, dedicated truck terminals, and field dispatch operations.'}
           </p>
         </div>
@@ -30,19 +30,19 @@ export const LocationsPage: React.FC = () => {
         {isHseStores && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <a href="#hse-stores" className="group bg-white rounded-2xl border border-[#E2DED5] p-6 flex gap-4 hover:border-[#171717]/30 hover:shadow-md transition-all">
-              <span className="shrink-0 w-11 h-11 rounded-xl bg-[#FFF0EB] text-[#FF4D16] flex items-center justify-center"><Store className="w-5 h-5" /></span>
+              <span className="shrink-0 w-11 h-11 rounded-xl bg-[#F7ECE6] text-[#C8582F] flex items-center justify-center"><Store className="w-5 h-5" /></span>
               <span className="space-y-1">
-                <span className="block font-bold text-[#171717] group-hover:text-[#FF4D16]">Walk-in safety depots</span>
+                <span className="block font-bold text-[#171717] group-hover:text-[#C8582F]">Walk-in safety depots</span>
                 <span className="block text-xs text-[#625E58] leading-relaxed">Certified PPE, helmets and safety footwear in stock at each of our 6 metro terminals.</span>
-                <span className="inline-flex items-center gap-1 pt-1 text-xs font-bold text-[#FF4D16]">See depot locations <ArrowRight className="w-3.5 h-3.5" /></span>
+                <span className="inline-flex items-center gap-1 pt-1 text-xs font-bold text-[#C8582F]">See depot locations <ArrowRight className="w-3.5 h-3.5" /></span>
               </span>
             </a>
             <Link to="/hse-shop/request-onsite-store" className="group bg-[#171717] text-white rounded-2xl border border-[#171717] p-6 flex gap-4 hover:shadow-lg transition-all">
-              <span className="shrink-0 w-11 h-11 rounded-xl bg-[#FF4D16] text-white flex items-center justify-center"><Warehouse className="w-5 h-5" /></span>
+              <span className="shrink-0 w-11 h-11 rounded-xl bg-[#C8582F] text-white flex items-center justify-center"><Warehouse className="w-5 h-5" /></span>
               <span className="space-y-1">
                 <span className="block font-bold">Request an on-site store</span>
                 <span className="block text-xs text-[#E2DED5]/85 leading-relaxed">We install, stock and manage a compliant HSE store inside your plant or warehouse.</span>
-                <span className="inline-flex items-center gap-1 pt-1 text-xs font-bold text-[#FF4D16]">Request on-site store <ArrowRight className="w-3.5 h-3.5" /></span>
+                <span className="inline-flex items-center gap-1 pt-1 text-xs font-bold text-[#C8582F]">Request on-site store <ArrowRight className="w-3.5 h-3.5" /></span>
               </span>
             </Link>
           </div>
@@ -70,14 +70,14 @@ export const LocationsPage: React.FC = () => {
                       <div className="flex items-center space-x-2">
                         <h3 className="font-bold text-lg text-[#171717]">{loc.name}</h3>
                         {loc.isHeadquarters && (
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-[#FF4D16] text-white">
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-[#C8582F] text-white">
                             HQ
                           </span>
                         )}
                       </div>
-                      <span className="text-xs text-[#FF4D16] font-semibold">{loc.hubType}</span>
+                      <span className="text-xs text-[#C8582F] font-semibold">{loc.hubType}</span>
                     </div>
-                    <div className="p-2 rounded-xl bg-[#FAF8F5] text-[#FF4D16] border border-[#E2DED5]">
+                    <div className="p-2 rounded-xl bg-[#FAF8F5] text-[#C8582F] border border-[#E2DED5]">
                       <MapPin className="w-4 h-4" />
                     </div>
                   </div>
@@ -121,14 +121,14 @@ export const LocationsPage: React.FC = () => {
 
                 <div className="pt-3 border-t border-[#E2DED5] flex items-center justify-between text-xs text-[#625E58]">
                   <span className="flex items-center space-x-1 font-semibold text-[#171717]">
-                    <Phone className="w-3.5 h-3.5 text-[#FF4D16]" />
+                    <Phone className="w-3.5 h-3.5 text-[#C8582F]" />
                     <span>{loc.contact}</span>
                   </span>
                   <a
                     href={`https://wa.me/917337369111?text=Hi%20Chasehorse%20${loc.name}%20Branch`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-bold text-[#FF4D16] hover:underline"
+                    className="font-bold text-[#C8582F] hover:underline"
                   >
                     Contact Branch
                   </a>
@@ -141,7 +141,7 @@ export const LocationsPage: React.FC = () => {
         {/* Offline HSE Stores Callout */}
         <div id="hse-stores" className="bg-white rounded-3xl border border-[#E2DED5] p-8 sm:p-10 shadow-sm flex flex-col md:flex-row items-center justify-between gap-6 scroll-mt-24">
           <div className="space-y-2">
-            <span className="text-xs font-mono uppercase tracking-widest text-[#FF4D16] font-bold">
+            <span className="text-xs font-mono uppercase tracking-widest text-[#C8582F] font-bold">
               ● FIELD EQUIPMENT DEPOTS
             </span>
             <h3 className="text-xl sm:text-2xl font-bold text-[#171717]">
@@ -154,7 +154,7 @@ export const LocationsPage: React.FC = () => {
 
           <Link
             to="/hse-shop"
-            className="px-6 py-3.5 bg-[#171717] text-white rounded-xl text-xs sm:text-sm font-bold hover:bg-[#FF4D16] transition-colors whitespace-nowrap shadow-sm"
+            className="px-6 py-3.5 bg-[#171717] text-white rounded-xl text-xs sm:text-sm font-bold hover:bg-[#C8582F] transition-colors whitespace-nowrap shadow-sm"
           >
             Visit HSE Store Online →
           </Link>

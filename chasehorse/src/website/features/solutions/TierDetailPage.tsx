@@ -22,9 +22,9 @@ export const TierDetailPage: React.FC = () => {
         
         {/* Breadcrumb */}
         <nav className="flex items-center space-x-2 text-xs text-[#625E58]">
-          <Link to="/" className="hover:text-[#FF4D16]">Home</Link>
+          <Link to="/" className="hover:text-[#C8582F]">Home</Link>
           <ChevronRight className="w-3.5 h-3.5 text-[#8C877D]" />
-          <Link to="/solutions" className="hover:text-[#FF4D16]">Solutions</Link>
+          <Link to="/solutions" className="hover:text-[#C8582F]">Solutions</Link>
           <ChevronRight className="w-3.5 h-3.5 text-[#8C877D]" />
           <span className="font-bold text-[#171717]">{tierInfo.title}</span>
         </nav>
@@ -32,7 +32,7 @@ export const TierDetailPage: React.FC = () => {
         {/* Tier Hero Header */}
         <div className="bg-[#171717] rounded-3xl text-white p-8 sm:p-12 relative overflow-hidden shadow-2xl border border-white/10">
           <div className="relative z-10 max-w-3xl space-y-4">
-            <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white/10 text-[#FF4D16] text-xs font-mono font-bold uppercase tracking-wider">
+            <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white/10 text-[#C8582F] text-xs font-mono font-bold uppercase tracking-wider">
               <span>{tierInfo.badge}</span>
             </div>
 
@@ -51,7 +51,7 @@ export const TierDetailPage: React.FC = () => {
             <div className="pt-4 flex flex-wrap gap-3">
               <button
                 onClick={() => setEnquiryOpen(true)}
-                className="px-6 py-3 bg-[#FF4D16] text-white font-bold rounded-xl hover:bg-[#E53E0B] transition-colors text-sm flex items-center space-x-2 shadow-md"
+                className="px-6 py-3 bg-[#C8582F] text-white font-bold rounded-xl hover:bg-[#AE4A26] transition-colors text-sm flex items-center space-x-2 shadow-md"
               >
                 <span>Deploy Tier {tierNumber} Services</span>
                 <ArrowRight className="w-4 h-4" />
@@ -71,7 +71,7 @@ export const TierDetailPage: React.FC = () => {
         <div className="space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
-              <span className="text-xs font-mono uppercase tracking-widest text-[#FF4D16] font-bold">
+              <span className="text-xs font-mono uppercase tracking-widest text-[#C8582F] font-bold">
                 ● CATALOGUE BREAKDOWN
               </span>
               <h2 className="text-2xl sm:text-3xl font-extrabold text-[#171717]">
@@ -126,7 +126,7 @@ export const TierDetailPage: React.FC = () => {
                 <div className="p-6 pt-4 border-t border-[#E2DED5]/60 mt-4 flex items-center justify-end">
                   <Link
                     to={`/services/${service.slug}`}
-                    className="inline-flex items-center space-x-1 text-xs font-bold text-[#171717] group-hover:text-[#FF4D16] transition-colors"
+                    className="inline-flex items-center space-x-1 text-xs font-bold text-[#171717] group-hover:text-[#C8582F] transition-colors"
                   >
                     <span>View Dedicated Page</span>
                     <ArrowRight className="w-3.5 h-3.5" />

@@ -38,7 +38,7 @@ export const SolutionsPage: React.FC = () => {
         {/* Hero Banner */}
         <div className="bg-[#171717] rounded-3xl text-white p-8 sm:p-12 lg:p-16 relative overflow-hidden shadow-2xl border border-white/10">
           <div className="relative z-10 max-w-3xl space-y-4">
-            <span className="text-xs font-mono uppercase tracking-widest text-[#FF4D16] font-bold">
+            <span className="text-xs font-mono uppercase tracking-widest text-[#C8582F] font-bold">
               ● TAILORED SUPPLY CHAIN ARCHITECTURE
             </span>
             <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight">
@@ -51,7 +51,7 @@ export const SolutionsPage: React.FC = () => {
             <div className="pt-4 flex flex-wrap gap-3">
               <Link
                 to="/design-your-solution"
-                className="px-6 py-3.5 bg-[#FF4D16] text-white font-bold rounded-xl hover:bg-[#E53E0B] transition-colors text-sm flex items-center space-x-2 shadow-lg"
+                className="px-6 py-3.5 bg-[#C8582F] text-white font-bold rounded-xl hover:bg-[#AE4A26] transition-colors text-sm flex items-center space-x-2 shadow-lg"
               >
                 <span>Design Your Solution (DIY)</span>
                 <ArrowRight className="w-4 h-4" />
@@ -63,7 +63,7 @@ export const SolutionsPage: React.FC = () => {
         {/* 3 Service Tiers Overview */}
         <div className="space-y-6">
           <div className="space-y-2">
-            <span className="text-xs font-mono uppercase tracking-widest text-[#FF4D16] font-bold">
+            <span className="text-xs font-mono uppercase tracking-widest text-[#C8582F] font-bold">
               ● SYSTEMATIC MATURITY
             </span>
             <h2 className="text-2xl sm:text-4xl font-extrabold text-[#171717]">
@@ -88,12 +88,12 @@ export const SolutionsPage: React.FC = () => {
                       <span className="text-xs font-mono font-bold px-3 py-1 rounded-full bg-[#171717] text-white">
                         Tier {tier.tier}
                       </span>
-                      <span className="text-xs font-bold text-[#FF4D16]">
+                      <span className="text-xs font-bold text-[#C8582F]">
                         {services.length} Services
                       </span>
                     </div>
 
-                    <h3 className="text-xl font-bold text-[#171717] group-hover:text-[#FF4D16] transition-colors">
+                    <h3 className="text-xl font-bold text-[#171717] group-hover:text-[#C8582F] transition-colors">
                       {tier.title.split('—')[1]?.trim() || tier.title}
                     </h3>
 
@@ -108,7 +108,7 @@ export const SolutionsPage: React.FC = () => {
                       <ul className="space-y-1.5 text-xs text-[#171717]">
                         {services.map((s) => (
                           <li key={s.id} className="flex items-center space-x-1.5">
-                            <span className="w-1.5 h-1.5 rounded-full bg-[#FF4D16]" />
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#C8582F]" />
                             <Link to={`/services/${s.slug}`} className="hover:underline">
                               {s.title}
                             </Link>
@@ -136,7 +136,7 @@ export const SolutionsPage: React.FC = () => {
         {/* Sectors & Industries Section */}
         <div id="sectors" className="space-y-6 scroll-mt-24">
           <div className="space-y-2">
-            <span className="text-xs font-mono uppercase tracking-widest text-[#FF4D16] font-bold">
+            <span className="text-xs font-mono uppercase tracking-widest text-[#C8582F] font-bold">
               ● INDUSTRY SPECIALIZATION
             </span>
             <h2 className="text-2xl sm:text-4xl font-extrabold text-[#171717]">
@@ -155,12 +155,12 @@ export const SolutionsPage: React.FC = () => {
                   key={idx}
                   className="bg-white rounded-2xl border border-[#E2DED5] p-6 space-y-3 shadow-sm hover:shadow-md transition-all"
                 >
-                  <div className="w-10 h-10 rounded-xl bg-[#FFF0EB] text-[#FF4D16] flex items-center justify-center">
+                  <div className="w-10 h-10 rounded-xl bg-[#F7ECE6] text-[#C8582F] flex items-center justify-center">
                     <Icon className="w-5 h-5" />
                   </div>
                   <h4 className="font-bold text-base text-[#171717]">{sec.title}</h4>
                   <p className="text-xs text-[#625E58] leading-relaxed">{sec.desc}</p>
-                  <div className="pt-2 text-xs font-mono font-bold text-[#FF4D16]">
+                  <div className="pt-2 text-xs font-mono font-bold text-[#C8582F]">
                     Impact: {sec.metrics}
                   </div>
                 </div>
@@ -172,7 +172,7 @@ export const SolutionsPage: React.FC = () => {
         {/* Partner Ecosystem Section */}
         <div id="ecosystem" className="bg-white rounded-3xl border border-[#E2DED5] p-8 sm:p-12 shadow-sm space-y-6 scroll-mt-24">
           <div className="max-w-2xl space-y-2">
-            <span className="text-xs font-mono uppercase tracking-widest text-[#FF4D16] font-bold">
+            <span className="text-xs font-mono uppercase tracking-widest text-[#C8582F] font-bold">
               ● NATIONWIDE COHESION
             </span>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-[#171717]">
@@ -212,7 +212,7 @@ export const SolutionsPage: React.FC = () => {
             </span>
             <Link
               to="/partners/apply"
-              className="px-5 py-2.5 bg-[#FF4D16] text-white text-xs font-bold rounded-xl hover:bg-[#E53E0B] transition-colors"
+              className="px-5 py-2.5 bg-[#C8582F] text-white text-xs font-bold rounded-xl hover:bg-[#AE4A26] transition-colors"
             >
               Apply as a Partner →
             </Link>

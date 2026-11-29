@@ -33,9 +33,9 @@ export const PlatformTopicPage: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Breadcrumb */}
         <nav className="mb-6 flex items-center space-x-2 text-xs text-[#625E58] overflow-x-auto whitespace-nowrap">
-          <Link to="/" className="hover:text-[#FF4D16]">Home</Link>
+          <Link to="/" className="hover:text-[#C8582F]">Home</Link>
           <ChevronRight className="w-3.5 h-3.5 text-[#8C877D]" />
-          <Link to="/platform" className="hover:text-[#FF4D16]">Platform</Link>
+          <Link to="/platform" className="hover:text-[#C8582F]">Platform</Link>
           <ChevronRight className="w-3.5 h-3.5 text-[#8C877D]" />
           <span className="font-bold text-[#171717]">{topic.title}</span>
         </nav>
@@ -49,7 +49,7 @@ export const PlatformTopicPage: React.FC = () => {
           className="relative overflow-hidden rounded-3xl bg-[#141414] text-white border border-white/10 shadow-2xl mb-10"
           style={{
             backgroundImage: [
-              'radial-gradient(90% 120% at 100% 0%, rgba(255,77,22,0.22) 0%, rgba(255,77,22,0) 55%)',
+              'radial-gradient(90% 120% at 100% 0%, rgba(200, 88, 47,0.22) 0%, rgba(200, 88, 47,0) 55%)',
               'linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px)',
               'linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px)',
             ].join(','),
@@ -67,10 +67,10 @@ export const PlatformTopicPage: React.FC = () => {
 
           <div className="relative p-8 sm:p-12 space-y-5 max-w-3xl">
             <div className="flex items-center gap-3">
-              <span className="w-10 h-10 rounded-xl bg-[#FF4D16] text-white flex items-center justify-center shadow-[0_8px_24px_rgba(255,77,22,0.35)]">
+              <span className="w-10 h-10 rounded-xl bg-[#C8582F] text-white flex items-center justify-center shadow-[0_8px_24px_rgba(200, 88, 47,0.35)]">
                 <Icon className="w-5 h-5" />
               </span>
-              <span className="text-xs font-mono font-bold uppercase tracking-[0.18em] text-[#FF4D16]">
+              <span className="text-xs font-mono font-bold uppercase tracking-[0.18em] text-[#C8582F]">
                 GELP Platform · {pad(index + 1)} / {pad(PLATFORM_TOPICS.length)}
               </span>
             </div>
@@ -79,7 +79,7 @@ export const PlatformTopicPage: React.FC = () => {
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <button
                 onClick={() => setEnquiryOpen(true)}
-                className="px-6 py-3.5 bg-[#FF4D16] text-white font-bold rounded-xl hover:bg-[#E53E0B] transition-all text-sm flex items-center space-x-2 shadow-lg"
+                className="px-6 py-3.5 bg-[#C8582F] text-white font-bold rounded-xl hover:bg-[#AE4A26] transition-all text-sm flex items-center space-x-2 shadow-lg"
               >
                 <span>Book a Demo</span>
                 <ArrowRight className="w-4 h-4" />
@@ -100,7 +100,7 @@ export const PlatformTopicPage: React.FC = () => {
           <div className="relative grid grid-cols-3 border-t border-white/10 divide-x divide-white/10">
             {topic.highlights.map((h) => (
               <div key={h.label} className="px-5 sm:px-12 py-5 sm:py-6">
-                <div className="text-xl sm:text-3xl font-black tracking-tight bg-gradient-to-br from-[#FF7A4D] to-[#FF4D16] bg-clip-text text-transparent">
+                <div className="text-xl sm:text-3xl font-black tracking-tight bg-gradient-to-br from-[#DB8160] to-[#C8582F] bg-clip-text text-transparent">
                   {h.value}
                 </div>
                 <div className="mt-1 text-[10px] sm:text-[11px] font-mono uppercase tracking-widest text-white/55">{h.label}</div>
@@ -124,7 +124,7 @@ export const PlatformTopicPage: React.FC = () => {
                     : 'bg-white text-[#171717] border-[#E2DED5] hover:border-[#171717]'
                 }`}
               >
-                <span className={`font-mono mr-1.5 ${active ? 'text-[#FF4D16]' : 'text-[#8C877D]'}`}>{pad(i + 1)}</span>
+                <span className={`font-mono mr-1.5 ${active ? 'text-[#C8582F]' : 'text-[#8C877D]'}`}>{pad(i + 1)}</span>
                 {t.title}
               </Link>
             );
@@ -158,10 +158,10 @@ export const PlatformTopicPage: React.FC = () => {
                       {active && (
                         <motion.span
                           layoutId="platformTopicActive"
-                          className="absolute left-0 top-2 bottom-2 w-1 rounded-full bg-[#FF4D16]"
+                          className="absolute left-0 top-2 bottom-2 w-1 rounded-full bg-[#C8582F]"
                         />
                       )}
-                      <span className={`font-mono text-[11px] font-bold ${active ? 'text-[#FF4D16]' : 'text-[#C9C3B6]'}`}>
+                      <span className={`font-mono text-[11px] font-bold ${active ? 'text-[#C8582F]' : 'text-[#C9C3B6]'}`}>
                         {pad(i + 1)}
                       </span>
                       <span>{t.title}</span>
@@ -172,14 +172,14 @@ export const PlatformTopicPage: React.FC = () => {
 
               {/* Talk to an expert */}
               <div className="rounded-2xl bg-[#171717] text-white p-5 space-y-3">
-                <CalendarCheck className="w-5 h-5 text-[#FF4D16]" />
+                <CalendarCheck className="w-5 h-5 text-[#C8582F]" />
                 <div className="font-bold text-base leading-snug">See GELP running on your lanes</div>
                 <p className="text-xs text-white/60 leading-relaxed">
                   A 30-minute walkthrough tailored to your plants, hubs, and transporters.
                 </p>
                 <button
                   onClick={() => setEnquiryOpen(true)}
-                  className="w-full py-2.5 bg-[#FF4D16] hover:bg-[#E53E0B] rounded-xl text-xs font-bold transition-colors"
+                  className="w-full py-2.5 bg-[#C8582F] hover:bg-[#AE4A26] rounded-xl text-xs font-bold transition-colors"
                 >
                   Book a Demo
                 </button>
@@ -206,13 +206,13 @@ export const PlatformTopicPage: React.FC = () => {
               >
                 <div className="flex items-center justify-between gap-6">
                   <div className="space-y-2">
-                    <span className="text-[11px] font-mono font-bold uppercase tracking-[0.2em] text-[#FF4D16]">
+                    <span className="text-[11px] font-mono font-bold uppercase tracking-[0.2em] text-[#C8582F]">
                       Up next · {pad(index + 2)}
                     </span>
                     <div className="font-hero text-2xl sm:text-4xl font-extrabold tracking-tight text-[#171717]">{next.title}</div>
                     <p className="text-sm text-[#625E58]">{next.summary}</p>
                   </div>
-                  <span className="shrink-0 w-14 h-14 rounded-full bg-[#171717] group-hover:bg-[#FF4D16] text-white flex items-center justify-center transition-colors">
+                  <span className="shrink-0 w-14 h-14 rounded-full bg-[#171717] group-hover:bg-[#C8582F] text-white flex items-center justify-center transition-colors">
                     <ArrowRight className="w-6 h-6 transition-transform group-hover:translate-x-0.5" />
                   </span>
                 </div>
@@ -224,13 +224,13 @@ export const PlatformTopicPage: React.FC = () => {
               >
                 <div className="flex items-center justify-between gap-6">
                   <div className="space-y-2">
-                    <span className="text-[11px] font-mono font-bold uppercase tracking-[0.2em] text-[#FF4D16]">
+                    <span className="text-[11px] font-mono font-bold uppercase tracking-[0.2em] text-[#C8582F]">
                       You&apos;ve seen it all
                     </span>
                     <div className="font-hero text-2xl sm:text-4xl font-extrabold tracking-tight text-[#171717]">Back to platform overview</div>
                     <p className="text-sm text-[#625E58]">Revisit any topic, or book a demo to see GELP live.</p>
                   </div>
-                  <span className="shrink-0 w-14 h-14 rounded-full bg-[#171717] group-hover:bg-[#FF4D16] text-white flex items-center justify-center transition-colors">
+                  <span className="shrink-0 w-14 h-14 rounded-full bg-[#171717] group-hover:bg-[#C8582F] text-white flex items-center justify-center transition-colors">
                     <LayoutGrid className="w-6 h-6" />
                   </span>
                 </div>

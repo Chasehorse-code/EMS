@@ -212,7 +212,7 @@ export const HeroTrackEnquiry: React.FC = () => {
   };
 
   const inputCls =
-    'w-full px-3.5 py-2 rounded-xl border border-[#E2DED5] bg-white text-sm text-[#171717] placeholder:text-[#A8A29A] outline-none focus:border-[#FF4D16] focus:ring-2 focus:ring-[#FF4D16]/15 transition';
+    'w-full px-3.5 py-2 rounded-xl border border-[#E2DED5] bg-white text-sm text-[#171717] placeholder:text-[#A8A29A] outline-none focus:border-[#C8582F] focus:ring-2 focus:ring-[#C8582F]/15 transition';
   const errCls = '!border-red-500';
 
   const field = (
@@ -261,7 +261,7 @@ export const HeroTrackEnquiry: React.FC = () => {
                 active ? 'bg-white text-[#171717] shadow-sm' : 'text-[#625E58] hover:text-[#171717]'
               }`}
             >
-              <Icon className={`w-4 h-4 ${active ? 'text-[#FF4D16]' : ''}`} />
+              <Icon className={`w-4 h-4 ${active ? 'text-[#C8582F]' : ''}`} />
               {label}
               {id === 'live' && <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" aria-hidden />}
             </button>
@@ -308,7 +308,7 @@ export const HeroTrackEnquiry: React.FC = () => {
               <button
                 type="submit"
                 disabled={tracking}
-                className="w-full py-3 rounded-xl bg-[#171717] hover:bg-[#FF4D16] disabled:opacity-70 text-white transition-colors flex items-center justify-center gap-2 text-sm font-bold"
+                className="w-full py-3 rounded-xl bg-[#171717] hover:bg-[#C8582F] disabled:opacity-70 text-white transition-colors flex items-center justify-center gap-2 text-sm font-bold"
               >
                 {tracking ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
                 Track Request
@@ -318,12 +318,12 @@ export const HeroTrackEnquiry: React.FC = () => {
             {result && <TrackResult record={result} />}
 
             {result === null && (
-              <div className="rounded-2xl border border-[#FF4D16]/25 bg-[#FFF0EB] p-4 flex gap-3 text-sm">
-                <AlertCircle className="w-5 h-5 text-[#FF4D16] shrink-0" />
+              <div className="rounded-2xl border border-[#C8582F]/25 bg-[#F7ECE6] p-4 flex gap-3 text-sm">
+                <AlertCircle className="w-5 h-5 text-[#C8582F] shrink-0" />
                 <div className="text-[#625E58]">
                   No request matches <strong className="text-[#171717]">{trackId.trim()}</strong> with that mobile number. Check
                   both, or{' '}
-                  <button type="button" onClick={() => setTab('live')} className="font-bold text-[#FF4D16] hover:underline">
+                  <button type="button" onClick={() => setTab('live')} className="font-bold text-[#C8582F] hover:underline">
                     raise a new request
                   </button>
                   .
@@ -340,8 +340,8 @@ export const HeroTrackEnquiry: React.FC = () => {
         ) : submitted ? (
           /* ======================= SUCCESS ======================= */
           <div className="py-2 text-center space-y-4">
-            <div className="w-14 h-14 mx-auto rounded-full bg-[#FFF0EB] flex items-center justify-center">
-              <CheckCircle2 className="w-8 h-8 text-[#FF4D16]" />
+            <div className="w-14 h-14 mx-auto rounded-full bg-[#F7ECE6] flex items-center justify-center">
+              <CheckCircle2 className="w-8 h-8 text-[#C8582F]" />
             </div>
             <div className="space-y-1">
               <h3 className="font-hero text-2xl font-extrabold tracking-tight text-[#171717]">Request submitted</h3>
@@ -359,7 +359,7 @@ export const HeroTrackEnquiry: React.FC = () => {
                   type="button"
                   onClick={copyRef}
                   aria-label="Copy reference ID"
-                  className="p-1.5 rounded-lg text-[#625E58] hover:text-[#FF4D16] hover:bg-white transition"
+                  className="p-1.5 rounded-lg text-[#625E58] hover:text-[#C8582F] hover:bg-white transition"
                 >
                   {copied ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
                 </button>
@@ -401,7 +401,7 @@ export const HeroTrackEnquiry: React.FC = () => {
                   setResult(submitted);
                   setTab('track');
                 }}
-                className="font-bold text-[#171717] hover:text-[#FF4D16]"
+                className="font-bold text-[#171717] hover:text-[#C8582F]"
               >
                 Track this request
               </button>
@@ -414,7 +414,7 @@ export const HeroTrackEnquiry: React.FC = () => {
                   setSelectedServices([]);
                   setStage('services');
                 }}
-                className="font-bold text-[#FF4D16] hover:underline"
+                className="font-bold text-[#C8582F] hover:underline"
               >
                 New request
               </button>
@@ -433,7 +433,7 @@ export const HeroTrackEnquiry: React.FC = () => {
             >
               <div className="space-y-0.5">
                 <h3 className="font-hero text-xl xl:text-[22px] font-extrabold tracking-tight text-[#171717]">
-                  Get it done, live with ChaseHorse
+                  Get it done, live with Chasehorse
                 </h3>
                 <p className="text-[13px] text-[#625E58]">
                   Select the services you need to book logistics or request instant support.
@@ -457,17 +457,17 @@ export const HeroTrackEnquiry: React.FC = () => {
                       role="checkbox"
                       aria-checked={selected}
                       onClick={() => toggleService(service.label)}
-                      className={`group relative p-3 sm:p-3.5 rounded-2xl border text-left transition-all duration-200 flex flex-col justify-between min-h-[96px] sm:min-h-[104px] cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4D16] ${
+                      className={`group relative p-3 sm:p-3.5 rounded-2xl border text-left transition-all duration-200 flex flex-col justify-between min-h-[96px] sm:min-h-[104px] cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C8582F] ${
                         selected
-                          ? 'border-[#FF4D16] bg-[#FFF0EB]/85 ring-2 ring-[#FF4D16]/20 shadow-sm'
-                          : 'border-[#E2DED5] bg-white hover:border-[#FF4D16]/40 hover:bg-[#FAF8F5]'
+                          ? 'border-[#C8582F] bg-[#F7ECE6]/85 ring-2 ring-[#C8582F]/20 shadow-sm'
+                          : 'border-[#E2DED5] bg-white hover:border-[#C8582F]/40 hover:bg-[#FAF8F5]'
                       }`}
                     >
                       <div className="flex items-center justify-between w-full">
                         <div
                           className={`w-8 h-8 rounded-xl flex items-center justify-center transition-colors ${
                             selected
-                              ? 'bg-[#FF4D16] text-white shadow-sm shadow-[#FF4D16]/30'
+                              ? 'bg-[#C8582F] text-white shadow-sm shadow-[#C8582F]/30'
                               : 'bg-[#F4F1EA] text-[#625E58] group-hover:text-[#171717]'
                           }`}
                         >
@@ -476,7 +476,7 @@ export const HeroTrackEnquiry: React.FC = () => {
                         <div
                           className={`w-5 h-5 rounded-full flex items-center justify-center border transition-all ${
                             selected
-                              ? 'bg-[#FF4D16] border-[#FF4D16] text-white shadow-sm'
+                              ? 'bg-[#C8582F] border-[#C8582F] text-white shadow-sm'
                               : 'border-[#D5CEBE] bg-white group-hover:border-[#A8A29A]'
                           }`}
                         >
@@ -502,17 +502,17 @@ export const HeroTrackEnquiry: React.FC = () => {
                       role="checkbox"
                       aria-checked={selected5}
                       onClick={() => toggleService(s5.label)}
-                      className={`group relative col-span-2 p-3 sm:p-3.5 rounded-2xl border text-left transition-all duration-200 flex items-center justify-between cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4D16] ${
+                      className={`group relative col-span-2 p-3 sm:p-3.5 rounded-2xl border text-left transition-all duration-200 flex items-center justify-between cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C8582F] ${
                         selected5
-                          ? 'border-[#FF4D16] bg-[#FFF0EB]/85 ring-2 ring-[#FF4D16]/20 shadow-sm'
-                          : 'border-[#E2DED5] bg-white hover:border-[#FF4D16]/40 hover:bg-[#FAF8F5]'
+                          ? 'border-[#C8582F] bg-[#F7ECE6]/85 ring-2 ring-[#C8582F]/20 shadow-sm'
+                          : 'border-[#E2DED5] bg-white hover:border-[#C8582F]/40 hover:bg-[#FAF8F5]'
                       }`}
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         <div
                           className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
                             selected5
-                              ? 'bg-[#FF4D16] text-white shadow-sm shadow-[#FF4D16]/30'
+                              ? 'bg-[#C8582F] text-white shadow-sm shadow-[#C8582F]/30'
                               : 'bg-[#F4F1EA] text-[#625E58] group-hover:text-[#171717]'
                           }`}
                         >
@@ -525,7 +525,7 @@ export const HeroTrackEnquiry: React.FC = () => {
                       <div
                         className={`w-5 h-5 rounded-full flex items-center justify-center border shrink-0 transition-all ${
                           selected5
-                            ? 'bg-[#FF4D16] border-[#FF4D16] text-white shadow-sm'
+                            ? 'bg-[#C8582F] border-[#C8582F] text-white shadow-sm'
                             : 'border-[#D5CEBE] bg-white group-hover:border-[#A8A29A]'
                         }`}
                       >
@@ -543,7 +543,7 @@ export const HeroTrackEnquiry: React.FC = () => {
                 </p>
               ) : selectedServices.length > 0 ? (
                 <div className="flex items-center justify-center gap-1.5 text-xs text-[#625E58]">
-                  <span className="font-bold text-[#FF4D16]">{selectedServices.length}</span>
+                  <span className="font-bold text-[#C8582F]">{selectedServices.length}</span>
                   <span>{selectedServices.length === 1 ? 'service' : 'services'} selected &bull; click to modify</span>
                 </div>
               ) : (
@@ -556,7 +556,7 @@ export const HeroTrackEnquiry: React.FC = () => {
               <button
                 type="button"
                 onClick={handleGetItDone}
-                className="w-full py-3.5 rounded-xl bg-[#FF4D16] hover:bg-[#E53E0B] text-white font-hero font-bold text-sm sm:text-base flex items-center justify-center gap-2 shadow-lg shadow-[#FF4D16]/25 hover:shadow-[#FF4D16]/35 active:scale-[0.99] transition-all group"
+                className="w-full py-3.5 rounded-xl bg-[#C8582F] hover:bg-[#AE4A26] text-white font-hero font-bold text-sm sm:text-base flex items-center justify-center gap-2 shadow-lg shadow-[#C8582F]/25 hover:shadow-[#C8582F]/35 active:scale-[0.99] transition-all group"
               >
                 <span>Get it done</span>
                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
@@ -581,7 +581,7 @@ export const HeroTrackEnquiry: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setStage('services')}
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#625E58] hover:text-[#FF4D16] transition-colors group"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#625E58] hover:text-[#C8582F] transition-colors group"
                 >
                   <ArrowLeft className="w-3.5 h-3.5 transition-transform group-hover:-translate-x-0.5" />
                   <span>Back to services</span>
@@ -593,7 +593,7 @@ export const HeroTrackEnquiry: React.FC = () => {
 
               <div className="space-y-0.5">
                 <h3 className="font-hero text-xl xl:text-[22px] font-extrabold tracking-tight text-[#171717]">
-                  Get it done, live with ChaseHorse
+                  Get it done, live with Chasehorse
                 </h3>
                 <p className="text-[13px] text-[#625E58]">Raise a service request, book logistics, or get immediate support.</p>
               </div>
@@ -611,7 +611,7 @@ export const HeroTrackEnquiry: React.FC = () => {
               <fieldset>
                 <div className="flex items-center justify-between mb-1.5">
                   <legend className="text-xs font-bold text-[#171717]">
-                    Selected services <span className="text-[#FF4D16]">*</span>
+                    Selected services <span className="text-[#C8582F]">*</span>
                   </legend>
                   <span className="text-[11px] font-medium text-[#8C877D]">
                     {selectedServices.length > 0 ? `${selectedServices.length} selected` : 'Select at least one'}
@@ -632,14 +632,14 @@ export const HeroTrackEnquiry: React.FC = () => {
                         role="checkbox"
                         aria-checked={active}
                         onClick={() => toggleService(label)}
-                        className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border text-[12px] font-semibold leading-none transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4D16] ${
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border text-[12px] font-semibold leading-none transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C8582F] ${
                           active
-                            ? 'border-[#FF4D16] bg-[#FFF0EB] text-[#171717] ring-1 ring-[#FF4D16]'
+                            ? 'border-[#C8582F] bg-[#F7ECE6] text-[#171717] ring-1 ring-[#C8582F]'
                             : `bg-white text-[#3D3A35] hover:border-[#171717]/40 hover:bg-[#FAF8F5] ${errors.service ? 'border-red-300' : 'border-[#E2DED5]'}`
                         }`}
                       >
                         {active ? (
-                          <CheckCircle2 className="w-3.5 h-3.5 text-[#FF4D16]" />
+                          <CheckCircle2 className="w-3.5 h-3.5 text-[#C8582F]" />
                         ) : (
                           <Icon className="w-3.5 h-3.5 text-[#8C877D]" />
                         )}
@@ -664,7 +664,7 @@ export const HeroTrackEnquiry: React.FC = () => {
               <button
                 type="submit"
                 disabled={submitting || !enquiry.token}
-                className="w-full py-3.5 rounded-xl bg-[#FF4D16] hover:bg-[#E53E0B] disabled:opacity-60 disabled:cursor-not-allowed text-white text-sm font-bold flex items-center justify-center gap-2 shadow-lg shadow-[#FF4D16]/25 transition-colors"
+                className="w-full py-3.5 rounded-xl bg-[#C8582F] hover:bg-[#AE4A26] disabled:opacity-60 disabled:cursor-not-allowed text-white text-sm font-bold flex items-center justify-center gap-2 shadow-lg shadow-[#C8582F]/25 transition-colors"
               >
                 {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
                 {enquiry.token ? 'Book Now to Submit' : 'Verify your e-mail to submit'}
@@ -693,7 +693,7 @@ const TrackResult: React.FC<{ record: ServiceRequestRecord }> = ({ record }) => 
         </div>
         <span
           className={`shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold ${
-            done ? 'bg-emerald-50 text-emerald-700' : 'bg-[#FFF0EB] text-[#FF4D16]'
+            done ? 'bg-emerald-50 text-emerald-700' : 'bg-[#F7ECE6] text-[#C8582F]'
           }`}
         >
           {record.status}
@@ -709,7 +709,7 @@ const TrackResult: React.FC<{ record: ServiceRequestRecord }> = ({ record }) => 
               <div className="flex flex-col items-center gap-1">
                 <span
                   className={`w-6 h-6 rounded-full flex items-center justify-center ${
-                    reached ? 'bg-[#FF4D16] text-white' : 'bg-white border border-[#E2DED5] text-[#C9C3B6]'
+                    reached ? 'bg-[#C8582F] text-white' : 'bg-white border border-[#E2DED5] text-[#C9C3B6]'
                   }`}
                 >
                   <CheckCircle2 className="w-3.5 h-3.5" />
@@ -717,7 +717,7 @@ const TrackResult: React.FC<{ record: ServiceRequestRecord }> = ({ record }) => 
                 <span className={`text-[10px] font-bold whitespace-nowrap ${reached ? 'text-[#171717]' : 'text-[#A8A29A]'}`}>{s}</span>
               </div>
               {i < REQUEST_STATUSES.length - 1 && (
-                <span className={`flex-1 h-0.5 mx-1.5 mb-4 rounded-full ${i < stepIndex ? 'bg-[#FF4D16]' : 'bg-[#E2DED5]'}`} />
+                <span className={`flex-1 h-0.5 mx-1.5 mb-4 rounded-full ${i < stepIndex ? 'bg-[#C8582F]' : 'bg-[#E2DED5]'}`} />
               )}
             </li>
           );

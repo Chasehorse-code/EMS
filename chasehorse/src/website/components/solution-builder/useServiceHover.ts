@@ -4,6 +4,7 @@ import {
   offset,
   flip,
   shift,
+  size,
   autoUpdate,
   useHover,
   useFocus,
@@ -13,6 +14,10 @@ import {
   Placement,
 } from '@floating-ui/react';
 import { Service } from './types';
+
+// Keep clear of the fixed 64px site header at the top, and the screen edges elsewhere
+const VIEWPORT_PADDING = { top: 76, right: 12, bottom: 12, left: 12 };
+const CARD_MAX_WIDTH = 350;
 
 export function useServiceHover() {
   const [activeService, setActiveService] = useState<Service | null>(null);
@@ -32,9 +37,19 @@ export function useServiceHover() {
       offset(10),
       flip({
         fallbackAxisSideDirection: 'start',
-        padding: 8,
+        padding: VIEWPORT_PADDING,
       }),
-      shift({ padding: 8 }),
+      shift({ padding: VIEWPORT_PADDING, crossAxis: true }),
+      // Never wider or taller than the space left on screen
+      size({
+        padding: VIEWPORT_PADDING,
+        apply({ availableWidth, availableHeight, elements }) {
+          Object.assign(elements.floating.style, {
+            width: `${Math.min(CARD_MAX_WIDTH, Math.max(240, availableWidth))}px`,
+            maxHeight: `${Math.max(160, availableHeight)}px`,
+          });
+        },
+      }),
     ],
     whileElementsMounted: autoUpdate,
   });

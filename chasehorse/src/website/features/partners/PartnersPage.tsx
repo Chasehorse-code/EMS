@@ -29,7 +29,7 @@ export const PartnersPage: React.FC = () => {
         {/* Hero */}
         <div className="bg-[#171717] rounded-3xl text-white p-8 sm:p-12 relative overflow-hidden shadow-2xl border border-white/10">
           <div className="relative z-10 max-w-3xl space-y-4">
-            <span className="text-xs font-mono uppercase tracking-widest text-[#FF4D16] font-bold">
+            <span className="text-xs font-mono uppercase tracking-widest text-[#C8582F] font-bold">
               ● GROW WITH INDIA&apos;S PREMIER NETWORK
             </span>
             <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight">
@@ -42,7 +42,7 @@ export const PartnersPage: React.FC = () => {
             <div className="pt-4 flex flex-wrap gap-3">
               <Link
                 to="/partners/apply"
-                className="px-6 py-3.5 bg-[#FF4D16] text-white font-bold rounded-xl hover:bg-[#E53E0B] transition-colors text-sm flex items-center space-x-2 shadow-lg"
+                className="px-6 py-3.5 bg-[#C8582F] text-white font-bold rounded-xl hover:bg-[#AE4A26] transition-colors text-sm flex items-center space-x-2 shadow-lg"
               >
                 <span>Complete Partner Onboarding Form</span>
                 <ArrowRight className="w-4 h-4" />
@@ -78,7 +78,7 @@ export const PartnersPage: React.FC = () => {
         {/* 24/7 Partner Support & Enquiries */}
         <div className="bg-[#171717] rounded-3xl text-white p-8 sm:p-12 relative overflow-hidden border border-white/10 shadow-xl">
           <div className="max-w-3xl space-y-4">
-            <span className="text-xs font-mono uppercase tracking-widest text-[#FF4D16] font-bold">
+            <span className="text-xs font-mono uppercase tracking-widest text-[#C8582F] font-bold">
               ● 24/7 PARTNER SUPPORT & ENQUIRIES
             </span>
             <h3 className="text-2xl sm:text-4xl font-extrabold tracking-tight">
@@ -102,7 +102,7 @@ export const PartnersPage: React.FC = () => {
                 to="/contact"
                 className="px-6 py-3.5 bg-white text-[#171717] hover:bg-[#FAF8F5] font-bold rounded-xl transition-all text-sm flex items-center space-x-2 shadow-sm"
               >
-                <PhoneCall className="w-4 h-4 text-[#FF4D16]" />
+                <PhoneCall className="w-4 h-4 text-[#C8582F]" />
                 <span>Contact Us</span>
               </Link>
 
@@ -134,7 +134,7 @@ export const OnFieldPartnerSection: React.FC<{ onEnquire: (title: string) => voi
     <div id="on-field" className="bg-white rounded-3xl border border-[#E2DED5] p-8 sm:p-12 shadow-sm space-y-6 scroll-mt-24">
       <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
         <div className="space-y-3 max-w-2xl">
-          <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-[#FFF0EB] text-[#FF4D16] text-xs font-bold">
+          <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-[#F7ECE6] text-[#C8582F] text-xs font-bold">
             <Users className="w-3.5 h-3.5" />
             <span>CATEGORY 1: ON-GROUND WORKFORCE</span>
           </div>
@@ -148,13 +148,13 @@ export const OnFieldPartnerSection: React.FC<{ onEnquire: (title: string) => voi
 
         {/* On-site registration card */}
         <div className="p-6 bg-[#FAF8F5] rounded-2xl border border-[#E2DED5] text-center space-y-3 shrink-0 md:w-80">
-          <span className="text-[11px] font-mono text-[#FF4D16] font-bold block uppercase">
+          <span className="text-[11px] font-mono text-[#C8582F] font-bold block uppercase">
             Field Partner Registration
           </span>
           <p className="text-xs text-[#625E58]">Submit your personal details and work experience directly to our HR team.</p>
           <Link
             to="/partners/apply?type=on-field"
-            className="w-full py-3 bg-[#FF4D16] hover:bg-[#E53E0B] text-white font-bold rounded-xl text-xs flex items-center justify-center space-x-2 shadow-sm transition-colors"
+            className="w-full py-3 bg-[#C8582F] hover:bg-[#AE4A26] text-white font-bold rounded-xl text-xs flex items-center justify-center space-x-2 shadow-sm transition-colors"
           >
             <span>Apply Now</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -185,7 +185,7 @@ export const TransportPartnerSection: React.FC<{ onEnquire: (title: string) => v
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-3 max-w-2xl">
           <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-[#FAF8F5] text-[#171717] text-xs font-bold border border-[#E2DED5]">
-            <Truck className="w-3.5 h-3.5 text-[#FF4D16]" />
+            <Truck className="w-3.5 h-3.5 text-[#C8582F]" />
             <span>CATEGORY 2: CARRIER ECOSYSTEM</span>
           </div>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-[#171717]">
@@ -198,7 +198,7 @@ export const TransportPartnerSection: React.FC<{ onEnquire: (title: string) => v
 
         <Link
           to="/partners/apply?type=transportation"
-          className="px-5 py-3 bg-[#FF4D16] hover:bg-[#E53E0B] text-white rounded-xl text-xs sm:text-sm font-bold flex items-center space-x-2 self-start shadow-sm transition-colors whitespace-nowrap"
+          className="px-5 py-3 bg-[#C8582F] hover:bg-[#AE4A26] text-white rounded-xl text-xs sm:text-sm font-bold flex items-center space-x-2 self-start shadow-sm transition-colors whitespace-nowrap"
         >
           <span>Partner Application Form</span>
           <ArrowRight className="w-4 h-4" />
@@ -208,7 +208,7 @@ export const TransportPartnerSection: React.FC<{ onEnquire: (title: string) => v
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         <div className="p-5 rounded-2xl bg-[#FAF8F5] border border-[#E2DED5] space-y-2">
           <div className="flex items-center gap-2">
-            <Truck className="w-4 h-4 text-[#FF4D16]" />
+            <Truck className="w-4 h-4 text-[#C8582F]" />
             <h4 className="font-bold text-base text-[#171717]">Transporters</h4>
           </div>
           <p className="text-xs text-[#625E58]">Access daily FTL spot and annual contract loads across all major industrial lanes with zero broker deduction.</p>
@@ -216,7 +216,7 @@ export const TransportPartnerSection: React.FC<{ onEnquire: (title: string) => v
 
         <div className="p-5 rounded-2xl bg-[#FAF8F5] border border-[#E2DED5] space-y-2">
           <div className="flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-[#FF4D16]" />
+            <ShieldCheck className="w-4 h-4 text-[#C8582F]" />
             <h4 className="font-bold text-base text-[#171717]">Fleet Owners</h4>
           </div>
           <p className="text-xs text-[#625E58]">Scale your asset utilization with guaranteed return-load commitments, verified shippers, and fast settlements.</p>
@@ -224,7 +224,7 @@ export const TransportPartnerSection: React.FC<{ onEnquire: (title: string) => v
 
         <div className="p-5 rounded-2xl bg-[#FAF8F5] border border-[#E2DED5] space-y-2">
           <div className="flex items-center gap-2">
-            <Users className="w-4 h-4 text-[#FF4D16]" />
+            <Users className="w-4 h-4 text-[#C8582F]" />
             <h4 className="font-bold text-base text-[#171717]">Drivers</h4>
           </div>
           <p className="text-xs text-[#625E58]">Dignified working conditions, terminal rest lounges, free medical checks, and performance safety bonuses.</p>
@@ -232,7 +232,7 @@ export const TransportPartnerSection: React.FC<{ onEnquire: (title: string) => v
 
         <div className="p-5 rounded-2xl bg-[#FAF8F5] border border-[#E2DED5] space-y-2">
           <div className="flex items-center gap-2">
-            <FileText className="w-4 h-4 text-[#FF4D16]" />
+            <FileText className="w-4 h-4 text-[#C8582F]" />
             <h4 className="font-bold text-base text-[#171717]">Freight Traders</h4>
           </div>
           <p className="text-xs text-[#625E58]">Collaborate on verified load placements, regional routing, and transparent real-time benchmark pricing.</p>
@@ -240,7 +240,7 @@ export const TransportPartnerSection: React.FC<{ onEnquire: (title: string) => v
 
         <div className="p-5 rounded-2xl bg-[#FAF8F5] border border-[#E2DED5] space-y-2">
           <div className="flex items-center gap-2">
-            <Coins className="w-4 h-4 text-[#FF4D16]" />
+            <Coins className="w-4 h-4 text-[#C8582F]" />
             <h4 className="font-bold text-base text-[#171717]">Freight Financials</h4>
           </div>
           <p className="text-xs text-[#625E58]">Participate in verified trip invoice discounting programs with institutional risk underwriting and fast liquidity.</p>
@@ -253,7 +253,7 @@ export const TransportPartnerSection: React.FC<{ onEnquire: (title: string) => v
           </div>
           <button
             onClick={() => onEnquire('Register as Transportation Professional')}
-            className="w-full py-2.5 bg-[#171717] text-white rounded-xl text-xs font-bold hover:bg-[#FF4D16] transition-colors"
+            className="w-full py-2.5 bg-[#171717] text-white rounded-xl text-xs font-bold hover:bg-[#C8582F] transition-colors"
           >
             Register Fleet with Chasehorse →
           </button>
@@ -268,7 +268,7 @@ export const TerminalPartnerSection: React.FC<{ onEnquire: (title: string) => vo
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-3 max-w-2xl">
           <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-[#FAF8F5] text-[#171717] text-xs font-bold border border-[#E2DED5]">
-            <Warehouse className="w-3.5 h-3.5 text-[#FF4D16]" />
+            <Warehouse className="w-3.5 h-3.5 text-[#C8582F]" />
             <span>CATEGORY 3: LOGISTICS INFRASTRUCTURE</span>
           </div>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-[#171717]">
@@ -281,7 +281,7 @@ export const TerminalPartnerSection: React.FC<{ onEnquire: (title: string) => vo
 
         <button
           onClick={() => onEnquire('List Truck Terminal Space')}
-          className="px-6 py-3.5 bg-[#FF4D16] text-white font-bold rounded-xl hover:bg-[#E53E0B] transition-colors text-xs sm:text-sm whitespace-nowrap shadow-sm"
+          className="px-6 py-3.5 bg-[#C8582F] text-white font-bold rounded-xl hover:bg-[#AE4A26] transition-colors text-xs sm:text-sm whitespace-nowrap shadow-sm"
         >
           List Your Terminal Space →
         </button>

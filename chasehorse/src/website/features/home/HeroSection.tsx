@@ -31,9 +31,19 @@ export const HeroSection: React.FC = () => {
             <div className="space-y-4">
               {/* Sub-headline (sits above the headline) */}
               <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-base sm:text-lg lg:text-xl font-bold text-[#171717] tracking-tight">
-                <span className="font-mono text-[#FF4D16]">GELP</span>
+                <span
+                  className="font-normal tracking-[0.12em] text-[#C8582F]"
+                  style={{ fontFamily: "'Lexend Exa', 'Montserrat', sans-serif" }}
+                >
+                  GELP
+                </span>
                 <span aria-hidden className="text-[#8C877D]">&ndash;</span>
-                <span>Growth Enabled Logiworkx Platform</span>
+                <span
+                  className="font-light tracking-[0.12em] text-[0.8em]"
+                  style={{ fontFamily: "'Lexend Exa', 'Montserrat', sans-serif" }}
+                >
+                  Growth Enabler LOGIWORKX Platform
+                </span>
               </p>
               <h1 className="text-[#171717]">
                 <motion.span
@@ -51,7 +61,7 @@ export const HeroSection: React.FC = () => {
                   transition={{ duration: 0.6, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
                   className="mt-1 inline-flex flex-col"
                 >
-                  <span className="font-serif italic font-normal text-[#FF4D16] text-[40px] min-[400px]:text-[44px] sm:text-[68px] lg:text-[56px] xl:text-[70px] leading-[0.98] tracking-[-0.02em] pr-2">
+                  <span className="font-serif italic font-normal text-[#C8582F] text-[40px] min-[400px]:text-[44px] sm:text-[68px] lg:text-[56px] xl:text-[70px] leading-[0.98] tracking-[-0.02em] pr-2">
                     Muscled Supply Chain
                   </span>
                   <span className="font-hero font-extrabold text-[#171717] text-[34px] sm:text-[52px] lg:text-[44px] xl:text-[54px] leading-[1.02] tracking-[-0.035em]">
@@ -60,7 +70,7 @@ export const HeroSection: React.FC = () => {
 
                   {/* Route: origin → line draws in once → delivered */}
                   <span aria-hidden className="mt-3 sm:mt-4 flex items-center gap-2">
-                    <span className="shrink-0 w-3 h-3 rounded-full border-[2.5px] border-[#FF4D16] bg-[#F4F1EA]" />
+                    <span className="shrink-0 w-3 h-3 rounded-full border-[2.5px] border-[#C8582F] bg-[#F4F1EA]" />
 
                     <motion.span
                       initial={{ scaleX: 0 }}
@@ -73,7 +83,7 @@ export const HeroSection: React.FC = () => {
                       initial={{ scale: 0.4, opacity: 0 }}
                       animate={{ scale: 1, opacity: 1 }}
                       transition={{ duration: 0.45, delay: 1.3, ease: [0.22, 1, 0.36, 1] }}
-                      className="flex shrink-0 items-center justify-center w-5 h-5 rounded-full bg-[#FF4D16] text-white ring-4 ring-[#FF4D16]/15"
+                      className="flex shrink-0 items-center justify-center w-5 h-5 rounded-full bg-[#C8582F] text-white ring-4 ring-[#C8582F]/15"
                     >
                       <Check className="w-3 h-3" strokeWidth={3.5} />
                     </motion.span>
@@ -84,7 +94,7 @@ export const HeroSection: React.FC = () => {
 
             {/* Description */}
             <p className="text-[15px] sm:text-base lg:text-[17px] text-[#625E58] leading-[1.7] max-w-xl">
-              <strong className="font-bold text-[#171717]">ChaseHorse</strong> brings together ready-to-deploy vetted on-ground talent, intelligent logistics tech, sustainability frameworks and an established market ecosystem seamlessly integrated to scale your operations without bottlenecks, at the best cost and with a high-CX model, enabling businesses to scale rapidly.
+              <strong className="font-bold text-[#171717]">Chasehorse</strong> brings together ready-to-deploy vetted on-ground talent, intelligent logistics tech, sustainability frameworks and an established market ecosystem seamlessly integrated to scale your operations without bottlenecks, at the best cost and with a high-CX model, enabling businesses to scale rapidly.
             </p>
 
             {/* The 4 Core Capability Pillars (From Odoo Website in Image 1 & 2) */}
@@ -93,21 +103,21 @@ export const HeroSection: React.FC = () => {
                 Integrated Operational Layers:
               </span>
               <div className="flex flex-wrap gap-2">
-                <span className="px-3 py-1.5 rounded-xl bg-white border border-[#E2DED5] text-xs font-bold text-[#171717] hover:border-[#FF4D16] transition-colors flex items-center space-x-1.5 shadow-sm">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#FF4D16]" />
-                  <span>Human Interface +</span>
+                <span className="px-3 py-1.5 rounded-xl bg-white border border-[#E2DED5] text-xs font-bold text-[#171717] hover:border-[#C8582F] transition-colors flex items-center space-x-1.5 shadow-sm">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#C8582F]" />
+                  <span>Ready to Deploy +</span>
                 </span>
-                <span className="px-3 py-1.5 rounded-xl bg-white border border-[#E2DED5] text-xs font-bold text-[#171717] hover:border-[#FF4D16] transition-colors flex items-center space-x-1.5 shadow-sm">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#FF4D16]" />
+                <span className="px-3 py-1.5 rounded-xl bg-white border border-[#E2DED5] text-xs font-bold text-[#171717] hover:border-[#C8582F] transition-colors flex items-center space-x-1.5 shadow-sm">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#C8582F]" />
                   <span>Technology +</span>
                 </span>
-                <span className="px-3 py-1.5 rounded-xl bg-white border border-[#E2DED5] text-xs font-bold text-[#171717] hover:border-[#FF4D16] transition-colors flex items-center space-x-1.5 shadow-sm">
+                <span className="px-3 py-1.5 rounded-xl bg-white border border-[#E2DED5] text-xs font-bold text-[#171717] hover:border-[#C8582F] transition-colors flex items-center space-x-1.5 shadow-sm">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#107C41]" />
                   <span>ESG-Sustainability +</span>
                 </span>
-                <span className="px-3 py-1.5 rounded-xl bg-white border border-[#E2DED5] text-xs font-bold text-[#171717] hover:border-[#FF4D16] transition-colors flex items-center space-x-1.5 shadow-sm">
+                <span className="px-3 py-1.5 rounded-xl bg-white border border-[#E2DED5] text-xs font-bold text-[#171717] hover:border-[#C8582F] transition-colors flex items-center space-x-1.5 shadow-sm">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#171717]" />
-                  <span>Market Integrated</span>
+                  <span>Live Market</span>
                 </span>
               </div>
             </div>
@@ -116,7 +126,7 @@ export const HeroSection: React.FC = () => {
             <div className="pt-2 flex flex-wrap items-center gap-3">
               <Link
                 to="/discover/network"
-                className="w-full sm:w-auto justify-center px-6 py-3.5 bg-[#FF4D16] hover:bg-[#E53E0B] text-white font-bold rounded-xl text-sm flex items-center space-x-2 shadow-lg shadow-[#FF4D16]/25 transition-all group"
+                className="w-full sm:w-auto justify-center px-6 py-3.5 bg-[#C8582F] hover:bg-[#AE4A26] text-white font-bold rounded-xl text-sm flex items-center space-x-2 shadow-lg shadow-[#C8582F]/25 transition-all group"
               >
                 <span>Explore the Network</span>
                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
@@ -124,7 +134,7 @@ export const HeroSection: React.FC = () => {
 
               <Link
                 to="/partners"
-                className="group/partner w-full sm:w-auto justify-center px-5 py-3.5 bg-white hover:bg-[#FAF8F5] text-[#171717] border border-[#E2DED5] hover:border-[#171717] font-bold rounded-xl text-sm inline-flex items-center gap-2 transition-all shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4D16]"
+                className="group/partner w-full sm:w-auto justify-center px-5 py-3.5 bg-white hover:bg-[#FAF8F5] text-[#171717] border border-[#E2DED5] hover:border-[#171717] font-bold rounded-xl text-sm inline-flex items-center gap-2 transition-all shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C8582F]"
               >
                 <span>Partner with GELP</span>
                 <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover/partner:translate-x-0.5 motion-reduce:transition-none" />

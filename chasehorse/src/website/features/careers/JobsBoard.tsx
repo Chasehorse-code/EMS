@@ -61,7 +61,7 @@ export const JobsBoard: React.FC<{ initialDept?: string }> = ({ initialDept = 'A
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search open roles, locations (Bengaluru, Mumbai)..."
-            className="w-full pl-10 pr-4 py-2.5 text-xs bg-[#FAF8F5] border border-[#E2DED5] rounded-xl focus:outline-none focus:border-[#FF4D16]"
+            className="w-full pl-10 pr-4 py-2.5 text-xs bg-[#FAF8F5] border border-[#E2DED5] rounded-xl focus:outline-none focus:border-[#C8582F]"
           />
         </div>
 
@@ -97,7 +97,7 @@ export const JobsBoard: React.FC<{ initialDept?: string }> = ({ initialDept = 'A
           >
             <div className="space-y-2">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-[#FAF8F5] text-[#FF4D16] border border-[#E2DED5]">
+                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-[#FAF8F5] text-[#C8582F] border border-[#E2DED5]">
                   {job.department}
                 </span>
                 {job.isHot && (
@@ -109,17 +109,17 @@ export const JobsBoard: React.FC<{ initialDept?: string }> = ({ initialDept = 'A
                 <span className="text-xs text-[#625E58]">{job.type}</span>
               </div>
 
-              <h3 className="font-bold text-lg text-[#171717] group-hover:text-[#FF4D16] transition-colors">
+              <h3 className="font-bold text-lg text-[#171717] group-hover:text-[#C8582F] transition-colors">
                 {job.title}
               </h3>
 
               <div className="flex flex-wrap items-center gap-4 text-xs text-[#625E58]">
                 <span className="flex items-center space-x-1">
-                  <MapPin className="w-3.5 h-3.5 text-[#FF4D16]" />
+                  <MapPin className="w-3.5 h-3.5 text-[#C8582F]" />
                   <span>{job.location}</span>
                 </span>
                 <span className="flex items-center space-x-1">
-                  <Briefcase className="w-3.5 h-3.5 text-[#FF4D16]" />
+                  <Briefcase className="w-3.5 h-3.5 text-[#C8582F]" />
                   <span>{job.experience}</span>
                 </span>
                 <span className="flex items-center space-x-1 font-mono font-semibold text-[#171717]">
@@ -133,7 +133,7 @@ export const JobsBoard: React.FC<{ initialDept?: string }> = ({ initialDept = 'A
                 setSelectedJob(job);
                 setApplied(false);
               }}
-              className="px-5 py-2.5 bg-[#171717] group-hover:bg-[#FF4D16] text-white rounded-xl text-xs font-bold transition-colors whitespace-nowrap self-start md:self-center shadow-sm"
+              className="px-5 py-2.5 bg-[#171717] group-hover:bg-[#C8582F] text-white rounded-xl text-xs font-bold transition-colors whitespace-nowrap self-start md:self-center shadow-sm"
             >
               View Details & Apply →
             </button>
@@ -154,7 +154,7 @@ export const JobsBoard: React.FC<{ initialDept?: string }> = ({ initialDept = 'A
             {/* Modal Header */}
             <div className="p-6 border-b border-[#E2DED5] flex items-center justify-between bg-[#FAF8F5]">
               <div>
-                <span className="text-[10px] font-mono text-[#FF4D16] uppercase font-bold">
+                <span className="text-[10px] font-mono text-[#C8582F] uppercase font-bold">
                   {selectedJob.department} • {selectedJob.type}
                 </span>
                 <h3 className="font-bold text-lg text-[#171717]">{selectedJob.title}</h3>
@@ -177,7 +177,7 @@ export const JobsBoard: React.FC<{ initialDept?: string }> = ({ initialDept = 'A
                   </div>
                   <h4 className="text-xl font-bold text-[#171717]">Application Submitted</h4>
                   <p className="text-xs text-[#625E58]">
-                    Reference: <span className="font-mono font-bold text-[#FF4D16]">{appId}</span>
+                    Reference: <span className="font-mono font-bold text-[#C8582F]">{appId}</span>
                   </p>
                   <p className="text-xs text-[#8C877D] max-w-md mx-auto">
                     Thank you for applying. Our talent team will review your profile and reach you shortly. A copy of your application has been sent to {enquiry.email}.
@@ -201,7 +201,7 @@ export const JobsBoard: React.FC<{ initialDept?: string }> = ({ initialDept = 'A
                     <ul className="space-y-1.5 text-xs text-[#625E58]">
                       {selectedJob.responsibilities.map((resp, idx) => (
                         <li key={idx} className="flex items-start space-x-2">
-                          <CheckCircle2 className="w-4 h-4 text-[#FF4D16] shrink-0 mt-0.5" />
+                          <CheckCircle2 className="w-4 h-4 text-[#C8582F] shrink-0 mt-0.5" />
                           <span>{resp}</span>
                         </li>
                       ))}
@@ -213,7 +213,7 @@ export const JobsBoard: React.FC<{ initialDept?: string }> = ({ initialDept = 'A
                     <ul className="space-y-1.5 text-xs text-[#625E58]">
                       {selectedJob.qualifications.map((qual, idx) => (
                         <li key={idx} className="flex items-start space-x-2">
-                          <CheckCircle2 className="w-4 h-4 text-[#FF4D16] shrink-0 mt-0.5" />
+                          <CheckCircle2 className="w-4 h-4 text-[#C8582F] shrink-0 mt-0.5" />
                           <span>{qual}</span>
                         </li>
                       ))}
@@ -260,7 +260,7 @@ export const JobsBoard: React.FC<{ initialDept?: string }> = ({ initialDept = 'A
                     <button
                       type="submit"
                       disabled={!enquiry.token || enquiry.submitting}
-                      className="w-full py-3 bg-[#FF4D16] text-white font-bold rounded-xl text-xs hover:bg-[#E53E0B] transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="w-full py-3 bg-[#C8582F] text-white font-bold rounded-xl text-xs hover:bg-[#AE4A26] transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       {enquiry.submitting ? 'Submitting…' : enquiry.token ? 'Submit Job Application' : 'Verify your e-mail to apply'}
                     </button>

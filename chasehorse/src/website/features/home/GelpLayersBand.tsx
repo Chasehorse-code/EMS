@@ -4,9 +4,9 @@ import { GELP_LAYERS, GELP_LAYERS_LABEL, GelpLayerAccent } from '../../data/gelp
 // Literal class strings per accent so Tailwind can see them at build time.
 const ACCENT_CLASSES: Record<GelpLayerAccent, { number: string; bar: string; focus: string }> = {
   orange: {
-    number: 'text-[#FF4D16]',
-    bar: 'bg-[#FF4D16]',
-    focus: 'focus-visible:outline-[#FF4D16]',
+    number: 'text-[#C8582F]',
+    bar: 'bg-[#C8582F]',
+    focus: 'focus-visible:outline-[#C8582F]',
   },
   white: {
     number: 'text-white',

@@ -10,7 +10,7 @@ export const SiteFooter: React.FC = () => {
         {/* Top Pre-footer Banner: CTA */}
         <div className="bg-gradient-to-r from-[#222222] to-[#1c1c1c] rounded-3xl p-8 sm:p-10 mb-16 border border-white/10 flex flex-col lg:flex-row items-center justify-between gap-8 shadow-2xl">
           <div className="space-y-3 max-w-2xl text-center lg:text-left">
-            <span className="text-xs font-mono uppercase tracking-widest text-[#FF4D16]">
+            <span className="text-xs font-mono uppercase tracking-widest text-[#C8582F]">
               ● PAN-INDIA FIELD EXECUTION
             </span>
             <h3 className="text-2xl sm:text-3xl font-extrabold text-white">
@@ -24,7 +24,7 @@ export const SiteFooter: React.FC = () => {
           <div className="flex flex-wrap items-center justify-center gap-3 shrink-0">
             <Link
               to="/design-your-solution"
-              className="px-6 py-3.5 bg-[#FF4D16] text-white font-bold rounded-xl hover:bg-[#E53E0B] transition-all shadow-lg hover:shadow-[#FF4D16]/20 flex items-center space-x-2 text-sm"
+              className="px-6 py-3.5 bg-[#C8582F] text-white font-bold rounded-xl hover:bg-[#AE4A26] transition-all shadow-lg hover:shadow-[#C8582F]/20 flex items-center space-x-2 text-sm"
             >
               <span>Design Your Solution</span>
               <ArrowRight className="w-4 h-4" />
@@ -45,9 +45,10 @@ export const SiteFooter: React.FC = () => {
         <div className="pt-8 border-t border-white/10 flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="flex flex-col sm:flex-row items-center space-y-2 sm:space-y-0 sm:space-x-4">
             <img
-              src="/chasehorse-logo.png"
-              alt="Chasehorse"
-              className="h-8 w-auto filter invert"
+              src="/chasehorse-logiworkx-logo.jpg"
+              alt="Chasehorse Logiworkx"
+              draggable={false}
+              className="h-10 w-auto rounded-md select-none"
             />
             <span className="text-xs text-[#E2DED5]/60 text-center sm:text-left">
               Growth Enabling Logiworkx Partner (GELP) • © {new Date().getFullYear()} Chasehorse. All rights reserved.
@@ -57,15 +58,15 @@ export const SiteFooter: React.FC = () => {
           {/* Company link */}
           <Link
             to="/contact"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-white hover:text-[#FF4D16] transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-white hover:text-[#C8582F] transition-colors"
           >
-            <Mail className="w-3.5 h-3.5 text-[#FF4D16]" />
+            <Mail className="w-3.5 h-3.5 text-[#C8582F]" />
             <span>Contact Us</span>
           </Link>
 
           {/* Hub cities pills */}
           <div className="flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-[#E2DED5]/60">
-            <span className="text-[#FF4D16] font-semibold">Operating Hubs:</span>
+            <span className="text-[#C8582F] font-semibold">Operating Hubs:</span>
             <span>New Delhi</span> • 
             <span>Mumbai</span> • 
             <span>Bengaluru (HQ)</span> • 

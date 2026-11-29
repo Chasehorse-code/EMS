@@ -43,7 +43,7 @@ export const ContactPage: React.FC = () => {
         
         {/* Header */}
         <div className="space-y-2">
-          <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white text-[#FF4D16] text-xs font-mono font-bold uppercase border border-[#E2DED5]">
+          <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white text-[#C8582F] text-xs font-mono font-bold uppercase border border-[#E2DED5]">
             <span>LET&apos;S CONNECT</span>
           </div>
           <h1 className="text-3xl sm:text-5xl font-extrabold text-[#171717]">
@@ -81,7 +81,7 @@ export const ContactPage: React.FC = () => {
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                       placeholder="e.g. Vikramaditya Rao"
-                      className="w-full px-3 py-2.5 bg-[#FAF8F5] border border-[#E2DED5] rounded-xl focus:outline-none focus:border-[#FF4D16]"
+                      className="w-full px-3 py-2.5 bg-[#FAF8F5] border border-[#E2DED5] rounded-xl focus:outline-none focus:border-[#C8582F]"
                     />
                   </div>
 
@@ -93,7 +93,7 @@ export const ContactPage: React.FC = () => {
                       value={formData.company}
                       onChange={(e) => setFormData({ ...formData, company: e.target.value })}
                       placeholder="e.g. Mahindra Logistics"
-                      className="w-full px-3 py-2.5 bg-[#FAF8F5] border border-[#E2DED5] rounded-xl focus:outline-none focus:border-[#FF4D16]"
+                      className="w-full px-3 py-2.5 bg-[#FAF8F5] border border-[#E2DED5] rounded-xl focus:outline-none focus:border-[#C8582F]"
                     />
                   </div>
                 </div>
@@ -109,7 +109,7 @@ export const ContactPage: React.FC = () => {
                       value={formData.phone}
                       onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                       placeholder="+91 98765 43210"
-                      className="w-full px-3 py-2.5 bg-[#FAF8F5] border border-[#E2DED5] rounded-xl focus:outline-none focus:border-[#FF4D16]"
+                      className="w-full px-3 py-2.5 bg-[#FAF8F5] border border-[#E2DED5] rounded-xl focus:outline-none focus:border-[#C8582F]"
                     />
                   </div>
                 </div>
@@ -136,7 +136,7 @@ export const ContactPage: React.FC = () => {
                     value={formData.message}
                     onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                     placeholder="Provide details on dispatch volume, dock locations, or service tier interest..."
-                    className="w-full px-3 py-2.5 bg-[#FAF8F5] border border-[#E2DED5] rounded-xl focus:outline-none focus:border-[#FF4D16]"
+                    className="w-full px-3 py-2.5 bg-[#FAF8F5] border border-[#E2DED5] rounded-xl focus:outline-none focus:border-[#C8582F]"
                   />
                 </div>
 
@@ -144,7 +144,7 @@ export const ContactPage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={!enquiry.token || enquiry.submitting}
-                  className="w-full py-3.5 bg-[#FF4D16] text-white font-bold rounded-xl hover:bg-[#E53E0B] transition-colors text-sm flex items-center justify-center space-x-2 shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full py-3.5 bg-[#C8582F] text-white font-bold rounded-xl hover:bg-[#AE4A26] transition-colors text-sm flex items-center justify-center space-x-2 shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <span>{enquiry.submitting ? 'Submitting…' : enquiry.token ? 'Submit Inquiry' : 'Verify your e-mail to submit'}</span>
                   <ArrowRight className="w-4 h-4" />
@@ -183,7 +183,7 @@ export const ContactPage: React.FC = () => {
                   className="p-4 rounded-2xl bg-[#FAF8F5] border border-[#E2DED5] hover:border-[#171717] transition-colors flex items-center space-x-3"
                 >
                   <div className="w-10 h-10 rounded-xl bg-[#171717] text-white flex items-center justify-center">
-                    <Phone className="w-5 h-5 text-[#FF4D16]" />
+                    <Phone className="w-5 h-5 text-[#C8582F]" />
                   </div>
                   <div>
                     <span className="font-bold text-[#171717] block">{APP_CONFIG.SUPPORT_PHONE}</span>
@@ -196,7 +196,7 @@ export const ContactPage: React.FC = () => {
                   className="p-4 rounded-2xl bg-[#FAF8F5] border border-[#E2DED5] hover:border-[#171717] transition-colors flex items-center space-x-3"
                 >
                   <div className="w-10 h-10 rounded-xl bg-[#171717] text-white flex items-center justify-center">
-                    <Mail className="w-5 h-5 text-[#FF4D16]" />
+                    <Mail className="w-5 h-5 text-[#C8582F]" />
                   </div>
                   <div className="min-w-0">
                     <span className="font-bold text-[#171717] block break-all">{APP_CONFIG.SUPPORT_EMAIL}</span>
@@ -208,7 +208,7 @@ export const ContactPage: React.FC = () => {
 
             {/* HQ Address Card */}
             <div className="bg-[#171717] rounded-3xl text-white p-6 border border-white/10 space-y-2 text-xs">
-              <span className="text-[10px] font-mono text-[#FF4D16] uppercase font-bold">
+              <span className="text-[10px] font-mono text-[#C8582F] uppercase font-bold">
                 HEADQUARTERS COMMAND
               </span>
               <h4 className="font-bold text-sm text-white">Chasehorse Technologies Pvt Ltd</h4>

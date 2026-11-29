@@ -7,7 +7,7 @@ import { SECTORS_AND_INDUSTRIES } from './SolutionsPage';
 export type SolutionsTopic = 'sectors' | 'industries' | 'ecosystem';
 
 const primaryBtn =
-  'px-6 py-3.5 bg-[#FF4D16] text-white font-bold rounded-xl hover:bg-[#E53E0B] transition-colors text-sm inline-flex items-center gap-2 shadow-lg';
+  'px-6 py-3.5 bg-[#C8582F] text-white font-bold rounded-xl hover:bg-[#AE4A26] transition-colors text-sm inline-flex items-center gap-2 shadow-lg';
 
 export const SolutionsTopicPage: React.FC<{ topic: SolutionsTopic }> = ({ topic }) => {
   const designCta = (
@@ -81,7 +81,7 @@ export const SolutionsTopicPage: React.FC<{ topic: SolutionsTopic }> = ({ topic 
               <span className="text-sm font-semibold text-[#171717]">Are you a logistics professional or transporter? Join our network.</span>
               <Link
                 to="/partners/apply"
-                className="px-5 py-2.5 bg-[#FF4D16] text-white text-xs font-bold rounded-xl hover:bg-[#E53E0B] transition-colors whitespace-nowrap"
+                className="px-5 py-2.5 bg-[#C8582F] text-white text-xs font-bold rounded-xl hover:bg-[#AE4A26] transition-colors whitespace-nowrap"
               >
                 Apply as a Partner →
               </Link>

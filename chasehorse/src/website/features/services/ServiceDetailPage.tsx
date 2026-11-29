@@ -28,7 +28,7 @@ export const ServiceDetailPage: React.FC = () => {
         <p className="text-sm text-[#625E58]">The requested service could not be located in our catalogue.</p>
         <Link
           to="/solutions"
-          className="inline-flex items-center space-x-2 px-5 py-2.5 bg-[#FF4D16] text-white rounded-xl text-sm font-semibold"
+          className="inline-flex items-center space-x-2 px-5 py-2.5 bg-[#C8582F] text-white rounded-xl text-sm font-semibold"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to Solutions</span>
@@ -51,11 +51,11 @@ export const ServiceDetailPage: React.FC = () => {
         
         {/* Breadcrumb Hierarchy (Home → Solutions → Tier → Service) */}
         <nav className="flex items-center space-x-2 text-xs text-[#625E58] overflow-x-auto whitespace-nowrap">
-          <Link to="/" className="hover:text-[#FF4D16]">Home</Link>
+          <Link to="/" className="hover:text-[#C8582F]">Home</Link>
           <ChevronRight className="w-3.5 h-3.5 text-[#8C877D]" />
-          <Link to="/solutions" className="hover:text-[#FF4D16]">Solutions</Link>
+          <Link to="/solutions" className="hover:text-[#C8582F]">Solutions</Link>
           <ChevronRight className="w-3.5 h-3.5 text-[#8C877D]" />
-          <Link to={`/solutions/tier-${service.tier}`} className="hover:text-[#FF4D16]">
+          <Link to={`/solutions/tier-${service.tier}`} className="hover:text-[#C8582F]">
             Tier {service.tier}
           </Link>
           <ChevronRight className="w-3.5 h-3.5 text-[#8C877D]" />
@@ -69,7 +69,7 @@ export const ServiceDetailPage: React.FC = () => {
             {/* Left Content */}
             <div className="lg:col-span-7 p-8 sm:p-12 flex flex-col justify-between space-y-6 z-10">
               <div className="space-y-4">
-                <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white/10 text-[#FF4D16] text-xs font-mono font-bold uppercase tracking-wider">
+                <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white/10 text-[#C8582F] text-xs font-mono font-bold uppercase tracking-wider">
                   <span>{service.tierName} • {service.category}</span>
                 </div>
 
@@ -103,7 +103,7 @@ export const ServiceDetailPage: React.FC = () => {
               <div className="pt-2 flex flex-wrap items-center gap-3">
                 <button
                   onClick={() => setEnquiryOpen(true)}
-                  className="px-6 py-3.5 bg-[#FF4D16] text-white font-bold rounded-xl hover:bg-[#E53E0B] transition-colors text-sm flex items-center space-x-2 shadow-lg"
+                  className="px-6 py-3.5 bg-[#C8582F] text-white font-bold rounded-xl hover:bg-[#AE4A26] transition-colors text-sm flex items-center space-x-2 shadow-lg"
                 >
                   <span>Book Consultation / Pilot</span>
                   <ArrowRight className="w-4 h-4" />
@@ -154,7 +154,7 @@ export const ServiceDetailPage: React.FC = () => {
           {/* Detailed Narrative (7 cols) */}
           <div className="lg:col-span-7 bg-white rounded-3xl border border-[#E2DED5] p-8 space-y-6 shadow-sm">
             <div className="space-y-3">
-              <span className="text-xs font-mono uppercase tracking-widest text-[#FF4D16] font-bold">
+              <span className="text-xs font-mono uppercase tracking-widest text-[#C8582F] font-bold">
                 ● SERVICE DEEP DIVE
               </span>
               <h2 className="text-2xl sm:text-3xl font-bold text-[#171717]">
@@ -168,13 +168,13 @@ export const ServiceDetailPage: React.FC = () => {
             {/* Target Audience */}
             <div className="pt-4 border-t border-[#E2DED5] space-y-3">
               <h3 className="font-bold text-base text-[#171717] flex items-center space-x-2">
-                <Users className="w-4 h-4 text-[#FF4D16]" />
+                <Users className="w-4 h-4 text-[#C8582F]" />
                 <span>Who This Service Is Engineered For:</span>
               </h3>
               <ul className="space-y-2 text-xs sm:text-sm text-[#625E58]">
                 {service.targetAudience.map((target, tIdx) => (
                   <li key={tIdx} className="flex items-start space-x-2">
-                    <CheckCircle2 className="w-4 h-4 text-[#FF4D16] shrink-0 mt-0.5" />
+                    <CheckCircle2 className="w-4 h-4 text-[#C8582F] shrink-0 mt-0.5" />
                     <span>{target}</span>
                   </li>
                 ))}
@@ -202,7 +202,7 @@ export const ServiceDetailPage: React.FC = () => {
               ))}
             </ul>
 
-            <div className="p-4 bg-[#FFF0EB] rounded-2xl border border-[#FF4D16]/20 text-xs text-[#FF4D16] space-y-1">
+            <div className="p-4 bg-[#F7ECE6] rounded-2xl border border-[#C8582F]/20 text-xs text-[#C8582F] space-y-1">
               <strong className="block font-bold">Guaranteed SLA Delivery</strong>
               <p className="text-[#625E58]">All field deployments and digital tracking modules are governed by legally binding enterprise SLAs.</p>
             </div>
@@ -213,7 +213,7 @@ export const ServiceDetailPage: React.FC = () => {
         {/* Step-by-Step Customized Workflow (MANDATORY REQUIREMENT) */}
         <div className="bg-white rounded-3xl border border-[#E2DED5] p-8 sm:p-12 shadow-sm space-y-8">
           <div className="text-center max-w-2xl mx-auto space-y-2">
-            <span className="text-xs font-mono uppercase tracking-widest text-[#FF4D16] font-bold">
+            <span className="text-xs font-mono uppercase tracking-widest text-[#C8582F] font-bold">
               ● STEP-BY-STEP EXECUTION
             </span>
             <h2 className="text-2xl sm:text-4xl font-extrabold text-[#171717]">
@@ -228,10 +228,10 @@ export const ServiceDetailPage: React.FC = () => {
             {service.workflow.map((step) => (
               <div
                 key={step.step}
-                className="p-5 rounded-2xl bg-[#FAF8F5] border border-[#E2DED5] flex flex-col justify-between space-y-3 relative group hover:border-[#FF4D16] transition-colors"
+                className="p-5 rounded-2xl bg-[#FAF8F5] border border-[#E2DED5] flex flex-col justify-between space-y-3 relative group hover:border-[#C8582F] transition-colors"
               >
                 <div className="space-y-2">
-                  <div className="w-8 h-8 rounded-lg bg-[#FF4D16] text-white flex items-center justify-center font-bold text-xs">
+                  <div className="w-8 h-8 rounded-lg bg-[#C8582F] text-white flex items-center justify-center font-bold text-xs">
                     0{step.step}
                   </div>
                   <h4 className="font-bold text-sm text-[#171717]">{step.title}</h4>
@@ -240,7 +240,7 @@ export const ServiceDetailPage: React.FC = () => {
                   </p>
                 </div>
 
-                <div className="pt-2 text-[10px] font-mono font-bold text-[#FF4D16] uppercase">
+                <div className="pt-2 text-[10px] font-mono font-bold text-[#C8582F] uppercase">
                   Phase {step.step}
                 </div>
               </div>
@@ -254,7 +254,7 @@ export const ServiceDetailPage: React.FC = () => {
           {/* Key Deliverables */}
           <div className="bg-white rounded-3xl border border-[#E2DED5] p-8 space-y-4 shadow-sm">
             <h3 className="font-bold text-lg text-[#171717] flex items-center space-x-2">
-              <Layers className="w-5 h-5 text-[#FF4D16]" />
+              <Layers className="w-5 h-5 text-[#C8582F]" />
               <span>Tangible Deliverables Provided</span>
             </h3>
             <ul className="space-y-2.5 text-xs sm:text-sm text-[#625E58]">
@@ -270,13 +270,13 @@ export const ServiceDetailPage: React.FC = () => {
           {/* Expected Business Outcomes */}
           <div className="bg-white rounded-3xl border border-[#E2DED5] p-8 space-y-4 shadow-sm">
             <h3 className="font-bold text-lg text-[#171717] flex items-center space-x-2">
-              <Sparkles className="w-5 h-5 text-[#FF4D16]" />
+              <Sparkles className="w-5 h-5 text-[#C8582F]" />
               <span>Measurable Business Outcomes</span>
             </h3>
             <ul className="space-y-2.5 text-xs sm:text-sm text-[#625E58]">
               {service.expectedOutcomes.map((out, oIdx) => (
                 <li key={oIdx} className="flex items-start space-x-2.5">
-                  <CheckCircle2 className="w-4 h-4 text-[#FF4D16] shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-4 h-4 text-[#C8582F] shrink-0 mt-0.5" />
                   <span><HighlightMetrics text={out} tone="dark" /></span>
                 </li>
               ))}
@@ -297,15 +297,15 @@ export const ServiceDetailPage: React.FC = () => {
                   className="p-5 rounded-2xl bg-white border border-[#E2DED5] hover:shadow-lg transition-all group flex flex-col justify-between"
                 >
                   <div className="space-y-2">
-                    <span className="text-[10px] font-bold text-[#FF4D16] uppercase tracking-wider">
+                    <span className="text-[10px] font-bold text-[#C8582F] uppercase tracking-wider">
                       {rel.category}
                     </span>
-                    <h4 className="font-bold text-sm text-[#171717] group-hover:text-[#FF4D16] transition-colors">
+                    <h4 className="font-bold text-sm text-[#171717] group-hover:text-[#C8582F] transition-colors">
                       {rel.title}
                     </h4>
                     <p className="text-xs text-[#625E58] line-clamp-2">{rel.shortDesc}</p>
                   </div>
-                  <div className="pt-3 mt-3 border-t border-[#E2DED5] text-xs font-bold text-[#FF4D16] flex items-center justify-between">
+                  <div className="pt-3 mt-3 border-t border-[#E2DED5] text-xs font-bold text-[#C8582F] flex items-center justify-between">
                     <span>View Service →</span>
                   </div>
                 </Link>

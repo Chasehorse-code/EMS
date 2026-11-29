@@ -240,7 +240,7 @@ export function PartnerRegistrationForm({ partnerType }: PartnerRegistrationForm
             </h2>
 
             <p className="ch-partners-subtext" style={{ fontSize: '0.98rem', marginBottom: '1.5rem' }}>
-              Your application as a <strong>{config.title}</strong> has been received by ChaseHorse.
+              Your application as a <strong>{config.title}</strong> has been received by Chasehorse.
               You will get access after approval by our Operations team.
             </p>
 
@@ -548,7 +548,7 @@ export function PartnerRegistrationForm({ partnerType }: PartnerRegistrationForm
                 </button>
               </div>
               <div style={{ fontSize: '0.78rem', color: 'var(--ch-muted)', marginTop: '4px' }}>
-                Used to log into the ChaseHorse console and track your application approval status.
+                Used to log into the Chasehorse console and track your application approval status.
               </div>
               {errors.password && (
                 <div className="ch-field-error">

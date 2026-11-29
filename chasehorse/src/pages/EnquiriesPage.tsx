@@ -138,7 +138,7 @@ export function EnquiriesPage() {
         if (sound) playChime();
         if (desktop && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
           const e = fresh[0];
-          const n = new Notification(fresh.length > 1 ? `${fresh.length} new ChaseHorse enquiries` : `New enquiry ${e.reference}`, {
+          const n = new Notification(fresh.length > 1 ? `${fresh.length} new Chasehorse enquiries` : `New enquiry ${e.reference}`, {
             body: `${e.formLabel} from ${e.name}`,
             tag: 'chasehorse-enquiry',
           });
@@ -357,7 +357,7 @@ function EnquiryDetailDialog({ id, onClose, onChanged }: { id: string; onClose: 
   };
 
   const e = detail?.enquiry;
-  const replySubject = e ? `Re: your ChaseHorse enquiry ${e.reference}` : '';
+  const replySubject = e ? `Re: your Chasehorse enquiry ${e.reference}` : '';
   const facts = useMemo(() => (detail ? Object.entries(detail.details) : []), [detail]);
 
   return (

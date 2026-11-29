@@ -69,7 +69,7 @@ export async function reverseGeocode(lat: number, lng: number): Promise<string> 
       {
         headers: {
           'Accept-Language': 'en',
-          'User-Agent': 'ChaseHorse-ERP/1.0',
+          'User-Agent': 'Chasehorse-ERP/1.0',
         },
       },
     );

@@ -62,8 +62,8 @@ export const LiveMarketOverviewPage: React.FC = () => {
         {/* Hero */}
         <div className="bg-[#171717] rounded-3xl text-white p-8 sm:p-12 relative overflow-hidden shadow-2xl border border-white/10">
           <div className="relative z-10 max-w-3xl space-y-4">
-            <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white/10 text-[#FF4D16] text-xs font-mono font-bold uppercase tracking-wider">
-              <span className="w-2 h-2 rounded-full bg-[#FF4D16] animate-pulse" />
+            <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white/10 text-[#C8582F] text-xs font-mono font-bold uppercase tracking-wider">
+              <span className="w-2 h-2 rounded-full bg-[#C8582F] animate-pulse" />
               <span>LIVE LOGISTICS EXCHANGE</span>
             </div>
 
@@ -92,15 +92,15 @@ export const LiveMarketOverviewPage: React.FC = () => {
               >
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
-                    <div className="w-12 h-12 rounded-2xl bg-[#FAF8F5] text-[#FF4D16] border border-[#E2DED5] flex items-center justify-center group-hover:scale-110 transition-transform">
+                    <div className="w-12 h-12 rounded-2xl bg-[#FAF8F5] text-[#C8582F] border border-[#E2DED5] flex items-center justify-center group-hover:scale-110 transition-transform">
                       <Icon className="w-6 h-6" />
                     </div>
-                    <span className="text-[10px] font-mono font-bold px-2.5 py-1 rounded-full bg-[#FFF0EB] text-[#FF4D16] border border-[#FF4D16]/20">
+                    <span className="text-[10px] font-mono font-bold px-2.5 py-1 rounded-full bg-[#F7ECE6] text-[#C8582F] border border-[#C8582F]/20">
                       {item.badge}
                     </span>
                   </div>
 
-                  <h3 className="font-bold text-xl text-[#171717] group-hover:text-[#FF4D16] transition-colors">
+                  <h3 className="font-bold text-xl text-[#171717] group-hover:text-[#C8582F] transition-colors">
                     {item.title}
                   </h3>
 
@@ -112,7 +112,7 @@ export const LiveMarketOverviewPage: React.FC = () => {
                 <div className="pt-6 mt-6 border-t border-[#E2DED5]/60">
                   <Link
                     to={item.path}
-                    className="w-full py-3 bg-[#171717] text-white hover:bg-[#FF4D16] rounded-xl text-xs font-bold text-center flex items-center justify-center space-x-2 transition-colors shadow-sm"
+                    className="w-full py-3 bg-[#171717] text-white hover:bg-[#C8582F] rounded-xl text-xs font-bold text-center flex items-center justify-center space-x-2 transition-colors shadow-sm"
                   >
                     <span>{item.action}</span>
                     <ArrowRight className="w-4 h-4" />
@@ -127,7 +127,7 @@ export const LiveMarketOverviewPage: React.FC = () => {
         <div className="bg-white rounded-3xl border border-[#E2DED5] p-8 space-y-6 shadow-sm">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <span className="text-xs font-mono uppercase tracking-widest text-[#FF4D16] font-bold">
+              <span className="text-xs font-mono uppercase tracking-widest text-[#C8582F] font-bold">
                 ● TODAY&apos;S SPOT FREIGHT SNAPSHOT
               </span>
               <h3 className="text-xl sm:text-2xl font-bold text-[#171717]">
@@ -137,7 +137,7 @@ export const LiveMarketOverviewPage: React.FC = () => {
 
             <Link
               to="/live-market/freight-index"
-              className="text-xs font-bold text-[#FF4D16] hover:underline flex items-center space-x-1"
+              className="text-xs font-bold text-[#C8582F] hover:underline flex items-center space-x-1"
             >
               <span>View Full Analytics Dashboard</span>
               <ChevronRight className="w-4 h-4" />
@@ -160,7 +160,7 @@ export const LiveMarketOverviewPage: React.FC = () => {
                 {TOP_LANE_RATES.map((lane) => (
                   <tr key={lane.id} className="hover:bg-[#FAF8F5] transition-colors">
                     <td className="p-3 font-bold">
-                      {lane.origin} <span className="text-[#FF4D16]">→</span> {lane.destination}
+                      {lane.origin} <span className="text-[#C8582F]">→</span> {lane.destination}
                     </td>
                     <td className="p-3 text-[#625E58]">
                       {lane.distance} • {lane.transitTime}
@@ -179,7 +179,7 @@ export const LiveMarketOverviewPage: React.FC = () => {
                     <td className="p-3 text-right">
                       <Link
                         to="/live-market/book-truck"
-                        className="px-3 py-1.5 bg-[#F4F1EA] hover:bg-[#FF4D16] hover:text-white rounded-lg font-bold transition-colors text-[11px]"
+                        className="px-3 py-1.5 bg-[#F4F1EA] hover:bg-[#C8582F] hover:text-white rounded-lg font-bold transition-colors text-[11px]"
                       >
                         Book
                       </Link>

@@ -1,7 +1,6 @@
 import React from 'react';
 import { FloatingPortal } from '@floating-ui/react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { CheckCircle2, PlusCircle } from 'lucide-react';
 import { Service } from './types';
 
 interface ServiceHoverCardProps {
@@ -27,12 +26,10 @@ interface ServiceHoverCardProps {
 export const ServiceHoverCard: React.FC<ServiceHoverCardProps> = ({
   service,
   isOpen,
-  isSelected,
   floatingRef,
   floatingStyles,
   placement = 'right',
   getFloatingProps,
-  onToggleSelect,
   theme = 'classic',
 }) => {
   const shouldReduceMotion = useReducedMotion();
@@ -58,6 +55,10 @@ export const ServiceHoverCard: React.FC<ServiceHoverCardProps> = ({
           ...floatingStyles,
           zIndex: 9999,
           pointerEvents: 'auto',
+          // .ch-site paints a cream page background; keep the wrapper see-through
+          // so only the rounded card shows (no square corners behind it).
+          backgroundColor: 'transparent',
+          overflow: 'visible',
           boxSizing: 'border-box',
         }}
         {...getFloatingProps()}
@@ -92,15 +93,17 @@ export const ServiceHoverCard: React.FC<ServiceHoverCardProps> = ({
             boxShadow: '0 20px 48px -10px rgba(0, 0, 0, 0.14), 0 4px 16px rgba(0, 0, 0, 0.05)',
             boxSizing: 'border-box',
           }}
-          className="relative w-[320px] sm:w-[350px] rounded-[28px] border border-[#eae6dd] px-6 py-5 bg-white overflow-hidden"
+          className="relative flex flex-col w-full max-h-[inherit] rounded-[28px] border border-[#eae6dd] bg-white overflow-hidden"
         >
+          {/* Scroll inside the rounded shell so the scrollbar never pokes past the corners */}
+          <div className="min-h-0 flex-1 overflow-y-auto px-5 sm:px-6 py-5">
           {/* Header Tag: TIER · GROUP */}
           <div className="flex items-center gap-2">
             <span
               className="text-[11px] font-mono font-bold tracking-wider uppercase px-2 py-0.5 rounded-[5px]"
               style={{
-                backgroundColor: '#fff0eb',
-                color: '#ff4d16',
+                backgroundColor: '#F7ECE6',
+                color: '#C8582F',
                 display: 'inline-block',
                 lineHeight: '1.4',
               }}
@@ -124,58 +127,11 @@ export const ServiceHoverCard: React.FC<ServiceHoverCardProps> = ({
 
           {/* Description */}
           <p
-            className="text-[13.5px] text-[#52525b] leading-[1.65] mb-5 font-normal"
+            className="text-[13.5px] text-[#52525b] leading-[1.65] font-normal"
           >
             {service.description}
           </p>
-
-          {/* Footer Interactive Row */}
-          <button
-            type="button"
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              onToggleSelect(service.id);
-            }}
-            className="w-full pt-3.5 flex items-center justify-between outline-none cursor-pointer group"
-            style={{
-              borderTop: '1px solid #eae6dd',
-              borderLeft: 'none',
-              borderRight: 'none',
-              borderBottom: 'none',
-              backgroundColor: 'transparent',
-              paddingLeft: 0,
-              paddingRight: 0,
-              paddingBottom: 0,
-              margin: 0,
-              appearance: 'none',
-              WebkitAppearance: 'none',
-            }}
-          >
-            <span className="flex items-center gap-2">
-              {isSelected ? (
-                <>
-                  <CheckCircle2 className="w-[18px] h-[18px] text-emerald-600 shrink-0" />
-                  <span className="font-bold text-[13.5px] text-emerald-600">✓ Added to solution</span>
-                </>
-              ) : (
-                <>
-                  <PlusCircle
-                    className="w-[18px] h-[18px] text-[#ff4d16] shrink-0 transition-transform group-hover:scale-110"
-                    strokeWidth={2}
-                  />
-                  <span className="font-bold text-[13.5px] text-[#171717] group-hover:text-[#ff4d16] transition-colors">
-                    Click row to add
-                  </span>
-                </>
-              )}
-            </span>
-            <span
-              className="text-[11px] font-mono font-bold tracking-[0.16em] uppercase underline underline-offset-4 decoration-[#a8a29a] text-[#71717a] group-hover:decoration-[#171717] transition-all"
-            >
-              {isSelected ? 'Remove' : 'Select'}
-            </span>
-          </button>
+          </div>
         </motion.div>
       </div>
     </FloatingPortal>

@@ -2134,7 +2134,7 @@
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
 }
-/* 2026 Field Operations redesign: design authority supplied by ChaseHorse */
+/* 2026 Field Operations redesign: design authority supplied by Chasehorse */
 .landing-page-root { background: var(--bg); color: #111315; }
 .landing-header { background: rgba(244,242,237,.96) !important; border-bottom: 1px solid transparent; box-shadow: none !important; }
 .landing-header--scrolled { border-bottom-color: var(--line); }

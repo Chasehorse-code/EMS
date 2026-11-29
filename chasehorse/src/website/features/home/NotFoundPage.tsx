@@ -11,7 +11,7 @@ export const NotFoundPage: React.FC = () => {
         <ChaseHorseLogo variant="dark" showTagline={false} className="w-48 mx-auto" />
 
         <div className="space-y-2">
-          <span className="text-4xl font-extrabold font-mono text-[#FF4D16]">404</span>
+          <span className="text-4xl font-extrabold font-mono text-[#C8582F]">404</span>
           <h1 className="text-2xl font-extrabold text-[#171717]">Route Not Found</h1>
           <p className="text-xs text-[#625E58] leading-relaxed">
             The page you are looking for has been moved or does not exist in our operational directory.
@@ -21,7 +21,7 @@ export const NotFoundPage: React.FC = () => {
         <div className="pt-2 flex flex-col gap-2.5">
           <Link
             to="/"
-            className="w-full py-3 bg-[#FF4D16] text-white rounded-xl text-xs font-bold hover:bg-[#E53E0B] transition-colors flex items-center justify-center space-x-2"
+            className="w-full py-3 bg-[#C8582F] text-white rounded-xl text-xs font-bold hover:bg-[#AE4A26] transition-colors flex items-center justify-center space-x-2"
           >
             <Home className="w-4 h-4" />
             <span>Return to Homepage</span>
@@ -31,7 +31,7 @@ export const NotFoundPage: React.FC = () => {
             to="/solutions"
             className="w-full py-2.5 bg-[#FAF8F5] border border-[#E2DED5] text-[#171717] rounded-xl text-xs font-bold hover:border-[#171717] transition-colors flex items-center justify-center space-x-2"
           >
-            <Compass className="w-4 h-4 text-[#FF4D16]" />
+            <Compass className="w-4 h-4 text-[#C8582F]" />
             <span>Explore Service Solutions</span>
           </Link>
         </div>

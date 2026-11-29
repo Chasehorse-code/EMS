@@ -23,7 +23,7 @@ export const FeaturedServicesSection: React.FC = () => {
         
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-16 space-y-3">
-          <span className="text-xs font-mono uppercase tracking-widest text-[#FF4D16] font-bold">
+          <span className="text-xs font-mono uppercase tracking-widest text-[#C8582F] font-bold">
             ● PROVEN ON-GROUND CAPABILITIES
           </span>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#171717] tracking-tight">
@@ -64,7 +64,7 @@ export const FeaturedServicesSection: React.FC = () => {
                   >
                     <Link
                       to={`/services/${service.slug}`}
-                      className="mt-6 inline-flex px-4 py-2 bg-white hover:bg-[#FF4D16] text-[#171717] hover:text-white rounded-xl text-xs font-bold transition-colors"
+                      className="mt-6 inline-flex px-4 py-2 bg-white hover:bg-[#C8582F] text-[#171717] hover:text-white rounded-xl text-xs font-bold transition-colors"
                     >
                       Details →
                     </Link>
@@ -75,7 +75,7 @@ export const FeaturedServicesSection: React.FC = () => {
                 <div className={`lg:col-span-6 space-y-5 ${!isEven ? 'lg:order-1' : 'lg:order-2'}`}>
                   <div className="space-y-2">
                     <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-[#FAF8F5] text-[#171717] text-xs font-bold border border-[#E2DED5]">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#FF4D16]" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#C8582F]" />
                       <span>{service.tierName}</span>
                     </div>
                     <h3 className="text-2xl sm:text-3xl font-extrabold text-[#171717] tracking-tight">
@@ -95,7 +95,7 @@ export const FeaturedServicesSection: React.FC = () => {
                     <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-[#625E58]">
                       {service.deliverables.slice(0, 4).map((del, dIdx) => (
                         <li key={dIdx} className="flex items-start space-x-2">
-                          <CheckCircle2 className="w-4 h-4 text-[#FF4D16] shrink-0 mt-0.5" />
+                          <CheckCircle2 className="w-4 h-4 text-[#C8582F] shrink-0 mt-0.5" />
                           <span><HighlightMetrics text={del} tone="dark" /></span>
                         </li>
                       ))}
@@ -123,7 +123,7 @@ export const FeaturedServicesSection: React.FC = () => {
                   <div className="pt-4 flex flex-wrap items-center gap-3">
                     <Link
                       to={`/services/${service.slug}`}
-                      className="px-5 py-3 bg-[#171717] text-white text-xs sm:text-sm font-bold rounded-xl hover:bg-[#FF4D16] transition-colors flex items-center space-x-2 shadow-sm"
+                      className="px-5 py-3 bg-[#171717] text-white text-xs sm:text-sm font-bold rounded-xl hover:bg-[#C8582F] transition-colors flex items-center space-x-2 shadow-sm"
                     >
                       <span>Explore Dedicated Workflow</span>
                       <ArrowRight className="w-4 h-4" />

@@ -83,7 +83,7 @@ export function RoleProvider({ children }: { children: ReactNode }) {
   const currentActorName = useMemo(() => {
     if (auth.profile?.displayName) return auth.profile.displayName;
     if (auth.user?.email) return auth.user.email.split('@')[0];
-    return actorNames[effectiveRole] || 'ChaseHorse User';
+    return actorNames[effectiveRole] || 'Chasehorse User';
   }, [auth.profile, auth.user, effectiveRole]);
 
   const value = useMemo<RoleContextValue>(

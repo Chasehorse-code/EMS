@@ -71,7 +71,7 @@ export function ChaseHorseLogo({
         height={dim.height}
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        aria-label="ChaseHorse — Growth Enabling Logiworkx Partner"
+        aria-label="Chasehorse — Growth Enabling Logiworkx Partner"
         role="img"
         style={{ overflow: 'visible' }}
       >
@@ -207,7 +207,7 @@ export function ChaseHorseMark({
       xmlns="http://www.w3.org/2000/svg"
       className={`chasehorse-compact-mark ${className}`}
       style={style}
-      aria-label="ChaseHorse Logo Mark"
+      aria-label="Chasehorse Logo Mark"
     >
       <path
         fillRule="evenodd"

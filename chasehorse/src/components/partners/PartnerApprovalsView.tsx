@@ -258,7 +258,7 @@ export function PartnerApprovalsView() {
             {counts.approved}
           </div>
           <div style={{ fontSize: '0.8rem', color: 'var(--ch-muted)', marginTop: '0.2rem' }}>
-            Active on ChaseHorse network
+            Active on Chasehorse network
           </div>
         </div>
 

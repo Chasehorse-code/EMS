@@ -10,7 +10,7 @@ export type CareersTopic = 'jobs' | 'on-field' | 'transportation' | 'culture' | 
 const allRolesLink = (
   <Link
     to="/careers/jobs"
-    className="px-6 py-3.5 bg-[#FF4D16] text-white font-bold rounded-xl hover:bg-[#E53E0B] transition-colors text-sm inline-flex items-center gap-2 shadow-lg"
+    className="px-6 py-3.5 bg-[#C8582F] text-white font-bold rounded-xl hover:bg-[#AE4A26] transition-colors text-sm inline-flex items-center gap-2 shadow-lg"
   >
     View All Open Roles →
   </Link>
@@ -67,7 +67,7 @@ export const CareersTopicPage: React.FC<{ topic: CareersTopic }> = ({ topic }) =
               </span>
               <Link
                 to="/careers/jobs"
-                className="px-5 py-2.5 bg-[#171717] text-white text-xs font-bold rounded-xl hover:bg-[#FF4D16] transition-colors whitespace-nowrap"
+                className="px-5 py-2.5 bg-[#171717] text-white text-xs font-bold rounded-xl hover:bg-[#C8582F] transition-colors whitespace-nowrap"
               >
                 See current openings →
               </Link>
@@ -112,7 +112,7 @@ export const CareersTopicPage: React.FC<{ topic: CareersTopic }> = ({ topic }) =
               ]}
             />
             <div className="flex items-center gap-3 text-sm text-[#625E58]">
-              <GraduationCap className="w-5 h-5 text-[#FF4D16]" />
+              <GraduationCap className="w-5 h-5 text-[#C8582F]" />
               <span>Over 40% of our zonal leadership began as on-ground dock leads.</span>
             </div>
           </>

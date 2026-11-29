@@ -58,9 +58,9 @@ export const CartDrawer: React.FC<{ onCheckout?: () => void }> = ({ onCheckout }
               {/* Header */}
               <div className="p-6 border-b border-[#E2DED5] flex items-center justify-between bg-[#F4F1EA]">
                 <div className="flex items-center space-x-2">
-                  <ShoppingBag className="w-5 h-5 text-[#FF4D16]" />
+                  <ShoppingBag className="w-5 h-5 text-[#C8582F]" />
                   <h2 className="text-lg font-bold text-[#171717]">Safety Equipment Cart</h2>
-                  <span className="text-xs px-2 py-0.5 bg-white rounded-full font-bold text-[#FF4D16] border border-[#E2DED5]">
+                  <span className="text-xs px-2 py-0.5 bg-white rounded-full font-bold text-[#C8582F] border border-[#E2DED5]">
                     {items.length} items
                   </span>
                 </div>
@@ -88,7 +88,7 @@ export const CartDrawer: React.FC<{ onCheckout?: () => void }> = ({ onCheckout }
                         setIsCartOpen(false);
                         navigate('/hse-shop');
                       }}
-                      className="inline-flex items-center space-x-2 px-5 py-2.5 bg-[#FF4D16] text-white rounded-xl text-sm font-semibold hover:bg-[#E53E0B] transition-colors"
+                      className="inline-flex items-center space-x-2 px-5 py-2.5 bg-[#C8582F] text-white rounded-xl text-sm font-semibold hover:bg-[#AE4A26] transition-colors"
                     >
                       <span>Explore HSE Shop</span>
                       <ArrowRight className="w-4 h-4" />
@@ -114,7 +114,7 @@ export const CartDrawer: React.FC<{ onCheckout?: () => void }> = ({ onCheckout }
                           {item.selectedColor && <span>Color: {item.selectedColor}</span>}
                         </div>
                         <div className="flex items-center justify-between mt-2">
-                          <span className="text-xs font-bold text-[#FF4D16]">
+                          <span className="text-xs font-bold text-[#C8582F]">
                             ₹{item.product.price}
                           </span>
                           <div className="flex items-center space-x-1.5 bg-white border border-[#E2DED5] rounded-md px-1 py-0.5">
@@ -159,11 +159,11 @@ export const CartDrawer: React.FC<{ onCheckout?: () => void }> = ({ onCheckout }
                         placeholder="Promo Code (CHASEHORSE10)"
                         value={promoCode}
                         onChange={(e) => setPromoCode(e.target.value)}
-                        className="flex-1 px-3 py-1.5 text-xs uppercase bg-white border border-[#E2DED5] rounded-lg focus:outline-none focus:border-[#FF4D16]"
+                        className="flex-1 px-3 py-1.5 text-xs uppercase bg-white border border-[#E2DED5] rounded-lg focus:outline-none focus:border-[#C8582F]"
                       />
                       <button
                         onClick={handleApplyPromo}
-                        className="px-3 py-1.5 text-xs font-semibold bg-[#171717] text-white rounded-lg hover:bg-[#FF4D16] transition-colors"
+                        className="px-3 py-1.5 text-xs font-semibold bg-[#171717] text-white rounded-lg hover:bg-[#C8582F] transition-colors"
                       >
                         Apply
                       </button>
@@ -197,7 +197,7 @@ export const CartDrawer: React.FC<{ onCheckout?: () => void }> = ({ onCheckout }
                     )}
                     <div className="flex justify-between text-sm font-bold text-[#171717] pt-2 border-t border-[#E2DED5]">
                       <span>Total Estimated</span>
-                      <span className="text-[#FF4D16] text-base">₹{finalTotal.toLocaleString('en-IN')}</span>
+                      <span className="text-[#C8582F] text-base">₹{finalTotal.toLocaleString('en-IN')}</span>
                     </div>
                   </div>
 
@@ -211,7 +211,7 @@ export const CartDrawer: React.FC<{ onCheckout?: () => void }> = ({ onCheckout }
                         navigate('/hse-shop?action=checkout');
                       }
                     }}
-                    className="w-full flex items-center justify-center space-x-2 py-3 bg-[#FF4D16] text-white rounded-xl font-bold hover:bg-[#E53E0B] transition-all shadow-md hover:shadow-lg"
+                    className="w-full flex items-center justify-center space-x-2 py-3 bg-[#C8582F] text-white rounded-xl font-bold hover:bg-[#AE4A26] transition-all shadow-md hover:shadow-lg"
                   >
                     <span>Proceed to Checkout</span>
                     <ArrowRight className="w-4 h-4" />

@@ -79,7 +79,7 @@ export function LoginView({ onSwitchView, onClose, initialEmail = '', initialMes
       <div className="auth-view__links">
         {mode === 'login' ? <button type="button" onClick={() => setMode('forgot')}>Forgot password?</button> : <button type="button" onClick={() => setMode('login')}>Back to sign in</button>}
       </div>
-      {mode === 'login' && <div className="auth-view__footer"><span>New to ChaseHorse?</span><button type="button" onClick={() => onSwitchView('customer')}>Business account</button><button type="button" onClick={() => onSwitchView('worker')}>Join as field worker</button></div>}
+      {mode === 'login' && <div className="auth-view__footer"><span>New to Chasehorse?</span><button type="button" onClick={() => onSwitchView('customer')}>Business account</button><button type="button" onClick={() => onSwitchView('worker')}>Join as field worker</button></div>}
     </div>
   );
 }

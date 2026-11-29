@@ -49,7 +49,7 @@ export const DiscoverPage: React.FC = () => {
         {/* Hero Header */}
         <div className="bg-[#171717] rounded-3xl text-white p-8 sm:p-12 relative overflow-hidden shadow-2xl border border-white/10">
           <div className="relative z-10 max-w-3xl space-y-4">
-            <span className="text-xs font-mono uppercase tracking-widest text-[#FF4D16] font-bold">
+            <span className="text-xs font-mono uppercase tracking-widest text-[#C8582F] font-bold">
               ● KNOWLEDGE & COMMUNITY HUB
             </span>
             <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight">
@@ -61,7 +61,8 @@ export const DiscoverPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Section Navigation Tabs */}
+        {/* Section Navigation Tabs (hidden on the India Logistics Network page) */}
+        {activeTab !== 'network' && (
         <div className="flex flex-wrap items-center gap-2 pb-3 border-b border-[#E2DED5]">
           {[
             { id: 'courses', label: 'Courses & Certifications', icon: GraduationCap },
@@ -82,7 +83,7 @@ export const DiscoverPage: React.FC = () => {
                     : 'bg-white text-[#625E58] hover:text-[#171717] border border-[#E2DED5]'
                 }`}
               >
-                <Icon className={`w-4 h-4 ${isActive ? 'text-[#FF4D16]' : 'text-[#8C877D]'}`} />
+                <Icon className={`w-4 h-4 ${isActive ? 'text-[#C8582F]' : 'text-[#8C877D]'}`} />
                 <span>{tab.label}</span>
               </button>
             );
@@ -90,15 +91,15 @@ export const DiscoverPage: React.FC = () => {
 
           {/* Highlighted Careers group: Internships tab + link to open roles */}
           <div className="flex flex-wrap items-center gap-2">
-            <span className="flex items-center gap-1.5 px-2 text-[11px] font-mono font-bold uppercase tracking-widest text-[#FF4D16] whitespace-nowrap">
+            <span className="flex items-center gap-1.5 px-2 text-[11px] font-mono font-bold uppercase tracking-widest text-[#C8582F] whitespace-nowrap">
               Careers
             </span>
             <button
               onClick={() => setActiveTab('internships')}
               className={`flex items-center space-x-2 px-5 py-3 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap ${
                 activeTab === 'internships'
-                  ? 'bg-[#FF4D16] text-white shadow-md'
-                  : 'bg-[#FFF0EB] text-[#FF4D16] border border-[#FF4D16]/30 hover:border-[#FF4D16]'
+                  ? 'bg-[#C8582F] text-white shadow-md'
+                  : 'bg-[#F7ECE6] text-[#C8582F] border border-[#C8582F]/30 hover:border-[#C8582F]'
               }`}
             >
               <Briefcase className="w-4 h-4" />
@@ -106,13 +107,14 @@ export const DiscoverPage: React.FC = () => {
             </button>
             <Link
               to="/careers/jobs"
-              className="flex items-center space-x-2 px-5 py-3 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap bg-[#FFF0EB] text-[#FF4D16] border border-[#FF4D16]/30 hover:border-[#FF4D16] transition-all"
+              className="flex items-center space-x-2 px-5 py-3 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap bg-[#F7ECE6] text-[#C8582F] border border-[#C8582F]/30 hover:border-[#C8582F] transition-all"
             >
               <span>Open Roles</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
         </div>
+        )}
 
         {/* INDIA LOGISTICS NETWORK */}
         {activeTab === 'network' && <IndiaLogisticsNetwork />}
@@ -142,7 +144,7 @@ export const DiscoverPage: React.FC = () => {
                     <div className="space-y-2">
                       <div className="flex items-center justify-between text-xs text-[#8C877D]">
                         <span className="flex items-center space-x-1">
-                          <Clock className="w-3.5 h-3.5 text-[#FF4D16]" />
+                          <Clock className="w-3.5 h-3.5 text-[#C8582F]" />
                           <span>{course.duration}</span>
                         </span>
                         <span className="font-bold text-[#171717]">⭐ {course.rating} ({course.enrolled} Enrolled)</span>
@@ -159,7 +161,7 @@ export const DiscoverPage: React.FC = () => {
                       <ul className="space-y-1 text-xs text-[#625E58]">
                         {course.modules.slice(0, 3).map((mod, mIdx) => (
                           <li key={mIdx} className="flex items-center space-x-1.5">
-                            <span className="w-1.5 h-1.5 rounded-full bg-[#FF4D16]" />
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#C8582F]" />
                             <span>{mod}</span>
                           </li>
                         ))}
@@ -167,7 +169,7 @@ export const DiscoverPage: React.FC = () => {
 
                       <button
                         onClick={() => openModal(`Enroll in ${course.title}`)}
-                        className="w-full py-2.5 bg-[#FF4D16] text-white rounded-xl text-xs font-bold hover:bg-[#E53E0B] transition-colors"
+                        className="w-full py-2.5 bg-[#C8582F] text-white rounded-xl text-xs font-bold hover:bg-[#AE4A26] transition-colors"
                       >
                         Enroll in Course →
                       </button>
@@ -194,7 +196,7 @@ export const DiscoverPage: React.FC = () => {
                   className="bg-white rounded-3xl border border-[#E2DED5] p-6 flex flex-col justify-between shadow-sm space-y-4"
                 >
                   <div className="space-y-3">
-                    <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-[#FAF8F5] text-[#FF4D16] border border-[#E2DED5]">
+                    <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-[#FAF8F5] text-[#C8582F] border border-[#E2DED5]">
                       Stipend: {intern.stipend}
                     </span>
                     <h3 className="font-bold text-lg text-[#171717]">{intern.title}</h3>
@@ -206,7 +208,7 @@ export const DiscoverPage: React.FC = () => {
 
                   <button
                     onClick={() => openModal(`Apply for ${intern.title}`)}
-                    className="w-full py-2.5 bg-[#171717] text-white rounded-xl text-xs font-bold hover:bg-[#FF4D16] transition-colors"
+                    className="w-full py-2.5 bg-[#171717] text-white rounded-xl text-xs font-bold hover:bg-[#C8582F] transition-colors"
                   >
                     Apply for Traineeship →
                   </button>
@@ -231,7 +233,7 @@ export const DiscoverPage: React.FC = () => {
                   className="bg-white rounded-3xl border border-[#E2DED5] p-6 flex flex-col justify-between shadow-sm space-y-4"
                 >
                   <div className="space-y-2">
-                    <span className="text-[10px] font-mono font-bold text-[#FF4D16] uppercase">
+                    <span className="text-[10px] font-mono font-bold text-[#C8582F] uppercase">
                       {res.type} • {res.size}
                     </span>
                     <h3 className="font-bold text-sm text-[#171717] leading-snug">{res.title}</h3>
@@ -276,7 +278,7 @@ export const DiscoverPage: React.FC = () => {
                   <div className="grid grid-cols-3 gap-2 pt-3 border-t border-[#E2DED5] text-center">
                     {story.metrics.map((m, mIdx) => (
                       <div key={mIdx}>
-                        <span className="block font-mono font-bold text-sm text-[#FF4D16]">{m.value}</span>
+                        <span className="block font-mono font-bold text-sm text-[#C8582F]">{m.value}</span>
                         <span className="text-[9px] text-[#8C877D] block leading-tight">{m.label}</span>
                       </div>
                     ))}
@@ -291,7 +293,7 @@ export const DiscoverPage: React.FC = () => {
         {activeTab === 'about' && (
           <div className="bg-white rounded-3xl border border-[#E2DED5] p-8 sm:p-12 space-y-8 shadow-sm">
             <div className="max-w-3xl space-y-3">
-              <span className="text-xs font-mono uppercase tracking-widest text-[#FF4D16] font-bold">
+              <span className="text-xs font-mono uppercase tracking-widest text-[#C8582F] font-bold">
                 ● OUR HERITAGE & VISION
               </span>
               <h2 className="text-3xl sm:text-4xl font-extrabold text-[#171717]">
@@ -317,7 +319,7 @@ export const DiscoverPage: React.FC = () => {
                 </p>
                 <Link
                   to="/locations"
-                  className="inline-flex items-center space-x-1.5 text-xs font-bold text-[#FF4D16] hover:underline"
+                  className="inline-flex items-center space-x-1.5 text-xs font-bold text-[#C8582F] hover:underline"
                 >
                   <span>Explore All 6 Service Hub Locations →</span>
                 </Link>

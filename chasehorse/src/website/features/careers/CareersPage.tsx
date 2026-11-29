@@ -20,7 +20,7 @@ export const CareersPage: React.FC = () => {
         {/* Hero */}
         <div className="bg-[#171717] rounded-3xl text-white p-8 sm:p-12 relative overflow-hidden shadow-2xl border border-white/10">
           <div className="relative z-10 max-w-3xl space-y-4">
-            <span className="text-xs font-mono uppercase tracking-widest text-[#FF4D16] font-bold">
+            <span className="text-xs font-mono uppercase tracking-widest text-[#C8582F] font-bold">
               ● CAREERS AT CHASEHORSE
             </span>
             <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight">
@@ -37,12 +37,12 @@ export const CareersPage: React.FC = () => {
           {CAREER_TRACKS.map(({ title, text, path, icon: Icon }) => (
             <Link key={path} to={path}
               className="group bg-white rounded-2xl border border-[#E2DED5] p-5 flex flex-col gap-3 hover:border-[#171717]/30 hover:shadow-md transition-all">
-              <span className="w-10 h-10 rounded-xl bg-[#FFF0EB] text-[#FF4D16] flex items-center justify-center">
+              <span className="w-10 h-10 rounded-xl bg-[#F7ECE6] text-[#C8582F] flex items-center justify-center">
                 <Icon className="w-5 h-5" />
               </span>
-              <span className="font-bold text-[#171717] group-hover:text-[#FF4D16] transition-colors">{title}</span>
+              <span className="font-bold text-[#171717] group-hover:text-[#C8582F] transition-colors">{title}</span>
               <span className="text-xs text-[#625E58] leading-relaxed">{text}</span>
-              <span className="mt-auto inline-flex items-center gap-1 text-xs font-bold text-[#FF4D16]">
+              <span className="mt-auto inline-flex items-center gap-1 text-xs font-bold text-[#C8582F]">
                 Read more <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
               </span>
             </Link>

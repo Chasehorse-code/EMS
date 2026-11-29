@@ -1284,9 +1284,12 @@ function AuthedShell() {
             <h3 id="inactivity-title" style={{ margin: '0 0 0.5rem 0', color: '#FFFFFF', fontSize: '1.25rem' }}>
               Session Expiring
             </h3>
-            <p style={{ margin: '0 0 1.5rem 0', color: '#94A3B8', fontSize: '0.875rem' }}>
-              For enterprise security, you will be automatically signed out in {secondsRemaining} seconds due to
-              inactivity.
+            <p style={{ fontSize: '0.875rem', color: 'var(--muted)', marginBottom: '1.5rem', lineHeight: 1.5 }}>
+              You have been inactive. For enterprise security, your ChaseHorse session will automatically disconnect in{' '}
+              <strong style={{ color: 'var(--accent-orange, #D9531E)', fontSize: '1.1rem' }}>
+                {Math.floor(secondsRemaining / 60)}:{(secondsRemaining % 60).toString().padStart(2, '0')}
+              </strong>
+              .
             </p>
             <button
               type="button"

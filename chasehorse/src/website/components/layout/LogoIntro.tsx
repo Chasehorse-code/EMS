@@ -60,7 +60,7 @@ export const LogoIntro: React.FC = () => {
           className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#F4F1EA] text-[#171717] px-4 overflow-hidden select-none"
         >
           {/* Subtle Ambient Radial Glow */}
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,77,22,0.08)_0%,transparent_70%)] pointer-events-none" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(200, 88, 47,0.08)_0%,transparent_70%)] pointer-events-none" />
 
           {/* Initial 0.0s - 0.4s Central Pulsing Orange Dot */}
           {stage === 0 && (
@@ -68,7 +68,7 @@ export const LogoIntro: React.FC = () => {
               initial={{ scale: 0, opacity: 0 }}
               animate={{ scale: [0, 1.2, 0.85, 1], opacity: 1 }}
               transition={{ duration: 0.4, ease: 'easeOut' }}
-              className="w-4 h-4 rounded-full bg-[#FF4D16] shadow-[0_0_20px_#FF4D16]"
+              className="w-4 h-4 rounded-full bg-[#C8582F] shadow-[0_0_20px_#C8582F]"
             />
           )}
 
@@ -86,7 +86,7 @@ export const LogoIntro: React.FC = () => {
                   initial={{ scale: 0.5, opacity: 0.8 }}
                   animate={{ scale: 2.2, opacity: 0 }}
                   transition={{ duration: 0.8, ease: 'easeOut' }}
-                  className="absolute top-10 left-[65%] -translate-x-1/2 w-16 h-16 rounded-full border-2 border-[#FF4D16] pointer-events-none"
+                  className="absolute top-10 left-[65%] -translate-x-1/2 w-16 h-16 rounded-full border-2 border-[#C8582F] pointer-events-none"
                 />
               )}
 
@@ -106,7 +106,7 @@ export const LogoIntro: React.FC = () => {
                     initial={{ x: '-100%' }}
                     animate={{ x: '100%' }}
                     transition={{ duration: 0.45, ease: 'easeInOut' }}
-                    className="w-full h-full bg-[#FF4D16]"
+                    className="w-full h-full bg-[#C8582F]"
                   />
                 )}
               </div>
@@ -126,7 +126,7 @@ export const LogoIntro: React.FC = () => {
           {/* Skip Button */}
           <button
             onClick={handleDismiss}
-            className="absolute bottom-8 right-8 text-xs font-mono text-[#625E58] hover:text-[#FF4D16] transition-colors uppercase tracking-widest px-4 py-2 bg-white/80 backdrop-blur-sm border border-[#E2DED5] rounded-full shadow-sm hover:border-[#FF4D16]"
+            className="absolute bottom-8 right-8 text-xs font-mono text-[#625E58] hover:text-[#C8582F] transition-colors uppercase tracking-widest px-4 py-2 bg-white/80 backdrop-blur-sm border border-[#E2DED5] rounded-full shadow-sm hover:border-[#C8582F]"
           >
             Skip Intro →
           </button>

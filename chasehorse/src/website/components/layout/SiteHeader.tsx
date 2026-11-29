@@ -2,7 +2,6 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { MAIN_NAVIGATION } from '../../data/navigation';
 import { NAV_DROPDOWNS, type NavCard, type NavCardLink, type NavSideGroup } from '../../data/navCards';
-import { ChaseHorseLogo } from '../ui/ChaseHorseLogo';
 import { useCart } from '../../hooks/useCart';
 import { Search, ShoppingBag, Menu, X, ChevronDown, ArrowRight, MessageSquare } from 'lucide-react';
 
@@ -28,7 +27,7 @@ const MenuLink: React.FC<{ link: NavCardLink; onNavigate: () => void; className:
 
 /** Tesla-style tile (text only): name, ~2-line description, "Learn more". The whole tile is one link. */
 const MenuTile: React.FC<{ card: NavCard; onNavigate: () => void }> = ({ card, onNavigate }) => (
-  <MenuLink link={card} onNavigate={onNavigate} className="group/tile flex flex-col items-center text-center px-3 py-4 rounded-xl hover:bg-[#F4F4F4] transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D16]">
+  <MenuLink link={card} onNavigate={onNavigate} className="group/tile flex flex-col items-center text-center px-3 py-4 rounded-xl hover:bg-[#F4F4F4] transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[#C8582F]">
     <span className="text-[15px] font-semibold text-[#171A20] leading-snug">{card.title}</span>
     <span className="mt-1 text-[12.5px] leading-[1.45] text-[#5C5E62]" data-desc>{card.description}</span>
     <span className="mt-1.5 text-[12.5px] font-medium text-[#393C41] underline underline-offset-4 decoration-[#C9C9C9] group-hover/tile:decoration-[#171A20]">
@@ -135,13 +134,16 @@ export const SiteHeader: React.FC<{ onOpenSearch?: () => void }> = ({ onOpenSear
   const cards = dropdown?.cards ?? [];
 
   return (
-    <header ref={headerRef} onMouseLeave={hoverClose} className="sticky top-0 z-40 w-full bg-white">
-      <div className="relative z-20 bg-white">
+    <>
+    {/* Spacer so page content starts below the fixed header */}
+    <div aria-hidden className="h-16 shrink-0" />
+    <header ref={headerRef} onMouseLeave={hoverClose} className="fixed top-0 left-0 right-0 z-40 w-full bg-black">
+      <div className="relative z-20 bg-black">
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-12">
           <div className="flex items-center justify-between h-16">
             {/* Logo */}
             <Link to="/" className="shrink-0" aria-label="Chasehorse home">
-              <ChaseHorseLogo variant="dark" showTagline={false} className="w-36 sm:w-40 h-auto" />
+              <img src="/chasehorse-logiworkx-logo.jpg" alt="Chasehorse Logiworkx" draggable={false} className="block h-10 sm:h-11 w-auto select-none" />
             </Link>
 
             {/* Desktop navigation — centred, opens on hover (click/keyboard also work) */}
@@ -157,8 +159,8 @@ export const SiteHeader: React.FC<{ onOpenSearch?: () => void }> = ({ onOpenSear
                     onMouseEnter={() => hoverOpen(item.id)}
                     onFocus={() => hoverOpen(item.id)}
                     onClick={() => hoverOpen(item.id)}
-                    className={`px-4 py-1.5 rounded text-sm font-semibold text-[#171A20] transition-colors ${
-                      isOpen ? 'bg-[#F4F4F4]' : 'hover:bg-[#F4F4F4]'
+                    className={`px-4 py-1.5 rounded text-sm font-semibold text-white transition-colors ${
+                      isOpen ? 'bg-white/15' : 'hover:bg-white/10'
                     }`}
                   >
                     {item.label}
@@ -172,7 +174,7 @@ export const SiteHeader: React.FC<{ onOpenSearch?: () => void }> = ({ onOpenSear
               <button
                 type="button"
                 onClick={onOpenSearch}
-                className="p-2 rounded text-[#171A20] hover:bg-[#F4F4F4] transition-colors"
+                className="p-2 rounded text-white hover:bg-white/10 transition-colors"
                 title="Search (Ctrl+K)"
                 aria-label="Search"
               >
@@ -182,13 +184,13 @@ export const SiteHeader: React.FC<{ onOpenSearch?: () => void }> = ({ onOpenSear
               <button
                 type="button"
                 onClick={() => setIsCartOpen(true)}
-                className="relative p-2 rounded text-[#171A20] hover:bg-[#F4F4F4] transition-colors"
+                className="relative p-2 rounded text-white hover:bg-white/10 transition-colors"
                 title="View Cart"
                 aria-label="View Cart"
               >
                 <ShoppingBag className="w-5 h-5" strokeWidth={1.75} />
                 {itemCount > 0 && (
-                  <span className="absolute top-0.5 right-0.5 flex items-center justify-center min-w-4 h-4 px-1 text-[10px] font-bold text-white bg-[#FF4D16] rounded-full">
+                  <span className="absolute top-0.5 right-0.5 flex items-center justify-center min-w-4 h-4 px-1 text-[10px] font-bold text-white bg-[#C8582F] rounded-full">
                     {itemCount}
                   </span>
                 )}
@@ -197,8 +199,8 @@ export const SiteHeader: React.FC<{ onOpenSearch?: () => void }> = ({ onOpenSear
               {/* Login — opens the app's existing sign-in page (Supabase), same tab */}
               <Link
                 to="/login"
-                className="hidden sm:inline-flex px-4 py-1.5 rounded text-sm font-semibold text-[#171A20] hover:bg-[#F4F4F4] transition-colors"
-                title="Sign in to the ChaseHorse portal"
+                className="hidden sm:inline-flex px-4 py-1.5 rounded text-sm font-semibold text-white hover:bg-white/10 transition-colors"
+                title="Sign in to the Chasehorse portal"
               >
                 Login
               </Link>
@@ -210,7 +212,7 @@ export const SiteHeader: React.FC<{ onOpenSearch?: () => void }> = ({ onOpenSear
                   setMobileOpen(!mobileOpen);
                   setMobileExpanded(null);
                 }}
-                className="lg:hidden ml-1 px-3 py-1.5 rounded text-sm font-medium text-[#171A20] bg-[#F4F4F4] hover:bg-[#EAEAEA] transition-colors inline-flex items-center gap-1.5"
+                className="lg:hidden ml-1 px-3 py-1.5 rounded text-sm font-medium text-white bg-white/10 hover:bg-white/20 transition-colors inline-flex items-center gap-1.5"
                 aria-expanded={mobileOpen}
                 aria-label="Toggle navigation menu"
               >
@@ -384,5 +386,6 @@ export const SiteHeader: React.FC<{ onOpenSearch?: () => void }> = ({ onOpenSear
         <div aria-hidden onClick={closeAll} className="lg:hidden fixed inset-0 top-16 z-10 bg-black/10 backdrop-blur-[2px]" />
       )}
     </header>
+    </>
   );
 };

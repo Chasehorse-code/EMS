@@ -35,7 +35,7 @@ const STATUS_COPY: Record<BlockedStatus, { title: string; summary: string; badge
   },
   BLOCKED: {
     title: 'Account Blocked',
-    summary: 'Your account has been blocked by operations. Contact ChaseHorse support if you believe this is a mistake.',
+    summary: 'Your account has been blocked by operations. Contact Chasehorse support if you believe this is a mistake.',
     badge: 'BLOCKED',
     check: 'Your account is still blocked.',
   },

@@ -157,11 +157,11 @@ const toDetails = (f: OnFieldForm): Record<string, string | string[]> => ({
 });
 
 const inputCls =
-  'w-full px-3.5 py-2.5 rounded-xl border border-[#E2DED5] bg-white text-sm text-[#171717] placeholder:text-[#A8A29A] outline-none focus:border-[#FF4D16] focus:ring-2 focus:ring-[#FF4D16]/15 transition';
+  'w-full px-3.5 py-2.5 rounded-xl border border-[#E2DED5] bg-white text-sm text-[#171717] placeholder:text-[#A8A29A] outline-none focus:border-[#C8582F] focus:ring-2 focus:ring-[#C8582F]/15 transition';
 const labelCls = 'space-y-1.5 text-xs font-bold text-[#171717] block';
-const sectionCls = 'text-xs font-mono uppercase tracking-widest text-[#FF4D16] font-bold mb-3';
+const sectionCls = 'text-xs font-mono uppercase tracking-widest text-[#C8582F] font-bold mb-3';
 
-const Req = () => <span className="text-[#FF4D16]">*</span>;
+const Req = () => <span className="text-[#C8582F]">*</span>;
 
 const ChoicePill: React.FC<{
   type: 'radio' | 'checkbox';
@@ -173,10 +173,10 @@ const ChoicePill: React.FC<{
 }> = ({ type, name, value, checked, required, onChange }) => (
   <label
     className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border text-sm font-medium cursor-pointer transition-colors ${
-      checked ? 'border-[#FF4D16] bg-[#FFF0EB] text-[#171717]' : 'border-[#E2DED5] bg-white text-[#625E58] hover:border-[#FF4D16]/50'
+      checked ? 'border-[#C8582F] bg-[#F7ECE6] text-[#171717]' : 'border-[#E2DED5] bg-white text-[#625E58] hover:border-[#C8582F]/50'
     }`}
   >
-    <input type={type} name={name} value={value} checked={checked} required={required} onChange={onChange} className="accent-[#FF4D16]" />
+    <input type={type} name={name} value={value} checked={checked} required={required} onChange={onChange} className="accent-[#C8582F]" />
     {value}
   </label>
 );
@@ -310,7 +310,7 @@ export const OnFieldOnboardingForm: React.FC<{
                 type="checkbox"
                 checked={f.sameAddress}
                 onChange={(e) => setF((prev) => ({ ...prev, sameAddress: e.target.checked }))}
-                className="accent-[#FF4D16]"
+                className="accent-[#C8582F]"
               />
               Same as current address
             </label>
@@ -440,7 +440,7 @@ export const OnFieldOnboardingForm: React.FC<{
         <button
           type="submit"
           disabled={!enquiry.token || enquiry.submitting}
-          className="w-full sm:w-auto px-8 py-3.5 bg-[#FF4D16] text-white font-bold rounded-xl hover:bg-[#E53E0B] transition-colors text-sm shadow-md inline-flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="w-full sm:w-auto px-8 py-3.5 bg-[#C8582F] text-white font-bold rounded-xl hover:bg-[#AE4A26] transition-colors text-sm shadow-md inline-flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <Send className="w-4 h-4" />
           {enquiry.submitting ? 'Submitting…' : enquiry.token ? 'Submit Application' : 'Verify your e-mail to submit'}

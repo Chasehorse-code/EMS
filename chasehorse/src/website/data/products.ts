@@ -28,7 +28,7 @@ export const HSE_PRODUCTS: Product[] = [
     variants: {
       sizes: ['Universal (52-64 cm ratchet)'],
       colors: [
-        { name: 'Signal Orange', hex: '#FF4D16' },
+        { name: 'Signal Orange', hex: '#C8582F' },
         { name: 'Pure White', hex: '#FFFFFF' },
         { name: 'High-Vis Yellow', hex: '#FFD700' },
       ],
@@ -97,7 +97,7 @@ export const HSE_PRODUCTS: Product[] = [
     variants: {
       sizes: ['M', 'L', 'XL', '2XL', '3XL'],
       colors: [
-        { name: 'Fluorescent Orange', hex: '#FF4D16' },
+        { name: 'Fluorescent Orange', hex: '#C8582F' },
         { name: 'Neon Green/Yellow', hex: '#39FF14' },
       ],
     },
@@ -129,7 +129,7 @@ export const HSE_PRODUCTS: Product[] = [
     variants: {
       sizes: ['Shoe UK 7 / Vest L', 'Shoe UK 8 / Vest XL', 'Shoe UK 9 / Vest XL', 'Shoe UK 10 / Vest 2XL'],
       colors: [
-        { name: 'Official Chasehorse Edition', hex: '#FF4D16' },
+        { name: 'Official Chasehorse Edition', hex: '#C8582F' },
       ],
     },
     inStock: true,
@@ -191,7 +191,7 @@ export const HSE_PRODUCTS: Product[] = [
     variants: {
       sizes: ['10 Meters (5T)', '12 Meters (5T)'],
       colors: [
-        { name: 'Chasehorse Signal Orange', hex: '#FF4D16' },
+        { name: 'Chasehorse Signal Orange', hex: '#C8582F' },
       ],
     },
     inStock: true,

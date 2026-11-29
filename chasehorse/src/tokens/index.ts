@@ -1,5 +1,5 @@
 /**
- * ChaseHorse Signature Design Tokens (Web + Mobile Single Source of Truth)
+ * Chasehorse Signature Design Tokens (Web + Mobile Single Source of Truth)
  * Calm, premium, paper-like warm cream palette matching https://chasehorse-redesign.vercel.app
  */
 

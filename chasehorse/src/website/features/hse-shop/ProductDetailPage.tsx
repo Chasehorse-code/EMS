@@ -34,7 +34,7 @@ export const ProductDetailPage: React.FC = () => {
         <p className="text-sm text-[#625E58]">The safety equipment item could not be found.</p>
         <Link
           to="/hse-shop"
-          className="inline-flex items-center space-x-2 px-5 py-2.5 bg-[#FF4D16] text-white rounded-xl text-sm font-semibold"
+          className="inline-flex items-center space-x-2 px-5 py-2.5 bg-[#C8582F] text-white rounded-xl text-sm font-semibold"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to HSE Shop</span>
@@ -53,9 +53,9 @@ export const ProductDetailPage: React.FC = () => {
         
         {/* Breadcrumb */}
         <nav className="flex items-center space-x-2 text-xs text-[#625E58]">
-          <Link to="/" className="hover:text-[#FF4D16]">Home</Link>
+          <Link to="/" className="hover:text-[#C8582F]">Home</Link>
           <ChevronRight className="w-3.5 h-3.5 text-[#8C877D]" />
-          <Link to="/hse-shop" className="hover:text-[#FF4D16]">HSE Shop</Link>
+          <Link to="/hse-shop" className="hover:text-[#C8582F]">HSE Shop</Link>
           <ChevronRight className="w-3.5 h-3.5 text-[#8C877D]" />
           <span className="font-bold text-[#171717]">{product.name}</span>
         </nav>
@@ -86,7 +86,7 @@ export const ProductDetailPage: React.FC = () => {
                       onClick={() => setSelectedImage(img)}
                       className={`w-20 h-20 rounded-xl overflow-hidden border-2 transition-all ${
                         (selectedImage || product.image) === img
-                          ? 'border-[#FF4D16] shadow-sm'
+                          ? 'border-[#C8582F] shadow-sm'
                           : 'border-[#E2DED5] opacity-70 hover:opacity-100'
                       }`}
                     >
@@ -105,7 +105,7 @@ export const ProductDetailPage: React.FC = () => {
                   {product.standards.map((std, idx) => (
                     <span
                       key={idx}
-                      className="text-[10px] font-mono font-bold px-2.5 py-1 bg-[#FAF8F5] text-[#FF4D16] rounded-md border border-[#E2DED5]"
+                      className="text-[10px] font-mono font-bold px-2.5 py-1 bg-[#FAF8F5] text-[#C8582F] rounded-md border border-[#E2DED5]"
                     >
                       {std}
                     </span>
@@ -180,7 +180,7 @@ export const ProductDetailPage: React.FC = () => {
                           onClick={() => setSelectedColor(color.name)}
                           className={`px-3 py-1.5 rounded-xl text-xs font-bold border flex items-center space-x-2 transition-colors ${
                             selectedColor === color.name
-                              ? 'border-[#FF4D16] bg-[#FFF0EB]'
+                              ? 'border-[#C8582F] bg-[#F7ECE6]'
                               : 'border-[#E2DED5] bg-white hover:border-[#171717]'
                           }`}
                         >
@@ -227,7 +227,7 @@ export const ProductDetailPage: React.FC = () => {
               <div className="pt-6 border-t border-[#E2DED5] space-y-3">
                 <button
                   onClick={handleAddToCart}
-                  className="w-full py-4 bg-[#FF4D16] text-white font-bold rounded-xl hover:bg-[#E53E0B] transition-colors flex items-center justify-center space-x-2 shadow-lg text-sm"
+                  className="w-full py-4 bg-[#C8582F] text-white font-bold rounded-xl hover:bg-[#AE4A26] transition-colors flex items-center justify-center space-x-2 shadow-lg text-sm"
                 >
                   <ShoppingBag className="w-4 h-4" />
                   <span>Add to Safety Cart</span>
@@ -235,11 +235,11 @@ export const ProductDetailPage: React.FC = () => {
 
                 <div className="grid grid-cols-2 gap-3 text-[11px] text-[#625E58]">
                   <div className="flex items-center space-x-1.5">
-                    <Truck className="w-4 h-4 text-[#FF4D16]" />
+                    <Truck className="w-4 h-4 text-[#C8582F]" />
                     <span>Free Pan-India Delivery &gt; ₹1,500</span>
                   </div>
                   <div className="flex items-center space-x-1.5">
-                    <RefreshCcw className="w-4 h-4 text-[#FF4D16]" />
+                    <RefreshCcw className="w-4 h-4 text-[#C8582F]" />
                     <span>30-Day Hassle-Free Sizing Exchange</span>
                   </div>
                 </div>

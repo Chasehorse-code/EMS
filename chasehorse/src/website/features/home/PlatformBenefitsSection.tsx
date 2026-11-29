@@ -42,7 +42,7 @@ export const PlatformBenefitsSection: React.FC = () => {
         {/* Header */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between mb-12 gap-6">
           <div className="space-y-3 max-w-2xl">
-            <span className="text-xs font-mono uppercase tracking-widest text-[#FF4D16] font-bold">
+            <span className="text-xs font-mono uppercase tracking-widest text-[#C8582F] font-bold">
               ● THE GELP ADVANTAGE
             </span>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#171717] tracking-tight">
@@ -56,7 +56,7 @@ export const PlatformBenefitsSection: React.FC = () => {
           <div className="flex items-center space-x-3">
             <Link
               to="/platform"
-              className="px-5 py-3 bg-[#171717] text-white rounded-xl text-xs sm:text-sm font-bold hover:bg-[#FF4D16] transition-colors flex items-center space-x-2 shadow-sm"
+              className="px-5 py-3 bg-[#171717] text-white rounded-xl text-xs sm:text-sm font-bold hover:bg-[#C8582F] transition-colors flex items-center space-x-2 shadow-sm"
             >
               <span>Explore Platform Deep Dive</span>
               <ArrowRight className="w-4 h-4" />
@@ -74,7 +74,7 @@ export const PlatformBenefitsSection: React.FC = () => {
                 className="bg-white rounded-2xl border border-[#E2DED5] p-6 flex flex-col justify-between hover:shadow-lg transition-all duration-300 group hover:-translate-y-1"
               >
                 <div>
-                  <div className="w-12 h-12 rounded-xl bg-[#FFF0EB] text-[#FF4D16] flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
+                  <div className="w-12 h-12 rounded-xl bg-[#F7ECE6] text-[#C8582F] flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
                     <Icon className="w-6 h-6" />
                   </div>
                   <h3 className="font-bold text-lg text-[#171717] mb-2">{pillar.title}</h3>
@@ -84,7 +84,7 @@ export const PlatformBenefitsSection: React.FC = () => {
                 </div>
 
                 <div className="pt-6 mt-6 border-t border-[#E2DED5]/60 flex items-center justify-between">
-                  <span className="text-xs font-mono font-bold text-[#FF4D16]">{pillar.stat}</span>
+                  <span className="text-xs font-mono font-bold text-[#C8582F]">{pillar.stat}</span>
                   <span className="text-xs font-semibold text-[#8C877D] group-hover:text-[#171717] transition-colors">
                     Verified SLA
                   </span>

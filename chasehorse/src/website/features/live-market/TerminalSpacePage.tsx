@@ -53,7 +53,7 @@ export const TerminalSpacePage: React.FC = () => {
         
         {/* Header */}
         <div className="space-y-2">
-          <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white text-[#FF4D16] text-xs font-mono font-bold uppercase border border-[#E2DED5]">
+          <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white text-[#C8582F] text-xs font-mono font-bold uppercase border border-[#E2DED5]">
             <span>INFRASTRUCTURE & CROSS-DOCK YARDS</span>
           </div>
           <h1 className="text-3xl sm:text-5xl font-extrabold text-[#171717]">
@@ -75,7 +75,7 @@ export const TerminalSpacePage: React.FC = () => {
                 Terminal Space Request Received
               </h2>
               <p className="text-xs text-[#625E58]">
-                Reference: <span className="font-mono font-bold text-[#FF4D16]">{resId}</span>
+                Reference: <span className="font-mono font-bold text-[#C8582F]">{resId}</span>
               </p>
             </div>
 
@@ -91,7 +91,7 @@ export const TerminalSpacePage: React.FC = () => {
 
             <button
               onClick={() => { setReserved(false); enquiry.reset(); }}
-              className="px-6 py-3 bg-[#171717] text-white rounded-xl text-xs font-bold hover:bg-[#FF4D16] transition-colors"
+              className="px-6 py-3 bg-[#171717] text-white rounded-xl text-xs font-bold hover:bg-[#C8582F] transition-colors"
             >
               Reserve Additional Space
             </button>
@@ -115,7 +115,7 @@ export const TerminalSpacePage: React.FC = () => {
                       onClick={() => setSelectedHubId(hub.id)}
                       className={`p-5 rounded-2xl border transition-all cursor-pointer flex flex-col justify-between space-y-3 ${
                         isSelected
-                          ? 'bg-[#FFF0EB]/50 border-[#FF4D16] shadow-sm'
+                          ? 'bg-[#F7ECE6]/50 border-[#C8582F] shadow-sm'
                           : 'bg-white border-[#E2DED5] hover:border-[#171717]'
                       }`}
                     >
@@ -123,18 +123,18 @@ export const TerminalSpacePage: React.FC = () => {
                         <div>
                           <div className="flex items-center space-x-2">
                             <h3 className="font-bold text-sm text-[#171717]">{hub.name}</h3>
-                            <span className="text-[10px] px-2 py-0.5 rounded bg-white text-[#FF4D16] font-bold border border-[#E2DED5]">
+                            <span className="text-[10px] px-2 py-0.5 rounded bg-white text-[#C8582F] font-bold border border-[#E2DED5]">
                               {hub.availableBays} bays available
                             </span>
                           </div>
                           <p className="text-xs text-[#625E58] mt-0.5 flex items-center space-x-1">
-                            <MapPin className="w-3.5 h-3.5 text-[#FF4D16]" />
+                            <MapPin className="w-3.5 h-3.5 text-[#C8582F]" />
                             <span>{hub.city}</span>
                           </p>
                         </div>
 
                         <div className="text-right">
-                          <span className="text-xs font-mono font-bold text-[#FF4D16]">
+                          <span className="text-xs font-mono font-bold text-[#C8582F]">
                             ₹{hub.ratePerBayDay}
                           </span>
                           <span className="text-[10px] text-[#8C877D] block">/ bay / day</span>
@@ -204,7 +204,7 @@ export const TerminalSpacePage: React.FC = () => {
                   </div>
                   <div className="flex justify-between items-baseline pt-2 border-t border-[#E2DED5]">
                     <span className="font-bold text-[#171717]">Estimated Total</span>
-                    <span className="font-mono font-extrabold text-base text-[#FF4D16]">
+                    <span className="font-mono font-extrabold text-base text-[#C8582F]">
                       ₹{totalCost.toLocaleString('en-IN')}
                     </span>
                   </div>
@@ -216,7 +216,7 @@ export const TerminalSpacePage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={!enquiry.token || enquiry.submitting}
-                  className="w-full py-3.5 bg-[#FF4D16] text-white font-bold rounded-xl hover:bg-[#E53E0B] transition-colors flex items-center justify-center space-x-2 shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full py-3.5 bg-[#C8582F] text-white font-bold rounded-xl hover:bg-[#AE4A26] transition-colors flex items-center justify-center space-x-2 shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <span>{enquiry.submitting ? 'Submitting…' : enquiry.token ? 'Request Bay Allocation' : 'Verify your e-mail to submit'}</span>
                   <ArrowRight className="w-4 h-4" />
