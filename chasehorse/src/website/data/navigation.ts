@@ -164,6 +164,7 @@ export const MAIN_NAVIGATION: MainNavItem[] = [
           highlight: true,
           items: [
             { title: 'Jobs on Platform', description: 'Engineering, product, sales & business roles', path: '/careers/jobs' },
+            { title: 'Transportation Specialists', description: 'Fleet coordinators, dispatchers and lane leads', path: '/careers/transportation' },
             { title: 'Internships', description: 'Ground operations and digital supply chain traineeships', path: '/discover/internships' },
             { title: 'Culture & Benefits', description: 'Health insurance, career fast-track, stock options', path: '/careers/culture' },
             { title: 'Graduate Trainee Program', description: '12-month rotation across India operations hubs', path: '/careers/graduates' },

@@ -54,7 +54,7 @@ export const CareersTopicPage: React.FC<{ topic: CareersTopic }> = ({ topic }) =
         eyebrow: 'Career Tracks',
         title: 'Transportation Specialists',
         intro: 'Fleet coordinators, dispatchers, and lane leads who plan, place, and track every truck on the network.',
-        actions: allRolesLink,
+        titleOnly: true,
         body: (
           <>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
