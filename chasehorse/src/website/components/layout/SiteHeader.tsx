@@ -6,7 +6,7 @@ import { useCart } from '../../hooks/useCart';
 import { Search, ShoppingBag, Menu, X, ChevronDown, ArrowRight, MessageSquare } from 'lucide-react';
 
 // Navbar items shown in the header, in order
-const NAV_IDS = ['platform', 'live-market', 'discover', 'hse-shop', 'partners'];
+const NAV_IDS = ['platform', 'solutions', 'live-market', 'discover', 'hse-shop', 'partners'];
 const NAV_ITEMS = MAIN_NAVIGATION.filter((item) => NAV_IDS.includes(item.id));
 
 const isExternal = (link: NavCardLink) => link.external || link.path.startsWith('http');
