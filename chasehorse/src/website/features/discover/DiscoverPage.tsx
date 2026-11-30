@@ -19,6 +19,7 @@ import {
 import { Link } from 'react-router-dom';
 import { EnquiryModal } from '../../components/ui/EnquiryModal';
 import { IndiaLogisticsNetwork } from './network/IndiaLogisticsNetwork';
+import { TitleBanner } from '../../components/layout/SubPageShell';
 
 export const DiscoverPage: React.FC = () => {
   const location = useLocation();
@@ -45,8 +46,8 @@ export const DiscoverPage: React.FC = () => {
     <div className="w-full bg-[#F4F1EA] py-10 lg:py-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         
-        {/* Hero Header (hidden on Customer Stories, which shows only the case studies) */}
-        {activeTab !== 'stories' && (
+        {/* Hero Header (hidden on Customer Stories and Internships, which show only their own content) */}
+        {activeTab !== 'stories' && activeTab !== 'internships' && (
         <div className="bg-[#171717] rounded-3xl text-white p-8 sm:p-12 relative overflow-hidden shadow-2xl border border-white/10">
           <div className="relative z-10 max-w-3xl space-y-4">
             <span className="text-xs font-mono uppercase tracking-widest text-[#C8582F] font-bold">
@@ -62,8 +63,8 @@ export const DiscoverPage: React.FC = () => {
         </div>
         )}
 
-        {/* Section Navigation Tabs (hidden on the India Logistics Network, Customer Stories and About pages) */}
-        {activeTab !== 'network' && activeTab !== 'stories' && activeTab !== 'about' && (
+        {/* Section Navigation Tabs (hidden on the India Logistics Network, Customer Stories, About and Internships pages) */}
+        {activeTab !== 'network' && activeTab !== 'stories' && activeTab !== 'about' && activeTab !== 'internships' && (
         <div className="flex flex-wrap items-center gap-2 pb-3 border-b border-[#E2DED5]">
           {[
             { id: 'courses', label: 'Courses & Certifications', icon: GraduationCap },
@@ -96,11 +97,7 @@ export const DiscoverPage: React.FC = () => {
             </span>
             <button
               onClick={() => setActiveTab('internships')}
-              className={`flex items-center space-x-2 px-5 py-3 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap ${
-                activeTab === 'internships'
-                  ? 'bg-[#C8582F] text-white shadow-md'
-                  : 'bg-[#F7ECE6] text-[#C8582F] border border-[#C8582F]/30 hover:border-[#C8582F]'
-              }`}
+              className="flex items-center space-x-2 px-5 py-3 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap bg-[#F7ECE6] text-[#C8582F] border border-[#C8582F]/30 hover:border-[#C8582F]"
             >
               <Briefcase className="w-4 h-4" />
               <span>Internships</span>
@@ -184,31 +181,20 @@ export const DiscoverPage: React.FC = () => {
         {/* TAB 2: INTERNSHIPS */}
         {activeTab === 'internships' && (
           <div className="space-y-6">
-            <div className="space-y-1">
-              <h2 className="text-2xl font-bold text-[#171717]">On-Ground Operational Internships</h2>
-              <p className="text-xs text-[#625E58]">Paid field apprenticeships for logistics graduates and engineers across 6 Indian hub cities.</p>
-            </div>
+            <TitleBanner title="On-Ground Operational Internships" />
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {DISCOVER_INTERNSHIPS.map((intern) => (
                 <div
                   key={intern.id}
-                  className="bg-white rounded-3xl border border-[#E2DED5] p-6 flex flex-col justify-between shadow-sm space-y-4"
+                  className="bg-white rounded-3xl border border-[#E2DED5] p-6 flex flex-col h-full shadow-sm"
                 >
-                  <div className="space-y-3">
-                    <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-[#FAF8F5] text-[#C8582F] border border-[#E2DED5]">
-                      Stipend: {intern.stipend}
-                    </span>
-                    <h3 className="font-bold text-lg text-[#171717]">{intern.title}</h3>
-                    <p className="text-xs text-[#625E58] leading-relaxed">{intern.description}</p>
-                    <div className="text-[11px] text-[#8C877D]">
-                      <strong>Locations:</strong> {intern.locations.join(', ')}
-                    </div>
-                  </div>
+                  <h3 className="font-bold text-lg leading-snug text-[#171717] md:min-h-[3.5rem]">{intern.title}</h3>
+                  <p className="mt-2 flex-1 text-xs text-[#625E58] leading-relaxed">{intern.description}</p>
 
                   <button
                     onClick={() => openModal(`Apply for ${intern.title}`)}
-                    className="w-full py-2.5 bg-[#171717] text-white rounded-xl text-xs font-bold hover:bg-[#C8582F] transition-colors"
+                    className="mt-4 w-full py-2.5 bg-[#171717] text-white rounded-xl text-xs font-bold hover:bg-[#C8582F] transition-colors"
                   >
                     Apply for Traineeship →
                   </button>
@@ -274,21 +260,19 @@ export const DiscoverPage: React.FC = () => {
               {DISCOVER_STORIES.map((story) => (
                 <div
                   key={story.id}
-                  className="bg-white rounded-3xl border border-[#E2DED5] p-6 flex flex-col justify-between shadow-sm space-y-4"
+                  className="bg-white rounded-3xl border border-[#E2DED5] p-6 flex flex-col h-full shadow-sm"
                 >
-                  <div className="space-y-3">
-                    <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-[#FAF8F5] text-[#625E58] border border-[#E2DED5]">
-                      {story.industry}
-                    </span>
-                    <h3 className="font-bold text-sm text-[#171717] leading-snug">{story.headline}</h3>
-                    <p className="text-xs text-[#625E58] leading-relaxed">{story.summary}</p>
-                  </div>
+                  <span className="self-start text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-[#FAF8F5] text-[#625E58] border border-[#E2DED5]">
+                    {story.industry}
+                  </span>
+                  <h3 className="mt-3 font-bold text-sm text-[#171717] leading-snug md:min-h-[3.75rem]">{story.headline}</h3>
+                  <p className="mt-2 flex-1 text-xs text-[#625E58] leading-relaxed">{story.summary}</p>
 
-                  <div className="grid grid-cols-3 gap-2 pt-3 border-t border-[#E2DED5] text-center">
+                  <div className="mt-4 grid grid-cols-3 gap-2 pt-3 border-t border-[#E2DED5] text-center items-start">
                     {story.metrics.map((m, mIdx) => (
                       <div key={mIdx}>
                         <span className="block font-mono font-bold text-sm text-[#C8582F]">{m.value}</span>
-                        <span className="text-[9px] text-[#8C877D] block leading-tight">{m.label}</span>
+                        <span className="text-[9px] text-[#8C877D] block leading-tight min-h-[2.25em]">{m.label}</span>
                       </div>
                     ))}
                   </div>

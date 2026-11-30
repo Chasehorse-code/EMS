@@ -68,7 +68,7 @@ export const HseShopPage: React.FC = () => {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search PPE, helmets, S3 boots, lashing belts..."
+                placeholder="Search helmets, safety shoes, gloves, coveralls..."
                 className="w-full pl-10 pr-4 py-2.5 text-xs bg-[#FAF8F5] border border-[#E2DED5] rounded-xl focus:outline-none focus:border-[#C8582F]"
               />
             </div>
@@ -93,14 +93,12 @@ export const HseShopPage: React.FC = () => {
           <div className="flex items-center space-x-2 overflow-x-auto pt-2 border-t border-[#E2DED5]/60 text-xs">
             {[
               { id: 'all', label: 'All Products' },
-              { id: 'ppe-kits', label: 'Complete PPE Kits' },
               { id: 'helmets', label: 'Safety Helmets' },
               { id: 'footwear', label: 'Safety Footwear' },
               { id: 'jackets', label: 'Hi-Vis Reflective' },
               { id: 'protection', label: 'Hand & Eye' },
               { id: 'workwear', label: 'Coveralls & Rainwear' },
               { id: 'fall-protection', label: 'Fall Protection' },
-              { id: 'spill-lashing', label: 'Cargo Lashing' },
             ].map((cat) => (
               <button
                 key={cat.id}

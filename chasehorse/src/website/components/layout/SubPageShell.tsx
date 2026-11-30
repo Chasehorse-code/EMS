@@ -3,6 +3,27 @@ import { Link, useLocation } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import { MAIN_NAVIGATION } from '../../data/navigation';
 
+const BANNER_STYLE: React.CSSProperties = {
+  backgroundImage: [
+    'radial-gradient(90% 120% at 100% 0%, rgba(200, 88, 47,0.22) 0%, rgba(200, 88, 47,0) 55%)',
+    'linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px)',
+    'linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px)',
+  ].join(','),
+  backgroundSize: '100% 100%, 32px 32px, 32px 32px',
+};
+
+/** Dark banner showing only a page name. */
+export const TitleBanner: React.FC<{ title: string; className?: string }> = ({ title, className = '' }) => (
+  <section
+    className={`relative overflow-hidden rounded-3xl bg-[#141414] text-white border border-white/10 shadow-2xl ${className}`}
+    style={BANNER_STYLE}
+  >
+    <div className="relative p-8 sm:p-12">
+      <h1 className="font-hero text-4xl sm:text-5xl font-extrabold tracking-[-0.03em] leading-[1.05]">{title}</h1>
+    </div>
+  </section>
+);
+
 interface SubPageShellProps {
   /** Navbar item this page belongs to (e.g. 'solutions', 'careers') — drives the breadcrumb and sidebar. */
   navId: string;
@@ -13,6 +34,10 @@ interface SubPageShellProps {
   actions?: React.ReactNode;
   /** Hide the sidebar / sibling links (single-purpose pages). */
   hideSidebar?: boolean;
+  /** Hide the dark title banner (pages that show only their own content). */
+  hideBanner?: boolean;
+  /** Show the dark banner with only the page title (no eyebrow, intro or actions). */
+  bannerTitleOnly?: boolean;
   children: React.ReactNode;
 }
 
@@ -20,7 +45,7 @@ interface SubPageShellProps {
  * Standard layout for a page opened from a navbar dropdown link:
  * breadcrumb, banner, a sidebar listing the same links as that dropdown, and the page content.
  */
-export const SubPageShell: React.FC<SubPageShellProps> = ({ navId, eyebrow, title, intro, actions, hideSidebar = false, children }) => {
+export const SubPageShell: React.FC<SubPageShellProps> = ({ navId, eyebrow, title, intro, actions, hideSidebar = false, hideBanner = false, bannerTitleOnly = false, children }) => {
   const location = useLocation();
   const nav = MAIN_NAVIGATION.find((n) => n.id === navId);
   const sections = hideSidebar ? [] : nav?.megaMenu?.sections ?? [];
@@ -44,16 +69,11 @@ export const SubPageShell: React.FC<SubPageShellProps> = ({ navId, eyebrow, titl
         </nav>
 
         {/* Banner */}
+        {!hideBanner && bannerTitleOnly && <TitleBanner title={title} className="mb-10" />}
+        {!hideBanner && !bannerTitleOnly && (
         <section
           className="relative overflow-hidden rounded-3xl bg-[#141414] text-white border border-white/10 shadow-2xl mb-10"
-          style={{
-            backgroundImage: [
-              'radial-gradient(90% 120% at 100% 0%, rgba(200, 88, 47,0.22) 0%, rgba(200, 88, 47,0) 55%)',
-              'linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px)',
-              'linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px)',
-            ].join(','),
-            backgroundSize: '100% 100%, 32px 32px, 32px 32px',
-          }}
+          style={BANNER_STYLE}
         >
           <div className="relative p-8 sm:p-12 space-y-4 max-w-3xl">
             <span className="text-xs font-mono font-bold uppercase tracking-[0.18em] text-[#C8582F]">
@@ -64,6 +84,7 @@ export const SubPageShell: React.FC<SubPageShellProps> = ({ navId, eyebrow, titl
             {actions && <div className="flex flex-wrap items-center gap-3 pt-2">{actions}</div>}
           </div>
         </section>
+        )}
 
         {/* Mobile: sibling links as a scrollable row */}
         {links.length > 0 && (

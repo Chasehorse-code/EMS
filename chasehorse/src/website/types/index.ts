@@ -85,7 +85,6 @@ export interface JobOpening {
   location: string;
   type: 'Full-time' | 'Contract' | 'Internship';
   experience: string;
-  salaryRange: string;
   description: string;
   responsibilities: string[];
   qualifications: string[];

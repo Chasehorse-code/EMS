@@ -1,7 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Briefcase, GraduationCap, HeartHandshake, Sprout } from 'lucide-react';
-import { JobsBoard } from './JobsBoard';
 
 /** Everything under Careers at a glance; each card opens its detail page. */
 const CAREER_TRACKS = [
@@ -48,11 +47,6 @@ export const CareersPage: React.FC = () => {
             </Link>
           ))}
         </div>
-
-        {/* Culture & Perks */}
-        <CultureCards />
-
-        <JobsBoard />
 
       </div>
 
