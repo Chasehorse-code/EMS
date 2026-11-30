@@ -152,7 +152,7 @@ export const NAV_DROPDOWNS: Record<string, NavDropdown> = {
         path: '/partners/on-field',
       },
       {
-        title: 'Transport & Fleet Partners',
+        title: 'Partners',
         description: 'Transporters, fleet owners, drivers, freight traders, freight financials and terminal space owners — one application.',
         path: '/partners/network',
       },
