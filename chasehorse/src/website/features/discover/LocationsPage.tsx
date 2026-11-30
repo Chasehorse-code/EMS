@@ -1,7 +1,7 @@
 import React from 'react';
 import { INDIA_LOCATIONS } from '../../data/locations';
 import { IndiaOperationsMap } from '../../components/maps/IndiaOperationsMap';
-import { ArrowRight, MapPin, Phone, Store, Warehouse } from 'lucide-react';
+import { ArrowRight, MapPin, Phone, Warehouse } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 
 export const LocationsPage: React.FC = () => {
@@ -28,15 +28,7 @@ export const LocationsPage: React.FC = () => {
         </div>
 
         {isHseStores && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <a href="#hse-stores" className="group bg-white rounded-2xl border border-[#E2DED5] p-6 flex gap-4 hover:border-[#171717]/30 hover:shadow-md transition-all">
-              <span className="shrink-0 w-11 h-11 rounded-xl bg-[#F7ECE6] text-[#C8582F] flex items-center justify-center"><Store className="w-5 h-5" /></span>
-              <span className="space-y-1">
-                <span className="block font-bold text-[#171717] group-hover:text-[#C8582F]">Walk-in safety depots</span>
-                <span className="block text-xs text-[#625E58] leading-relaxed">Certified PPE, helmets and safety footwear in stock at each of our 6 metro terminals.</span>
-                <span className="inline-flex items-center gap-1 pt-1 text-xs font-bold text-[#C8582F]">See depot locations <ArrowRight className="w-3.5 h-3.5" /></span>
-              </span>
-            </a>
+          <div className="grid grid-cols-1 gap-4">
             <Link to="/hse-shop/request-onsite-store" className="group bg-[#171717] text-white rounded-2xl border border-[#171717] p-6 flex gap-4 hover:shadow-lg transition-all">
               <span className="shrink-0 w-11 h-11 rounded-xl bg-[#C8582F] text-white flex items-center justify-center"><Warehouse className="w-5 h-5" /></span>
               <span className="space-y-1">
@@ -86,37 +78,6 @@ export const LocationsPage: React.FC = () => {
                     {loc.address}
                   </p>
 
-                  <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[#E2DED5]/60 text-xs">
-                    <div className="p-2 bg-[#FAF8F5] rounded-xl border border-[#E2DED5]">
-                      <span className="block font-bold text-[#171717]">
-                        {loc.activeFieldWorkers.toLocaleString('en-IN')}+
-                      </span>
-                      <span className="text-[10px] text-[#8C877D]">Field Leads</span>
-                    </div>
-
-                    <div className="p-2 bg-[#FAF8F5] rounded-xl border border-[#E2DED5]">
-                      <span className="block font-bold text-[#171717]">
-                        {loc.terminalBays} Bays
-                      </span>
-                      <span className="text-[10px] text-[#8C877D]">Terminal Space</span>
-                    </div>
-                  </div>
-
-                  <div className="space-y-1.5 pt-1">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#8C877D] block">
-                      Zonal Focus:
-                    </span>
-                    <div className="flex flex-wrap gap-1">
-                      {loc.specialization.map((spec, sIdx) => (
-                        <span
-                          key={sIdx}
-                          className="text-[10px] px-2 py-0.5 bg-[#FAF8F5] text-[#171717] rounded border border-[#E2DED5]"
-                        >
-                          {spec}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
                 </div>
 
                 <div className="pt-3 border-t border-[#E2DED5] flex items-center justify-between text-xs text-[#625E58]">

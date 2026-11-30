@@ -7,10 +7,11 @@ import {
   CheckCircle2,
   AlertCircle,
   Truck,
-  Warehouse,
   Undo2,
   Users,
-  Cpu,
+  MessageSquareWarning,
+  ShoppingCart,
+  MonitorPlay,
   Copy,
   Check,
   Mail,
@@ -35,13 +36,14 @@ import {
 type Tab = 'live' | 'track';
 type LiveStage = 'services' | 'form';
 
-/** The five headline categories shown in the widget. The full 17-service catalogue stays on the main site. */
+/** The six headline services shown in the widget. The full 17-service catalogue stays on the main site. */
 const LIVE_SERVICES: { id: string; label: string; icon: LucideIcon }[] = [
-  { id: 'truck-freight', label: 'Truck Booking & Freight', icon: Truck },
-  { id: 'warehouse-field', label: 'Warehouse & Field Operations', icon: Warehouse },
-  { id: 'returns', label: 'Returns & Reverse Logistics', icon: Undo2 },
-  { id: 'fleet-driver', label: 'Fleet & Driver Management', icon: Users },
-  { id: 'digital', label: 'Digital Transformation & Automation', icon: Cpu },
+  { id: 'deploy', label: 'Deploy', icon: Users },
+  { id: 'returns', label: 'Return Management', icon: Undo2 },
+  { id: 'complaints-cx', label: 'Customer Complaints CX', icon: MessageSquareWarning },
+  { id: 'track-vehicle', label: 'Track Your Vehicle', icon: Truck },
+  { id: 'procurement', label: 'Procurement', icon: ShoppingCart },
+  { id: 'portal-demo', label: 'Portal Demo', icon: MonitorPlay },
 ];
 
 const EMPTY_FORM = { name: '', phone: '', email: '', company: '', message: '' };
@@ -440,14 +442,9 @@ export const HeroTrackEnquiry: React.FC = () => {
                 </p>
               </div>
 
-              {/* 
-                Shape Layout:
-                Row 1: S1 (Truck Booking & Freight) | S2 (Warehouse & Field Operations)
-                Row 2: S3 (Returns & Reverse Logistics) | S4 (Fleet & Driver Management)
-                Row 3: S5 (Digital Transformation & Automation) - full width
-              */}
+              {/* Three rows of two service tiles */}
               <div className="grid grid-cols-2 gap-2.5 pt-1">
-                {LIVE_SERVICES.slice(0, 4).map((service) => {
+                {LIVE_SERVICES.map((service) => {
                   const selected = selectedServices.includes(service.label);
                   const Icon = service.icon;
                   return (
@@ -490,50 +487,6 @@ export const HeroTrackEnquiry: React.FC = () => {
                   );
                 })}
 
-                {/* S5: Spans both columns */}
-                {(() => {
-                  const s5 = LIVE_SERVICES[4];
-                  const selected5 = selectedServices.includes(s5.label);
-                  const Icon = s5.icon;
-                  return (
-                    <button
-                      key={s5.id}
-                      type="button"
-                      role="checkbox"
-                      aria-checked={selected5}
-                      onClick={() => toggleService(s5.label)}
-                      className={`group relative col-span-2 p-3 sm:p-3.5 rounded-2xl border text-left transition-all duration-200 flex items-center justify-between cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C8582F] ${
-                        selected5
-                          ? 'border-[#C8582F] bg-[#F7ECE6]/85 ring-2 ring-[#C8582F]/20 shadow-sm'
-                          : 'border-[#E2DED5] bg-white hover:border-[#C8582F]/40 hover:bg-[#FAF8F5]'
-                      }`}
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div
-                          className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
-                            selected5
-                              ? 'bg-[#C8582F] text-white shadow-sm shadow-[#C8582F]/30'
-                              : 'bg-[#F4F1EA] text-[#625E58] group-hover:text-[#171717]'
-                          }`}
-                        >
-                          <Icon className="w-4 h-4" />
-                        </div>
-                        <span className="text-xs sm:text-[13px] font-bold text-[#171717] leading-snug truncate">
-                          {s5.label}
-                        </span>
-                      </div>
-                      <div
-                        className={`w-5 h-5 rounded-full flex items-center justify-center border shrink-0 transition-all ${
-                          selected5
-                            ? 'bg-[#C8582F] border-[#C8582F] text-white shadow-sm'
-                            : 'border-[#D5CEBE] bg-white group-hover:border-[#A8A29A]'
-                        }`}
-                      >
-                        {selected5 && <Check className="w-3 h-3 stroke-[3]" />}
-                      </div>
-                    </button>
-                  );
-                })()}
               </div>
 
               {/* Status info & validation */}

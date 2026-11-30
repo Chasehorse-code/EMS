@@ -7,10 +7,10 @@ import { IndiaLogisticsNetwork } from '../discover/network/IndiaLogisticsNetwork
 export const HomePage: React.FC = () => {
   return (
     <div className="w-full bg-[#f3f0e8]">
-      {/* 1. Hero Section */}
+      {/* 1. Hero Section (fills the first screen) */}
       <HeroSection />
 
-      {/* What sits inside GELP: dark band with the four operational layers */}
+      {/* What sits inside GELP: compact dark band, starts the second screen */}
       <GelpLayersBand />
 
       {/* 2. Our Service Categories (Tier 1, Tier 2, Tier 3) */}

@@ -22,9 +22,9 @@ const ACCENT_CLASSES: Record<GelpLayerAccent, { number: string; bar: string; foc
 
 export const GelpLayersBand: React.FC = () => {
   return (
-    <section className="w-full bg-[#171717] py-11" aria-label={GELP_LAYERS_LABEL}>
+    <section className="w-full bg-[#171717] py-4" aria-label={GELP_LAYERS_LABEL}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <span className="block mb-6 text-[11px] font-mono font-bold uppercase tracking-wider text-white/50">
+        <span className="block mb-2.5 text-[10px] font-mono font-bold uppercase tracking-wider text-white/50">
           {GELP_LAYERS_LABEL}
         </span>
 
@@ -37,7 +37,7 @@ export const GelpLayersBand: React.FC = () => {
               <a
                 key={layer.id}
                 href="#services"
-                className={`group relative block bg-[#171717] p-6 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 ${accent.focus}`}
+                className={`group relative flex items-baseline gap-3 bg-[#171717] px-4 py-3 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 ${accent.focus}`}
               >
                 <span
                   aria-hidden="true"
@@ -45,12 +45,12 @@ export const GelpLayersBand: React.FC = () => {
                 />
 
                 <span
-                  className={`block font-mono font-bold text-5xl leading-none opacity-80 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none ${accent.number}`}
+                  className={`block shrink-0 font-mono font-bold text-2xl leading-none opacity-80 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none ${accent.number}`}
                 >
                   {layer.number}
                 </span>
 
-                <h3 className="mt-4 text-[22px] font-semibold text-white tracking-tight">
+                <h3 className="text-[15px] leading-snug font-semibold text-white tracking-tight">
                   {layer.title}
                 </h3>
               </a>

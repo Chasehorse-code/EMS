@@ -69,7 +69,7 @@ export const TIER_GROUPS: TierGroup[] = [
       {
         id: '8d-customer-complaints',
         slug: '8d-customer-complaints',
-        title: '8D Customer Complaints',
+        title: 'Customer Complaints CX',
         tier: 1,
         tierName: 'Tier 1 — Core Business Services',
         category: 'Quality Engineering',

@@ -1,6 +1,15 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, MessageSquare, Mail } from 'lucide-react';
+import { ArrowRight, MessageSquare, Mail, MapPin } from 'lucide-react';
+
+const HUBS = [
+  { name: 'Bengaluru', hq: true },
+  { name: 'New Delhi' },
+  { name: 'Mumbai' },
+  { name: 'Chennai' },
+  { name: 'Kolkata' },
+  { name: 'Hyderabad' },
+];
 
 export const SiteFooter: React.FC = () => {
   return (
@@ -41,38 +50,64 @@ export const SiteFooter: React.FC = () => {
           </div>
         </div>
 
-        {/* Bottom Bar: Logo, Hub Cities, Copyright, Disclaimers */}
-        <div className="pt-8 border-t border-white/10 flex flex-col md:flex-row items-center justify-between gap-6">
-          <div className="flex flex-col sm:flex-row items-center space-y-2 sm:space-y-0 sm:space-x-4">
-            <img
-              src="/chasehorse-logiworkx-logo.jpg"
-              alt="Chasehorse Logiworkx"
-              draggable={false}
-              className="h-10 w-auto rounded-md select-none"
-            />
-            <span className="text-xs text-[#E2DED5]/60 text-center sm:text-left">
-              Growth Enabling Logiworkx Partner (GELP) • © {new Date().getFullYear()} Chasehorse. All rights reserved.
-            </span>
+        {/* Bottom Bar: brand + contact, operating hubs, copyright */}
+        <div className="pt-10 border-t border-white/10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+            {/* Brand */}
+            <div className="lg:col-span-4 flex flex-col items-center lg:items-start gap-4 text-center lg:text-left">
+              <img
+                src="/chasehorse-logiworkx-logo-v2.png"
+                alt="Chasehorse Logiworkx"
+                draggable={false}
+                className="h-8 w-auto select-none"
+              />
+              <p className="text-sm text-[#E2DED5]/70 leading-relaxed max-w-xs">
+                Growth Enabling Logiworkx Partner (GELP) — vetted people, technology and market access for on-ground logistics.
+              </p>
+            </div>
+
+            {/* Operating hubs */}
+            <div className="lg:col-span-5 flex flex-col items-center lg:items-start gap-3">
+              <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-white/50">
+                Operating hubs
+              </span>
+              <ul className="flex flex-wrap justify-center lg:justify-start gap-2">
+                {HUBS.map((hub) => (
+                  <li
+                    key={hub.name}
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs ${
+                      hub.hq
+                        ? 'border-[#C8582F]/60 bg-[#C8582F]/10 text-white font-semibold'
+                        : 'border-white/15 text-[#E2DED5]/80'
+                    }`}
+                  >
+                    <MapPin className={`w-3 h-3 ${hub.hq ? 'text-[#C8582F]' : 'text-white/40'}`} />
+                    {hub.name}
+                    {hub.hq && <span className="text-[10px] font-bold text-[#C8582F]">HQ</span>}
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Contact */}
+            <div className="lg:col-span-3 flex flex-col items-center lg:items-end gap-3">
+              <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-white/50">
+                Get in touch
+              </span>
+              <Link
+                to="/contact"
+                className="inline-flex items-center gap-2 rounded-xl border border-white/15 px-4 py-2.5 text-sm font-semibold text-white hover:border-[#C8582F] hover:text-[#C8582F] transition-colors"
+              >
+                <Mail className="w-4 h-4 text-[#C8582F]" />
+                <span>Contact Us</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
           </div>
 
-          {/* Company link */}
-          <Link
-            to="/contact"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-white hover:text-[#C8582F] transition-colors"
-          >
-            <Mail className="w-3.5 h-3.5 text-[#C8582F]" />
-            <span>Contact Us</span>
-          </Link>
-
-          {/* Hub cities pills */}
-          <div className="flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-[#E2DED5]/60">
-            <span className="text-[#C8582F] font-semibold">Operating Hubs:</span>
-            <span>New Delhi</span> • 
-            <span>Mumbai</span> • 
-            <span>Bengaluru (HQ)</span> • 
-            <span>Chennai</span> • 
-            <span>Kolkata</span> • 
-            <span>Hyderabad</span>
+          {/* Copyright */}
+          <div className="mt-10 pt-6 border-t border-white/10 text-center lg:text-left text-xs text-[#E2DED5]/50">
+            © {new Date().getFullYear()} Chasehorse. All rights reserved.
           </div>
         </div>
 

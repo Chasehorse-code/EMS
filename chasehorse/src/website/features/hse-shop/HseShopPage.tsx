@@ -3,16 +3,11 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { HSE_PRODUCTS } from '../../data/products';
 import { useCart } from '../../hooks/useCart';
 import { 
-  ShoppingBag, 
-  Search, 
-  Star, 
-  ShieldCheck, 
-  Warehouse, 
-  MapPin,
-  Truck,
-  PhoneCall
+  ShoppingBag,
+  Search,
+  Star,
+  Truck
 } from 'lucide-react';
-import { EnquiryModal } from '../../components/ui/EnquiryModal';
 
 export const HseShopPage: React.FC = () => {
   const [searchParams] = useSearchParams();
@@ -21,7 +16,6 @@ export const HseShopPage: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>(categoryParam || 'all');
   const [sortBy, setSortBy] = useState<'featured' | 'price-low' | 'price-high' | 'rating'>('featured');
-  const [storeRequestOpen, setStoreRequestOpen] = useState(false);
 
   // Follow the ?category= link (e.g. from the navbar) even when already on the shop page
   useEffect(() => {
@@ -49,11 +43,9 @@ export const HseShopPage: React.FC = () => {
     <div className="w-full bg-[#F4F1EA] py-10 lg:py-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         
-        {/* Hero Banner with Official Safety Store & On-site Store Request */}
+        {/* Hero Banner: online store */}
         <div className="bg-[#171717] rounded-3xl text-white p-8 sm:p-12 relative overflow-hidden shadow-2xl border border-white/10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            
-            <div className="lg:col-span-7 space-y-4">
+            <div className="max-w-3xl space-y-4">
               <span className="text-xs font-mono uppercase tracking-widest text-[#C8582F] font-bold">
                 ● STATUTORY INDUSTRIAL SAFETY
               </span>
@@ -63,53 +55,7 @@ export const HseShopPage: React.FC = () => {
               <p className="text-sm sm:text-base text-[#E2DED5]/90 leading-relaxed font-light">
                 Certified Personal Protective Equipment (PPE), heavy-duty lashing gear, and ergonomic worker apparel engineered for Indian warehouse docks and freight corridors.
               </p>
-
-              {/* Action Buttons in Prominent Header */}
-              <div className="pt-4 flex flex-wrap gap-3">
-                <Link
-                  to="/hse-shop/request-onsite-store"
-                  className="px-6 py-3.5 bg-[#C8582F] text-white font-bold rounded-xl hover:bg-[#AE4A26] transition-colors text-sm flex items-center space-x-2 shadow-lg"
-                >
-                  <Warehouse className="w-4 h-4" />
-                  <span>Request On-Site Store</span>
-                </Link>
-
-                <Link
-                  to="/hse-shop/request-callback"
-                  className="px-5 py-3.5 bg-white/10 hover:bg-white text-white hover:text-[#171717] border border-white/20 font-bold rounded-xl transition-all text-sm flex items-center space-x-2"
-                >
-                  <PhoneCall className="w-4 h-4 text-[#C8582F]" />
-                  <span>Request a Callback</span>
-                </Link>
-
-                <Link
-                  to="/locations#hse-stores"
-                  className="px-5 py-3.5 bg-white/10 hover:bg-white text-white hover:text-[#171717] border border-white/20 font-bold rounded-xl transition-all text-sm flex items-center space-x-2"
-                >
-                  <MapPin className="w-4 h-4 text-[#C8582F]" />
-                  <span>Find Offline Stores</span>
-                </Link>
-              </div>
             </div>
-
-            {/* Turnkey On-site Store Value Banner */}
-            <div className="lg:col-span-5 bg-white/5 rounded-2xl p-6 border border-white/10 backdrop-blur-md space-y-3">
-              <div className="flex items-center space-x-2 text-xs font-bold text-[#C8582F]">
-                <ShieldCheck className="w-4 h-4" />
-                <span>TURNKEY FACILITY DEPLOYMENT</span>
-              </div>
-              <h4 className="font-bold text-base text-white">
-                We Deploy Our Store & Manage Compliance
-              </h4>
-              <p className="text-xs text-[#E2DED5]/80 leading-relaxed">
-                Chasehorse installs and stocks a managed safety dispensing depot directly inside your manufacturing plant or distribution center. Zero inventory carrying cost for the client; workers access approved PPE with biometric/ID allocation.
-              </p>
-              <div className="pt-2 text-[11px] text-[#C8582F] font-mono font-bold">
-                OSHA • IS 2925 • DGMS Standard Compliance
-              </div>
-            </div>
-
-          </div>
         </div>
 
         {/* Search, Filter & Sort Toolbar */}
@@ -287,14 +233,6 @@ export const HseShopPage: React.FC = () => {
         </div>
 
       </div>
-
-      {/* On-Site Managed Store Request Modal */}
-      <EnquiryModal
-        isOpen={storeRequestOpen}
-        onClose={() => setStoreRequestOpen(false)}
-        title="Request On-Site Managed HSE Store"
-        defaultService="On-Site Managed HSE Store & Compliance Ledger"
-      />
     </div>
   );
 };

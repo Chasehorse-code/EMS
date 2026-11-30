@@ -11,6 +11,8 @@ interface SubPageShellProps {
   intro: string;
   /** Optional buttons shown in the banner. */
   actions?: React.ReactNode;
+  /** Hide the sidebar / sibling links (single-purpose pages). */
+  hideSidebar?: boolean;
   children: React.ReactNode;
 }
 
@@ -18,10 +20,10 @@ interface SubPageShellProps {
  * Standard layout for a page opened from a navbar dropdown link:
  * breadcrumb, banner, a sidebar listing the same links as that dropdown, and the page content.
  */
-export const SubPageShell: React.FC<SubPageShellProps> = ({ navId, eyebrow, title, intro, actions, children }) => {
+export const SubPageShell: React.FC<SubPageShellProps> = ({ navId, eyebrow, title, intro, actions, hideSidebar = false, children }) => {
   const location = useLocation();
   const nav = MAIN_NAVIGATION.find((n) => n.id === navId);
-  const sections = nav?.megaMenu?.sections ?? [];
+  const sections = hideSidebar ? [] : nav?.megaMenu?.sections ?? [];
   const current = location.pathname + location.search;
   const links = sections.flatMap((s) => s.items).filter((l) => !l.external && !l.path.startsWith('http'));
 
@@ -85,6 +87,7 @@ export const SubPageShell: React.FC<SubPageShellProps> = ({ navId, eyebrow, titl
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
           {/* Desktop sidebar — same links as the navbar dropdown */}
+          {sections.length > 0 && (
           <aside className="hidden lg:block lg:col-span-3">
             <nav className="sticky top-24 bg-white rounded-2xl border border-[#E2DED5] p-2">
               {sections.map((section, sIdx) => (
@@ -117,8 +120,9 @@ export const SubPageShell: React.FC<SubPageShellProps> = ({ navId, eyebrow, titl
               ))}
             </nav>
           </aside>
+          )}
 
-          <main className="lg:col-span-9 min-w-0 space-y-8">{children}</main>
+          <main className={`${sections.length > 0 ? 'lg:col-span-9' : 'lg:col-span-12'} min-w-0 space-y-8`}>{children}</main>
         </div>
       </div>
     </div>

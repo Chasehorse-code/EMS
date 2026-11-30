@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Send, MessageSquare, ShieldCheck } from 'lucide-react';
 import { VerifiedEmailField } from '../../components/enquiries/VerifiedEmailField';
+import { APP_CONFIG } from '../../lib/config';
 import { useEnquiry } from '../../components/enquiries/useEnquiry';
 import { EnquiryError } from '../../components/enquiries/EnquiryReceiptCard';
 import type { EnquiryReceipt } from '../../lib/enquiries';
@@ -198,7 +199,7 @@ export const OnFieldOnboardingForm: React.FC<{
 }> = ({ onSent }) => {
   const [f, setF] = useState<OnFieldForm>(EMPTY);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const enquiry = useEnquiry();
+  const enquiry = useEnquiry({ offline: APP_CONFIG.PARTNER_FORMS_OFFLINE });
 
   const set = (key: keyof OnFieldForm) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setF((prev) => ({ ...prev, [key]: e.target.value }));

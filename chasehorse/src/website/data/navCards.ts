@@ -51,6 +51,11 @@ export const NAV_DROPDOWNS: Record<string, NavDropdown> = {
         description: 'Pick Tier 1–3 services, build your blueprint and get a tailored plan.',
         path: '/design-your-solution',
       },
+      {
+        title: 'Customer Stories',
+        description: 'Case studies and impact delivered on ground.',
+        path: '/discover/stories',
+      },
     ],
   },
 
@@ -107,9 +112,9 @@ export const NAV_DROPDOWNS: Record<string, NavDropdown> = {
         path: '/discover/network',
       },
       {
-        title: 'Customer Stories',
-        description: 'Case studies and impact delivered on ground.',
-        path: '/discover/stories',
+        title: 'Sustainability',
+        description: 'ESG frameworks, emissions tracking and greener operations.',
+        path: '/services/esg-sustainability',
       },
       {
         title: 'Careers',
@@ -147,19 +152,9 @@ export const NAV_DROPDOWNS: Record<string, NavDropdown> = {
         path: '/partners/on-field',
       },
       {
-        title: 'Transportation professionals',
-        description: 'Join us — steady freight, verified clients and quick payments for your fleet.',
-        path: '/partners/transportation',
-      },
-      {
-        title: 'Truck terminal space',
-        description: 'Join us — list your yard, warehouse bay or secure truck parking.',
-        path: '/partners/terminal-space',
-      },
-      {
-        title: 'Partner Application Form',
-        description: 'Complete our fast-track onboarding form to register your fleet or capabilities.',
-        path: '/partners/apply',
+        title: 'Transport & Fleet Partners',
+        description: 'Transporters, fleet owners, drivers, freight traders, freight financials and terminal space owners — one application.',
+        path: '/partners/network',
       },
     ],
     footerActions: [

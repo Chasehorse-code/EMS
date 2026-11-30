@@ -10,7 +10,7 @@ export interface GelpLayer {
 export const GELP_LAYERS_LABEL = 'What sits inside GELP';
 
 export const GELP_LAYERS: GelpLayer[] = [
-  { id: 'human-interface', number: '01', title: 'Ready to Deploy+', accent: 'orange' },
+  { id: 'human-interface', number: '01', title: 'Ready to Deploy Resources', accent: 'orange' },
   { id: 'technology', number: '02', title: 'Technology+', accent: 'white' },
   { id: 'esg-sustainability', number: '03', title: 'ESG-Sustainability+', accent: 'green' },
   { id: 'market-integrated', number: '04', title: 'Live Market', accent: 'orange' },

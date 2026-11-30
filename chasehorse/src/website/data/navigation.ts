@@ -215,14 +215,6 @@ export const MAIN_NAVIGATION: MainNavItem[] = [
       featuredCtaPath: '/partners/apply',
       sections: [
         {
-          title: 'Partner Categories',
-          items: [
-            { title: 'On-field Logistics Professionals', description: 'Join our vetted network of ground supervisors & auditors', path: '/partners/on-field' },
-            { title: 'Transportation Professionals', description: 'Transporters, Fleet Owners, Drivers & Freight Traders', path: '/partners/transportation' },
-            { title: 'Truck Terminal Space Owners', description: 'List your yard, warehouse bay, or secure truck parking', path: '/partners/terminal-space' },
-          ],
-        },
-        {
           title: 'Fast Track Onboarding',
           items: [
             { title: 'Partner Application Form', description: 'Submit your profile and capabilities directly', path: '/partners/apply', badge: 'Apply' },
