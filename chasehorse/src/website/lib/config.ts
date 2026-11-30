@@ -25,6 +25,9 @@ export const APP_CONFIG = {
   // true: no e-mail code; submitting shows a TEST success screen and logs the data to the browser console.
   // Nothing is saved or e-mailed. Set to false when the backend is live.
   FORMS_TEST_MODE: true,
+  // Partners tab forms (partner application + on-field onboarding) always verify the e-mail
+  // with a one-time code and submit to the backend, even while FORMS_TEST_MODE is on.
+  PARTNER_EMAIL_VERIFICATION: true,
 
   // Prototype & Demo state flags
   IS_DEMO_MODE: true,

@@ -37,7 +37,7 @@ export const PartnerNetworkForm: React.FC = () => {
   const [roleValues, setRoleValues] = useState<FormValues>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [role, setRole] = useState<PartnerRole | null>(null);
-  const enquiry = useEnquiry({ offline: APP_CONFIG.PARTNER_FORMS_OFFLINE });
+  const enquiry = useEnquiry({ offline: APP_CONFIG.PARTNER_FORMS_OFFLINE, verifyEmail: APP_CONFIG.PARTNER_EMAIL_VERIFICATION });
 
   const setCommon = (key: string, v: string) => {
     setValues((p) => ({ ...p, [key]: v }));

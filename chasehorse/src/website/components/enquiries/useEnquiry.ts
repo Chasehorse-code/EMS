@@ -8,6 +8,8 @@ interface UseEnquiryOptions {
    * enquiry desk with every answer pre-filled instead of calling the API.
    */
   offline?: boolean;
+  /** Always verify the e-mail with a code and submit to the backend, even in FORMS_TEST_MODE. */
+  verifyEmail?: boolean;
 }
 
 /** WhatsApp message listing every answer on the form. */
@@ -32,7 +34,7 @@ function offlineMessage(p: Omit<EnquiryPayload, 'verificationToken'>, reference:
  * the verified e-mail + token, submission status, error and the receipt.
  */
 export function useEnquiry(options: UseEnquiryOptions = {}) {
-  const testMode = APP_CONFIG.FORMS_TEST_MODE;
+  const testMode = APP_CONFIG.FORMS_TEST_MODE && !options.verifyEmail;
   const offline = !testMode && !!options.offline;
   const [email, setEmail] = useState('');
   const [verifiedToken, setToken] = useState<string | null>(null);

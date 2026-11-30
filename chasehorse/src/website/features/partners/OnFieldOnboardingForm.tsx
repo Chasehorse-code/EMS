@@ -199,7 +199,7 @@ export const OnFieldOnboardingForm: React.FC<{
 }> = ({ onSent }) => {
   const [f, setF] = useState<OnFieldForm>(EMPTY);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const enquiry = useEnquiry({ offline: APP_CONFIG.PARTNER_FORMS_OFFLINE });
+  const enquiry = useEnquiry({ offline: APP_CONFIG.PARTNER_FORMS_OFFLINE, verifyEmail: APP_CONFIG.PARTNER_EMAIL_VERIFICATION });
 
   const set = (key: keyof OnFieldForm) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setF((prev) => ({ ...prev, [key]: e.target.value }));
