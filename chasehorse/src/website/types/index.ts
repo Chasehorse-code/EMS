@@ -52,13 +52,15 @@ export interface Product {
   id: string;
   slug: string;
   name: string;
-  category: 'ppe-kits' | 'helmets' | 'footwear' | 'jackets' | 'protection' | 'spill-lashing';
+  category: 'ppe-kits' | 'helmets' | 'footwear' | 'jackets' | 'protection' | 'spill-lashing' | 'workwear' | 'fall-protection';
   categoryLabel: string;
   price: number;
   originalPrice?: number;
-  rating: number;
-  reviewsCount: number;
+  rating?: number;
+  reviewsCount?: number;
   image: string;
+  /** 'contain' for plain product cut-outs on white; defaults to 'cover' */
+  imageFit?: 'cover' | 'contain';
   gallery: string[];
   description: string;
   specifications: Record<string, string>;

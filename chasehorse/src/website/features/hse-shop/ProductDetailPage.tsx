@@ -70,7 +70,7 @@ export const ProductDetailPage: React.FC = () => {
                 <img
                   src={selectedImage || product.image}
                   alt={product.name}
-                  className="w-full h-full object-cover"
+                  className={`w-full h-full ${product.imageFit === 'contain' ? 'object-contain p-6 bg-white' : 'object-cover'}`}
                 />
                 <div className="absolute top-4 left-4 px-3 py-1 bg-white/95 rounded-lg text-xs font-bold text-[#171717] border border-[#E2DED5]">
                   {product.categoryLabel}
@@ -117,6 +117,7 @@ export const ProductDetailPage: React.FC = () => {
                 </h1>
 
                 {/* Rating */}
+                {product.rating != null && (
                 <div className="flex items-center space-x-2 text-xs">
                   <div className="flex items-center text-amber-500 font-bold">
                     <Star className="w-4 h-4 fill-amber-500" />
@@ -125,6 +126,7 @@ export const ProductDetailPage: React.FC = () => {
                   <span className="text-[#8C877D]">•</span>
                   <span className="text-[#625E58]">{product.reviewsCount} verified enterprise reviews</span>
                 </div>
+                )}
 
                 {/* Price Display */}
                 <div className="p-4 bg-[#FAF8F5] rounded-2xl border border-[#E2DED5] flex items-baseline space-x-3">

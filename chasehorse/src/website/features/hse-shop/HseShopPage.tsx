@@ -35,7 +35,7 @@ export const HseShopPage: React.FC = () => {
   }).sort((a, b) => {
     if (sortBy === 'price-low') return a.price - b.price;
     if (sortBy === 'price-high') return b.price - a.price;
-    if (sortBy === 'rating') return b.rating - a.rating;
+    if (sortBy === 'rating') return (b.rating ?? 0) - (a.rating ?? 0);
     return (b.isFeatured ? 1 : 0) - (a.isFeatured ? 1 : 0);
   });
 
@@ -98,6 +98,8 @@ export const HseShopPage: React.FC = () => {
               { id: 'footwear', label: 'Safety Footwear' },
               { id: 'jackets', label: 'Hi-Vis Reflective' },
               { id: 'protection', label: 'Hand & Eye' },
+              { id: 'workwear', label: 'Coveralls & Rainwear' },
+              { id: 'fall-protection', label: 'Fall Protection' },
               { id: 'spill-lashing', label: 'Cargo Lashing' },
             ].map((cat) => (
               <button
@@ -128,7 +130,7 @@ export const HseShopPage: React.FC = () => {
                   <img
                     src={product.image}
                     alt={product.name}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    className={`w-full h-full ${product.imageFit === 'contain' ? 'object-contain p-4 bg-white' : 'object-cover'} group-hover:scale-105 transition-transform duration-500`}
                   />
                   
                   {/* Category Pill */}
@@ -151,13 +153,15 @@ export const HseShopPage: React.FC = () => {
 
                 {/* Content */}
                 <div className="p-5 space-y-2.5">
-                  <div className="flex items-center space-x-1 text-xs text-amber-500 font-bold">
-                    <Star className="w-3.5 h-3.5 fill-amber-500" />
-                    <span>{product.rating}</span>
-                    <span className="text-[11px] text-[#8C877D] font-normal">
-                      ({product.reviewsCount} verified reviews)
-                    </span>
-                  </div>
+                  {product.rating != null && (
+                    <div className="flex items-center space-x-1 text-xs text-amber-500 font-bold">
+                      <Star className="w-3.5 h-3.5 fill-amber-500" />
+                      <span>{product.rating}</span>
+                      <span className="text-[11px] text-[#8C877D] font-normal">
+                        ({product.reviewsCount} verified reviews)
+                      </span>
+                    </div>
+                  )}
 
                   <Link to={`/hse-shop/products/${product.slug}`}>
                     <h3 className="font-bold text-sm sm:text-base text-[#171717] group-hover:text-[#C8582F] transition-colors line-clamp-1">
