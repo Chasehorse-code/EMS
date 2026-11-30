@@ -14,8 +14,7 @@ import {
   ArrowRight, 
   Download, 
   Clock, 
-  Network,
-  Home
+  Network
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { EnquiryModal } from '../../components/ui/EnquiryModal';
@@ -46,16 +45,6 @@ export const DiscoverPage: React.FC = () => {
     <div className="w-full bg-[#F4F1EA] py-10 lg:py-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         
-        {/* Home button on the About page (it has no section tabs) */}
-        {activeTab === 'about' && (
-          <Link
-            to="/"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-[#E2DED5] text-sm font-bold text-[#171717] hover:border-[#C8582F] hover:text-[#C8582F] transition-colors"
-          >
-            <Home className="w-4 h-4" /> Home
-          </Link>
-        )}
-
         {/* Hero Header (hidden on Customer Stories, which shows only the case studies) */}
         {activeTab !== 'stories' && (
         <div className="bg-[#171717] rounded-3xl text-white p-8 sm:p-12 relative overflow-hidden shadow-2xl border border-white/10">
