@@ -48,10 +48,10 @@ export const PartnerNetworkForm: React.FC = () => {
     setErrors((p) => { const n = { ...p }; delete n[key]; return n; });
   };
 
-  // Roles whose sheet asks for a company name show it again (pre-filled) as a required field.
+  // Only roles whose sheet asks for a company name get the Company Name field.
   const roleFields = (r: PartnerRole): FieldDef[] =>
-    r.needsCompany && !values.company?.trim()
-      ? [{ key: 'company', label: 'Company Name', type: 'text', required: true, role: 'company' }, ...r.fields]
+    r.needsCompany
+      ? [{ key: 'company', label: 'Company Name', type: 'text', required: true, role: 'company', placeholder: 'e.g. Premier Roadlines' }, ...r.fields]
       : r.fields;
 
   const continueFromCommon = () => {

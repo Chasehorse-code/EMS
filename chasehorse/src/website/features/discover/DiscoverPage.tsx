@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { 
+  DISCOVER_STORIES, 
   DISCOVER_COURSES, 
   DISCOVER_INTERNSHIPS, 
-  DISCOVER_STORIES, 
   DISCOVER_RESOURCES 
 } from '../../data/discover';
 import { 
@@ -14,8 +14,8 @@ import {
   ArrowRight, 
   Download, 
   Clock, 
-  Sparkles,
-  Network
+  Network,
+  Home
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { EnquiryModal } from '../../components/ui/EnquiryModal';
@@ -46,7 +46,18 @@ export const DiscoverPage: React.FC = () => {
     <div className="w-full bg-[#F4F1EA] py-10 lg:py-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         
-        {/* Hero Header */}
+        {/* Home button on the About page (it has no section tabs) */}
+        {activeTab === 'about' && (
+          <Link
+            to="/"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-[#E2DED5] text-sm font-bold text-[#171717] hover:border-[#C8582F] hover:text-[#C8582F] transition-colors"
+          >
+            <Home className="w-4 h-4" /> Home
+          </Link>
+        )}
+
+        {/* Hero Header (hidden on Customer Stories, which shows only the case studies) */}
+        {activeTab !== 'stories' && (
         <div className="bg-[#171717] rounded-3xl text-white p-8 sm:p-12 relative overflow-hidden shadow-2xl border border-white/10">
           <div className="relative z-10 max-w-3xl space-y-4">
             <span className="text-xs font-mono uppercase tracking-widest text-[#C8582F] font-bold">
@@ -60,14 +71,14 @@ export const DiscoverPage: React.FC = () => {
             </p>
           </div>
         </div>
+        )}
 
-        {/* Section Navigation Tabs (hidden on the India Logistics Network page) */}
-        {activeTab !== 'network' && (
+        {/* Section Navigation Tabs (hidden on the India Logistics Network, Customer Stories and About pages) */}
+        {activeTab !== 'network' && activeTab !== 'stories' && activeTab !== 'about' && (
         <div className="flex flex-wrap items-center gap-2 pb-3 border-b border-[#E2DED5]">
           {[
             { id: 'courses', label: 'Courses & Certifications', icon: GraduationCap },
             { id: 'resources', label: 'SOPs & Resources', icon: BookOpen },
-            { id: 'stories', label: 'Customer Stories', icon: Sparkles },
             { id: 'about', label: 'About Chasehorse', icon: Award },
             { id: 'network', label: 'India Logistics Network', icon: Network },
           ].map((tab) => {
@@ -255,10 +266,19 @@ export const DiscoverPage: React.FC = () => {
 
         {/* TAB 4: CUSTOMER STORIES */}
         {activeTab === 'stories' && (
-          <div className="space-y-6">
-            <div className="space-y-1">
-              <h2 className="text-2xl font-bold text-[#171717]">Verified Enterprise Case Studies</h2>
-              <p className="text-xs text-[#625E58]">Real-world logistics impact achieved across Indian industrial verticals.</p>
+          <div className="space-y-8">
+            <div className="bg-[#171717] rounded-3xl text-white p-8 sm:p-12 shadow-2xl border border-white/10">
+              <div className="max-w-3xl space-y-4">
+                <span className="text-xs font-mono uppercase tracking-widest text-[#C8582F] font-bold">
+                  ● CUSTOMER STORIES
+                </span>
+                <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight">
+                  Verified Enterprise Case Studies
+                </h1>
+                <p className="text-sm sm:text-base text-[#E2DED5]/90 leading-relaxed font-light">
+                  Real-world logistics impact achieved across Indian industrial verticals.
+                </p>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

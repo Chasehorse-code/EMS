@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowRight, MessageCircle, X } from 'lucide-react';
 import confetti from 'canvas-confetti';
@@ -6,7 +6,8 @@ import { VerifiedEmailField } from '../enquiries/VerifiedEmailField';
 import { useEnquiry } from '../enquiries/useEnquiry';
 import { EnquiryError, EnquiryReceiptCard } from '../enquiries/EnquiryReceiptCard';
 import { APP_CONFIG } from '../../lib/config';
-import type { FieldDef, FormDef, FormValues } from './formTypes';
+import { useAuth } from '@/context/AuthContext';
+import { MULTI_SEP, type FieldDef, type FieldRole, type FormDef, type FormValues } from './formTypes';
 
 const inputCls =
   'w-full px-3 py-2.5 text-sm bg-[#FAF8F5] border border-[#E2DED5] text-[#171717] rounded-xl placeholder:text-[#A8A29A] focus:outline-none focus:border-[#C8582F] focus:ring-2 focus:ring-[#C8582F]/15 transition';
@@ -20,7 +21,7 @@ export function validateFields(fields: FieldDef[], values: FormValues): Record<s
   for (const f of fields) {
     const v = (values[f.key] ?? '').trim();
     if (!v) {
-      if (f.required) errors[f.key] = f.type === 'select' || f.type === 'yesno' ? 'Please choose an option.' : 'This field is required.';
+      if (f.required) errors[f.key] = f.type === 'select' || f.type === 'yesno' || f.type === 'multiselect' ? 'Please choose an option.' : 'This field is required.';
       continue;
     }
     if (f.type === 'tel' && (digits(v).length < 10 || digits(v).length > 13)) errors[f.key] = 'Enter a valid mobile number.';
@@ -42,6 +43,9 @@ export function toPayloadParts(fields: FieldDef[], values: FormValues) {
   return { main, details };
 }
 
+/** Keeps the first 2 and last 3 characters, e.g. 29ABCDE1234F1Z5 → 29••••••••••1Z5. */
+const maskValue = (v: string) => (v.length <= 5 ? '•'.repeat(v.length) : v.slice(0, 2) + '•'.repeat(v.length - 5) + v.slice(-3));
+
 const FieldInput: React.FC<{
   field: FieldDef;
   value: string;
@@ -50,8 +54,9 @@ const FieldInput: React.FC<{
   onChange: (value: string) => void;
 }> = ({ field, value, error, idPrefix, onChange }) => {
   const id = `${idPrefix}-${field.key}`;
+  const [editing, setEditing] = useState(false);
   const label = (
-    <label htmlFor={id} className={labelCls}>
+    <label htmlFor={id} id={`${id}-label`} className={labelCls}>
       {field.label}
       {field.required ? <span className="text-[#C8582F]"> *</span> : <span className="font-normal text-[#8C877D]"> (optional)</span>}
     </label>
@@ -68,6 +73,32 @@ const FieldInput: React.FC<{
         </select>
       );
       break;
+    case 'multiselect': {
+      const chosen = value ? value.split(MULTI_SEP) : [];
+      const toggle = (o: string) =>
+        onChange((chosen.includes(o) ? chosen.filter((c) => c !== o) : [...chosen, o]).join(MULTI_SEP));
+      control = (
+        <div role="group" aria-labelledby={`${id}-label`} className="flex flex-wrap gap-2">
+          {field.options?.map((o) => {
+            const on = chosen.includes(o);
+            return (
+              <button
+                key={o}
+                type="button"
+                aria-pressed={on}
+                onClick={() => toggle(o)}
+                className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition-colors ${
+                  on ? 'bg-[#171717] text-white border-[#171717]' : 'bg-[#FAF8F5] text-[#171717] border-[#E2DED5] hover:border-[#171717]/40'
+                }`}
+              >
+                {o}
+              </button>
+            );
+          })}
+        </div>
+      );
+      break;
+    }
     case 'textarea':
       control = <textarea {...common} rows={3} value={value} placeholder={field.placeholder} onChange={(e) => onChange(e.target.value)} />;
       break;
@@ -93,6 +124,20 @@ const FieldInput: React.FC<{
       break;
     default: {
       const type = field.type === 'datetime' ? 'datetime-local' : field.type;
+      if (field.masked && value && !editing) {
+        control = (
+          <input
+            {...common}
+            type="text"
+            readOnly
+            value={maskValue(value)}
+            onFocus={() => setEditing(true)}
+            title="Click to edit"
+            className={`${common.className} tracking-widest cursor-pointer`}
+          />
+        );
+        break;
+      }
       control = (
         <input
           {...common}
@@ -102,6 +147,8 @@ const FieldInput: React.FC<{
           autoComplete={field.role === 'name' ? 'name' : field.role === 'phone' ? 'tel' : field.role === 'company' ? 'organization' : undefined}
           value={value}
           placeholder={field.placeholder}
+          autoFocus={field.masked && editing}
+          onBlur={field.masked ? () => setEditing(false) : undefined}
           onChange={(e) => onChange(e.target.value)}
         />
       );
@@ -126,14 +173,16 @@ export const FieldGrid: React.FC<{
   onChange: (key: string, value: string) => void;
   emailSlot?: React.ReactNode;
   emailAfter?: string;
-}> = ({ fields, values, errors, idPrefix, onChange, emailSlot, emailAfter }) => {
+  /** 3 = three columns on large screens (the e-mail then takes a single cell). */
+  columns?: 2 | 3;
+}> = ({ fields, values, errors, idPrefix, onChange, emailSlot, emailAfter, columns = 2 }) => {
   const after = emailAfter ?? fields.find((f) => f.role === 'phone')?.key ?? fields[fields.length - 1]?.key;
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <div className={`grid grid-cols-1 sm:grid-cols-2 gap-4 ${columns === 3 ? 'lg:grid-cols-3' : ''}`}>
       {fields.map((f) => (
         <React.Fragment key={f.key}>
           <FieldInput field={f} value={values[f.key] ?? ''} error={errors[f.key]} idPrefix={idPrefix} onChange={(v) => onChange(f.key, v)} />
-          {emailSlot && f.key === after && <div className="sm:col-span-2 text-xs">{emailSlot}</div>}
+          {emailSlot && f.key === after && <div className={columns === 3 ? 'text-xs' : 'sm:col-span-2 text-xs'}>{emailSlot}</div>}
         </React.Fragment>
       ))}
     </div>
@@ -155,11 +204,46 @@ interface ServiceFormProps {
   onDone?: () => void;
 }
 
+/** Company / contact / phone / e-mail of the signed-in account, used to pre-fill the matching form fields. */
+export function useAccountDetails() {
+  const { user, profile } = useAuth();
+  if (!user) return null;
+  const meta = (user.user_metadata ?? {}) as Record<string, string | undefined>;
+  // Customer accounts store their display name as "Company (Contact person)".
+  const display = profile?.displayName ?? meta.full_name ?? '';
+  const m = display.match(/^(.+?)\s*\((.+)\)$/);
+  const byRole: Partial<Record<FieldRole, string>> = {
+    name: (m ? m[2] : display).trim() || undefined,
+    company: (meta.company_name ?? (m ? m[1] : '')).trim() || undefined,
+    phone: (profile?.phone ?? meta.phone ?? user.phone ?? '').trim() || undefined,
+  };
+  return { byRole, email: (profile?.email ?? user.email ?? '').trim() };
+}
+
 /** A website form built from a {@link FormDef}: fields, verified e-mail, one or more submit actions. */
 export const ServiceForm: React.FC<ServiceFormProps> = ({ def, initialValues, extraDetails, onDone }) => {
   const [values, setValues] = useState<FormValues>(initialValues ?? {});
   const [errors, setErrors] = useState<Record<string, string>>({});
   const enquiry = useEnquiry();
+  const account = useAccountDetails();
+  const whatsappOnly = def.actions.length === 0;
+  const [onFollowUp, setOnFollowUp] = useState(false);
+
+  // Fill the common details from the signed-in account, without overwriting anything typed.
+  const accountKey = account ? JSON.stringify(account) : '';
+  useEffect(() => {
+    if (!account) return;
+    setValues((prev) => {
+      const next = { ...prev };
+      for (const f of def.fields) {
+        const v = f.role && account.byRole[f.role];
+        if (v && !(next[f.key] ?? '').trim()) next[f.key] = v;
+      }
+      return next;
+    });
+    if (account.email && !enquiry.email) enquiry.setEmail(account.email);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [accountKey, def]);
 
   const set = (key: string, value: string) => {
     setValues((prev) => ({ ...prev, [key]: value }));
@@ -168,6 +252,12 @@ export const ServiceForm: React.FC<ServiceFormProps> = ({ def, initialValues, ex
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    // No submit buttons (WhatsApp-only forms): Enter moves on instead.
+    if (def.actions.length === 0) {
+      if (def.followUp) continueToFollowUp();
+      else openWhatsapp();
+      return;
+    }
     const submitter = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
     const action = submitter?.value || def.actions[0].label;
     const next = validateFields(def.fields, values);
@@ -197,15 +287,28 @@ export const ServiceForm: React.FC<ServiceFormProps> = ({ def, initialValues, ex
   const reset = () => {
     setValues(initialValues ?? {});
     setErrors({});
+    setOnFollowUp(false);
     enquiry.reset();
     onDone?.();
   };
 
   const whatsappText = () => {
-    const lines = def.fields
+    const lines = [...def.fields, ...(def.followUp?.fields ?? [])]
       .filter((f) => (values[f.key] ?? '').trim())
       .map((f) => `${f.label}: ${values[f.key].trim()}`);
     return [`Hi Chasehorse, ${def.title}`, '', ...lines, ...(enquiry.email ? [`Email: ${enquiry.email}`] : [])].join('\n');
+  };
+
+  /** WhatsApp as the only call to action: check the form first, then open the pre-filled chat. */
+  const openWhatsapp = () => {
+    const next = validateFields(onFollowUp && def.followUp ? def.followUp.fields : def.fields, values);
+    if (!enquiry.email.trim()) next.__email = 'required';
+    setErrors(next);
+    if (Object.keys(next).length > 0) {
+      scrollToFirstError();
+      return;
+    }
+    window.open(whatsappUrl(whatsappText()), '_blank', 'noopener');
   };
 
   if (enquiry.receipt) {
@@ -220,6 +323,48 @@ export const ServiceForm: React.FC<ServiceFormProps> = ({ def, initialValues, ex
     );
   }
 
+  const whatsappButton = (
+    <button
+      type="button"
+      onClick={openWhatsapp}
+      className="flex-1 min-w-[10rem] px-6 py-3.5 rounded-xl text-sm font-bold inline-flex items-center justify-center gap-2 bg-[#25D366] text-white hover:bg-[#1EBE5D] transition-colors"
+    >
+      <MessageCircle className="w-4 h-4" /> Chat on WhatsApp
+    </button>
+  );
+
+  /** Two-step form: check the first step, then open the follow-up questions. */
+  const continueToFollowUp = () => {
+    const next = validateFields(def.fields, values);
+    if (!enquiry.email.trim()) next.__email = 'required';
+    setErrors(next);
+    if (Object.keys(next).length > 0) {
+      scrollToFirstError();
+      return;
+    }
+    setOnFollowUp(true);
+  };
+
+  if (def.followUp && onFollowUp) {
+    return (
+      <div className="space-y-6">
+        <div className="flex items-center justify-between gap-3 p-4 rounded-2xl bg-[#FAF8F5] border border-[#E2DED5]">
+          <div className="min-w-0">
+            <span className="block text-[11px] font-mono font-bold uppercase tracking-wider text-[#C8582F]">{def.followUp.buttonLabel}</span>
+            <span className="block text-sm font-bold text-[#171717] truncate">
+              {[values.company, values.location, values.taskDate].filter(Boolean).join(' · ')}
+            </span>
+          </div>
+          <button type="button" onClick={() => setOnFollowUp(false)} className="shrink-0 text-xs font-bold text-[#625E58] hover:text-[#C8582F]">
+            Edit details
+          </button>
+        </div>
+        <FieldGrid fields={def.followUp.fields} values={values} errors={errors} idPrefix={`${def.id}-more`} onChange={set} />
+        <div className="flex flex-col sm:flex-row gap-3">{whatsappButton}</div>
+      </div>
+    );
+  }
+
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-6">
       <FieldGrid
@@ -229,7 +374,7 @@ export const ServiceForm: React.FC<ServiceFormProps> = ({ def, initialValues, ex
         idPrefix={def.id}
         onChange={set}
         emailAfter={def.emailAfter}
-        emailSlot={<VerifiedEmailField {...enquiry.emailField} id={`${def.id}-email`} label={def.emailLabel ?? 'Email Address *'} />}
+        emailSlot={<VerifiedEmailField {...enquiry.emailField} skipVerification={enquiry.emailField.skipVerification || whatsappOnly} id={`${def.id}-email`} label={def.emailLabel ?? 'Email Address *'} />}
       />
 
       <EnquiryError message={enquiry.error} />
@@ -254,7 +399,17 @@ export const ServiceForm: React.FC<ServiceFormProps> = ({ def, initialValues, ex
             </button>
           );
         })}
-        {def.whatsapp && (
+        {def.followUp && (
+          <button
+            type="button"
+            onClick={continueToFollowUp}
+            className="flex-1 min-w-[10rem] px-6 py-3.5 rounded-xl text-sm font-bold inline-flex items-center justify-center gap-2 bg-[#C8582F] text-white hover:bg-[#AE4A26] shadow-md transition-colors"
+          >
+            {def.followUp.buttonLabel} <ArrowRight className="w-4 h-4" />
+          </button>
+        )}
+        {def.whatsapp && whatsappOnly && !def.followUp && whatsappButton}
+        {def.whatsapp && !whatsappOnly && (
           <a
             href={whatsappUrl(whatsappText())}
             target="_blank"
@@ -265,7 +420,10 @@ export const ServiceForm: React.FC<ServiceFormProps> = ({ def, initialValues, ex
           </a>
         )}
       </div>
-      {!enquiry.token && (
+      {whatsappOnly && errors.__email && (
+        <p className="text-xs font-semibold text-red-600 text-center">Please enter your e-mail address.</p>
+      )}
+      {!whatsappOnly && !enquiry.token && (
         <p className="text-xs text-[#8C877D] text-center">Verify your e-mail above to enable submission.</p>
       )}
     </form>

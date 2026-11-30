@@ -37,13 +37,15 @@ export const TERMINAL_VEHICLES = [
 
 export const ONFIELD_SERVICES = [
   'Warehouse Inspection',
-  'Unloading Site Monitoring',
-  'Loading Site Monitoring',
-  'Audits at 3PL Warehouses',
-  'GST Office Coordination',
-  'Customer Complaints CX',
-  'Return Management',
-  'Other',
+  'Unloading Site',
+  'Loading Site',
+  'Audits at 3PL WH / Sites / Suppliers',
+  'GST Offices',
+  'On-field Truck Tracking',
+  'Documentation Exchange',
+  'POD Compliance',
+  'Stock Taking',
+  'Quality Testing',
 ];
 
 // Reusable field shapes
@@ -54,32 +56,31 @@ const phone: FieldDef = { key: 'phone', label: 'Phone Number', type: 'tel', requ
 const industry: FieldDef = { key: 'industry', label: 'Industry', type: 'select', required: true, options: INDUSTRIES };
 const gstOptional: FieldDef = { key: 'gst', label: 'GST Number', type: 'text', placeholder: 'e.g. 29ABCDE1234F1Z5' };
 
-/** 4. Book Truck Now */
-export const BOOK_TRUCK_FORM: FormDef = {
-  id: 'book-truck',
-  formType: 'BOOK_TRUCK',
-  title: 'Book Truck Now',
-  emailLabel: 'Email ID *',
-  fields: [
-    fullName,
-    company,
-    phone,
-    gstOptional,
-    { key: 'pickup', label: 'Pickup Location', type: 'text', required: true, role: 'city', placeholder: 'Address or city' },
-    { key: 'delivery', label: 'Delivery Location', type: 'text', required: true, placeholder: 'Address or city' },
-    { key: 'pickupAt', label: 'Pickup Date & Time', type: 'datetime', required: true },
-    { key: 'deliveryBy', label: 'Expected Delivery Date', type: 'date', required: true },
-    { key: 'goods', label: 'Type of Goods', type: 'text', required: true, placeholder: 'e.g. Auto parts, FMCG cartons' },
-    { key: 'weight', label: 'Weight', type: 'text', required: true, placeholder: 'e.g. 8 tonnes' },
-    { key: 'fragile', label: 'Fragile Goods', type: 'yesno', required: true },
-    { key: 'packages', label: 'Number of Packages', type: 'number', required: true },
-    { key: 'dimensions', label: 'Dimensions', type: 'text', required: true, placeholder: 'L × W × H per package, e.g. 120 × 80 × 100 cm' },
-    { key: 'vehicle', label: 'Vehicle Required', type: 'select', required: true, options: TRUCK_VEHICLES },
-    { key: 'serviceType', label: 'Service Type', type: 'select', required: true, options: ['Full Truck Load (FTL)', 'Part Truck Load (PTL)', 'Express Delivery', 'Dedicated Vehicle'] },
-    { key: 'message', label: 'Additional Requirements', type: 'textarea', role: 'message' },
-  ],
-  actions: [{ label: 'Book Now' }, { label: 'Request Quote' }],
-};
+/** 4. Book Truck Now — step 1a: Check Freight Rates */
+export const BOOK_TRUCK_RATE_FIELDS: FieldDef[] = [
+  { key: 'pickup', label: 'Pickup Location', type: 'text', required: true, role: 'city', placeholder: 'Address or city' },
+  { key: 'delivery', label: 'Delivery Location', type: 'text', required: true, placeholder: 'Address or city' },
+  { key: 'vehicle', label: 'Truck Capacity', type: 'select', required: true, options: TRUCK_VEHICLES },
+  { key: 'serviceType', label: 'Service Type', type: 'select', required: true, options: ['Full Truck Load (FTL)', 'Part Truck Load (PTL)', 'Express Delivery', 'Dedicated Vehicle'] },
+];
+
+/** Step 1b: Share details to be connected (laid out in two rows; the e-mail follows the phone). */
+export const BOOK_TRUCK_CONTACT_FIELDS: FieldDef[] = [
+  fullName,
+  company,
+  phone,
+  { ...gstOptional, masked: true },
+  { key: 'goods', label: 'Type of Goods', type: 'text', required: true, placeholder: 'e.g. Auto parts, FMCG cartons' },
+];
+
+/** Step 2 (after "Book Now"): load details. */
+export const BOOK_TRUCK_BOOKING_FIELDS: FieldDef[] = [
+  { key: 'deliveryBy', label: 'Expected Delivery Date', type: 'date', required: true },
+  { key: 'weight', label: 'Weight', type: 'text', required: true, placeholder: 'e.g. 8 tonnes' },
+  { key: 'fragile', label: 'Fragile Goods', type: 'yesno', required: true },
+  { key: 'packages', label: 'Number of Packages', type: 'number', required: true },
+  { key: 'dimensions', label: 'Dimensions', type: 'text', required: true, wide: true, placeholder: 'L × W × H per package, e.g. 120 × 80 × 100 cm' },
+];
 
 /** 5. Book Truck Terminal Space */
 export const TERMINAL_SPACE_FORM: FormDef = {
@@ -113,14 +114,17 @@ export const DEPLOY_LEAD_FORM: FormDef = {
     industry,
     contactPerson,
     phone,
-    { key: 'location', label: 'Project Location', type: 'text', required: true, role: 'city', placeholder: 'Site address or city' },
-    { key: 'duration', label: 'Duration', type: 'text', required: true, placeholder: 'e.g. 2 weeks, 3 months' },
+    { key: 'location', label: 'Location', type: 'text', required: true, role: 'city', placeholder: 'Site address or city' },
     { key: 'taskDate', label: 'Task Date', type: 'date', required: true },
-    { key: 'leads', label: 'Number of On-Field Leads Required', type: 'number', required: true },
-    { key: 'service', label: 'Required Service', type: 'select', required: true, options: ONFIELD_SERVICES, wide: true },
-    { key: 'message', label: 'Additional Requirements', type: 'textarea', role: 'message' },
   ],
-  actions: [{ label: 'Request On-Field Lead' }, { label: 'Schedule a Consultation' }],
+  followUp: {
+    buttonLabel: 'Request On-Field Lead',
+    fields: [
+      { key: 'leads', label: 'Number of CH Leads Required', type: 'number', required: true },
+      { key: 'service', label: 'Required Service (choose one or more)', type: 'multiselect', required: true, options: ONFIELD_SERVICES, wide: true },
+    ],
+  },
+  actions: [],
   whatsapp: true,
 };
 
@@ -180,8 +184,10 @@ export const CONNECT_FORM: FormDef = {
 export const PARTNER_COMMON_FIELDS: FieldDef[] = [
   { ...fullName, label: 'Full Name / Contact Person' },
   phone,
-  { key: 'company', label: 'Company Name', type: 'text', role: 'company', placeholder: 'If you operate as a business' },
 ];
+
+const partnerGst: FieldDef = { key: 'gst', label: 'GST Number', type: 'text', placeholder: 'e.g. 29ABCDE1234F1Z5', masked: true };
+const currentLocation: FieldDef = { key: 'location', label: 'Current Location', type: 'text', required: true, role: 'city', placeholder: 'City' };
 
 export interface PartnerRole {
   id: string;
@@ -189,7 +195,7 @@ export interface PartnerRole {
   hint: string;
   /** Step 3 — only this role's own questions. */
   fields: FieldDef[];
-  /** Roles whose sheet asks for a company name make it required here. */
+  /** Roles whose sheet asks for a company name get a required Company Name as their first question. */
   needsCompany?: boolean;
   formType: 'PARTNER_TRANSPORT' | 'PARTNER_TERMINAL';
 }
@@ -201,7 +207,8 @@ export const PARTNER_ROLES: PartnerRole[] = [
     hint: 'Run vehicles on your own or with a small team',
     formType: 'PARTNER_TRANSPORT',
     fields: [
-      { key: 'location', label: 'Current Location', type: 'text', required: true, role: 'city', placeholder: 'City' },
+      partnerGst,
+      currentLocation,
       { key: 'vehicles', label: 'Number of Vehicles', type: 'number', required: true },
     ],
   },
@@ -211,7 +218,7 @@ export const PARTNER_ROLES: PartnerRole[] = [
     hint: 'Own and operate a fleet of trucks',
     formType: 'PARTNER_TRANSPORT',
     needsCompany: true,
-    fields: [{ key: 'fleet', label: 'Fleet Size', type: 'number', required: true }],
+    fields: [partnerGst, { key: 'fleet', label: 'Fleet Size', type: 'number', required: true }],
   },
   {
     id: 'driver',
@@ -229,7 +236,11 @@ export const PARTNER_ROLES: PartnerRole[] = [
     hint: 'Broker or trade freight loads',
     formType: 'PARTNER_TRANSPORT',
     needsCompany: true,
-    fields: [{ key: 'business', label: 'Business Type', type: 'text', required: true, placeholder: 'e.g. Load broker, freight forwarder' }],
+    fields: [
+      { key: 'routes', label: 'Which Routes', type: 'text', required: true, placeholder: 'e.g. Pune – Chennai, Delhi – Mumbai' },
+      currentLocation,
+      { key: 'business', label: 'Business Type', type: 'text', required: true, placeholder: 'e.g. Load broker, freight forwarder' },
+    ],
   },
   {
     id: 'freight-financials',
@@ -237,7 +248,11 @@ export const PARTNER_ROLES: PartnerRole[] = [
     hint: 'Finance, insurance or payment services for freight',
     formType: 'PARTNER_TRANSPORT',
     needsCompany: true,
-    fields: [{ key: 'service', label: 'Service Details', type: 'textarea', required: true, role: 'message', placeholder: 'What you offer and to whom' }],
+    fields: [
+      { key: 'servicesOffered', label: 'Services Offered', type: 'text', required: true, placeholder: 'e.g. Trip finance, freight insurance, fuel cards' },
+      currentLocation,
+      { key: 'service', label: 'Service Details', type: 'textarea', required: true, role: 'message', placeholder: 'What you offer and to whom' },
+    ],
   },
   {
     id: 'terminal-owner',

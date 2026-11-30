@@ -1,11 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Truck, UserCheck, TrendingUp, ArrowRight, X, MessageSquare } from 'lucide-react';
+import { Truck, UserCheck, TrendingUp, ArrowRight, X } from 'lucide-react';
 import { LOGISTICS_LOCATIONS, KIND_LABELS } from '../../../data/logisticsLocations';
 import type { LogisticsLocation } from '../../../data/logisticsLocations';
 import { NAV_DROPDOWNS } from '../../../data/navCards';
 import { findNearby } from '../../../lib/geoNetwork';
-import { APP_CONFIG } from '../../../lib/config';
 import { NetworkMap } from './NetworkMap';
 
 const NEARBY_RADIUS_KM = 50;
@@ -38,12 +37,6 @@ export const IndiaLogisticsNetwork: React.FC = () => {
     const near = findNearby(l, LOGISTICS_LOCATIONS, NEARBY_RADIUS_KM).map((r) => r.location.id);
     setFocus({ key: `${l.id}-${Date.now()}`, ids: [l.id, ...near] });
   };
-
-  const whatsappUrl = `https://wa.me/${APP_CONFIG.ENQUIRY_WHATSAPP_NUMBER}?text=${encodeURIComponent(
-    selected
-      ? `Hi Chasehorse team! I'm looking for Live Market support at ${selected.name}, ${selected.state}.`
-      : "Hi Chasehorse team! I'd like to know more about your Live Market services."
-  )}`;
 
   return (
     <section className="space-y-5">
@@ -138,18 +131,6 @@ export const IndiaLogisticsNetwork: React.FC = () => {
                 </li>
               ))}
             </ul>
-          </div>
-
-          <div className="p-5 border-t border-white/10">
-            <a
-              href={whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full py-3 rounded-xl bg-[#25D366] hover:bg-[#1EBE5D] text-white text-sm font-bold flex items-center justify-center gap-2 transition-colors"
-            >
-              <MessageSquare className="w-4 h-4" />
-              {selected ? `Chat about ${selected.name}` : 'Chat with the Live Market desk'}
-            </a>
           </div>
         </aside>
       </div>

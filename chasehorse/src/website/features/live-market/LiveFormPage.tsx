@@ -7,9 +7,13 @@ export const LiveFormPage: React.FC<{
   eyebrow: string;
   title: string;
   intro: string;
-  def: FormDef;
+  /** A form built from a definition, or `form` for a custom flow. */
+  def?: FormDef;
+  form?: React.ReactNode;
   aside?: React.ReactNode;
-}> = ({ eyebrow, title, intro, def, aside }) => (
+}> = ({ eyebrow, title, intro, def, form, aside }) => {
+  const body = form ?? (def ? <ServiceFormCard def={def} /> : null);
+  return (
   <div className="w-full bg-[#F4F1EA] py-10 lg:py-16">
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
       <div className="space-y-2">
@@ -23,13 +27,14 @@ export const LiveFormPage: React.FC<{
       {aside ? (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <div className="lg:col-span-8">
-            <ServiceFormCard def={def} />
+            {body}
           </div>
           <aside className="lg:col-span-4 space-y-4">{aside}</aside>
         </div>
       ) : (
-        <ServiceFormCard def={def} />
+        body
       )}
     </div>
   </div>
-);
+  );
+};

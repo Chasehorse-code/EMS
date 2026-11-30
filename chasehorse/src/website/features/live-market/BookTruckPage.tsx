@@ -1,14 +1,14 @@
 import React from 'react';
 import { ShieldCheck } from 'lucide-react';
-import { BOOK_TRUCK_FORM } from '../../data/serviceForms';
 import { LiveFormPage } from './LiveFormPage';
+import { BookTruckFlow } from './BookTruckFlow';
 
 export const BookTruckPage: React.FC = () => (
   <LiveFormPage
     eyebrow="Spot freight dispatch"
     title="Book Truck Now"
-    intro="Tell us what's moving, from where and when. Book straight away or ask for a quote first — our dispatch team confirms the vehicle and rate."
-    def={BOOK_TRUCK_FORM}
+    intro="Check the rate for your route, then book straight away or get a detailed quote by e-mail."
+    form={<BookTruckFlow />}
     aside={
       <div className="bg-white rounded-3xl border border-[#E2DED5] p-6 space-y-3 shadow-sm text-xs text-[#625E58]">
         <h3 className="font-bold text-base text-[#171717]">Every booking includes</h3>
