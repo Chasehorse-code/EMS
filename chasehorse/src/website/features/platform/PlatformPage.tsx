@@ -14,7 +14,7 @@ export const PlatformPage: React.FC = () => {
   };
 
   return (
-    <div className="w-full bg-[#F4F1EA] pt-8 pb-20">
+    <div className="w-full bg-white pt-8 pb-20">
       
       {/* Hero: What is GELP? */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-16">

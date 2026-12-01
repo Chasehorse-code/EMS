@@ -9,7 +9,7 @@ export const LocationsPage: React.FC = () => {
   const isHseStores = useLocation().pathname.startsWith('/hse-shop');
 
   return (
-    <div className="w-full bg-[#F4F1EA] py-10 lg:py-16">
+    <div className="w-full bg-white py-10 lg:py-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
 
         {/* Header */}

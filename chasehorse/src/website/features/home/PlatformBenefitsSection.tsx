@@ -36,7 +36,7 @@ const GELP_PILLARS = [
 
 export const PlatformBenefitsSection: React.FC = () => {
   return (
-    <section className="w-full py-16 lg:py-24 bg-[#F4F1EA]">
+    <section className="w-full py-16 lg:py-24 bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Header */}

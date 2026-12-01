@@ -27,7 +27,7 @@ export const APP_CONFIG = {
   FORMS_TEST_MODE: true,
   // Partners tab forms (partner application + on-field onboarding) always verify the e-mail
   // with a one-time code and submit to the backend, even while FORMS_TEST_MODE is on.
-  PARTNER_EMAIL_VERIFICATION: true,
+  PARTNER_EMAIL_VERIFICATION: false,
 
   // Prototype & Demo state flags
   IS_DEMO_MODE: true,

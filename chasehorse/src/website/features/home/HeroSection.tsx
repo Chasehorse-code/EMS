@@ -9,7 +9,7 @@ import {
 
 export const HeroSection: React.FC = () => {
   return (
-    <section className="relative w-full bg-[#F4F1EA] pt-6 pb-12 lg:py-6 lg:min-h-[calc(100svh-4rem)] lg:flex lg:items-center overflow-hidden border-b border-[#E2DED5]">
+    <section className="relative w-full bg-white pt-6 pb-12 lg:py-6 lg:min-h-[calc(100svh-4rem)] lg:flex lg:items-center overflow-hidden border-b border-[#E2DED5]">
       
       {/* Background Subtle Grid Pattern */}
       <div 
@@ -70,7 +70,7 @@ export const HeroSection: React.FC = () => {
 
                   {/* Route: origin → line draws in once → delivered */}
                   <span aria-hidden className="mt-3 sm:mt-4 flex items-center gap-2">
-                    <span className="shrink-0 w-3 h-3 rounded-full border-[2.5px] border-[#C8582F] bg-[#F4F1EA]" />
+                    <span className="shrink-0 w-3 h-3 rounded-full border-[2.5px] border-[#C8582F] bg-white" />
 
                     <motion.span
                       initial={{ scaleX: 0 }}

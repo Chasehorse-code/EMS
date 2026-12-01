@@ -246,7 +246,7 @@ export const HeroTrackEnquiry: React.FC = () => {
   return (
     <div className="bg-white rounded-3xl border border-[#E2DED5] shadow-[0_24px_60px_-20px_rgba(23,23,23,0.18)] overflow-hidden">
       {/* Tabs */}
-      <div role="tablist" aria-label="Live request or track" className="grid grid-cols-2 p-1 mx-4 mt-3 mb-0 rounded-2xl bg-[#F4F1EA]">
+      <div role="tablist" aria-label="Live request or track" className="grid grid-cols-2 p-1 mx-4 mt-3 mb-0 rounded-2xl bg-white">
         {([
           { id: 'live', label: 'Live', icon: Zap },
           { id: 'track', label: 'Track', icon: PackageSearch },
@@ -465,7 +465,7 @@ export const HeroTrackEnquiry: React.FC = () => {
                           className={`w-8 h-8 rounded-xl flex items-center justify-center transition-colors ${
                             selected
                               ? 'bg-[#C8582F] text-white shadow-sm shadow-[#C8582F]/30'
-                              : 'bg-[#F4F1EA] text-[#625E58] group-hover:text-[#171717]'
+                              : 'bg-white text-[#625E58] group-hover:text-[#171717]'
                           }`}
                         >
                           <Icon className="w-4 h-4" />

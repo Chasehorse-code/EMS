@@ -29,7 +29,7 @@ export const PlatformTopicPage: React.FC = () => {
   )}`;
 
   return (
-    <div className="w-full bg-[#F4F1EA] pt-8 pb-20">
+    <div className="w-full bg-white pt-8 pb-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Breadcrumb */}
         <nav className="mb-6 flex items-center space-x-2 text-xs text-[#625E58] overflow-x-auto whitespace-nowrap">

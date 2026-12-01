@@ -57,7 +57,7 @@ export const LogoIntro: React.FC = () => {
             scale: 0.98,
             transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } 
           }}
-          className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#F4F1EA] text-[#171717] px-4 overflow-hidden select-none"
+          className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-white text-[#171717] px-4 overflow-hidden select-none"
         >
           {/* Subtle Ambient Radial Glow */}
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(200, 88, 47,0.08)_0%,transparent_70%)] pointer-events-none" />

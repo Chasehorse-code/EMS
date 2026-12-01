@@ -133,7 +133,7 @@ export const PartnerNetworkForm: React.FC = () => {
           <li key={s.id} className="flex items-center gap-2 min-w-0">
             <span
               className={`shrink-0 w-6 h-6 rounded-full flex items-center justify-center font-bold ${
-                i < stepIndex ? 'bg-[#C8582F] text-white' : i === stepIndex ? 'bg-[#171717] text-white' : 'bg-[#F4F1EA] text-[#8C877D]'
+                i < stepIndex ? 'bg-[#C8582F] text-white' : i === stepIndex ? 'bg-[#171717] text-white' : 'bg-white text-[#8C877D]'
               }`}
             >
               {i < stepIndex ? <Check className="w-3.5 h-3.5" /> : i + 1}

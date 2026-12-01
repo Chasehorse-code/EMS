@@ -14,7 +14,7 @@ export const LiveFormPage: React.FC<{
 }> = ({ eyebrow, title, intro, def, form, aside }) => {
   const body = form ?? (def ? <ServiceFormCard def={def} /> : null);
   return (
-  <div className="w-full bg-[#F4F1EA] py-10 lg:py-16">
+  <div className="w-full bg-white py-10 lg:py-16">
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
       <div className="space-y-2">
         <div className="inline-flex items-center px-3 py-1 rounded-full bg-white text-[#C8582F] text-xs font-mono font-bold uppercase border border-[#E2DED5]">

@@ -101,7 +101,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
                   <button
                     key={service.id}
                     onClick={() => handleSelect(`/services/${service.slug}`)}
-                    className="w-full flex items-center justify-between p-3 rounded-xl hover:bg-[#F4F1EA] transition-colors text-left group border border-transparent hover:border-[#E2DED5]"
+                    className="w-full flex items-center justify-between p-3 rounded-xl hover:bg-white transition-colors text-left group border border-transparent hover:border-[#E2DED5]"
                   >
                     <div>
                       <div className="flex items-center space-x-2">
@@ -133,7 +133,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
                   <button
                     key={prod.id}
                     onClick={() => handleSelect(`/hse-shop/products/${prod.slug}`)}
-                    className="flex flex-col p-2.5 rounded-xl hover:bg-[#F4F1EA] transition-colors text-left group border border-transparent hover:border-[#E2DED5]"
+                    className="flex flex-col p-2.5 rounded-xl hover:bg-white transition-colors text-left group border border-transparent hover:border-[#E2DED5]"
                   >
                     <img
                       src={prod.image}
@@ -158,25 +158,25 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 <button
                   onClick={() => handleSelect('/live-market/book-truck')}
-                  className="p-2 text-xs font-semibold bg-[#F4F1EA] hover:bg-[#C8582F] hover:text-white rounded-lg text-center transition-colors"
+                  className="p-2 text-xs font-semibold bg-white hover:bg-[#C8582F] hover:text-white rounded-lg text-center transition-colors"
                 >
                   Book Truck Now
                 </button>
                 <button
                   onClick={() => handleSelect('/live-market/terminal-space')}
-                  className="p-2 text-xs font-semibold bg-[#F4F1EA] hover:bg-[#C8582F] hover:text-white rounded-lg text-center transition-colors"
+                  className="p-2 text-xs font-semibold bg-white hover:bg-[#C8582F] hover:text-white rounded-lg text-center transition-colors"
                 >
                   Terminal Space
                 </button>
                 <button
                   onClick={() => handleSelect('/design-your-solution')}
-                  className="p-2 text-xs font-semibold bg-[#F4F1EA] hover:bg-[#C8582F] hover:text-white rounded-lg text-center transition-colors"
+                  className="p-2 text-xs font-semibold bg-white hover:bg-[#C8582F] hover:text-white rounded-lg text-center transition-colors"
                 >
                   DIY Solution
                 </button>
                 <button
                   onClick={() => handleSelect('/locations')}
-                  className="p-2 text-xs font-semibold bg-[#F4F1EA] hover:bg-[#C8582F] hover:text-white rounded-lg text-center transition-colors"
+                  className="p-2 text-xs font-semibold bg-white hover:bg-[#C8582F] hover:text-white rounded-lg text-center transition-colors"
                 >
                   Find Hubs
                 </button>

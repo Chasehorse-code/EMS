@@ -143,7 +143,7 @@ export const SiteHeader: React.FC<{ onOpenSearch?: () => void }> = ({ onOpenSear
           <div className="flex items-center justify-between h-16">
             {/* Logo */}
             <Link to="/" className="shrink-0" aria-label="Chasehorse home">
-              <img src="/chasehorse-logiworkx-logo-v2.png" alt="Chasehorse Logiworkx" draggable={false} className="block h-7 sm:h-8 w-auto select-none" />
+              <img src="/chasehorse-logiworkx-logo-v3.png" alt="Chasehorse Logiworkx" draggable={false} className="block h-5 sm:h-6 w-auto select-none" />
             </Link>
 
             {/* Desktop navigation — centred, opens on hover (click/keyboard also work) */}

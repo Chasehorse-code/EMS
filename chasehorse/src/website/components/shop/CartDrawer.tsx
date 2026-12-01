@@ -56,7 +56,7 @@ export const CartDrawer: React.FC<{ onCheckout?: () => void }> = ({ onCheckout }
               className="w-screen max-w-md bg-white border-l border-[#E2DED5] shadow-2xl flex flex-col"
             >
               {/* Header */}
-              <div className="p-6 border-b border-[#E2DED5] flex items-center justify-between bg-[#F4F1EA]">
+              <div className="p-6 border-b border-[#E2DED5] flex items-center justify-between bg-white">
                 <div className="flex items-center space-x-2">
                   <ShoppingBag className="w-5 h-5 text-[#C8582F]" />
                   <h2 className="text-lg font-bold text-[#171717]">Safety Equipment Cart</h2>
@@ -76,7 +76,7 @@ export const CartDrawer: React.FC<{ onCheckout?: () => void }> = ({ onCheckout }
               <div className="flex-1 overflow-y-auto p-6 space-y-4">
                 {items.length === 0 ? (
                   <div className="py-16 text-center space-y-4">
-                    <div className="w-16 h-16 mx-auto rounded-full bg-[#F4F1EA] flex items-center justify-center text-[#8C877D]">
+                    <div className="w-16 h-16 mx-auto rounded-full bg-white flex items-center justify-center text-[#8C877D]">
                       <ShoppingBag className="w-8 h-8" />
                     </div>
                     <h3 className="font-bold text-base text-[#171717]">Your Cart is Empty</h3>
@@ -98,7 +98,7 @@ export const CartDrawer: React.FC<{ onCheckout?: () => void }> = ({ onCheckout }
                   items.map((item, idx) => (
                     <div
                       key={idx}
-                      className="p-3 bg-[#F4F1EA]/50 rounded-xl border border-[#E2DED5] flex space-x-3 items-center"
+                      className="p-3 bg-white/50 rounded-xl border border-[#E2DED5] flex space-x-3 items-center"
                     >
                       <img
                         src={item.product.image}

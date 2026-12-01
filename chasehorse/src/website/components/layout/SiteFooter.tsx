@@ -56,10 +56,10 @@ export const SiteFooter: React.FC = () => {
             {/* Brand */}
             <div className="lg:col-span-4 flex flex-col items-center lg:items-start gap-4 text-center lg:text-left">
               <img
-                src="/chasehorse-logiworkx-logo-v2.png"
+                src="/chasehorse-logiworkx-logo-v3.png"
                 alt="Chasehorse Logiworkx"
                 draggable={false}
-                className="h-8 w-auto select-none"
+                className="h-6 w-auto select-none"
               />
               <p className="text-sm text-[#E2DED5]/70 leading-relaxed max-w-xs">
                 Growth Enabling Logiworkx Partner (GELP) — vetted people, technology and market access for on-ground logistics.

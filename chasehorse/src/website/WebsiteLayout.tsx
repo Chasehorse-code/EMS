@@ -30,7 +30,7 @@ export const WebsiteLayout: React.FC = () => {
         {/* Slide-out Cart Drawer */}
         <CartDrawer />
 
-        <div className="min-h-screen flex flex-col bg-[#F4F1EA] text-[#171717] antialiased selection:bg-[#C8582F] selection:text-white">
+        <div className="min-h-screen flex flex-col bg-white text-[#171717] antialiased selection:bg-[#C8582F] selection:text-white">
           {/* Sticky Navigation Bar with Mega Menus */}
           <SiteHeader onOpenSearch={() => setSearchOpen(true)} />
 

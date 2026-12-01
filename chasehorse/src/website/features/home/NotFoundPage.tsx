@@ -5,7 +5,7 @@ import { ChaseHorseLogo } from '../../components/ui/ChaseHorseLogo';
 
 export const NotFoundPage: React.FC = () => {
   return (
-    <div className="w-full min-h-[70vh] bg-[#F4F1EA] flex items-center justify-center p-6 text-center">
+    <div className="w-full min-h-[70vh] bg-white flex items-center justify-center p-6 text-center">
       <div className="max-w-md w-full bg-white rounded-3xl border border-[#E2DED5] p-8 sm:p-12 shadow-xl space-y-6">
         
         <ChaseHorseLogo variant="dark" showTagline={false} className="w-48 mx-auto" />

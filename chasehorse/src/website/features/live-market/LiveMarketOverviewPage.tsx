@@ -56,7 +56,7 @@ const LIVE_MARKET_CARDS = [
 
 export const LiveMarketOverviewPage: React.FC = () => {
   return (
-    <div className="w-full bg-[#F4F1EA] py-10 lg:py-16">
+    <div className="w-full bg-white py-10 lg:py-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
         
         {/* Hero */}
@@ -179,7 +179,7 @@ export const LiveMarketOverviewPage: React.FC = () => {
                     <td className="p-3 text-right">
                       <Link
                         to="/live-market/book-truck"
-                        className="px-3 py-1.5 bg-[#F4F1EA] hover:bg-[#C8582F] hover:text-white rounded-lg font-bold transition-colors text-[11px]"
+                        className="px-3 py-1.5 bg-white hover:bg-[#C8582F] hover:text-white rounded-lg font-bold transition-colors text-[11px]"
                       >
                         Book
                       </Link>
