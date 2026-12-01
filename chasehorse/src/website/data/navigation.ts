@@ -52,19 +52,16 @@ export const MAIN_NAVIGATION: MainNavItem[] = [
         {
           title: 'Core Platform',
           items: [
-            { title: 'What is GELP?', description: 'Growth Enabling Logiworkx Platform overview', path: '/platform/what-is-gelp' },
-            { title: 'How it works?', description: 'On-ground operational execution engine', path: '/platform/how-it-works' },
-            { title: 'Platform Features', description: 'Real-time visibility, TMS & audit tools', path: '/platform/features' },
-            { title: 'Capabilities', description: 'Multi-vendor freight and workforce control', path: '/platform/capabilities' },
+            { title: 'What is GELP?', description: 'Logistics-as-a-Service, plug & play', path: '/platform/what-is-gelp' },
+            { title: 'How it works?', description: 'Tiers you mix & match to suit your needs', path: '/platform/how-it-works' },
+            { title: 'Platform Features', description: 'Why Chasehorse GELP', path: '/platform/features' },
+            { title: 'Capabilities', description: 'Transformation in four phases', path: '/platform/capabilities' },
           ],
         },
         {
           title: 'Ecosystem & Scale',
           items: [
-            { title: 'Technology Integration', description: 'ERP, WMS, GPS, and IoT connectivity', path: '/platform/technology' },
-            { title: 'Flexible Finance Models', description: 'Working capital and freight settlement', path: '/platform/finance' },
-            { title: 'Skilled Ready Resources', description: 'Pre-vetted field supervisors and leads', path: '/platform/resources' },
-            { title: 'Business Scalability', description: 'Expanding from regional to pan-India hubs', path: '/platform/scalability' },
+            { title: 'Business Scalability', description: 'Lower cost, higher value', path: '/platform/scalability' },
           ],
         },
       ],

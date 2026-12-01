@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowRight, ChevronRight, MessageSquare, CalendarCheck, LayoutGrid } from 'lucide-react';
+import { ArrowRight, ChevronRight, MessageSquare, LayoutGrid } from 'lucide-react';
 import { EnquiryModal } from '../../components/ui/EnquiryModal';
 import { PLATFORM_TOPICS, getPlatformTopic } from './platformTopics';
 
@@ -22,7 +22,6 @@ export const PlatformTopicPage: React.FC = () => {
 
   const index = PLATFORM_TOPICS.indexOf(topic);
   const next = PLATFORM_TOPICS[index + 1];
-  const Icon = topic.icon;
   const Section = topic.Section;
   const whatsapp = `https://wa.me/917337369111?text=${encodeURIComponent(
     `Hi Chasehorse, I want to know more about GELP — ${topic.title}`
@@ -46,7 +45,7 @@ export const PlatformTopicPage: React.FC = () => {
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-          className="relative overflow-hidden rounded-3xl bg-[#141414] text-white border border-white/10 shadow-2xl mb-10"
+          className="relative overflow-hidden rounded-3xl bg-[#141414] text-white border border-white/10 shadow-xl mb-8"
           style={{
             backgroundImage: [
               'radial-gradient(90% 120% at 100% 0%, rgba(200, 88, 47,0.22) 0%, rgba(200, 88, 47,0) 55%)',
@@ -56,30 +55,13 @@ export const PlatformTopicPage: React.FC = () => {
             backgroundSize: '100% 100%, 32px 32px, 32px 32px',
           }}
         >
-          {/* Large outlined topic number */}
-          <span
-            aria-hidden
-            className="pointer-events-none select-none absolute top-4 right-6 font-black leading-none tracking-tighter text-transparent text-[110px] sm:text-[160px]"
-            style={{ WebkitTextStroke: '1.5px rgba(255,255,255,0.12)' }}
-          >
-            {pad(index + 1)}
-          </span>
-
-          <div className="relative p-8 sm:p-12 space-y-5 max-w-3xl">
-            <div className="flex items-center gap-3">
-              <span className="w-10 h-10 rounded-xl bg-[#C8582F] text-white flex items-center justify-center shadow-[0_8px_24px_rgba(200, 88, 47,0.35)]">
-                <Icon className="w-5 h-5" />
-              </span>
-              <span className="text-xs font-mono font-bold uppercase tracking-[0.18em] text-[#C8582F]">
-                GELP Platform · {pad(index + 1)} / {pad(PLATFORM_TOPICS.length)}
-              </span>
-            </div>
-            <h1 className="font-hero text-4xl sm:text-6xl font-extrabold tracking-[-0.03em] leading-[1.02]">{topic.title}</h1>
-            <p className="text-base sm:text-lg text-[#E2DED5]/85 leading-relaxed">{topic.intro}</p>
+          <div className="relative px-6 py-6 sm:px-8 sm:py-7 space-y-3 max-w-3xl">
+            <h1 className="font-hero text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] leading-[1.05]">{topic.title}</h1>
+            <p className="text-sm sm:text-[15px] text-[#E2DED5]/80 leading-relaxed max-w-2xl">{topic.intro}</p>
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <button
                 onClick={() => setEnquiryOpen(true)}
-                className="px-6 py-3.5 bg-[#C8582F] text-white font-bold rounded-xl hover:bg-[#AE4A26] transition-all text-sm flex items-center space-x-2 shadow-lg"
+                className="px-5 py-2.5 bg-[#C8582F] text-white font-bold rounded-xl hover:bg-[#AE4A26] transition-all text-sm flex items-center space-x-2 shadow-lg"
               >
                 <span>Book a Demo</span>
                 <ArrowRight className="w-4 h-4" />
@@ -88,7 +70,7 @@ export const PlatformTopicPage: React.FC = () => {
                 href={whatsapp}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-5 py-3.5 bg-white/10 hover:bg-white hover:text-[#171717] border border-white/20 text-white font-bold rounded-xl transition-all text-sm flex items-center space-x-2"
+                className="px-4 py-2.5 bg-white/10 hover:bg-white hover:text-[#171717] border border-white/20 text-white font-bold rounded-xl transition-all text-sm flex items-center space-x-2"
               >
                 <MessageSquare className="w-4 h-4" />
                 <span>Let&apos;s Connect</span>
@@ -96,17 +78,6 @@ export const PlatformTopicPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Highlight numbers */}
-          <div className="relative grid grid-cols-3 border-t border-white/10 divide-x divide-white/10">
-            {topic.highlights.map((h) => (
-              <div key={h.label} className="px-5 sm:px-12 py-5 sm:py-6">
-                <div className="text-xl sm:text-3xl font-black tracking-tight bg-gradient-to-br from-[#DB8160] to-[#C8582F] bg-clip-text text-transparent">
-                  {h.value}
-                </div>
-                <div className="mt-1 text-[10px] sm:text-[11px] font-mono uppercase tracking-widest text-white/55">{h.label}</div>
-              </div>
-            ))}
-          </div>
         </motion.section>
 
         {/* ================= MOBILE TOPIC BAR ================= */}
@@ -169,21 +140,6 @@ export const PlatformTopicPage: React.FC = () => {
                   );
                 })}
               </nav>
-
-              {/* Talk to an expert */}
-              <div className="rounded-2xl bg-[#171717] text-white p-5 space-y-3">
-                <CalendarCheck className="w-5 h-5 text-[#C8582F]" />
-                <div className="font-bold text-base leading-snug">See GELP running on your lanes</div>
-                <p className="text-xs text-white/60 leading-relaxed">
-                  A 30-minute walkthrough tailored to your plants, hubs, and transporters.
-                </p>
-                <button
-                  onClick={() => setEnquiryOpen(true)}
-                  className="w-full py-2.5 bg-[#C8582F] hover:bg-[#AE4A26] rounded-xl text-xs font-bold transition-colors"
-                >
-                  Book a Demo
-                </button>
-              </div>
             </div>
           </aside>
 
