@@ -93,7 +93,7 @@ export const LiveTrackingPage: React.FC = () => {
   };
 
   return (
-    <div className="w-full bg-[#F4F1EA] py-10 lg:py-16">
+    <div className="w-full bg-white py-10 lg:py-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         {/* Header section */}
         <div className="space-y-3">
