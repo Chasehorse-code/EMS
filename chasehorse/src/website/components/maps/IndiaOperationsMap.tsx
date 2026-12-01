@@ -531,26 +531,10 @@ export const IndiaOperationsMap: React.FC<IndiaOperationsMapProps> = ({ compact 
                 {activeHub.address}
               </div>
 
-              {/* Three Stats */}
-              <div className="grid grid-cols-3 gap-1 py-1 text-center text-[10px] border-y border-[#E2DED5]">
-                <div>
-                  <span className="block font-bold text-[#171717]">
-                    {activeHub.activeWorkers.toLocaleString('en-IN')}+
-                  </span>
-                  <span className="text-[9px] text-[#8C877D]">Field Leads</span>
-                </div>
-                <div className="border-x border-[#E2DED5]">
-                  <span className="block font-bold text-[#171717]">
-                    {activeHub.terminalBays} Bays
-                  </span>
-                  <span className="text-[9px] text-[#8C877D]">Terminal Docks</span>
-                </div>
-                <div>
-                  <span className="block font-bold text-[#107C41]">
-                    {activeHub.sla}
-                  </span>
-                  <span className="text-[9px] text-[#8C877D]">SLA Closure</span>
-                </div>
+              {/* SLA */}
+              <div className="flex items-center justify-between py-1 text-[10px] border-y border-[#E2DED5]">
+                <span className="text-[9px] text-[#8C877D]">SLA Closure</span>
+                <span className="font-bold text-[#107C41]">{activeHub.sla}</span>
               </div>
 
               {/* Orange Action Button: Linking to Google Maps with Encoded Address */}

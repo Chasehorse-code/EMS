@@ -139,11 +139,11 @@ export const SiteHeader: React.FC<{ onOpenSearch?: () => void }> = ({ onOpenSear
     <div aria-hidden className="h-16 shrink-0" />
     <header ref={headerRef} onMouseLeave={hoverClose} className="fixed top-0 left-0 right-0 z-40 w-full bg-black">
       <div className="relative z-20 bg-black">
-        <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-12">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             {/* Logo */}
             <Link to="/" className="shrink-0" aria-label="Chasehorse home">
-              <img src="/chasehorse-logiworkx-logo.jpg" alt="Chasehorse Logiworkx" draggable={false} className="block h-10 sm:h-11 w-auto select-none" />
+              <img src="/chasehorse-logiworkx-logo-v2.png" alt="Chasehorse Logiworkx" draggable={false} className="block h-7 sm:h-8 w-auto select-none" />
             </Link>
 
             {/* Desktop navigation — centred, opens on hover (click/keyboard also work) */}

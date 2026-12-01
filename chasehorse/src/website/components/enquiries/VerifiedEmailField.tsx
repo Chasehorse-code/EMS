@@ -13,6 +13,8 @@ export interface VerifiedEmailFieldProps {
   /** "light" for cream/white forms, "dark" for forms on a charcoal background. */
   tone?: 'light' | 'dark';
   id?: string;
+  /** Plain e-mail input with no one-time code (used while forms run without the backend). */
+  skipVerification?: boolean;
 }
 
 /**
@@ -20,7 +22,7 @@ export interface VerifiedEmailFieldProps {
  * The parent form stays disabled for submission until {@link onVerified} receives a token.
  */
 export const VerifiedEmailField: React.FC<VerifiedEmailFieldProps> = ({
-  value, onChange, onVerified, token, label = 'Work Email *', placeholder = 'name@company.com', tone = 'light', id,
+  value, onChange, onVerified, token, label = 'Work Email *', placeholder = 'name@company.com', tone = 'light', id, skipVerification = false,
 }) => {
   const [stage, setStage] = useState<'idle' | 'sending' | 'sent' | 'verifying'>('idle');
   const [code, setCode] = useState('');
@@ -84,6 +86,27 @@ export const VerifiedEmailField: React.FC<VerifiedEmailFieldProps> = ({
     if (stage !== 'idle') setStage('idle');
     setError(null);
   };
+
+  if (skipVerification) {
+    const showError = value.trim() !== '' && !isValidEmail(value);
+    return (
+      <div className="space-y-1">
+        <label className={labelCls} htmlFor={fieldId}>{label}</label>
+        <input
+          id={fieldId}
+          type="email"
+          required
+          autoComplete="email"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={placeholder}
+          aria-invalid={showError}
+          className={inputCls}
+        />
+        {showError && <p role="alert" className="text-[11px] font-semibold text-red-600">Enter a valid e-mail address.</p>}
+      </div>
+    );
+  }
 
   if (token) {
     return (

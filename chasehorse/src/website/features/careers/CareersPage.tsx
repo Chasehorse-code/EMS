@@ -1,11 +1,11 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Briefcase, GraduationCap, HeartHandshake, Sprout } from 'lucide-react';
-import { JobsBoard } from './JobsBoard';
+import { ArrowRight, Briefcase, GraduationCap, HeartHandshake, Sprout, Truck } from 'lucide-react';
 
 /** Everything under Careers at a glance; each card opens its detail page. */
 const CAREER_TRACKS = [
   { title: 'Jobs on Platform', text: 'Engineering, product, sales and operations roles across our hubs.', path: '/careers/jobs', icon: Briefcase },
+  { title: 'Transportation Specialists', text: 'Fleet coordinators, dispatchers and lane leads who keep every truck moving.', path: '/careers/transportation', icon: Truck },
   { title: 'Internships', text: 'Hands-on traineeships in ground operations and digital supply chain.', path: '/discover/internships', icon: Sprout },
   { title: 'Culture & Benefits', text: 'Health cover, fast-track growth and ownership in what we build.', path: '/careers/culture', icon: HeartHandshake },
   { title: 'Graduate Trainee Program', text: 'A 12-month rotation through India operations hubs.', path: '/careers/graduates', icon: GraduationCap },
@@ -33,26 +33,21 @@ export const CareersPage: React.FC = () => {
         </div>
 
         {/* All career paths at a glance — click through for details */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 sm:[&>*:last-child]:col-span-2 lg:[&>*:last-child]:col-span-1">
           {CAREER_TRACKS.map(({ title, text, path, icon: Icon }) => (
             <Link key={path} to={path}
-              className="group bg-white rounded-2xl border border-[#E2DED5] p-5 flex flex-col gap-3 hover:border-[#171717]/30 hover:shadow-md transition-all">
+              className="group h-full bg-white rounded-2xl border border-[#E2DED5] p-5 flex flex-col gap-3 hover:border-[#171717]/30 hover:shadow-md transition-all">
               <span className="w-10 h-10 rounded-xl bg-[#F7ECE6] text-[#C8582F] flex items-center justify-center">
                 <Icon className="w-5 h-5" />
               </span>
-              <span className="font-bold text-[#171717] group-hover:text-[#C8582F] transition-colors">{title}</span>
-              <span className="text-xs text-[#625E58] leading-relaxed">{text}</span>
-              <span className="mt-auto inline-flex items-center gap-1 text-xs font-bold text-[#C8582F]">
+              <span className="font-bold leading-snug text-[#171717] group-hover:text-[#C8582F] transition-colors sm:min-h-[2.75em]">{title}</span>
+              <span className="flex-1 text-xs text-[#625E58] leading-relaxed">{text}</span>
+              <span className="inline-flex items-center gap-1 text-xs font-bold text-[#C8582F]">
                 Read more <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
               </span>
             </Link>
           ))}
         </div>
-
-        {/* Culture & Perks */}
-        <CultureCards />
-
-        <JobsBoard />
 
       </div>
 

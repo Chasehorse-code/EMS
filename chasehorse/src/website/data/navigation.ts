@@ -154,7 +154,6 @@ export const MAIN_NAVIGATION: MainNavItem[] = [
           title: 'Company & Network',
           items: [
             { title: 'India Logistics Network', description: 'Explore logistics locations and potential paths across India', path: '/discover/network' },
-            { title: 'Customer Stories', description: 'Enterprise case studies and verified impact metrics', path: '/discover/stories' },
             { title: 'Events & Webinars', description: 'Industry roundtables and supply chain summits', path: '/discover/events' },
             { title: 'Find Us', description: 'Our hubs on the India operations map', path: '/locations' },
             { title: 'About Us', description: 'The Chasehorse story, mission, and leadership', path: '/discover/about' },
@@ -165,6 +164,7 @@ export const MAIN_NAVIGATION: MainNavItem[] = [
           highlight: true,
           items: [
             { title: 'Jobs on Platform', description: 'Engineering, product, sales & business roles', path: '/careers/jobs' },
+            { title: 'Transportation Specialists', description: 'Fleet coordinators, dispatchers and lane leads', path: '/careers/transportation' },
             { title: 'Internships', description: 'Ground operations and digital supply chain traineeships', path: '/discover/internships' },
             { title: 'Culture & Benefits', description: 'Health insurance, career fast-track, stock options', path: '/careers/culture' },
             { title: 'Graduate Trainee Program', description: '12-month rotation across India operations hubs', path: '/careers/graduates' },
@@ -214,14 +214,6 @@ export const MAIN_NAVIGATION: MainNavItem[] = [
       featuredCtaText: 'Complete Onboarding Form',
       featuredCtaPath: '/partners/apply',
       sections: [
-        {
-          title: 'Partner Categories',
-          items: [
-            { title: 'On-field Logistics Professionals', description: 'Join our vetted network of ground supervisors & auditors', path: '/partners/on-field' },
-            { title: 'Transportation Professionals', description: 'Transporters, Fleet Owners, Drivers & Freight Traders', path: '/partners/transportation' },
-            { title: 'Truck Terminal Space Owners', description: 'List your yard, warehouse bay, or secure truck parking', path: '/partners/terminal-space' },
-          ],
-        },
         {
           title: 'Fast Track Onboarding',
           items: [

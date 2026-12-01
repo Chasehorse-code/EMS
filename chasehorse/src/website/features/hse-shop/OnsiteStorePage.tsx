@@ -1,13 +1,12 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
 import { Warehouse, ShieldCheck, Fingerprint, PackageCheck, ArrowRight } from 'lucide-react';
 import { SubPageShell, SubSectionHeading, InfoCard, StepList } from '../../components/layout/SubPageShell';
-import { EnquiryModal } from '../../components/ui/EnquiryModal';
+import { ServiceFormCard } from '../../components/forms/ServiceForm';
+import { ONSITE_STORE_FORM } from '../../data/serviceForms';
 
 /** HSE Shop › Request On-site Store — its own page. */
 export const OnsiteStorePage: React.FC = () => {
-  const [requestOpen, setRequestOpen] = useState(false);
-
   return (
     <SubPageShell
       navId="hse-shop"
@@ -16,12 +15,12 @@ export const OnsiteStorePage: React.FC = () => {
       intro="We deploy and manage a compliant HSE store inside your facility — stocked, staffed, and audited by Chasehorse."
       actions={
         <>
-          <button
-            onClick={() => setRequestOpen(true)}
+          <a
+            href="#request"
             className="px-6 py-3.5 bg-[#C8582F] text-white font-bold rounded-xl hover:bg-[#AE4A26] transition-colors text-sm inline-flex items-center gap-2 shadow-lg"
           >
-            <Warehouse className="w-4 h-4" /> Request On-Site Managed Store
-          </button>
+            <Warehouse className="w-4 h-4" /> Request On-site Store
+          </a>
           <Link
             to="/hse-shop"
             className="px-5 py-3.5 bg-white/10 hover:bg-white text-white hover:text-[#171717] border border-white/20 font-bold rounded-xl transition-all text-sm inline-flex items-center gap-2"
@@ -53,13 +52,7 @@ export const OnsiteStorePage: React.FC = () => {
         ]}
       />
 
-      <EnquiryModal
-        isOpen={requestOpen}
-        onClose={() => setRequestOpen(false)}
-        title="Request On-Site Managed HSE Store"
-        defaultService="On-Site Managed HSE Store & Compliance Ledger"
-        formType="HSE_ONSITE_STORE"
-      />
+      <ServiceFormCard id="request" heading="Request for On-site Store" def={ONSITE_STORE_FORM} />
     </SubPageShell>
   );
 };

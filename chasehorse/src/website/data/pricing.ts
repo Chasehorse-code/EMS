@@ -49,7 +49,7 @@ export const SERVICE_PRICING_TABLE: Record<string, ServicePricing> = {
   't1-8d-customer-complaints': {
     serviceId: 't1-8d-customer-complaints',
     serviceSlug: '8d-customer-complaints',
-    title: '8D Customer Complaints & E-Way Bill Management',
+    title: 'Customer Complaints CX & E-Way Bill Management',
     tier: 1,
     samplePriceUSD: 300,
     currency: 'USD',

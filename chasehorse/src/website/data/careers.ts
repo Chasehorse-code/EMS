@@ -9,7 +9,6 @@ export const JOB_OPENINGS: JobOpening[] = [
     location: 'Bengaluru / Full-time',
     type: 'Full-time',
     experience: '4–7 years',
-    salaryRange: '₹9.0L – ₹14.0L PA + Performance Bonus',
     description: 'Lead a team of 40+ on-ground logistics supervisors and warehouse inspectors across southern regional hubs. Responsible for dock SLA adherence, vehicle turnaround times, and client operational satisfaction.',
     responsibilities: [
       'Manage on-ground deployment of field personnel across 12 enterprise client sites',
@@ -33,7 +32,6 @@ export const JOB_OPENINGS: JobOpening[] = [
     location: 'Hyderabad / Full-time',
     type: 'Full-time',
     experience: '2–4 years',
-    salaryRange: '₹6.5L – ₹9.5L PA',
     description: 'Serve as the strategic advocate for enterprise shippers. Track live shipment milestones, proactively flag exceptions, manage 8D complaint workflows, and drive net promoter scores.',
     responsibilities: [
       'Monitor daily OTIF performance across assigned enterprise client accounts',
@@ -55,7 +53,6 @@ export const JOB_OPENINGS: JobOpening[] = [
     location: 'Chennai / Full-time',
     type: 'Full-time',
     experience: '3–5 years',
-    salaryRange: '₹5.5L – ₹8.0L PA',
     description: 'Stationed at our Sriperumbudur automotive logistics hub. Oversee dock cross-docking, truck fitness inspections, cargo lashing certifications, and third-party warehouse compliance.',
     responsibilities: [
       'Supervise daily inbound and outbound vehicle gate-in and gate-out protocols',
@@ -78,7 +75,6 @@ export const JOB_OPENINGS: JobOpening[] = [
     location: 'Bengaluru / Hybrid',
     type: 'Full-time',
     experience: '3–6 years',
-    salaryRange: '₹14.0L – ₹22.0L PA + Stock Options',
     description: 'Build high-scale distributed platform services connecting field IoT sensors, mobile inspector apps, and real-time carrier dispatch portals using React, TypeScript, Node/Java, and PostgreSQL.',
     responsibilities: [
       'Architect and build real-time event-driven services for live truck tracking and rate calculations',
@@ -100,7 +96,6 @@ export const JOB_OPENINGS: JobOpening[] = [
     location: 'Mumbai / Full-time',
     type: 'Full-time',
     experience: '4–8 years',
-    salaryRange: '₹7.5L – ₹11.0L PA',
     description: 'Drive zero-accident culture across Chasehorse operations in Western India. Lead on-site safety audits, manage warehouse PPE compliance, conduct fire safety drills, and verify statutory labor laws.',
     responsibilities: [
       'Conduct regular hazard identification and risk assessments (HIRA) across docks',

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { JOB_OPENINGS } from '../../data/careers';
 import { JobOpening } from '../../types';
-import { Briefcase, MapPin, Search, CheckCircle2, X } from 'lucide-react';
+import { Search, CheckCircle2, X } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { VerifiedEmailField } from '../../components/enquiries/VerifiedEmailField';
 import { useEnquiry } from '../../components/enquiries/useEnquiry';
@@ -96,36 +96,10 @@ export const JobsBoard: React.FC<{ initialDept?: string }> = ({ initialDept = 'A
             className="bg-white rounded-2xl border border-[#E2DED5] p-6 hover:shadow-lg transition-all flex flex-col md:flex-row md:items-center justify-between gap-6 group"
           >
             <div className="space-y-2">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-[#FAF8F5] text-[#C8582F] border border-[#E2DED5]">
-                  {job.department}
-                </span>
-                {job.isHot && (
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-red-50 text-red-600 border border-red-200">
-                    Urgent Hiring
-                  </span>
-                )}
-                <span className="text-xs text-[#8C877D]">•</span>
-                <span className="text-xs text-[#625E58]">{job.type}</span>
-              </div>
-
               <h3 className="font-bold text-lg text-[#171717] group-hover:text-[#C8582F] transition-colors">
                 {job.title}
               </h3>
-
-              <div className="flex flex-wrap items-center gap-4 text-xs text-[#625E58]">
-                <span className="flex items-center space-x-1">
-                  <MapPin className="w-3.5 h-3.5 text-[#C8582F]" />
-                  <span>{job.location}</span>
-                </span>
-                <span className="flex items-center space-x-1">
-                  <Briefcase className="w-3.5 h-3.5 text-[#C8582F]" />
-                  <span>{job.experience}</span>
-                </span>
-                <span className="flex items-center space-x-1 font-mono font-semibold text-[#171717]">
-                  <span>{job.salaryRange}</span>
-                </span>
-              </div>
+              <p className="text-xs text-[#625E58] leading-relaxed line-clamp-2">{job.description}</p>
             </div>
 
             <button
@@ -135,7 +109,7 @@ export const JobsBoard: React.FC<{ initialDept?: string }> = ({ initialDept = 'A
               }}
               className="px-5 py-2.5 bg-[#171717] group-hover:bg-[#C8582F] text-white rounded-xl text-xs font-bold transition-colors whitespace-nowrap self-start md:self-center shadow-sm"
             >
-              View Details & Apply →
+              Apply →
             </button>
           </div>
         ))

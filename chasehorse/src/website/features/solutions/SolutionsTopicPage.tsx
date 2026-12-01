@@ -94,7 +94,7 @@ export const SolutionsTopicPage: React.FC<{ topic: SolutionsTopic }> = ({ topic 
   }
 
   return (
-    <SubPageShell navId="solutions" eyebrow={page.eyebrow} title={page.title} intro={page.intro} actions={page.actions}>
+    <SubPageShell navId="solutions" hideSidebar eyebrow={page.eyebrow} title={page.title} intro={page.intro} actions={page.actions}>
       {page.body}
     </SubPageShell>
   );

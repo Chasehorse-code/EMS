@@ -18,7 +18,9 @@ public enum EnquiryFormType {
     TERMINAL_SPACE("Terminal space reservation"),
     TRIP_FINANCE("Trip finance application"),
     HSE_CALLBACK("HSE shop callback request"),
-    HSE_ONSITE_STORE("HSE on-site store request");
+    HSE_ONSITE_STORE("HSE on-site store request"),
+    TRIAL_REQUEST("Trial request"),
+    DEMO_REQUEST("Demo booking");
 
     private final String label;
 

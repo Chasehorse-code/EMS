@@ -146,11 +146,11 @@ export const services: Service[] = [
     description: 'Same-day Proof of Delivery validation, digitisation, and customer sign-off.' // TODO: review
   },
 
-  // Group: 8D Customer Complaints
+  // Group: Customer Complaints CX
   {
     id: 't1-ewaybill-management',
     tier: 'T1',
-    group: '8D Customer Complaints',
+    group: 'Customer Complaints CX',
     name: 'Ewaybill Management',
     price: 10000,
     description: 'Validation and proactive extension of expiring national GST E-way bills.' // TODO: review
@@ -158,7 +158,7 @@ export const services: Service[] = [
   {
     id: 't1-stakeholder-collaboration',
     tier: 'T1',
-    group: '8D Customer Complaints',
+    group: 'Customer Complaints CX',
     name: 'Stakeholder Collaboration',
     price: 12000,
     description: 'Rapid alignment between shippers, carriers, and consignees during operational snags.' // TODO: review
@@ -166,7 +166,7 @@ export const services: Service[] = [
   {
     id: 't1-time-based-closure',
     tier: 'T1',
-    group: '8D Customer Complaints',
+    group: 'Customer Complaints CX',
     name: 'Time Based Closure',
     price: 9000,
     description: 'Strict SLA-governed complaint turnaround with guaranteed resolution windows.' // TODO: review
@@ -174,7 +174,7 @@ export const services: Service[] = [
   {
     id: 't1-linked-to-deep-research',
     tier: 'T1',
-    group: '8D Customer Complaints',
+    group: 'Customer Complaints CX',
     name: 'Linked to Deep Research',
     price: 18000,
     description: 'Forensic root cause analysis using supply chain historical issue data.' // TODO: review
@@ -182,7 +182,7 @@ export const services: Service[] = [
   {
     id: 't1-linked-to-cx',
     tier: 'T1',
-    group: '8D Customer Complaints',
+    group: 'Customer Complaints CX',
     name: 'Linked to CX',
     price: 14000,
     description: 'Direct escalation bridge to senior customer success operational directors.' // TODO: review
@@ -190,7 +190,7 @@ export const services: Service[] = [
   {
     id: 't1-tracker-with-kpi',
     tier: 'T1',
-    group: '8D Customer Complaints',
+    group: 'Customer Complaints CX',
     name: 'Tracker with KPI',
     price: 16000,
     description: 'Live ticketing telemetry monitoring complaint resolution against contractual targets.' // TODO: review

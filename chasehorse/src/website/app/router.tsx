@@ -1,5 +1,5 @@
 import React, { lazy, useEffect } from 'react';
-import { Route, useLocation } from 'react-router-dom';
+import { Navigate, Route, useLocation } from 'react-router-dom';
 
 /*
  * Public website routes. They are mounted inside the main app's <Routes>
@@ -112,8 +112,10 @@ export const websiteRoutes = (
     <Route path="/partners" element={<PartnersPage />} />
     <Route path="/partners/apply" element={<PartnerApplyPage />} />
     <Route path="/partners/on-field" element={<PartnersTopicPage topic="on-field" />} />
-    <Route path="/partners/transportation" element={<PartnersTopicPage topic="transportation" />} />
-    <Route path="/partners/terminal-space" element={<PartnersTopicPage topic="terminal-space" />} />
+    <Route path="/partners/network" element={<PartnersTopicPage topic="network" />} />
+    {/* Merged into Transport & Fleet Partners */}
+    <Route path="/partners/transportation" element={<Navigate to="/partners/network" replace />} />
+    <Route path="/partners/terminal-space" element={<Navigate to="/partners/network" replace />} />
     <Route path="/careers" element={<CareersPage />} />
     <Route path="/careers/jobs" element={<CareersTopicPage topic="jobs" />} />
     <Route path="/careers/on-field" element={<CareersTopicPage topic="on-field" />} />

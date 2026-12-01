@@ -93,7 +93,7 @@ export const HeroSection: React.FC = () => {
             </div>
 
             {/* Description */}
-            <p className="text-[15px] sm:text-base lg:text-[17px] text-[#625E58] leading-[1.7] max-w-xl">
+            <p className="text-[15px] sm:text-base lg:text-[17px] text-[#625E58] leading-[2] tracking-[0.01em] [word-spacing:0.08em] max-w-xl">
               <strong className="font-bold text-[#171717]">Chasehorse</strong> brings together ready-to-deploy vetted on-ground talent, intelligent logistics tech, sustainability frameworks and an established market ecosystem seamlessly integrated to scale your operations without bottlenecks, at the best cost and with a high-CX model, enabling businesses to scale rapidly.
             </p>
 

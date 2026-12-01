@@ -9,7 +9,8 @@ import {
   ShieldCheck,
   FileText,
   PhoneCall,
-  Coins
+  Coins,
+  Handshake,
 } from 'lucide-react';
 import { EnquiryModal } from '../../components/ui/EnquiryModal';
 
@@ -130,8 +131,15 @@ export const PartnersPage: React.FC = () => {
 };
 
 /** Partners › On-field Logistics Professionals */
-export const OnFieldPartnerSection: React.FC<{ onEnquire: (title: string) => void }> = () => (
+/**
+ * `compact` is used on the On-field page itself: its banner already carries the title,
+ * description and Apply button, so only the benefits are shown here.
+ */
+export const OnFieldPartnerSection: React.FC<{ onEnquire: (title: string) => void; compact?: boolean }> = ({ compact = false }) => (
     <div id="on-field" className="bg-white rounded-3xl border border-[#E2DED5] p-8 sm:p-12 shadow-sm space-y-6 scroll-mt-24">
+      {compact ? (
+        <h2 className="text-xl sm:text-2xl font-extrabold text-[#171717]">Why join as an on-field professional</h2>
+      ) : (
       <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
         <div className="space-y-3 max-w-2xl">
           <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-[#F7ECE6] text-[#C8582F] text-xs font-bold">
@@ -161,8 +169,9 @@ export const OnFieldPartnerSection: React.FC<{ onEnquire: (title: string) => voi
           </Link>
         </div>
       </div>
+      )}
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-[#E2DED5]/60 text-xs">
+      <div className={`grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs ${compact ? '' : 'pt-4 border-t border-[#E2DED5]/60'}`}>
         <div className="space-y-1">
           <strong className="text-[#171717] block">Statutory Insurance</strong>
           <p className="text-[#625E58]">All deployed leads receive PF, ESIC, and comprehensive accidental coverage.</p>
@@ -180,7 +189,7 @@ export const OnFieldPartnerSection: React.FC<{ onEnquire: (title: string) => voi
 );
 
 /** Partners › Transportation Professionals */
-export const TransportPartnerSection: React.FC<{ onEnquire: (title: string) => void }> = ({ onEnquire }) => (
+export const TransportPartnerSection: React.FC<{ onEnquire: (title: string) => void }> = () => (
     <div id="transportation" className="bg-white rounded-3xl border border-[#E2DED5] p-8 sm:p-12 shadow-sm space-y-8 scroll-mt-24">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-3 max-w-2xl">
@@ -197,7 +206,7 @@ export const TransportPartnerSection: React.FC<{ onEnquire: (title: string) => v
         </div>
 
         <Link
-          to="/partners/apply?type=transportation"
+          to="/partners/apply"
           className="px-5 py-3 bg-[#C8582F] hover:bg-[#AE4A26] text-white rounded-xl text-xs sm:text-sm font-bold flex items-center space-x-2 self-start shadow-sm transition-colors whitespace-nowrap"
         >
           <span>Partner Application Form</span>
@@ -246,24 +255,31 @@ export const TransportPartnerSection: React.FC<{ onEnquire: (title: string) => v
           <p className="text-xs text-[#625E58]">Participate in verified trip invoice discounting programs with institutional risk underwriting and fast liquidity.</p>
         </div>
 
-        <div className="p-5 rounded-2xl bg-[#FAF8F5] border border-[#E2DED5] flex flex-col justify-between space-y-3">
-          <div className="space-y-1">
-            <h4 className="font-bold text-base text-[#171717]">Ready to Partner?</h4>
-            <p className="text-xs text-[#625E58]">Submit your vehicle details, trade credentials, or register your fleet directly.</p>
+        <div className="relative overflow-hidden p-5 rounded-2xl bg-[#171717] text-white flex flex-col justify-between gap-5 shadow-lg">
+          <span aria-hidden className="pointer-events-none absolute -top-10 -right-10 w-32 h-32 rounded-full bg-[#C8582F]/25 blur-2xl" />
+          <div className="relative space-y-2">
+            <span className="inline-flex w-9 h-9 items-center justify-center rounded-xl bg-[#C8582F]">
+              <Handshake className="w-[18px] h-[18px]" />
+            </span>
+            <h4 className="font-bold text-lg">Ready to partner?</h4>
+            <p className="text-xs text-white/70 leading-relaxed">
+              Share your details once, pick your role, and our partner desk gets back to you within 2 business days.
+            </p>
           </div>
-          <button
-            onClick={() => onEnquire('Register as Transportation Professional')}
-            className="w-full py-2.5 bg-[#171717] text-white rounded-xl text-xs font-bold hover:bg-[#C8582F] transition-colors"
+          <Link
+            to="/partners/apply#apply"
+            className="group relative flex w-full items-center justify-center gap-2 py-3 rounded-xl bg-[#C8582F] hover:bg-[#AE4A26] text-sm font-bold transition-colors"
           >
-            Register Fleet with Chasehorse →
-          </button>
+            Apply now
+            <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+          </Link>
         </div>
       </div>
     </div>
 );
 
 /** Partners › Truck Terminal Space Owners */
-export const TerminalPartnerSection: React.FC<{ onEnquire: (title: string) => void }> = ({ onEnquire }) => (
+export const TerminalPartnerSection: React.FC<{ onEnquire: (title: string) => void }> = () => (
     <div id="terminal-space" className="bg-white rounded-3xl border border-[#E2DED5] p-8 sm:p-12 shadow-sm space-y-6 scroll-mt-24">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-3 max-w-2xl">
@@ -279,12 +295,12 @@ export const TerminalPartnerSection: React.FC<{ onEnquire: (title: string) => vo
           </p>
         </div>
 
-        <button
-          onClick={() => onEnquire('List Truck Terminal Space')}
+        <Link
+          to="/partners/apply#apply"
           className="px-6 py-3.5 bg-[#C8582F] text-white font-bold rounded-xl hover:bg-[#AE4A26] transition-colors text-xs sm:text-sm whitespace-nowrap shadow-sm"
         >
           List Your Terminal Space →
-        </button>
+        </Link>
       </div>
     </div>
 );

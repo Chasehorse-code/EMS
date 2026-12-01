@@ -17,7 +17,7 @@ const allRolesLink = (
 );
 
 export const CareersTopicPage: React.FC<{ topic: CareersTopic }> = ({ topic }) => {
-  let page: { eyebrow: string; title: string; intro: string; actions?: React.ReactNode; body: React.ReactNode };
+  let page: { eyebrow: string; title: string; intro: string; actions?: React.ReactNode; body: React.ReactNode; minimal?: boolean; titleOnly?: boolean };
 
   switch (topic) {
     case 'jobs':
@@ -26,6 +26,7 @@ export const CareersTopicPage: React.FC<{ topic: CareersTopic }> = ({ topic }) =
         title: 'Jobs on Platform',
         intro: 'Engineering, product, sales, and business roles building the physical and digital backbone of Indian logistics.',
         body: <JobsBoard />,
+        titleOnly: true,
       };
       break;
 
@@ -53,7 +54,7 @@ export const CareersTopicPage: React.FC<{ topic: CareersTopic }> = ({ topic }) =
         eyebrow: 'Career Tracks',
         title: 'Transportation Specialists',
         intro: 'Fleet coordinators, dispatchers, and lane leads who plan, place, and track every truck on the network.',
-        actions: allRolesLink,
+        titleOnly: true,
         body: (
           <>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -84,6 +85,7 @@ export const CareersTopicPage: React.FC<{ topic: CareersTopic }> = ({ topic }) =
         intro: 'Health cover, ownership, and a clear path to grow — for every team member from dock lead to engineer.',
         actions: allRolesLink,
         body: <CultureCards />,
+        titleOnly: true,
       };
       break;
 
@@ -94,6 +96,7 @@ export const CareersTopicPage: React.FC<{ topic: CareersTopic }> = ({ topic }) =
         title: 'Graduate Trainee Program',
         intro: 'A 12-month rotation across India operations hubs for graduates who want to learn logistics where it actually happens.',
         actions: allRolesLink,
+        titleOnly: true,
         body: (
           <>
             <SubSectionHeading eyebrow="THE PROGRAM" title="12 Months, Across the Network" />
@@ -121,7 +124,16 @@ export const CareersTopicPage: React.FC<{ topic: CareersTopic }> = ({ topic }) =
   }
 
   return (
-    <SubPageShell navId="discover" eyebrow={page.eyebrow} title={page.title} intro={page.intro} actions={page.actions}>
+    <SubPageShell
+      navId="discover"
+      eyebrow={page.eyebrow}
+      title={page.title}
+      intro={page.intro}
+      actions={page.actions}
+      hideBanner={page.minimal}
+      bannerTitleOnly={page.titleOnly}
+      hideSidebar={page.minimal || page.titleOnly}
+    >
       {page.body}
     </SubPageShell>
   );
