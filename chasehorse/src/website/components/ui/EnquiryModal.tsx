@@ -30,7 +30,6 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({
     name: '',
     company: '',
     phone: '',
-    city: 'Bengaluru',
     serviceNeeded: defaultService || 'General GELP Consultation',
     message: '',
   });
@@ -45,10 +44,8 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({
       name: formData.name,
       company: formData.company,
       phone: formData.phone,
-      city: formData.city,
       message: formData.message,
       details: {
-        'Preferred operating hub': formData.city,
         'Primary service area': formData.serviceNeeded,
         'Requested via': title,
         ...extraDetails,
@@ -156,33 +153,15 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-1">
-                  <label className="text-xs font-bold text-[#171717]">Preferred Operating Hub</label>
-                  <select
-                    value={formData.city}
-                    onChange={(e) => setFormData({ ...formData, city: e.target.value })}
-                    className="w-full px-3 py-2 text-xs bg-white border border-[#E2DED5] rounded-xl focus:outline-none focus:border-[#C8582F]"
-                  >
-                    <option value="Bengaluru">Bengaluru (HQ & South)</option>
-                    <option value="New Delhi">New Delhi / NCR</option>
-                    <option value="Mumbai">Mumbai / Nhava Sheva</option>
-                    <option value="Chennai">Chennai Industrial Corridor</option>
-                    <option value="Kolkata">Kolkata / Eastern Gateway</option>
-                    <option value="Hyderabad">Hyderabad / Central Corridor</option>
-                  </select>
-                </div>
-
-                <div className="space-y-1">
-                  <label className="text-xs font-bold text-[#171717]">Primary Service Area</label>
-                  <input
-                    type="text"
-                    value={formData.serviceNeeded}
-                    onChange={(e) => setFormData({ ...formData, serviceNeeded: e.target.value })}
-                    placeholder="e.g. CH Deploy, TMS, 8D Root Cause"
-                    className="w-full px-3 py-2 text-xs bg-white border border-[#E2DED5] rounded-xl focus:outline-none focus:border-[#C8582F]"
-                  />
-                </div>
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-[#171717]">Primary Service Area</label>
+                <input
+                  type="text"
+                  value={formData.serviceNeeded}
+                  onChange={(e) => setFormData({ ...formData, serviceNeeded: e.target.value })}
+                  placeholder="e.g. CH Deploy, TMS, 8D Root Cause"
+                  className="w-full px-3 py-2 text-xs bg-white border border-[#E2DED5] rounded-xl focus:outline-none focus:border-[#C8582F]"
+                />
               </div>
 
               <div className="space-y-1">

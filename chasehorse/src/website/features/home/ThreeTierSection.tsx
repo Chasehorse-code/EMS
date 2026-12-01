@@ -165,7 +165,7 @@ export const ThreeTierSection: React.FC = () => {
             Our Service Categories
           </h2>
           <p className="text-sm sm:text-base text-[#625E58] leading-relaxed max-w-2xl mx-auto font-normal">
-            Hover over any service capability to inspect live deliverables, modules, and on-ground execution workflows.
+            Hover over any item in the list to dive deeper and understand more.
           </p>
         </div>
 

@@ -16,15 +16,9 @@ export const ContactPage: React.FC = () => {
         
         {/* Header */}
         <div className="space-y-2">
-          <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white text-[#C8582F] text-xs font-mono font-bold uppercase border border-[#E2DED5]">
-            <span>LET&apos;S CONNECT</span>
-          </div>
-          <h1 className="text-3xl sm:text-5xl font-extrabold text-[#171717]">
-            Contact Chasehorse
+          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#171717]">
+            Let&apos;s <span className="text-[#C8582F]">Connect</span>
           </h1>
-          <p className="text-sm text-[#625E58] max-w-2xl">
-            Get in touch with our enterprise solutions team or connect with our 6 regional metro operational command centers.
-          </p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -93,7 +87,7 @@ export const ContactPage: React.FC = () => {
               <span className="text-[10px] font-mono text-[#C8582F] uppercase font-bold">
                 HEADQUARTERS COMMAND
               </span>
-              <h4 className="font-bold text-sm text-white">Chasehorse Technologies Pvt Ltd</h4>
+              <h4 className="font-bold text-sm text-white">Chasehorse Logiworkx Pvt Ltd</h4>
               <p className="text-[#E2DED5]/80 leading-relaxed">
                 Tech & Ops Tower, Hosur Road Logistics Hub, Bengaluru, Karnataka 560100
               </p>

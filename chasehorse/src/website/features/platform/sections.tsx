@@ -1,27 +1,21 @@
 import React from 'react';
 import {
   Cpu,
-  Workflow,
-  ShieldCheck,
-  Wallet,
   CheckCircle2,
-  BarChart3,
-  Terminal,
-  Globe2,
-  Users2,
-  Truck,
-  Warehouse,
-  ClipboardCheck,
-  FileText,
-  Banknote,
-  Receipt,
-  HardHat,
-  GraduationCap,
-  MapPin,
-  Building2,
-  Network,
   Gauge,
+  Eye,
+  Lightbulb,
+  Users,
+  Leaf,
+  Store,
+  Rocket,
+  Landmark,
+  ShieldCheck,
+  Wrench,
+  Timer,
 } from 'lucide-react';
+
+// Copy on these pages follows the Chasehorse GELP brochure.
 
 // Sections render inside the topic page's content column, so no page-width wrapper here.
 const Container: React.FC<{ children: React.ReactNode }> = ({ children }) => (
@@ -32,250 +26,325 @@ const Eyebrow: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <span className="text-xs font-mono uppercase tracking-widest text-[#C8582F] font-bold">● {children}</span>
 );
 
-const FeatureCard: React.FC<{ icon: React.ElementType; title: string; text: string }> = ({ icon: Icon, title, text }) => (
-  <div className="p-5 rounded-2xl bg-[#FAF8F5] border border-[#E2DED5] space-y-2">
-    <div className="w-8 h-8 rounded-lg bg-[#C8582F]/10 text-[#C8582F] flex items-center justify-center">
-      <Icon className="w-4 h-4" />
-    </div>
-    <h4 className="font-bold text-base text-[#171717]">{title}</h4>
-    <p className="text-xs text-[#625E58] leading-relaxed">{text}</p>
-  </div>
-);
-
-const CheckItem: React.FC<{ title: string; text: string }> = ({ title, text }) => (
-  <div className="flex items-start space-x-3">
-    <CheckCircle2 className="w-5 h-5 text-[#C8582F] shrink-0 mt-0.5" />
-    <div>
-      <h5 className="font-bold text-sm text-[#171717]">{title}</h5>
-      <p className="text-xs text-[#625E58]">{text}</p>
-    </div>
-  </div>
-);
-
-/** Dark panel showing a numbered step-by-step flow, ending in a highlighted outcome. */
-const FlowPanel: React.FC<{ title: string; icon: React.ElementType; steps: { title: string; text: string }[]; footer: string }> = ({
-  title,
-  icon: Icon,
-  steps,
-  footer,
-}) => (
-  <div className="bg-[#171717] rounded-3xl p-6 sm:p-8 text-white border border-white/10">
-    <h4 className="font-bold text-lg text-white flex items-center space-x-2 mb-6">
-      <Icon className="w-5 h-5 text-[#C8582F]" />
-      <span>{title}</span>
-    </h4>
-    <ol className="relative">
-      {steps.map((st, i) => {
-        const last = i === steps.length - 1;
-        return (
-          <li key={st.title} className="relative flex gap-4 pb-5 last:pb-0">
-            {!last && <span aria-hidden className="absolute left-[13px] top-7 bottom-0 w-px bg-white/15" />}
-            <span
-              className={`relative z-10 shrink-0 w-7 h-7 rounded-full flex items-center justify-center font-mono text-[11px] font-bold ${
-                last ? 'bg-[#C8582F] text-white shadow-[0_0_16px_rgba(200, 88, 47,0.5)]' : 'bg-white/10 text-white/80 border border-white/15'
-              }`}
-            >
-              {String(i + 1).padStart(2, '0')}
-            </span>
-            <div className="pt-0.5">
-              <div className={`font-bold text-sm ${last ? 'text-[#C8582F]' : 'text-white'}`}>{st.title}</div>
-              <div className="text-xs text-[#E2DED5]/60 leading-relaxed">{st.text}</div>
-            </div>
-          </li>
-        );
-      })}
-    </ol>
-    <div className="mt-6 pt-4 text-xs text-[#E2DED5]/70 border-t border-white/10">{footer}</div>
+const Heading: React.FC<{ eyebrow: string; title: string; text: string; center?: boolean }> = ({ eyebrow, title, text, center }) => (
+  <div className={`max-w-3xl space-y-3 ${center ? 'text-center mx-auto' : ''}`}>
+    <Eyebrow>{eyebrow}</Eyebrow>
+    <h2 className="text-3xl sm:text-4xl font-extrabold text-[#171717] tracking-tight">{title}</h2>
+    <p className="text-sm sm:text-base text-[#625E58] leading-relaxed">{text}</p>
   </div>
 );
 
 // ---------------------------------------------------------------------------
-// What is GELP?
+// What is GELP?  (brochure: Who We Are)
 // ---------------------------------------------------------------------------
+const LAYERS = [
+  { icon: Users, title: 'Human Interface+', text: 'Vetted on-field CX leads, auditors and supervisors.' },
+  { icon: Cpu, title: 'Technology+', text: 'TMS, online procurement, analytics and automation.' },
+  { icon: Leaf, title: 'ESG-Sustainability', text: 'A ready framework to track and report sustainability.' },
+  { icon: Store, title: 'Market', text: 'Truck booking, terminals and eco partners, live.' },
+];
+
 export const WhatIsGelpSection: React.FC = () => (
   <Container>
-    <div className="bg-white rounded-3xl border border-[#E2DED5] p-8 sm:p-12 shadow-sm space-y-6">
+    <div className="bg-white rounded-3xl border border-[#E2DED5] p-6 sm:p-10 shadow-sm space-y-8">
       <div className="max-w-3xl space-y-3">
-        <Eyebrow>THE PARADIGM SHIFT</Eyebrow>
+        <Eyebrow>WHO WE ARE</Eyebrow>
         <h2 className="text-3xl sm:text-4xl font-extrabold text-[#171717] tracking-tight">What is GELP?</h2>
         <p className="text-base text-[#625E58] leading-relaxed">
-          <strong>Growth Enabling Logiworkx Platform (GELP)</strong> is Chasehorse&apos;s proprietary hybrid infrastructure that
-          combines enterprise-grade software orchestration with real on-the-ground operational accountability.
+          As a growth-enabling partner, Chasehorse brings need-of-the-hour solutions together with future-ready capabilities.
+        </p>
+        <p className="text-base text-[#625E58] leading-relaxed">
+          GELP is a first-of-its-kind <strong className="text-[#171717]">Logistics-as-a-Service (LaaS)</strong> platform: a simple,
+          plug-and-play model with pre-integrated, ready resources. It closes the gaps in your customer-experience chain and helps
+          you lead your industry.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4">
-        {[
-          { n: '01', t: 'People on the Ground', d: 'Vetted dock leads, warehouse inspectors, and incident responders physically present where freight moves.' },
-          { n: '02', t: 'Digital Rigor & TMS', d: 'Automated RFQs, inward visibility, E-Way Bill reconciliation, and 8D failure mode diagnostics.' },
-          { n: '03', t: 'Capital & Scalability', d: 'Integrated freight financing, invoice discounting, and instant terminal space access in 6 metro hubs.' },
-        ].map((c) => (
-          <div key={c.n} className="p-6 rounded-2xl bg-[#FAF8F5] border border-[#E2DED5] space-y-3">
-            <div className="w-10 h-10 rounded-xl bg-[#F7ECE6] text-[#C8582F] flex items-center justify-center font-bold">{c.n}</div>
-            <h3 className="font-bold text-lg text-[#171717]">{c.t}</h3>
-            <p className="text-xs sm:text-sm text-[#625E58] leading-relaxed">{c.d}</p>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 auto-rows-fr gap-4">
+        {LAYERS.map(({ icon: Icon, title, text }) => (
+          <div key={title} className="h-full flex flex-col gap-2.5 p-5 rounded-2xl bg-[#FAF8F5] border border-[#E2DED5]">
+            <span className="w-9 h-9 rounded-xl bg-[#F7ECE6] text-[#C8582F] flex items-center justify-center">
+              <Icon className="w-[18px] h-[18px]" />
+            </span>
+            <h3 className="font-bold text-base text-[#171717]">{title}</h3>
+            <p className="text-xs text-[#625E58] leading-relaxed">{text}</p>
+          </div>
+        ))}
+      </div>
+
+      <div className="flex flex-col sm:flex-row sm:items-center gap-3 p-4 rounded-2xl bg-[#171717] text-white">
+        <span className="text-[11px] font-mono font-bold uppercase tracking-widest text-[#DB8160] shrink-0">One integrated solution</span>
+        <span className="text-sm font-semibold">
+          Four layers, one platform: the Growth Enabler Logiworkx Platform. Solutions are mixed and matched to suit your needs.
+        </span>
+      </div>
+    </div>
+  </Container>
+);
+
+// ---------------------------------------------------------------------------
+// How it works?  (brochure: the tiers)
+// ---------------------------------------------------------------------------
+// The GELP roadmap: four tiers joined by one continuous pathway, cards alternating above and below it.
+interface Tier {
+  n: string;
+  /** Brochure tier name. */
+  title: string;
+  /** What this tier does, in plain words. */
+  stage: string;
+  icon: React.ElementType;
+  line: string;
+  tags: string[];
+}
+
+const TIERS: Tier[] = [
+  {
+    n: '01',
+    title: 'Tier I · 90° Advantage+',
+    stage: 'See everything',
+    icon: Eye,
+    line: 'Track every truck, order and complaint, with our people on site.',
+    tags: ['Tracking software', 'On-site staff', 'Complaint fixing'],
+  },
+  {
+    n: '02',
+    title: 'Tier II · 180° World Class',
+    stage: 'Do it better',
+    icon: Gauge,
+    line: 'Cut costs and make operations smoother, safer and greener.',
+    tags: ['Cheaper routes', 'Fleet care', 'Green reporting'],
+  },
+  {
+    n: '03',
+    title: 'Tier III · 360° Futuristic',
+    stage: 'Use smart tech',
+    icon: Cpu,
+    line: 'Bring in AI, drones, robots and automation to run ahead.',
+    tags: ['AI & IoT', 'Robots & drones', 'Smart supply chain'],
+  },
+  {
+    n: '04',
+    title: 'CX Centre',
+    stage: 'Grow your business',
+    icon: Lightbulb,
+    line: 'Plan strategy, new products and new markets with our experts.',
+    tags: ['Strategy', 'New markets', 'Partners'],
+  },
+];
+
+/** Smooth wave across the strip, crossing the centre line at each milestone (x = 12.5%, 37.5%, 62.5%, 87.5%). */
+const WAVE_PATH = (() => {
+  const pts: string[] = [];
+  for (let x = 0; x <= 1000; x += 10) {
+    const y = 60 - 34 * Math.sin(((x - 125) / 250) * Math.PI);
+    pts.push(`${x === 0 ? 'M' : 'L'} ${x} ${y.toFixed(1)}`);
+  }
+  return pts.join(' ');
+})();
+
+const TierCard: React.FC<{ tier: Tier; below: boolean }> = ({ tier, below }) => {
+  const Icon = tier.icon;
+  const last = tier.n === '04';
+  return (
+    <div className={`relative flex flex-col ${below ? 'items-stretch' : 'justify-end'} h-full`}>
+      {/* stem joining the card to its milestone */}
+      {below && <span aria-hidden className="hidden lg:block mx-auto w-px h-5 bg-gradient-to-b from-[#C8582F] to-[#C8582F]/20" />}
+      <div
+        className={`rounded-2xl p-4 border shadow-[0_14px_30px_-18px_rgba(23,23,23,0.35)] ${
+          last ? 'bg-[#171717] border-[#171717] text-white' : 'bg-white border-[#E2DED5] text-[#171717]'
+        }`}
+      >
+        <div className="flex items-center gap-2.5">
+          <span className={`shrink-0 w-9 h-9 rounded-xl flex items-center justify-center ${last ? 'bg-[#C8582F] text-white' : 'bg-[#F7ECE6] text-[#C8582F]'}`}>
+            <Icon className="w-[18px] h-[18px]" />
+          </span>
+          <div className="min-w-0">
+            <div className={`text-[10px] font-mono font-bold uppercase tracking-wider ${last ? 'text-[#DB8160]' : 'text-[#C8582F]'}`}>{tier.title}</div>
+            <div className="text-[16px] font-extrabold leading-tight">{tier.stage}</div>
+          </div>
+        </div>
+        <p className={`mt-2.5 text-[12.5px] leading-snug ${last ? 'text-white/75' : 'text-[#625E58]'}`}>{tier.line}</p>
+        <div className="mt-3 flex flex-wrap gap-1.5">
+          {tier.tags.map((tag) => (
+            <span
+              key={tag}
+              className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${last ? 'bg-white/10 text-white/85' : 'bg-[#F6F1EA] text-[#3A3833]'}`}
+            >
+              {tag}
+            </span>
+          ))}
+        </div>
+      </div>
+      {!below && <span aria-hidden className="hidden lg:block mx-auto w-px h-5 bg-gradient-to-t from-[#C8582F] to-[#C8582F]/20" />}
+    </div>
+  );
+};
+
+const Milestone: React.FC<{ n: string; last?: boolean }> = ({ n, last }) => (
+  <span
+    className={`relative z-10 w-11 h-11 rounded-full flex items-center justify-center font-mono text-sm font-black ring-[5px] ring-white shadow-[0_6px_16px_-4px_rgba(23,23,23,0.4)] ${
+      last ? 'bg-[#C8582F] text-white' : 'bg-[#171717] text-white'
+    }`}
+  >
+    {n}
+  </span>
+);
+
+export const HowItWorksSection: React.FC = () => (
+  <Container>
+    <div className="mb-8">
+      <Heading
+        center
+        eyebrow="MIX & MATCH TIERS"
+        title="How GELP Works"
+        text="Four simple steps. Start where you need, add the next step when you are ready. Each step builds on the one before."
+      />
+    </div>
+
+    {/* Wide screens: pathway with alternating cards */}
+    <div className="hidden lg:block" role="list" aria-label="GELP tiers, in order">
+      {/* Cards above the path: 01 and 03 */}
+      <div className="grid grid-cols-4 gap-3">
+        {TIERS.map((t, i) => (
+          <div key={t.n} className="h-full" role={i % 2 === 0 ? 'listitem' : undefined}>
+            {i % 2 === 0 && <TierCard tier={t} below={false} />}
+          </div>
+        ))}
+      </div>
+
+      {/* The pathway */}
+      <div className="relative h-[120px]">
+        <svg aria-hidden className="absolute inset-0 w-full h-full" viewBox="0 0 1000 120" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="gelp-road" x1="0" x2="1" y1="0" y2="0">
+              <stop offset="0%" stopColor="#E9A184" />
+              <stop offset="45%" stopColor="#C8582F" />
+              <stop offset="100%" stopColor="#171717" />
+            </linearGradient>
+          </defs>
+          <path d={WAVE_PATH} fill="none" stroke="#F1EAE0" strokeWidth={14} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+          <path d={WAVE_PATH} fill="none" stroke="url(#gelp-road)" strokeWidth={4} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+          <path
+            d={WAVE_PATH}
+            fill="none"
+            stroke="#FFFFFF"
+            strokeOpacity={0.9}
+            strokeWidth={1.5}
+            strokeDasharray="2 10"
+            vectorEffect="non-scaling-stroke"
+            className="animate-[gelp-road_1.2s_linear_infinite] motion-reduce:animate-none"
+          />
+        </svg>
+        <style>{'@keyframes gelp-road { to { stroke-dashoffset: -12; } }'}</style>
+        <div className="absolute inset-0 grid grid-cols-4 grid-rows-1 gap-3">
+          {TIERS.map((t, i) => (
+            <div key={t.n} className="relative h-full flex items-center justify-center">
+              {/* connector from the card down (or up) to the milestone */}
+              <span
+                aria-hidden
+                className={`absolute left-1/2 -translate-x-1/2 w-px bg-[#C8582F]/30 ${i % 2 === 0 ? 'top-0 h-1/2' : 'bottom-0 h-1/2'}`}
+              />
+              <Milestone n={t.n} last={t.n === '04'} />
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Cards below the path: 02 and 04 */}
+      <div className="grid grid-cols-4 gap-3">
+        {TIERS.map((t, i) => (
+          <div key={t.n} role={i % 2 === 1 ? 'listitem' : undefined}>
+            {i % 2 === 1 && <TierCard tier={t} below />}
           </div>
         ))}
       </div>
     </div>
+
+    {/* Phones and tablets: vertical timeline */}
+    <ol className="lg:hidden relative space-y-5 pl-14">
+      <span aria-hidden className="absolute left-[21px] top-2 bottom-2 w-1 rounded-full bg-gradient-to-b from-[#E9A184] via-[#C8582F] to-[#171717]" />
+      {TIERS.map((t) => (
+        <li key={t.n} className="relative">
+          <span className="absolute -left-14 top-3">
+            <Milestone n={t.n} last={t.n === '04'} />
+          </span>
+          <TierCard tier={t} below={false} />
+        </li>
+      ))}
+    </ol>
   </Container>
 );
 
 // ---------------------------------------------------------------------------
-// How it works?
+// Platform Features  (brochure: Why Chasehorse GELP?)
 // ---------------------------------------------------------------------------
-const STEPS = [
+const WHY_GROUPS = [
   {
-    n: '01',
-    t: 'Configure & Connect',
-    d: 'We connect your existing ERP/WMS with GELP data pipelines. Map your shipping lanes, configure transporter SLAs, and define mandatory loading dock inspection checklists.',
-    points: ['Zero legacy software replacement', 'E-Way bill & GST system sync'],
+    icon: Rocket,
+    title: 'Speed & scale',
+    items: ['Rapid business scalability', 'Plug & play resources', 'Highly flexible resource models', 'Future prepared', 'Continuous improvement'],
   },
   {
-    n: '02',
-    t: 'Deploy Workforce & Tools',
-    d: 'Chasehorse deploys certified on-field leads (CH Deploy) to your distribution centers and warehouses. Drivers and loaders are equipped with standardized PPE and mobile audit apps.',
-    points: ['Certified lashing and dock checklists', 'Instant photo documentation'],
+    icon: Landmark,
+    title: 'Market & money',
+    items: ['Market intelligence', 'Finance options', 'Feasible cost models', 'Ecosystem partners', 'Government & policy integration'],
   },
   {
-    n: '03',
-    t: 'Monitor & Scale Autonomously',
-    d: 'Live MIS feeds deliver transparent cost-per-ton analytics, lane benchmarks, and automated 8D root-cause alerts for any discrepancies, freeing your leadership to focus on core growth.',
-    points: ['Real-time executive dashboards', 'Quarterly freight cost rationalization'],
+    icon: ShieldCheck,
+    title: 'Control & trust',
+    items: ['Transparent workflow', 'Audit & compliance', 'Security of data', 'Efficiency & KPIs', 'CH CX and critical support'],
+  },
+  {
+    icon: Wrench,
+    title: 'Technology & people',
+    items: ['Technology upgrades', 'Ease of SCM', 'On-job tech training', 'Design & customizable network', 'Manpower + technology + sustainable process + market'],
   },
 ];
 
-export const HowItWorksSection: React.FC = () => (
-  <Container>
-    <div className="text-center max-w-3xl mx-auto mb-12 space-y-3">
-      <Eyebrow>3-STEP INTEGRATION</Eyebrow>
-      <h2 className="text-3xl sm:text-4xl font-extrabold text-[#171717]">How GELP Works in Practice</h2>
-      <p className="text-sm sm:text-base text-[#625E58]">
-        From initial dock assessment to automated daily dispatches and continuous cost optimization.
-      </p>
-    </div>
-
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-      {STEPS.map((s, i) => (
-        <div key={s.n} className="bg-white rounded-2xl border border-[#E2DED5] p-8 space-y-4 shadow-sm">
-          <span className={`text-4xl font-extrabold font-mono ${i === 1 ? 'text-[#C8582F]' : 'text-[#E2DED5]'}`}>{s.n}</span>
-          <h3 className="text-xl font-bold text-[#171717]">{s.t}</h3>
-          <p className="text-xs sm:text-sm text-[#625E58] leading-relaxed">{s.d}</p>
-          <ul className="text-xs text-[#625E58] space-y-1.5 pt-2">
-            {s.points.map((p) => (
-              <li key={p} className="flex items-center space-x-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-[#C8582F]" />
-                <span>{p}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
-    </div>
-  </Container>
-);
-
-// ---------------------------------------------------------------------------
-// Platform Features
-// ---------------------------------------------------------------------------
 export const FeaturesSection: React.FC = () => (
   <Container>
-    <div className="bg-white rounded-3xl border border-[#E2DED5] p-8 sm:p-12 shadow-sm">
-      <div className="max-w-3xl mb-10 space-y-3">
-        <Eyebrow>MODULAR ARCHITECTURE</Eyebrow>
-        <h2 className="text-3xl sm:text-4xl font-extrabold text-[#171717]">Platform Features</h2>
-        <p className="text-sm sm:text-base text-[#625E58]">
-          Designed modularly so you can activate specific modules or run an integrated end-to-end operational suite.
-        </p>
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        <FeatureCard icon={Cpu} title="Cloud Transport Management (TMS)" text="End-to-end trip creation, automated vehicle allocation, digital LR generation, and carrier rating." />
-        <FeatureCard icon={Workflow} title="CH Deploy Field Command" text="Real-time task dispatch to on-ground dock leads, geo-tagged photo inspections, and vehicle fitness sign-offs." />
-        <FeatureCard icon={ShieldCheck} title="8D Root Cause Engine" text="Structured complaint resolution resolving delivery discrepancies with permanent corrective actions." />
-        <FeatureCard icon={Wallet} title="Trip Finance & Invoice Settlement" text="Fast-track working capital advance against verified E-PODs, keeping transporters motivated and loyal." />
-        <FeatureCard icon={BarChart3} title="Freight Index & Lane Analytics" text="Live ₹/km benchmark rates across Indian arterial corridors to ensure competitive contract bidding." />
-        <FeatureCard icon={Globe2} title="Pan-India Terminal Network" text="Instant booking of secured truck parking, driver rest zones, and cross-docking bays in 6 metro hubs." />
-      </div>
-    </div>
-  </Container>
-);
-
-// ---------------------------------------------------------------------------
-// Capabilities
-// ---------------------------------------------------------------------------
-export const CapabilitiesSection: React.FC = () => (
-  <Container>
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
-      <div className="space-y-4">
-        <Eyebrow>MULTI-VENDOR CONTROL</Eyebrow>
-        <h2 className="text-3xl sm:text-4xl font-extrabold text-[#171717]">One Control Layer for Freight & Workforce</h2>
-        <p className="text-sm sm:text-base text-[#625E58] leading-relaxed">
-          GELP brings every transporter, warehouse partner, and field team under a single operating view — so decisions are made on
-          verified data, not phone calls and spreadsheets.
-        </p>
-        <div className="space-y-3 pt-2">
-          <CheckItem title="Multi-Transporter Orchestration" text="Allocate loads across vendors by lane, rate, and SLA score from one dispatch desk." />
-          <CheckItem title="Workforce Command" text="Assign, track, and audit on-ground leads at docks, warehouses, and 3PL hubs in real time." />
-          <CheckItem title="Inward & Outward Visibility" text="Milestone tracking for every consignment, from gate-in to proof of delivery." />
-          <CheckItem title="Quality & Compliance Governance" text="8D complaint closure, dock audits, and safety compliance records in one place." />
-        </div>
-      </div>
+    <div className="bg-white rounded-3xl border border-[#E2DED5] p-6 sm:p-10 shadow-sm space-y-8">
+      <Heading
+        eyebrow="WHY CHASEHORSE GELP"
+        title="Platform Features"
+        text="Value creation. Futuristic. Practical. One transparent platform."
+      />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <FeatureCard icon={Truck} title="Fleet & Carrier Control" text="Vendor onboarding, rate benchmarking, and carrier performance scorecards." />
-        <FeatureCard icon={Warehouse} title="Warehouse Oversight" text="Inspections, inventory verification, and loading/unloading site monitoring." />
-        <FeatureCard icon={ClipboardCheck} title="Audit & Inspection" text="Geo-tagged checklists and photo evidence for every critical handover." />
-        <FeatureCard icon={FileText} title="MIS & Reporting" text="Management dashboards with cost-per-ton, OTIF, and discrepancy trends." />
-      </div>
-    </div>
-  </Container>
-);
-
-// ---------------------------------------------------------------------------
-// Technology Integration
-// ---------------------------------------------------------------------------
-export const TechnologySection: React.FC = () => (
-  <Container>
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
-      <div className="space-y-4">
-        <Eyebrow>API & TELEMETRY</Eyebrow>
-        <h2 className="text-3xl sm:text-4xl font-extrabold text-[#171717]">Seamless Integration with Enterprise Stacks</h2>
-        <p className="text-sm sm:text-base text-[#625E58] leading-relaxed">
-          GELP communicates natively via RESTful APIs, Webhooks, and EDI with SAP, Oracle NetSuite, Odoo, custom ERPs, Fastag toll
-          feeds, and major telematics providers.
-        </p>
-        <div className="space-y-3 pt-2">
-          <CheckItem title="ERP & WMS Bi-Directional Sync" text="Orders generate dispatch requests; POD uploads instantly clear financial ledgers." />
-          <CheckItem title="GST E-Way Bill Direct Verification" text="Automatic validity check prior to truck gate-out prevents tax checkpoint penalties." />
-          <CheckItem title="IoT Temperature & Tilt Telemetry" text="Continuous data streaming for pharma, cold-chain, and delicate industrial machinery." />
-        </div>
-      </div>
-
-      <div className="bg-[#171717] rounded-3xl p-6 sm:p-8 text-white border border-white/10 space-y-6">
-        <h4 className="font-bold text-lg text-white flex items-center space-x-2">
-          <Terminal className="w-5 h-5 text-[#C8582F]" />
-          <span>GELP Integration Architecture</span>
-        </h4>
-        <div className="space-y-3 font-mono text-xs">
-          <div className="p-3 rounded-xl bg-white/5 border border-white/10 text-green-400">
-            POST /api/v1/dispatch/consignment/create
-            <div className="text-[11px] text-[#E2DED5]/60 mt-1">
-              Payload: &lbrace; invoiceNo: &quot;INV-4029&quot;, lane: &quot;DEL-BOM&quot;, vehicle: &quot;32ft-MX&quot; &rbrace;
+        {WHY_GROUPS.map(({ icon: Icon, title, items }) => (
+          <div key={title} className="p-5 rounded-2xl bg-[#FAF8F5] border border-[#E2DED5]">
+            <div className="flex items-center gap-2.5 mb-3">
+              <span className="w-8 h-8 rounded-lg bg-[#F7ECE6] text-[#C8582F] flex items-center justify-center">
+                <Icon className="w-4 h-4" />
+              </span>
+              <h3 className="font-bold text-base text-[#171717]">{title}</h3>
             </div>
+            <ul className="space-y-1.5">
+              {items.map((it) => (
+                <li key={it} className="flex items-start gap-2 text-[13px] text-[#3A3833]">
+                  <CheckCircle2 className="w-4 h-4 mt-px shrink-0 text-[#C8582F]" />
+                  {it}
+                </li>
+              ))}
+            </ul>
           </div>
-          <div className="p-3 rounded-xl bg-white/5 border border-white/10 text-yellow-400">
-            WEBHOOK: field.ch_deploy.dock_inspection_passed
-            <div className="text-[11px] text-[#E2DED5]/60 mt-1">Status: 100% Lashing Verified • GeoStamp: 28.4595° N, 77.0266° E</div>
-          </div>
-          <div className="p-3 rounded-xl bg-white/5 border border-white/10 text-blue-400">
-            EVENT: finance.trip_advance.disbursed
-            <div className="text-[11px] text-[#E2DED5]/60 mt-1">Transporter Bank Account Credited in 14 minutes</div>
-          </div>
-        </div>
-        <div className="pt-2 flex justify-between items-center text-xs text-[#E2DED5]/70 border-t border-white/10">
-          <span>99.98% System Uptime SLA</span>
-          <span className="text-[#C8582F] font-bold">Encrypted End-to-End</span>
+        ))}
+      </div>
+
+      <div className="flex flex-col sm:flex-row sm:items-center gap-4 p-5 rounded-2xl bg-[#171717] text-white">
+        <span className="flex items-center gap-2 shrink-0">
+          <Timer className="w-5 h-5 text-[#DB8160]" />
+          <span className="text-sm font-bold">Thunder-speed onboarding</span>
+        </span>
+        <div className="flex gap-3">
+          {[
+            { v: '24 hours', l: 'Tier I' },
+            { v: '48 hours', l: 'Tier II' },
+          ].map((o) => (
+            <span key={o.l} className="px-3 py-1.5 rounded-xl bg-white/[0.08] border border-white/10">
+              <span className="font-black text-[#DB8160]">{o.v}</span> <span className="text-xs text-white/60">· {o.l}</span>
+            </span>
+          ))}
         </div>
       </div>
     </div>
@@ -283,125 +352,144 @@ export const TechnologySection: React.FC = () => (
 );
 
 // ---------------------------------------------------------------------------
-// Flexible Finance Models
+// Capabilities  (brochure: Transformation in Phases)
 // ---------------------------------------------------------------------------
-export const FinanceSection: React.FC = () => (
+const PHASES = [
+  {
+    n: '1',
+    title: 'Cost arbitrage',
+    tier: 'Tier I · Visibility & transparency',
+    points: ['Use cost advantages for repetitive tasks and operations', 'Focus on efficiency and scale'],
+  },
+  {
+    n: '2',
+    title: 'Process excellence',
+    tier: 'Tier II · World-class matrix',
+    points: ['Standardize processes and quality metrics', 'Reach best-in-class performance', 'Focus on continuous improvement'],
+  },
+  {
+    n: '3',
+    title: 'Value creation',
+    tier: 'Tier III · Future preparedness',
+    points: ['Go beyond efficiency to real business value', 'Build core competencies and shape strategy', 'Focus on strategic contribution'],
+  },
+  {
+    n: '4',
+    title: 'Innovation & repositioning',
+    tier: 'CX Centre · Strategic alignment',
+    points: ['Lead innovation through R&D and product development', 'Drive new business models from India', 'Focus on global transformation'],
+  },
+];
+
+// Each phase sits a step higher than the last on wide screens
+const PHASE_OFFSET = ['lg:mt-24', 'lg:mt-16', 'lg:mt-8', 'lg:mt-0'];
+
+export const CapabilitiesSection: React.FC = () => (
   <Container>
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
-      <div className="space-y-4">
-        <Eyebrow>WORKING CAPITAL</Eyebrow>
-        <h2 className="text-3xl sm:text-4xl font-extrabold text-[#171717]">Finance That Keeps Freight Moving</h2>
-        <p className="text-sm sm:text-base text-[#625E58] leading-relaxed">
-          Trip finance, freight invoice discounting, and pay-per-dispatch terms that unlock working capital for shippers and
-          transporters — settled against verified on-ground proof.
-        </p>
-        <div className="space-y-3 pt-2">
-          <CheckItem title="Trip Finance" text="Advance against verified E-PODs so transporters are paid fast and stay loyal." />
-          <CheckItem title="Freight Invoice Discounting" text="Convert approved freight invoices into cash without waiting on long credit cycles." />
-          <CheckItem title="Pay-Per-Dispatch Terms" text="Pay only for the dispatches you run — no heavy fixed commitments." />
-        </div>
-      </div>
-
-      <FlowPanel
-        title="How a Trip Gets Paid"
-        icon={Banknote}
-        steps={[
-          { title: 'Delivery verified', text: 'E-POD and inspection photos captured on GELP at the destination dock.' },
-          { title: 'Invoice approved', text: 'Freight invoice matched against the E-Way bill and contracted rate.' },
-          { title: 'Advance disbursed', text: 'Working capital released to the transporter against the verified trip.' },
-          { title: 'Settled & reconciled', text: 'Shipper pays on agreed terms; ledgers clear automatically.' },
-        ]}
-        footer="Every disbursement is tied to a verified delivery record on GELP."
+    <div className="bg-white rounded-3xl border border-[#E2DED5] p-6 sm:p-10 shadow-sm space-y-8">
+      <Heading
+        eyebrow="TRANSFORMATION IN PHASES"
+        title="Capabilities"
+        text="In line with global standards, GELP transforms your operations in four phases, each one building on the last."
       />
-    </div>
 
-    <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6">
-      <FeatureCard icon={Receipt} title="For Shippers" text="Extend payment terms to vendors while transporters still get paid on time." />
-      <FeatureCard icon={Truck} title="For Transporters" text="Fast access to cash after delivery, reducing dependence on informal lending." />
-      <FeatureCard icon={ShieldCheck} title="Audit-Ready Records" text="Every payout linked to E-Way bills, PODs, and inspection evidence." />
+      <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-start">
+        {PHASES.map((p, i) => {
+          const last = i === PHASES.length - 1;
+          return (
+            <li
+              key={p.n}
+              className={`${PHASE_OFFSET[i]} rounded-2xl p-5 border space-y-3 ${
+                last ? 'bg-[#171717] border-[#171717] text-white' : 'bg-[#FAF8F5] border-[#E2DED5] text-[#171717]'
+              }`}
+            >
+              <div className="flex items-center justify-between">
+                <span className={`w-8 h-8 rounded-full flex items-center justify-center font-mono text-sm font-black ${last ? 'bg-[#C8582F] text-white' : 'bg-[#171717] text-white'}`}>
+                  {p.n}
+                </span>
+                <span aria-hidden className="flex gap-0.5">
+                  {PHASES.map((_, k) => (
+                    <span key={k} className={`w-1.5 rounded-sm ${k <= i ? 'bg-[#C8582F]' : last ? 'bg-white/15' : 'bg-[#E2DED5]'}`} style={{ height: 6 + k * 4 }} />
+                  ))}
+                </span>
+              </div>
+              <div>
+                <h3 className="font-extrabold text-base leading-snug">{p.title}</h3>
+                <div className={`text-[10.5px] font-mono font-bold uppercase tracking-wider ${last ? 'text-[#DB8160]' : 'text-[#C8582F]'}`}>{p.tier}</div>
+              </div>
+              <ul className={`space-y-1.5 text-[12.5px] leading-snug ${last ? 'text-white/75' : 'text-[#625E58]'}`}>
+                {p.points.map((pt) => (
+                  <li key={pt} className="flex items-start gap-1.5">
+                    <span className={`mt-[6px] w-1 h-1 rounded-full shrink-0 ${last ? 'bg-[#DB8160]' : 'bg-[#C8582F]'}`} />
+                    {pt}
+                  </li>
+                ))}
+              </ul>
+            </li>
+          );
+        })}
+      </ol>
     </div>
   </Container>
 );
 
 // ---------------------------------------------------------------------------
-// Skilled Ready Resources
+// Business Scalability  (brochure: Cost : Value Proposition)
 // ---------------------------------------------------------------------------
-export const ResourcesSection: React.FC = () => (
-  <Container>
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
-      <div className="space-y-4">
-        <Eyebrow>ON-FIELD WORKFORCE</Eyebrow>
-        <h2 className="text-3xl sm:text-4xl font-extrabold text-[#171717]">Skilled People, Ready to Deploy</h2>
-        <p className="text-sm sm:text-base text-[#625E58] leading-relaxed">
-          Pre-vetted, certified on-field leads, dock supervisors, and 3PL auditors deployed across India within guaranteed
-          turnaround hours.
-        </p>
-        <div className="space-y-3 pt-2">
-          <CheckItem title="Vetted & Certified" text="Background-checked professionals trained on Chasehorse dock and safety standards." />
-          <CheckItem title="Equipped for the Floor" text="Standardized PPE and mobile audit apps issued with every deployment." />
-          <CheckItem title="Accountable by Design" text="Every task is geo-tagged and photo-documented on GELP." />
-        </div>
-      </div>
+const COMPARE = [
+  { name: 'Own operations', cost: 100, value: 5.0 },
+  { name: 'General outsourcing', cost: 70, value: 6.5 },
+  { name: 'Chasehorse GELP', cost: 45, value: 9.2, us: true },
+];
 
-      <FlowPanel
-        title="From Request to Boots on the Ground"
-        icon={Users2}
-        steps={[
-          { title: 'Share your requirement', text: 'Site, shift pattern, role, and the checklists you need enforced.' },
-          { title: 'Matched to vetted talent', text: 'Certified leads selected from the Chasehorse field network near your site.' },
-          { title: 'Deployed with kit & app', text: 'Arrives with standardized PPE and the GELP mobile audit app.' },
-          { title: 'Reporting from day one', text: 'Geo-tagged tasks and photo evidence flow into your dashboard daily.' },
-        ]}
-        footer="Deployment turnaround is covered by enterprise SLAs."
-      />
+const Bar: React.FC<{ label: string; shown: string; pct: number; us?: boolean }> = ({ label, shown, pct, us }) => (
+  <div className="space-y-1">
+    <div className="flex items-baseline justify-between text-[13px]">
+      <span className={us ? 'font-bold text-[#171717]' : 'text-[#625E58]'}>{label}</span>
+      <span className={`font-mono font-bold ${us ? 'text-[#C8582F]' : 'text-[#171717]'}`}>{shown}</span>
     </div>
-
-    <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-      <FeatureCard icon={HardHat} title="Dock Supervisors" text="Loading and unloading oversight with lashing verification." />
-      <FeatureCard icon={ClipboardCheck} title="3PL Auditors" text="Inventory and process audits at partner warehouses." />
-      <FeatureCard icon={Workflow} title="On-Field Leads" text="Daily coordination between plants, transporters, and hubs." />
-      <FeatureCard icon={GraduationCap} title="Trained Teams" text="Continuous upskilling on safety, quality, and digital tools." />
+    <div className="h-2.5 rounded-full bg-[#F1EDE6] overflow-hidden">
+      <div className={`h-full rounded-full ${us ? 'bg-[#C8582F]' : 'bg-[#171717]/70'}`} style={{ width: `${pct}%` }} />
     </div>
-  </Container>
+  </div>
 );
 
-// ---------------------------------------------------------------------------
-// Business Scalability
-// ---------------------------------------------------------------------------
 export const ScalabilitySection: React.FC = () => (
   <Container>
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
-      <div className="space-y-4">
-        <Eyebrow>REGIONAL TO PAN-INDIA</Eyebrow>
-        <h2 className="text-3xl sm:text-4xl font-extrabold text-[#171717]">Scale Without Building It Yourself</h2>
-        <p className="text-sm sm:text-base text-[#625E58] leading-relaxed">
-          Expand from regional operations to a pan-India distribution network without capital expenditure on physical facilities or
-          heavy overhead.
-        </p>
-        <div className="space-y-3 pt-2">
-          <CheckItem title="Plug-and-Play Hubs" text="Use Chasehorse terminal space and cross-docking bays as you enter new regions." />
-          <CheckItem title="Elastic Workforce" text="Add or reduce on-ground teams as volumes change, without hiring overhead." />
-          <CheckItem title="Same Platform, Every Region" text="One set of SLAs, dashboards, and processes from your first lane to your hundredth." />
+    <div className="bg-white rounded-3xl border border-[#E2DED5] p-6 sm:p-10 shadow-sm space-y-8">
+      <Heading
+        eyebrow="COST : VALUE PROPOSITION"
+        title="Business Scalability"
+        text="Scale your operations for less than it costs to run them yourself, and get more value than general outsourcing."
+      />
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="p-5 rounded-2xl bg-[#FAF8F5] border border-[#E2DED5] space-y-4">
+          <div>
+            <h3 className="font-bold text-base text-[#171717]">Cost</h3>
+            <p className="text-xs text-[#625E58]">Relative cost of running the same operation</p>
+          </div>
+          {COMPARE.map((c) => (
+            <Bar key={c.name} label={c.name} shown={`${c.cost}%`} pct={c.cost} us={c.us} />
+          ))}
+        </div>
+        <div className="p-5 rounded-2xl bg-[#FAF8F5] border border-[#E2DED5] space-y-4">
+          <div>
+            <h3 className="font-bold text-base text-[#171717]">Value</h3>
+            <p className="text-xs text-[#625E58]">Value delivered, out of 10</p>
+          </div>
+          {[...COMPARE].reverse().map((c) => (
+            <Bar key={c.name} label={c.name} shown={`${c.value.toFixed(1)}/10`} pct={c.value * 10} us={c.us} />
+          ))}
         </div>
       </div>
 
-      <FlowPanel
-        title="Your Growth Path on GELP"
-        icon={Network}
-        steps={[
-          { title: 'Pilot lane', text: 'Prove cost, quality, and visibility gains on one critical corridor.' },
-          { title: 'Regional rollout', text: 'Extend the same SLAs and dashboards across your home region.' },
-          { title: 'Multi-hub network', text: 'Plug into Chasehorse metro hubs and vetted partners in new cities.' },
-          { title: 'Pan-India operations', text: 'One platform running every lane — without owning the infrastructure.' },
-        ]}
-        footer="Hubs in New Delhi, Mumbai, Kolkata, Bengaluru, Chennai, and Hyderabad."
-      />
-    </div>
-
-    <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6">
-      <FeatureCard icon={MapPin} title="Enter New Markets" text="Launch in a new city using existing hubs and vetted local partners." />
-      <FeatureCard icon={Building2} title="Asset-Light Growth" text="Grow distribution without owning warehouses or fleets." />
-      <FeatureCard icon={Gauge} title="Performance at Scale" text="Lane benchmarks and cost-per-ton analytics stay consistent as you grow." />
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-5 rounded-2xl bg-[#171717] text-white">
+        <span className="text-sm">
+          <span className="font-bold text-[#DB8160]">High value, low cost.</span> Includes fleet, manpower, technology, compliance,
+          overheads and management, with customer experience.
+        </span>
+      </div>
     </div>
   </Container>
 );

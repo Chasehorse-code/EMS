@@ -68,6 +68,10 @@ export const websiteRoutes = (
 
     {/* Platform (GELP) */}
     <Route path="/platform" element={<PlatformPage />} />
+    {/* Removed topics: send old links to What is GELP */}
+    <Route path="/platform/technology" element={<Navigate to="/platform/what-is-gelp" replace />} />
+    <Route path="/platform/finance" element={<Navigate to="/platform/what-is-gelp" replace />} />
+    <Route path="/platform/resources" element={<Navigate to="/platform/what-is-gelp" replace />} />
     <Route path="/platform/:topicSlug" element={<PlatformTopicPage />} />
 
     {/* Solutions & Tiers */}
