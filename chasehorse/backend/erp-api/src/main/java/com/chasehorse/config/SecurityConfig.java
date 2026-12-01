@@ -52,7 +52,9 @@ public class SecurityConfig {
     @Bean
     CorsConfigurationSource corsConfigurationSource(
         @Value("${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000,http://localhost:8081,http://localhost:8082,http://localhost:8083,http://localhost:8084,http://localhost:8085,http://localhost:19000,http://localhost:19006,http://127.0.0.1:5173}") String allowedOriginsStr,
-        @Value("${CORS_ALLOWED_ORIGIN_PATTERNS:https://chasehorse*.vercel.app}") String allowedOriginPatternsStr
+        // Production web addresses live here (not only in CORS_ALLOWED_ORIGINS, which Render overrides),
+        // so the live site keeps working whatever that variable is set to.
+        @Value("${CORS_ALLOWED_ORIGIN_PATTERNS:https://chasehorse*.vercel.app,https://ems-eta-nine.vercel.app,https://chasehorse.com,https://www.chasehorse.com}") String allowedOriginPatternsStr
     ) {
         CorsConfiguration config = new CorsConfiguration();
         java.util.List<String> origins = java.util.Arrays.stream(allowedOriginsStr.split(","))

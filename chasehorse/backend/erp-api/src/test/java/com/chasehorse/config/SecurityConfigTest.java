@@ -24,4 +24,25 @@ class SecurityConfigTest {
     @Test void protectedEndpointRejectsAnonymousRequest() throws Exception {
         mvc.perform(get("/api/v1/me")).andExpect(status().isUnauthorized());
     }
+
+    /** The live website must pass the browser's CORS check, or sign-in stalls after Supabase auth. */
+    @Test void liveWebsiteOriginsPassCorsPreflight() throws Exception {
+        for (String origin : java.util.List.of("https://ems-eta-nine.vercel.app", "https://chasehorse.com",
+                "https://www.chasehorse.com", "https://chasehorse-web.vercel.app", "http://localhost:5173")) {
+            mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options("/api/v1/me")
+                    .header("Origin", origin)
+                    .header("Access-Control-Request-Method", "GET")
+                    .header("Access-Control-Request-Headers", "authorization"))
+                .andExpect(status().isOk())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers
+                    .header().string("Access-Control-Allow-Origin", origin));
+        }
+    }
+
+    @Test void unknownOriginFailsCorsPreflight() throws Exception {
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options("/api/v1/me")
+                .header("Origin", "https://evil.example.com")
+                .header("Access-Control-Request-Method", "GET"))
+            .andExpect(status().isForbidden());
+    }
 }
