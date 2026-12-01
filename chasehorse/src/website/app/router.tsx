@@ -27,6 +27,7 @@ const TerminalSpacePage = page(() => import('../features/live-market/TerminalSpa
 const DeployLeadPage = page(() => import('../features/live-market/DeployLeadPage'), 'DeployLeadPage');
 const TripFinancePage = page(() => import('../features/live-market/TripFinancePage'), 'TripFinancePage');
 const FreightIndexPage = page(() => import('../features/live-market/FreightIndexPage'), 'FreightIndexPage');
+const LiveTrackingPage = page(() => import('../features/live-market/LiveTrackingPage'), 'LiveTrackingPage');
 const DiscoverPage = page(() => import('../features/discover/DiscoverPage'), 'DiscoverPage');
 const LocationsPage = page(() => import('../features/discover/LocationsPage'), 'LocationsPage');
 const HseShopPage = page(() => import('../features/hse-shop/HseShopPage'), 'HseShopPage');
@@ -90,6 +91,8 @@ export const websiteRoutes = (
     <Route path="/live-market/on-field-lead" element={<DeployLeadPage />} />
     <Route path="/live-market/trip-finance" element={<TripFinancePage />} />
     <Route path="/live-market/freight-index" element={<FreightIndexPage />} />
+    <Route path="/live-market/tracking" element={<LiveTrackingPage />} />
+    <Route path="/tracking" element={<LiveTrackingPage />} />
 
     {/* Discover & Sub-pages */}
     <Route path="/discover" element={<DiscoverPage />} />

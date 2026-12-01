@@ -1,7 +1,7 @@
 import React from 'react';
 import { useTms } from '@/context/TmsContext';
 import { fmtT, tstatus, pct } from '@/api/tmsData';
-import { IndiaMap } from '@/components/tms/IndiaMap';
+import { IndiaOrangeNetworkMap } from '@/components/tracking/IndiaOrangeNetworkMap';
 import { ArrowUpRight, Clock } from 'lucide-react';
 
 interface TmsOverviewProps {
@@ -234,11 +234,11 @@ export const TmsOverview: React.FC<TmsOverviewProps> = ({ onNavigate, onOpenTrip
               <h2>National Corridors Map</h2>
               <span>{activeTrips.length} active trucks</span>
             </div>
-            <div className="tms-fig">
-              <IndiaMap
-                trips={activeTrips}
-                onSelectTrip={(id) => onOpenTrip(id)}
-                mode="overview"
+            <div style={{ height: 380, borderRadius: 12, overflow: 'hidden' }}>
+              <IndiaOrangeNetworkMap
+                onSelectTrip={(t) => onOpenTrip(t.id)}
+                showCorridors={true}
+                height={380}
               />
             </div>
           </div>

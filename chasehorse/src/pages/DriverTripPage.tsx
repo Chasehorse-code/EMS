@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { Camera, MapPin, Navigation, Pause, Play, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { Camera, MapPin, Navigation, Pause, Play, CheckCircle2, AlertTriangle, Smartphone, Download } from 'lucide-react';
 import { supabase } from '@/config/supabase';
 import { tmsRpc } from '@/api/tmsData';
 import { ChaseHorseLogo } from '@/components/ui/ChaseHorseLogo';
@@ -39,6 +39,8 @@ const fmt = (iso: string | null) =>
  */
 export function DriverTripPage() {
   const { token = '' } = useParams();
+  const isAndroid = typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent);
+  const androidApkUrl = import.meta.env.VITE_ANDROID_APK_URL || '/downloads/chasehorse.apk';
   const validToken = /^[0-9a-f-]{36}$/i.test(token);
   const [trip, setTrip] = useState<DriverTrip | null | undefined>(undefined);
   const [sharing, setSharing] = useState(false);
@@ -152,6 +154,18 @@ export function DriverTripPage() {
         </section>
       ) : (
         <>
+          {isAndroid && (
+            <section className="drv__card">
+              <h2>Use the Chasehorse driver app</h2>
+              <p className="drv__muted">Open this trip in the app for background location sharing, or install it first.</p>
+              <a className="drv__btn" href={`chasehorse://driver/${encodeURIComponent(token)}`}>
+                <Smartphone size={18} aria-hidden /> Open in app
+              </a>
+              <a className="drv__btn drv__btn--ghost" href={androidApkUrl} download>
+                <Download size={18} aria-hidden /> Download Android app
+              </a>
+            </section>
+          )}
           <section className="drv__card">
             <div className="drv__row">
               <b className="drv__ref">{trip.ref}</b>

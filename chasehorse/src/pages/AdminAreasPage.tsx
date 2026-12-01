@@ -8,7 +8,9 @@ import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
 import { EmptyState, Skeleton } from '@/components/ui/States';
-import type { AreaCoverageView, ManagerOption } from '@/types';
+import type { AreaCoverageView, ManagerOption, ManagerZoneLocation } from '@/types';
+import { ZonePicker } from '@/components/auth/ZonePicker';
+import type { IndiaPlace } from '@/utils/indiaPlaces';
 
 type FilterTab = 'all' | 'gap' | 'covered' | 'idle';
 
@@ -16,8 +18,10 @@ const zonesOf = (m: ManagerOption) =>
   m.zones ?? (m.stateCode ? [{ stateCode: m.stateCode, stateName: m.stateName || m.stateCode }] : []);
 
 /**
- * Admin: decide which zones (states) each operations manager runs — one or many.
- * A manager sees only the workers, tasks, approvals and tickets of their zones.
+ * Admin: decide which states each operations manager covers and where their zone is.
+ * Field workers and tasks are matched automatically to the nearest manager (by zone location)
+ * covering their state; a manager sees only their own team and tasks, and a worker only their
+ * manager's open tasks within 100 km.
  */
 export function AdminAreasPage() {
   const { notify } = useToast();
@@ -36,13 +40,22 @@ export function AdminAreasPage() {
   const [stateTarget, setStateTarget] = useState<AreaCoverageView | null>(null);
   const [targetManagerId, setTargetManagerId] = useState('');
   const [saving, setSaving] = useState(false);
+  // Zone location (where the manager's zone is)
+  const [locations, setLocations] = useState<Record<string, ManagerZoneLocation>>({});
+  const [locEditing, setLocEditing] = useState<ManagerOption | null>(null);
+  const [locPlace, setLocPlace] = useState<IndiaPlace | null>(null);
 
   const loadData = async () => {
     try {
       setLoading(true);
-      const [covList, mgrList] = await Promise.all([api.getAreaCoverage(), api.getAdminManagers()]);
+      const [covList, mgrList, locList] = await Promise.all([
+        api.getAreaCoverage(),
+        api.getAdminManagers(),
+        api.getManagerZoneLocations(),
+      ]);
       setCoverage(covList);
       setManagers(mgrList);
+      setLocations(Object.fromEntries(locList.map((l) => [l.managerId, l])));
     } catch {
       notify('Could not load zone coverage', 'info');
     } finally {
@@ -106,6 +119,28 @@ export function AdminAreasPage() {
     }
   };
 
+  const saveLocation = async () => {
+    if (!locEditing || !locPlace) return;
+    setSaving(true);
+    try {
+      const res = await api.setManagerZoneLocation(locEditing.managerId, {
+        zonePlace: locPlace.name,
+        zoneDistrict: locPlace.district,
+        zoneLat: locPlace.lat,
+        zoneLng: locPlace.lng,
+      });
+      notify(
+        `${locEditing.managerName}'s zone is now ${locPlace.name}. Re-matched ${res.workersRematched} field workers and ${res.tasksRematched} open tasks to their nearest manager.`,
+      );
+      setLocEditing(null);
+      await loadData();
+    } catch (err: any) {
+      notify(err?.message || 'Could not save the zone location', 'info');
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const addManagerToState = () => {
     const m = managers.find((x) => x.managerId === targetManagerId);
     if (!m || !stateTarget) return;
@@ -138,7 +173,10 @@ export function AdminAreasPage() {
         <div className="card__header" style={{ marginBottom: '1rem' }}>
           <div>
             <h2 className="card__title">Operations managers</h2>
-            <p className="card__subtitle">Click “Edit zones” to give a manager one zone or many.</p>
+            <p className="card__subtitle">
+              Give each manager their states and a zone location. New field workers and tasks go to the nearest manager
+              automatically; managers never see each other's teams or tasks.
+            </p>
           </div>
         </div>
         {loading ? (
@@ -172,9 +210,24 @@ export function AdminAreasPage() {
                       ))
                     )}
                   </div>
-                  <Button variant="secondary" size="sm" onClick={() => openEditor(m)}>
-                    <UserCog size={14} aria-hidden /> Edit zones
-                  </Button>
+                  <div className="zone-manager__loc">
+                    {locations[m.managerId]?.zoneLat != null ? (
+                      <span className="cell-sub">
+                        <MapPin size={12} aria-hidden /> {[locations[m.managerId].zonePlace, locations[m.managerId].zoneDistrict].filter(Boolean).join(', ')}
+                        {' · '}team {locations[m.managerId].workersRematched} · {locations[m.managerId].tasksRematched} open
+                      </span>
+                    ) : (
+                      <Badge tone="warning">No zone location: gets work only as fallback</Badge>
+                    )}
+                  </div>
+                  <div className="btn-row">
+                    <Button variant="secondary" size="sm" onClick={() => { setLocEditing(m); setLocPlace(null); }}>
+                      <MapPin size={14} aria-hidden /> Set location
+                    </Button>
+                    <Button variant="secondary" size="sm" onClick={() => openEditor(m)}>
+                      <UserCog size={14} aria-hidden /> Edit zones
+                    </Button>
+                  </div>
                 </div>
               );
             })}
@@ -351,6 +404,31 @@ export function AdminAreasPage() {
                 );
               })}
             </div>
+          </div>
+        )}
+      </Dialog>
+
+      {/* Zone location */}
+      <Dialog
+        open={Boolean(locEditing)}
+        onClose={() => !saving && setLocEditing(null)}
+        title={locEditing ? `Zone location for ${locEditing.managerName || locEditing.managerEmail}` : 'Zone location'}
+        footer={
+          <div className="btn-row btn-row--end" style={{ width: '100%' }}>
+            <Button variant="ghost" onClick={() => setLocEditing(null)} disabled={saving}>Cancel</Button>
+            <Button variant="primary" disabled={saving || !locPlace} onClick={saveLocation}>
+              {saving ? 'Saving…' : 'Save location'}
+            </Button>
+          </div>
+        }
+      >
+        {locEditing && (
+          <div className="stack" style={{ gap: '1rem' }}>
+            <p className="muted" style={{ margin: 0 }}>
+              The town or city this manager's zone is centred on. After saving, field workers and open tasks in their states
+              are re-matched to whichever manager is nearest. Work already in progress keeps its manager.
+            </p>
+            <ZonePicker value={locPlace} onChange={setLocPlace} />
           </div>
         )}
       </Dialog>

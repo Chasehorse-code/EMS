@@ -484,4 +484,15 @@ export interface ManagerOption {
   zones?: { stateCode: string; stateName: string }[];
 }
 
+/** Where an operations manager's zone is. From GET it carries team / open-task counts; from PUT, how many were re-matched. */
+export interface ManagerZoneLocation {
+  managerId: string;
+  zonePlace: string | null;
+  zoneDistrict: string | null;
+  zoneLat: number | null;
+  zoneLng: number | null;
+  workersRematched: number;
+  tasksRematched: number;
+}
+
 

@@ -9,7 +9,7 @@ import {
   Loader2,
 } from 'lucide-react';
 import type { PartnerProfileItem } from '@chasehorse/domain';
-import { api } from '@/api';
+import { http } from '@/api/httpClient';
 
 export function PartnerApprovalsView() {
   const [partners, setPartners] = useState<PartnerProfileItem[]>([]);
@@ -34,9 +34,8 @@ export function PartnerApprovalsView() {
   const fetchPartners = async () => {
     setLoading(true);
     try {
-      const res = await fetch(`${(api as any).baseUrl || 'http://localhost:8080/api/v1'}/partners`);
-      if (res.ok) {
-        const data = await res.json();
+      {
+        const data = await http<any[]>('/partners');
         if (Array.isArray(data)) {
           // Format backend fields to PartnerProfileItem
           const mapped: PartnerProfileItem[] = data.map((item: any) => ({
@@ -106,9 +105,7 @@ export function PartnerApprovalsView() {
     setActionInProgress(true);
     setActionMessage(null);
     try {
-      await fetch(`${(api as any).baseUrl || 'http://localhost:8080/api/v1'}/partners/${partner.id}/approve`, {
-        method: 'POST',
-      });
+      await http(`/partners/${partner.id}/approve`, { method: 'POST' });
       // Update local state
       setPartners((prev) =>
         prev.map((item) => (item.id === partner.id ? { ...item, status: 'APPROVED' } : item))
@@ -118,13 +115,9 @@ export function PartnerApprovalsView() {
       }
       setActionMessage(`Approved ${partner.contactName} (${partner.referenceId}). Role assigned and account unlocked.`);
       setTimeout(() => setActionMessage(null), 4000);
-    } catch {
-      // Local fallback
-      setPartners((prev) =>
-        prev.map((item) => (item.id === partner.id ? { ...item, status: 'APPROVED' } : item))
-      );
-      setActionMessage(`Approved ${partner.contactName} (${partner.referenceId}).`);
-      setTimeout(() => setActionMessage(null), 4000);
+    } catch (e) {
+      setActionMessage(`Could not approve ${partner.contactName}: ${e instanceof Error ? e.message : 'request failed'}`);
+      setTimeout(() => setActionMessage(null), 6000);
     } finally {
       setActionInProgress(false);
     }
@@ -136,9 +129,8 @@ export function PartnerApprovalsView() {
 
     setActionInProgress(true);
     try {
-      await fetch(`${(api as any).baseUrl || 'http://localhost:8080/api/v1'}/partners/${selectedPartner.id}/reject`, {
+      await http(`/partners/${selectedPartner.id}/reject`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ reason: rejectionReason.trim() }),
       });
 
@@ -156,16 +148,9 @@ export function PartnerApprovalsView() {
       setRejectionReason('');
       setActionMessage(`Rejected ${selectedPartner.contactName}. Reason recorded to audit log.`);
       setTimeout(() => setActionMessage(null), 4000);
-    } catch {
-      setPartners((prev) =>
-        prev.map((item) =>
-          item.id === selectedPartner.id
-            ? { ...item, status: 'REJECTED', rejectionReason: rejectionReason.trim() }
-            : item
-        )
-      );
-      setRejectModalOpen(false);
-      setRejectionReason('');
+    } catch (e) {
+      setActionMessage(`Could not reject ${selectedPartner.contactName}: ${e instanceof Error ? e.message : 'request failed'}`);
+      setTimeout(() => setActionMessage(null), 6000);
     } finally {
       setActionInProgress(false);
     }
@@ -176,9 +161,8 @@ export function PartnerApprovalsView() {
     if (selectedIds.length === 0) return;
     setActionInProgress(true);
     try {
-      await fetch(`${(api as any).baseUrl || 'http://localhost:8080/api/v1'}/partners/bulk-approve`, {
+      await http('/partners/bulk-approve', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ partnerIds: selectedIds }),
       });
 
@@ -188,11 +172,9 @@ export function PartnerApprovalsView() {
       setActionMessage(`Successfully approved ${selectedIds.length} partner applications.`);
       setSelectedIds([]);
       setTimeout(() => setActionMessage(null), 4000);
-    } catch {
-      setPartners((prev) =>
-        prev.map((item) => (selectedIds.includes(item.id) ? { ...item, status: 'APPROVED' } : item))
-      );
-      setSelectedIds([]);
+    } catch (e) {
+      setActionMessage(`Bulk approve failed: ${e instanceof Error ? e.message : 'request failed'}`);
+      setTimeout(() => setActionMessage(null), 6000);
     } finally {
       setActionInProgress(false);
     }

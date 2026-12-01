@@ -152,5 +152,12 @@ export interface ChaseHorseApi {
   getAdminManagers(): Promise<import('@/types').ManagerOption[]>;
   /** Replace a manager's zones; an empty list unassigns them. */
   assignManagerZones(managerId: string, stateCodes: string[]): Promise<import('@/types').ManagerOption>;
+  /** Every manager's zone location; tasks and new field workers go to the nearest manager. */
+  getManagerZoneLocations(): Promise<import('@/types').ManagerZoneLocation[]>;
+  /** Sets a manager's zone location and re-matches field workers and open tasks. */
+  setManagerZoneLocation(
+    managerId: string,
+    place: { zonePlace: string; zoneDistrict: string; zoneLat: number; zoneLng: number },
+  ): Promise<import('@/types').ManagerZoneLocation>;
 }
 

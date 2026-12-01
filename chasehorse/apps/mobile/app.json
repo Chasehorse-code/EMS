@@ -2,6 +2,7 @@
   "expo": {
     "name": "ChaseHorse",
     "slug": "chasehorse",
+    "scheme": "chasehorse",
     "version": "0.1.0",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
@@ -11,6 +12,28 @@
     },
     "android": {
       "package": "com.chasehorse.mobile",
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": false,
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ],
+          "data": [
+            {
+              "scheme": "https",
+              "host": "chasehorse.com",
+              "pathPrefix": "/driver/"
+            },
+            {
+              "scheme": "https",
+              "host": "www.chasehorse.com",
+              "pathPrefix": "/driver/"
+            }
+          ]
+        }
+      ],
       "permissions": [
         "ACCESS_COARSE_LOCATION",
         "ACCESS_FINE_LOCATION",
@@ -48,6 +71,14 @@
         "expo-sqlite",
         {
           "useSQLCipher": true
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "kotlinVersion": "1.9.25"
+          }
         }
       ]
     ],

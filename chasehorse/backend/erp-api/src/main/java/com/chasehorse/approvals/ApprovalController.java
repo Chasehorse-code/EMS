@@ -70,7 +70,8 @@ public class ApprovalController {
             boolean isManager = roles.stream().anyMatch(r -> r.equalsIgnoreCase("MANAGER") || r.equalsIgnoreCase("OPERATIONS"));
 
             if (isManager && !isAdmin) {
-                sql.append(" AND t.state_code IN " + AreaScopeService.MANAGER_STATES_SUBQUERY + " ");
+                sql.append(" AND " + com.chasehorse.area.ZoneOwnershipService.MANAGER_TASKS_SQL + " ");
+                params.add(actorId);
                 params.add(actorId);
             }
         }
@@ -138,7 +139,8 @@ public class ApprovalController {
 
         // 1. Area Scope Check: manager must belong to same state
         if (isManager && !isAdmin) {
-            if (!areaScopeService.managerCovers(actorId, taskState)) {
+            // Only the owning manager reviews their zone's work; another manager's returns 404.
+            if (!new com.chasehorse.area.ZoneOwnershipService(jdbc).ownsTask(actorId, taskId)) {
                 throw ApiException.notFound("Approval", id);
             }
         }

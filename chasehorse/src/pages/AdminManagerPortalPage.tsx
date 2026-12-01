@@ -6,10 +6,10 @@ import {
   History,
   Settings,
   CheckCircle2,
-  Activity,
   Loader2,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import { http } from '@/api/httpClient';
 import { useRole } from '@/context/RoleContext';
 import { PartnerApprovalsView } from '@/components/partners/PartnerApprovalsView';
 import { TrackTruckModule } from '@/components/tracking/TrackTruckModule';
@@ -58,17 +58,12 @@ export function AdminManagerPortalPage() {
   const [loadingAudit, setLoadingAudit] = useState(false);
 
   // Integration settings test ping state
-  const [pingStatus, setPingStatus] = useState<string | null>(null);
 
   // 1. Fetch live metrics from database
   const fetchStats = async () => {
     setLoadingStats(true);
     try {
-      const res = await fetch('http://localhost:8080/api/v1/partners/stats');
-      if (res.ok) {
-        const data = await res.json();
-        setStats(data);
-      }
+      setStats(await http<PartnerStats>('/partners/stats'));
     } catch {
       // Backend offline or empty
     } finally {
@@ -80,12 +75,9 @@ export function AdminManagerPortalPage() {
   const fetchAuditLogs = async () => {
     setLoadingAudit(true);
     try {
-      const res = await fetch('http://localhost:8080/api/v1/audit-events?limit=50');
-      if (res.ok) {
-        const data = await res.json();
-        if (Array.isArray(data)) {
-          setAuditLogs(data);
-        }
+      const data = await http<AuditLogItem[]>('/audit-events', { query: { limit: '50' } });
+      if (Array.isArray(data)) {
+        setAuditLogs(data);
       }
     } catch {
       // Backend offline or empty
@@ -103,21 +95,6 @@ export function AdminManagerPortalPage() {
       fetchAuditLogs();
     }
   }, [activeTab, isAdmin]);
-
-  const handleTestTraqoPing = async () => {
-    setPingStatus('Testing Traqo Telemetry Gateway connection...');
-    try {
-      const res = await fetch('http://localhost:8080/api/v1/tracking/status');
-      if (res.ok) {
-        const d = await res.json();
-        setPingStatus(`Traqo Gateway Status: ${d.status} (Configured: ${d.isConfigured}, Rate Limit: ${d.rateLimit})`);
-      } else {
-        setPingStatus('Traqo Gateway responded with error status.');
-      }
-    } catch {
-      setPingStatus('Unable to reach Traqo Gateway on backend port 8080.');
-    }
-  };
 
   return (
     <div style={{ maxWidth: '1440px', fontFamily: "var(--ch-font-sans, 'Inter', sans-serif)" }}>
@@ -281,17 +258,17 @@ export function AdminManagerPortalPage() {
             <div className="ch-card" style={{ padding: '1.5rem' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <span style={{ fontSize: '0.74rem', textTransform: 'uppercase', color: 'var(--ch-muted)', fontFamily: 'var(--ch-font-mono)' }}>
-                  Active Traqo Shipments
+                  Active Trips
                 </span>
                 <span className="ch-mono-badge" style={{ margin: 0, padding: '2px 8px', color: 'var(--ch-green)' }}>
-                  Live Telemetry
+                  Driver GPS
                 </span>
               </div>
               <div style={{ fontSize: '2.4rem', fontWeight: 800, color: 'var(--ch-green)', marginTop: '0.5rem' }}>
                 {loadingStats ? <Loader2 size={28} className="animate-spin" /> : (stats?.activeTrips ?? 0)}
               </div>
               <div style={{ fontSize: '0.82rem', color: 'var(--ch-muted)', marginTop: '0.35rem' }}>
-                Trips currently on the road
+                Scheduled, in transit or awaiting POD
               </div>
             </div>
 
@@ -467,13 +444,13 @@ export function AdminManagerPortalPage() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1rem', background: 'var(--ch-surface-2)', borderRadius: '12px' }}>
               <div>
-                <strong>Traqo Logistics Telemetry API</strong>
+                <strong>Driver GPS tracking</strong>
                 <div style={{ fontSize: '0.78rem', color: 'var(--ch-muted)' }}>
-                  Server Proxy (/api/v1/tracking/*) · Rate limit 10 req/s · In-memory 60s cache
+                  Chasehorse mobile app (driver mode) and driver web link · signed uploads to /api/v1/location/batch · no third-party fees
                 </div>
               </div>
               <span className="ch-mono-badge" style={{ color: 'var(--ch-green)', border: '1px solid var(--ch-green)' }}>
-                Active Proxy
+                Built in
               </span>
             </div>
 
@@ -489,22 +466,6 @@ export function AdminManagerPortalPage() {
               </span>
             </div>
 
-            <div style={{ marginTop: '0.75rem' }}>
-              <button
-                type="button"
-                onClick={handleTestTraqoPing}
-                className="ch-btn-pill-black"
-                style={{ fontSize: '0.82rem', padding: '8px 18px' }}
-              >
-                <Activity size={14} style={{ marginRight: 6 }} /> Test Backend Gateway Connection
-              </button>
-
-              {pingStatus && (
-                <div style={{ marginTop: '0.75rem', fontSize: '0.82rem', fontFamily: 'var(--ch-font-mono)', color: 'var(--ch-ink)' }}>
-                  {pingStatus}
-                </div>
-              )}
-            </div>
           </div>
         </div>
       )}

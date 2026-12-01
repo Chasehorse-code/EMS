@@ -10,6 +10,7 @@ import './styles/pages.css';
 import './styles/landing.css';
 import './styles/partners.css';
 import './styles/registration.css';
+import './styles/tracking-map.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

@@ -185,10 +185,10 @@ export const navItems: NavItem[] = [
   /* ------------------- Workforce (EMS) ------------------- */
   { to: '/tasks', section: 'Workforce', label: 'Tasks', icon: ClipboardList, roles: STAFF },
   { to: '/approvals', section: 'Workforce', label: 'Approvals', icon: ShieldCheck, roles: STAFF },
-  { to: '/employees', section: 'Workforce', label: 'Employees', icon: Users, roles: MANAGERS },
+  { to: '/employees', section: 'Administration', label: 'Employees', icon: Users, roles: MANAGERS },
   { to: '/checklists', section: 'Workforce', label: 'Checklist Templates', icon: ListChecks, roles: ['admin'] },
   { to: '/wallet', section: 'Workforce', label: 'Rewards & Wallets', icon: Wallet, roles: STAFF },
-  { to: '/admin/areas', section: 'Workforce', label: 'Zones & Managers', icon: MapPin, roles: ['admin'] },
+  { to: '/admin/areas', section: 'Administration', label: 'Zone Manager', icon: MapPin, roles: ['admin'] },
   { to: '/live-locations', section: 'Workforce', label: 'Live Locations', icon: Radio, roles: STAFF },
   { to: '/devices', section: 'Workforce', label: 'Devices', icon: Smartphone, roles: STAFF },
 

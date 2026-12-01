@@ -71,9 +71,11 @@ class WorkerRadiusAndNotificationsIntegrationTest {
         admin = profile("ACTIVE", "AP", "admin@chasehorse.com", null, null, "ADMIN");
         manager = profile("ACTIVE", "AP", "ap.manager@chasehorse.com", null, null, "OPERATIONS");
         jdbc.update("INSERT INTO manager_areas (manager_id, state_code, assigned_by) VALUES (?, 'AP', ?)", manager, admin);
+        jdbc.update("INSERT INTO manager_areas (manager_id, state_code, assigned_by) VALUES (?, 'TG', ?)", manager, admin);
         worker = profile("ACTIVE", "AP", "ravi.worker@example.com", TENALI_LAT, TENALI_LNG, "EMPLOYEE", "FIELD_WORKER");
         otherWorker = profile("ACTIVE", "AP", "other.worker@example.com", TENALI_LAT, TENALI_LNG, "EMPLOYEE", "FIELD_WORKER");
         customer = profile("ACTIVE", "AP", "ops@apexretail.example.com", null, null, "CUSTOMER");
+        new com.chasehorse.area.ZoneOwnershipService(jdbc).mapUnassignedWorkers(); // as on sign-up
     }
 
     // ------------------------------------------------------------ account status gate
@@ -220,6 +222,7 @@ class WorkerRadiusAndNotificationsIntegrationTest {
             VALUES (?, ?, 'Shelf audit', ?, ?, ?, ?, ?, ?, 'Test area', ?)
             """, id, "TSK-" + id.toString().substring(0, 6).toUpperCase(), status, state, admin, assignedTo,
             lat == null ? null : BigDecimal.valueOf(lat), lng == null ? null : BigDecimal.valueOf(lng), BigDecimal.valueOf(450));
+        new com.chasehorse.area.ZoneOwnershipService(jdbc).mapUnownedTasks(); // owner, as on create
         return id;
     }
 

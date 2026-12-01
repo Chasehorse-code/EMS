@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Radio, MapPin, Battery, RefreshCw, Search } from 'lucide-react';
+import { Radio, MapPin, Battery, RefreshCw, Search, Map as MapIcon, List } from 'lucide-react';
+import { IndiaOrangeNetworkMap } from '@/components/tracking/IndiaOrangeNetworkMap';
 import { platformApi, timeAgo, freshnessLabel, freshnessTone, type Freshness, type LiveResponse, type ModuleName } from '@/api/platformApi';
 import { PageHeader, Card, StatCard } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
@@ -18,6 +19,7 @@ export function LiveLocationsPage() {
   const [module, setModule] = useState<ModuleName | ''>('');
   const [filter, setFilter] = useState<Freshness | 'ALL'>('ALL');
   const [query, setQuery] = useState('');
+  const [showMap, setShowMap] = useState(true);
 
   const load = async () => {
     try {
@@ -81,7 +83,22 @@ export function LiveLocationsPage() {
             <Search size={16} aria-hidden />
             <input type="search" className="input input--search" placeholder="Name, ID, zone or trip…" value={query} onChange={(e) => setQuery(e.target.value)} />
           </div>
+          <button
+            type="button"
+            className="segmented__btn"
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontWeight: 700 }}
+            onClick={() => setShowMap(!showMap)}
+          >
+            {showMap ? <List size={14} /> : <MapIcon size={14} />}
+            {showMap ? 'Hide Map' : 'Show Map'}
+          </button>
         </div>
+
+        {showMap && (
+          <div style={{ marginBottom: '1.25rem', height: 480, borderRadius: 12, overflow: 'hidden' }}>
+            <IndiaOrangeNetworkMap height={480} showCorridors={true} />
+          </div>
+        )}
 
         {!data && !error ? <Skeleton lines={6} /> : error ? <ErrorState message={error} onRetry={load} /> : rows.length === 0 ? (
           <EmptyState title="Nobody is sharing location" description="Field workers appear when they tap “Go available” in the app; drivers when they start a trip." />

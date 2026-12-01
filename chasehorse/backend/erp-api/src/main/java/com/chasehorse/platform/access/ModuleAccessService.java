@@ -74,8 +74,8 @@ public class ModuleAccessService {
         if (roles.contains("ADMIN")) return "admin";
         if (!isEnabled(userId, Module.TMS)) return "pending";
         if (roles.contains("OPERATIONS") || roles.contains("MANAGER")) return "ops";
-        if (roles.contains("VENDOR") && hasOrg) return "vendor";
-        if (roles.contains("CUSTOMER") && hasOrg) return "client";
+        if (roles.contains("VENDOR") || roles.contains("PARTNER")) return "vendor";
+        if (roles.contains("CUSTOMER") || roles.contains("CLIENT")) return "client";
         if (roles.contains("DRIVER")) return "driver";
         if (roles.contains("FIELD_WORKER") || roles.contains("EMPLOYEE")) return "field";
         return "pending";

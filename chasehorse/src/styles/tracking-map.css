@@ -1,0 +1,67 @@
+/* ==========================================================================
+   CHASEHORSE LIVE TRACKING & INDIA ORANGE NETWORK MAP STYLES
+   ========================================================================== */
+
+/* Keyframe animations for live radar pulse */
+@keyframes chRadarPing {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.85;
+  }
+  70% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+@keyframes chGpsLiveBlink {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.4;
+    transform: scale(0.92);
+  }
+}
+
+/* Truck icon marker container */
+.ch-map-truck-icon {
+  background: transparent !important;
+  border: none !important;
+}
+
+.ch-map-origin-pin,
+.ch-map-dest-pin {
+  background: transparent !important;
+  border: none !important;
+}
+
+/* Leaflet container polish */
+.leaflet-container {
+  font-family: var(--ch-font-sans, Inter, system-ui, sans-serif) !important;
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 10px !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15) !important;
+  border: 1px solid rgba(0, 0, 0, 0.08) !important;
+}
+
+.leaflet-popup-content {
+  margin: 10px 14px !important;
+  line-height: 1.45 !important;
+}
+
+/* Live tracking card layout & elements */
+.ch-tracking-radar {
+  animation: chRadarPing 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+.ch-gps-live-dot {
+  animation: chGpsLiveBlink 1.8s ease-in-out infinite;
+}

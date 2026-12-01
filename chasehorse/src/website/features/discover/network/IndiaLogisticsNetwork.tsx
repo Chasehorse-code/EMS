@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Truck, UserCheck, TrendingUp, ArrowRight, X } from 'lucide-react';
+import { Truck, UserCheck, TrendingUp, ArrowRight, X, Compass } from 'lucide-react';
 import { LOGISTICS_LOCATIONS, KIND_LABELS } from '../../../data/logisticsLocations';
 import type { LogisticsLocation } from '../../../data/logisticsLocations';
 import { NAV_DROPDOWNS } from '../../../data/navCards';
@@ -15,6 +15,7 @@ const LIVE_MARKET_ICONS: Record<string, React.ElementType> = {
   '/live-market/book-truck': Truck,
   '/live-market/on-field-lead': UserCheck,
   '/live-market/freight-index': TrendingUp,
+  '/live-market/tracking': Compass,
 };
 const LIVE_MARKET = (NAV_DROPDOWNS['live-market']?.cards ?? []).map((card) => ({
   ...card,

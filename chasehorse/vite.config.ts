@@ -14,6 +14,9 @@ export default defineConfig({
   },
   server: {
     port: 5173,
+    watch: {
+      ignored: ['**/backend/**', '**/apps/mobile/**', '**/target/**', '**/.git/**'],
+    },
     proxy: {
       '/api': {
         target: 'http://localhost:8080',

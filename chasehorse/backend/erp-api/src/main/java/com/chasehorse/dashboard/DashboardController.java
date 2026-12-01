@@ -171,9 +171,10 @@ public class DashboardController {
         } else if (isManager) {
             // Manager: strictly scoped to assigned state
             // Manager: strictly scoped to every zone the admin assigned (one or many)
-            countSql = "SELECT status, COUNT(*) as cnt FROM tasks WHERE state_code IN "
-                + AreaScopeService.MANAGER_STATES_SUBQUERY + " GROUP BY status";
-            taskCounts = jdbc.query(countSql, (rs, n) -> Map.entry(rs.getString("status"), rs.getInt("cnt")), actorId);
+            // Manager: only their own zone's tasks (owned or created by them).
+            countSql = "SELECT t.status, COUNT(*) as cnt FROM tasks t WHERE "
+                + com.chasehorse.area.ZoneOwnershipService.MANAGER_TASKS_SQL + " GROUP BY t.status";
+            taskCounts = jdbc.query(countSql, (rs, n) -> Map.entry(rs.getString("status"), rs.getInt("cnt")), actorId, actorId);
 
             var zones = jdbc.query("""
                 SELECT s.code, s.name FROM manager_areas ma JOIN states s ON s.code = ma.state_code
@@ -215,12 +216,10 @@ public class DashboardController {
         stats.put("byStatus", byStatus);
 
         if (isManager) {
-            String zonesSql = AreaScopeService.MANAGER_STATES_SUBQUERY;
-
             Integer activeEmployees = jdbc.queryForObject("""
-                SELECT COUNT(*) FROM app_profiles p
+                SELECT COUNT(DISTINCT p.id) FROM app_profiles p
                 JOIN app_role_assignments r ON r.user_id = p.id
-                WHERE p.account_status = 'ACTIVE' AND p.state_code IN """ + zonesSql + """
+                WHERE p.account_status = 'ACTIVE' AND p.manager_id = ?
                   AND r.role IN ('EMPLOYEE', 'FIELD_WORKER')
                   AND NOT EXISTS (
                       SELECT 1 FROM app_role_assignments r2
@@ -230,9 +229,9 @@ public class DashboardController {
             stats.put("activeEmployees", activeEmployees != null ? activeEmployees : 0);
 
             Integer pendingApprovals = jdbc.queryForObject("""
-                SELECT COUNT(*) FROM app_profiles p
+                SELECT COUNT(DISTINCT p.id) FROM app_profiles p
                 JOIN app_role_assignments r ON r.user_id = p.id
-                WHERE p.account_status = 'PENDING' AND p.state_code IN """ + zonesSql + """
+                WHERE p.account_status = 'PENDING' AND p.manager_id = ?
                   AND r.role IN ('EMPLOYEE', 'FIELD_WORKER')
                   AND NOT EXISTS (
                       SELECT 1 FROM app_role_assignments r2
@@ -242,8 +241,8 @@ public class DashboardController {
             stats.put("pendingEmployeeApprovals", pendingApprovals != null ? pendingApprovals : 0);
 
             Integer awaitingOps = jdbc.queryForObject("""
-                SELECT COUNT(*) FROM tasks WHERE status IN ('SUBMITTED', 'IN_REVIEW') AND state_code IN """ + zonesSql + """
-                """, Integer.class, actorId);
+                SELECT COUNT(*) FROM tasks t WHERE t.status IN ('SUBMITTED', 'IN_REVIEW') AND """
+                + com.chasehorse.area.ZoneOwnershipService.MANAGER_TASKS_SQL, Integer.class, actorId, actorId);
             stats.put("awaitingOps", awaitingOps != null ? awaitingOps : 0);
         } else if (isAdmin) {
             if (state != null && !state.isBlank()) {

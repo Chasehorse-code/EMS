@@ -569,6 +569,8 @@ class SecurityAuthorizationTest {
 
         Jwt jwt = Mockito.mock(Jwt.class);
         Mockito.when(jwt.getSubject()).thenReturn(actorId.toString());
+        // A user with no role at all may not read tasks (404); an admin reaches the transition check.
+        Mockito.when(roleAuth.getRoles(actorId.toString())).thenReturn(List.of("ADMIN"));
 
         ApiException ex = assertThrows(ApiException.class, () ->
             service.updateStatus(taskId, "SUBMITTED", jwt)

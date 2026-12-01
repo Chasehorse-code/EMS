@@ -104,12 +104,15 @@ export const TmsClientDashboard: React.FC<{ onNavigate: (v: string) => void; onO
 };
 
 export const TmsClientNewReq: React.FC<{ onSuccess: () => void }> = ({ onSuccess }) => {
-  const { data, createRequirement } = useTms();
+  const { data, createRequirement, activeRole, serverRole } = useTms();
   const { notify } = useToast();
   const [reqType, setReqType] = useState<'freight' | 'material'>('freight');
   const [submitting, setSubmitting] = useState(false);
   const [accepted, setAccepted] = useState(false);
   const [showTerms, setShowTerms] = useState(false);
+
+  const isStaff = activeRole === 'admin' || activeRole === 'ops' || serverRole === 'admin' || serverRole === 'ops';
+  const clientOrgs = data.orgs.filter(o => o.kind === 'client');
 
   const cities = data.cities.length
     ? [...data.cities].sort((a, b) => a.name.localeCompare(b.name))
@@ -127,6 +130,9 @@ export const TmsClientNewReq: React.FC<{ onSuccess: () => void }> = ({ onSuccess
     if (reqType === 'freight' && from === to) return notify('Pick-up and delivery cities must be different', 'danger');
     const details: Record<string, string> = {};
     for (const k of ['pickup_address', 'delivery_address', 'contact_person', 'packing', 'grade']) if (v(k)) details[k] = v(k);
+    const clientOrgId = v('clientOrgId');
+    if (clientOrgId) details.client_id = clientOrgId;
+
     setSubmitting(true);
     try {
       await createRequirement({
@@ -193,6 +199,19 @@ export const TmsClientNewReq: React.FC<{ onSuccess: () => void }> = ({ onSuccess
 
         <form onSubmit={handleSubmit} className="tms-req-form" key={reqType}>
           <div className="tms-form-grid">
+            {isStaff && clientOrgs.length > 0 && (
+              <div style={{ gridColumn: '1 / -1' }}>
+                {field('Customer / Client Account *', (
+                  <select name="clientOrgId" defaultValue={clientOrgs[0]?.id}>
+                    {clientOrgs.map(o => (
+                      <option key={o.id} value={o.id}>
+                        {o.name} {o.contact_name ? `(${o.contact_name})` : ''}
+                      </option>
+                    ))}
+                  </select>
+                ))}
+              </div>
+            )}
             {field(reqType === 'freight' ? 'Pick-up city *' : 'Preferred dispatch city', (
               <select name="fromCity" required={reqType === 'freight'} defaultValue="">
                 <option value="">{reqType === 'freight' ? 'Choose…' : 'Any (vendor decides)'}</option>

@@ -25,3 +25,6 @@ blueprint_extracted.txt
 # Generated native projects (expo prebuild)
 apps/mobile/android/
 apps/mobile/ios/
+
+# APKs are published to Supabase Storage (app-downloads), not committed
+public/downloads/*.apk

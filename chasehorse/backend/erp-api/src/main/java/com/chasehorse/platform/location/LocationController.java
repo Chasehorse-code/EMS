@@ -173,11 +173,15 @@ public class LocationController {
              ORDER BY p.display_name
             """, (rs, n) -> row(rs, roleMap, now), now.minusDays(1));
 
+        // Managers see their own team only (workers mapped to them by location), plus drivers.
+        java.util.Set<UUID> team = scope.isAdmin() ? java.util.Set.of() : new java.util.HashSet<>(jdbc.query(
+            "SELECT id FROM app_profiles WHERE manager_id = ?", (rs, n) -> rs.getObject(1, UUID.class), scope.actorId()));
+
         List<LivePosition> visible = new ArrayList<>();
         for (LivePosition p : rows) {
             boolean driver = p.roles().contains("DRIVER");
             if (module != null && !module.isBlank() && !module.equalsIgnoreCase(p.module())) continue;
-            if (!scope.isAdmin() && !driver && !scope.coversState(p.stateCode())) continue;
+            if (!scope.isAdmin() && !driver && !team.contains(p.userId())) continue;
             if (scope.isAdmin() && scope.stateCode() != null && !driver && !scope.stateCode().equalsIgnoreCase(p.stateCode())) continue;
             visible.add(p);
         }

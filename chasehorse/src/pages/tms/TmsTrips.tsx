@@ -3,10 +3,28 @@ import { TmsFileButton } from '@/components/tms/TmsFileButton';
 import { TmsTripActions } from '@/components/tms/TmsTripActions';
 import { useToast } from '@/context/ToastContext';
 import { useTms } from '@/context/TmsContext';
+import { supabase } from '@/config/supabase';
+import { useLocApkUrl } from '@/utils/locApp';
 import { inr, fmtT, tstatus, pct, ago, fetchTmsLocations, TmsLocation } from '@/api/tmsData';
-import { IndiaMap } from '@/components/tms/IndiaMap';
+import { LiveTruckRouteMap } from '@/components/tracking/LiveTruckRouteMap';
+import { IndiaOrangeNetworkMap } from '@/components/tracking/IndiaOrangeNetworkMap';
 import { tenMin, nearestCity } from '@/utils/tmsMap';
-import { FileCheck, ArrowLeft } from 'lucide-react';
+import { FileCheck, ArrowLeft, Compass, Map as MapIcon } from 'lucide-react';
+
+interface LocLink {
+  token: string;
+  status: 'pending' | 'active' | 'completed' | 'cancelled';
+  tracking_state: 'not_started' | 'tracking' | 'tracking_lost' | 'completed' | 'cancelled';
+  last_ping_at: string | null;
+}
+
+const LOC_STATE: Record<LocLink['tracking_state'], [string, string]> = {
+  not_started: ['Not started', 'var(--tms-mute)'],
+  tracking: ['Tracking', '#2F7D5B'],
+  tracking_lost: ['Tracking lost', '#B42318'],
+  completed: ['Completed', '#2F7D5B'],
+  cancelled: ['Cancelled', 'var(--tms-mute)'],
+};
 
 interface TmsTripsProps {
   selectedTripId?: number | null;
@@ -39,6 +57,7 @@ export const TmsTrips: React.FC<TmsTripsProps> = ({
   const [selectedId, setSelectedId] = useState<number | null>(initialSelectedId || null);
   const [locations, setLocations] = useState<Record<number, TmsLocation[]>>({});
   const [filterQuery, setFilterQuery] = useState('');
+  const [shipmentMapMode, setShipmentMapMode] = useState<'corridor' | 'network'>('corridor');
 
   useEffect(() => {
     if (initialSelectedId) {
@@ -56,6 +75,25 @@ export const TmsTrips: React.FC<TmsTripsProps> = ({
   }, [selectedId]);
 
   const selectedTrip = selectedId ? data.trips.find(t => t.id === selectedId) : null;
+
+  // chasehorse-loc tracking link for the selected trip (created on first view), refreshed every
+  // minute so the tracking status chip stays current.
+  const [locLink, setLocLink] = useState<LocLink | null>(null);
+  const LOC_APK_URL = useLocApkUrl();
+  const locTripId = selectedTrip && canTransport && ['scheduled', 'in_transit', 'arrived'].includes(selectedTrip.status)
+    ? selectedTrip.id : null;
+  const locDriver = selectedTrip?.driver_phone ?? '';
+  useEffect(() => {
+    setLocLink(null);
+    if (!locTripId) return;
+    let alive = true;
+    const load = () => supabase.rpc('loc_link_for_trip', { p_trip: locTripId }).then(({ data: link, error }) => {
+      if (alive && !error && link) setLocLink(link as LocLink);
+    });
+    void load();
+    const timer = setInterval(() => { void load(); }, 60_000);
+    return () => { alive = false; clearInterval(timer); };
+  }, [locTripId, locDriver]);
 
   // Filtered trips list
   const filteredTrips = data.trips.filter(t => {
@@ -89,10 +127,17 @@ export const TmsTrips: React.FC<TmsTripsProps> = ({
     const tripLocs = locations[selectedTrip.id] || [];
     const tenMinLocs = tenMin(tripLocs).reverse();
 
-    const driverWebLink = selectedTrip.driver_token ? `${window.location.origin}/driver/${selectedTrip.driver_token}` : '';
+    // The chasehorse-loc link replaces the old browser link; the old one stays as a fallback.
+    const driverWebLink = locLink
+      ? `${window.location.origin}/l/${locLink.token}`
+      : selectedTrip.driver_token ? `${window.location.origin}/driver/${selectedTrip.driver_token}` : '';
+    const apkLink = new URL(LOC_APK_URL, window.location.origin).toString();
     const waText = encodeURIComponent(
-      `Chasehorse trip ${selectedTrip.ref} (${selectedTrip.from_name} to ${selectedTrip.to_name}). Open link for GPS: ${driverWebLink}`
+      `Chasehorse trip ${selectedTrip.ref} (${selectedTrip.from_name} to ${selectedTrip.to_name}).\n` +
+      `Open this link to start the trip and share location: ${driverWebLink}\n` +
+      `First time? Install the Chasehorse Loc app (Android): ${apkLink}`
     );
+    const [locLabel, locColor] = locLink ? LOC_STATE[locLink.tracking_state] : ['', ''];
 
     return (
       <div>
@@ -144,16 +189,73 @@ export const TmsTrips: React.FC<TmsTripsProps> = ({
         <div className="tms-grid2">
           {/* Left Column: Focused Corridor Map & Management Actions */}
           <div>
-            <div className="tms-card" style={{ padding: 0, overflow: 'hidden' }}>
-              <div style={{ height: 260 }}>
-                <IndiaMap
-                  trips={[selectedTrip]}
-                  selectedTripId={selectedTrip.id}
-                  mode="focus"
-                  locationsMap={locations}
-                  height={260}
-                />
+            <div style={{ marginBottom: 14 }}>
+              {/* Mode Switcher: Live Delivery Corridor (Swiggy/Zomato) vs Pan-India Orange Map */}
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+                <div style={{ display: 'inline-flex', gap: 4, backgroundColor: 'var(--ch-surface-2, #F4F1EA)', padding: 3, borderRadius: 8 }}>
+                  <button
+                    type="button"
+                    onClick={() => setShipmentMapMode('corridor')}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 5,
+                      padding: '5px 12px',
+                      borderRadius: 6,
+                      border: 'none',
+                      backgroundColor: shipmentMapMode === 'corridor' ? '#FFFFFF' : 'transparent',
+                      color: shipmentMapMode === 'corridor' ? '#D9531E' : 'var(--ch-muted, #625E58)',
+                      fontWeight: 700,
+                      fontSize: '0.78rem',
+                      cursor: 'pointer',
+                      boxShadow: shipmentMapMode === 'corridor' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none',
+                    }}
+                  >
+                    <Compass size={13} /> Live Corridor (2 Locations)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShipmentMapMode('network')}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 5,
+                      padding: '5px 12px',
+                      borderRadius: 6,
+                      border: 'none',
+                      backgroundColor: shipmentMapMode === 'network' ? '#141412' : 'transparent',
+                      color: shipmentMapMode === 'network' ? '#D9531E' : 'var(--ch-muted, #625E58)',
+                      fontWeight: 700,
+                      fontSize: '0.78rem',
+                      cursor: 'pointer',
+                      boxShadow: shipmentMapMode === 'network' ? '0 1px 3px rgba(0,0,0,0.15)' : 'none',
+                    }}
+                  >
+                    <MapIcon size={13} /> Orange India Network
+                  </button>
+                </div>
+
+                <span style={{ fontSize: '0.74rem', color: 'var(--ch-muted, #625E58)', fontFamily: 'var(--ch-font-mono, monospace)' }}>
+                  GPS syncs every 5 mins
+                </span>
               </div>
+
+              {shipmentMapMode === 'corridor' ? (
+                <LiveTruckRouteMap
+                  trip={selectedTrip}
+                  onRefresh={refresh}
+                  height={380}
+                  showDetailsCard={true}
+                />
+              ) : (
+                <div style={{ height: 440, borderRadius: 16, overflow: 'hidden' }}>
+                  <IndiaOrangeNetworkMap
+                    selectedTrip={selectedTrip}
+                    showCorridors={true}
+                    height={440}
+                  />
+                </div>
+              )}
             </div>
 
             {/* Assign Truck & Driver */}
@@ -218,8 +320,19 @@ export const TmsTrips: React.FC<TmsTripsProps> = ({
               <div className="tms-card">
                 <div className="tms-ch">
                   <h2>Driver GPS Sharing Setup</h2>
-                  <span>Mobile link for {selectedTrip.driver_name || 'driver'}</span>
+                  {locLink ? (
+                    <span style={{ color: locColor, fontWeight: 700 }}>
+                      {locLabel}
+                      {locLink.last_ping_at ? ` · last location ${ago(locLink.last_ping_at)}` : ''}
+                    </span>
+                  ) : (
+                    <span>Mobile link for {selectedTrip.driver_name || 'driver'}</span>
+                  )}
                 </div>
+                <p style={{ fontSize: 13, color: 'var(--tms-mute)', margin: '0 0 10px' }}>
+                  Send the link to {selectedTrip.driver_name || 'the driver'}. It opens the Chasehorse Loc app (installed once),
+                  which shares location every 5–10 minutes until the driver completes the trip with a POD photo.
+                </p>
                 <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
                   <button
                     className="tms-btn s"
@@ -240,6 +353,9 @@ export const TmsTrips: React.FC<TmsTripsProps> = ({
                     style={{ textDecoration: 'none' }}
                   >
                     Share via WhatsApp
+                  </a>
+                  <a className="tms-btn s" href={LOC_APK_URL} download style={{ textDecoration: 'none' }}>
+                    Download App (APK)
                   </a>
                 </div>
               </div>

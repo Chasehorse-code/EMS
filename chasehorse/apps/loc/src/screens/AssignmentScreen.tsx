@@ -1,0 +1,205 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import { Alert, AppState, Image, Linking, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
+import * as Location from 'expo-location';
+import { getAssignment, ServerError, type Assignment } from '../api';
+import * as queue from '../queue';
+import { completeAndStop, resumeTracking, startTracking, syncClosed, UserFacingError } from '../tracking';
+import { ago, Banner, Button, Card, colors, formatTime, Row } from '../ui';
+
+const REFRESH_MS = 30_000;
+type Gps = 'ok' | 'gps_off' | 'permission_revoked';
+
+function errorText(e: unknown): string {
+  if (e instanceof UserFacingError || e instanceof ServerError) return e.message;
+  return 'No internet connection. Check your network and try again.';
+}
+
+export function AssignmentScreen({ token, notice, onInvalid }: { token: string; notice: string; onInvalid: () => void }) {
+  const [assignment, setAssignment] = useState<Assignment | null | undefined>(undefined);
+  const [loadError, setLoadError] = useState('');
+  const [gps, setGps] = useState<Gps>('ok');
+  const [pending, setPending] = useState(0);
+  const [busy, setBusy] = useState<'start' | 'complete' | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
+  const [photo, setPhoto] = useState<string | null>(null);
+  const [note, setNote] = useState('');
+
+  const refresh = useCallback(async () => {
+    try {
+      const a = await getAssignment(token);
+      setAssignment(a);
+      setLoadError('');
+      if (a?.status === 'active') setGps(await resumeTracking(token));
+      else if (a && (a.status === 'completed' || a.status === 'cancelled')) await syncClosed(token);
+    } catch (e) {
+      // Offline: keep showing what we have; tracking keeps running in the background regardless.
+      setLoadError(errorText(e));
+    }
+    setPending(await queue.pendingCount(token).catch(() => 0));
+  }, [token]);
+
+  useEffect(() => {
+    void refresh();
+    const timer = setInterval(() => { void refresh(); }, REFRESH_MS);
+    const sub = AppState.addEventListener('change', (s) => { if (s === 'active') void refresh(); });
+    return () => { clearInterval(timer); sub.remove(); };
+  }, [refresh]);
+
+  const start = async () => {
+    setBusy('start');
+    try {
+      setAssignment(await startTracking(token));
+      setGps('ok');
+    } catch (e) {
+      Alert.alert('Could not start', errorText(e));
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const takePhoto = async () => {
+    const perm = await ImagePicker.requestCameraPermissionsAsync();
+    if (!perm.granted) { Alert.alert('Camera needed', 'Allow the camera to take the proof photo.'); return; }
+    const shot = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.5, allowsEditing: false, exif: false });
+    if (!shot.canceled && shot.assets[0]) setPhoto(shot.assets[0].uri);
+  };
+
+  const complete = async () => {
+    if (!photo) return;
+    setBusy('complete');
+    try {
+      setAssignment(await completeAndStop(token, photo, note));
+      setPhoto(null);
+      setNote('');
+    } catch (e) {
+      Alert.alert('Could not complete', errorText(e));
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const fixGps = async () => {
+    if (gps === 'permission_revoked') { await Linking.openSettings(); return; }
+    try { await Location.enableNetworkProviderAsync(); } catch { /* declined */ }
+    void refresh();
+  };
+
+  if (assignment === undefined) {
+    return (
+      <View style={styles.center}>
+        {loadError ? (
+          <>
+            <Banner tone="warn" title="Could not load the assignment" body={loadError} />
+            <Button title="Try again" onPress={() => void refresh()} />
+          </>
+        ) : <Text style={styles.mute}>Loading assignment…</Text>}
+      </View>
+    );
+  }
+
+  if (assignment === null) {
+    return (
+      <View style={styles.center}>
+        <Banner tone="warn" title="Link not valid" body="This assignment link is not valid any more. Ask your dispatcher for a new link." />
+        <Button title="Enter another link" kind="secondary" onPress={onInvalid} />
+      </View>
+    );
+  }
+
+  const d = assignment.details;
+  const isTrip = assignment.kind === 'trip';
+  const title = isTrip ? `${d.from_name ?? ''} → ${d.to_name ?? ''}` : d.title ?? 'Field assignment';
+
+  return (
+    <ScrollView
+      contentContainerStyle={styles.wrap}
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await refresh(); setRefreshing(false); }} />}
+    >
+      <Text style={styles.brand}>Chasehorse Loc</Text>
+      {notice ? <Banner tone="info" title="Finish this assignment first" body={notice} /> : null}
+      {loadError && assignment ? <Banner tone="info" title="Offline" body="Location is saved on your phone and sent when the network is back." /> : null}
+
+      <Card>
+        <Text style={styles.ref}>{isTrip ? 'Trip' : 'Field task'} {d.ref ?? ''}</Text>
+        <Text style={styles.title}>{title}</Text>
+        {!isTrip && d.description ? <Text style={styles.mute}>{d.description}</Text> : null}
+        <Row label="Assigned to" value={assignment.assignee_name} />
+        <Row label="Vehicle" value={d.vehicle_no} />
+        <Row label="Material" value={d.material} />
+        <Row label="Distance" value={d.distance_km ? `${Math.round(d.progress_km ?? 0)} / ${Math.round(d.distance_km)} km` : null} />
+        <Row label="Pickup" value={formatTime(d.pickup_at)} />
+        <Row label="Expected arrival" value={formatTime(d.planned_arrival)} />
+        <Row label="Address" value={d.address} />
+        <Row label="Due" value={formatTime(d.due_at)} />
+        {d.to_lat != null && d.to_lon != null ? (
+          <Button title="Directions" kind="secondary" onPress={() => void Linking.openURL(`https://www.google.com/maps/dir/?api=1&destination=${d.to_lat},${d.to_lon}`)} />
+        ) : null}
+      </Card>
+
+      {assignment.status === 'pending' && (
+        <Card>
+          <Text style={styles.h}>Start the assignment</Text>
+          <Text style={styles.mute}>
+            Location must stay on until you complete the assignment. Choose "Allow all the time" when asked, so tracking
+            continues when the screen is off. A location point is sent every 5–10 minutes.
+          </Text>
+          <Button title="Turn on location & start" onPress={start} busy={busy === 'start'} />
+        </Card>
+      )}
+
+      {assignment.status === 'active' && (
+        <>
+          {gps === 'ok' ? (
+            <Banner tone="ok" title="Tracking on" body={`Last location sent ${ago(assignment.last_ping_at)}${pending > 0 ? ` · ${pending} waiting for network` : ''}. Keep location on until you complete the assignment.`} />
+          ) : (
+            <>
+              <Banner
+                tone="warn"
+                title={gps === 'gps_off' ? 'Location is off' : 'Location permission removed'}
+                body={gps === 'gps_off'
+                  ? 'Dispatch has been told your location is off. Turn it back on now. You cannot finish the assignment without it.'
+                  : 'Set location to "Allow all the time" for Chasehorse Loc. Dispatch has been told tracking stopped.'}
+              />
+              <Button title={gps === 'gps_off' ? 'Turn on location' : 'Open settings'} kind="danger" onPress={fixGps} />
+            </>
+          )}
+
+          <Card>
+            <Text style={styles.h}>Complete the assignment</Text>
+            <Text style={styles.mute}>
+              {isTrip ? 'Take a photo of the signed POD / delivery.' : 'Take a photo of the finished work.'} Location sharing stops after you submit.
+            </Text>
+            {photo ? <Image source={{ uri: photo }} style={styles.photo} /> : null}
+            <Button title={photo ? 'Retake photo' : 'Take proof photo'} kind="secondary" onPress={takePhoto} />
+            {photo ? (
+              <>
+                <TextInput value={note} onChangeText={setNote} placeholder="Note (optional)" style={styles.input} multiline />
+                <Button title="Submit & stop tracking" onPress={complete} busy={busy === 'complete'} disabled={gps !== 'ok'} />
+              </>
+            ) : null}
+          </Card>
+        </>
+      )}
+
+      {assignment.status === 'completed' && (
+        <Banner tone="ok" title="Assignment completed" body={`Completed ${formatTime(assignment.completed_at)}. Location sharing is off. You can close the app.`} />
+      )}
+      {assignment.status === 'cancelled' && (
+        <Banner tone="info" title="Assignment cancelled" body="Dispatch cancelled this assignment. Location sharing is off." />
+      )}
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  wrap: { padding: 16, gap: 14, paddingBottom: 40 },
+  center: { flex: 1, justifyContent: 'center', padding: 16, gap: 14 },
+  brand: { fontSize: 22, fontWeight: '800', color: colors.brand, marginTop: 8 },
+  ref: { fontSize: 13, color: colors.mute, fontWeight: '600', textTransform: 'uppercase' },
+  title: { fontSize: 20, fontWeight: '800', color: colors.text },
+  h: { fontSize: 17, fontWeight: '700', color: colors.text },
+  mute: { fontSize: 14, color: colors.mute, lineHeight: 20 },
+  photo: { width: '100%', height: 220, borderRadius: 10, backgroundColor: colors.line },
+  input: { borderWidth: 1, borderColor: colors.line, borderRadius: 10, padding: 12, minHeight: 56, fontSize: 15, color: colors.text, textAlignVertical: 'top' },
+});

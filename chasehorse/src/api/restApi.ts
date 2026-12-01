@@ -765,5 +765,22 @@ export const restApi: ChaseHorseApi = {
       body: JSON.stringify({ stateCodes }),
     });
   },
+
+  async getManagerZoneLocations(): Promise<import('@/types').ManagerZoneLocation[]> {
+    try {
+      const data = await http<import('@/types').ManagerZoneLocation[]>('/admin/managers/zone-locations');
+      return Array.isArray(data) ? data : [];
+    } catch (err) {
+      console.warn('[restApi] getManagerZoneLocations error:', err);
+      return [];
+    }
+  },
+
+  async setManagerZoneLocation(managerId, place): Promise<import('@/types').ManagerZoneLocation> {
+    return await http<import('@/types').ManagerZoneLocation>(
+      `/admin/managers/${encodeURIComponent(managerId)}/zone-location`,
+      { method: 'PUT', body: JSON.stringify(place) },
+    );
+  },
 };
 

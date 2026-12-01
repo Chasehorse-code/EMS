@@ -96,6 +96,11 @@ export const NAV_DROPDOWNS: Record<string, NavDropdown> = {
         description: 'Live ₹/km lane rates across India, and working capital for your trips.',
         path: '/live-market/freight-index',
       },
+      {
+        title: 'Live Fleet Tracking',
+        description: 'Real-time GPS truck tracking between origin and destination with 5-minute automated updates.',
+        path: '/live-market/tracking',
+      },
     ],
   },
 

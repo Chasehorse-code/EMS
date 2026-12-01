@@ -36,6 +36,7 @@ public class TaskService {
     private final TaskRadiusSettings radius;
     private final NotificationEmails notificationEmails;
     private final InAppNotifier notifier;
+    private final com.chasehorse.area.ZoneOwnershipService zones;
 
     /** Reasons for declining or dropping a task: required, so managers know what happened. */
     private static final int MIN_REASON = 5;
@@ -56,7 +57,7 @@ public class TaskService {
     );
 
     public TaskService(JdbcTemplate jdbc, AuditService audit, RoleAuthorization roleAuth) {
-        this(jdbc, audit, roleAuth, null, null, null, null, null);
+        this(jdbc, audit, roleAuth, null, null, null, null, null, null);
     }
 
     @org.springframework.beans.factory.annotation.Autowired
@@ -68,8 +69,10 @@ public class TaskService {
         @org.springframework.beans.factory.annotation.Autowired(required = false) IdGeneratorService idGenerator,
         @org.springframework.beans.factory.annotation.Autowired(required = false) TaskRadiusSettings radius,
         @org.springframework.beans.factory.annotation.Autowired(required = false) NotificationEmails notificationEmails,
-        @org.springframework.beans.factory.annotation.Autowired(required = false) InAppNotifier notifier
+        @org.springframework.beans.factory.annotation.Autowired(required = false) InAppNotifier notifier,
+        @org.springframework.beans.factory.annotation.Autowired(required = false) com.chasehorse.area.ZoneOwnershipService zones
     ) {
+        this.zones = zones != null ? zones : new com.chasehorse.area.ZoneOwnershipService(jdbc);
         this.jdbc = jdbc;
         this.audit = audit;
         this.roleAuth = roleAuth;
@@ -173,7 +176,10 @@ public class TaskService {
             boolean isManager = roles.stream().anyMatch(r -> r.equalsIgnoreCase("MANAGER") || r.equalsIgnoreCase("OPERATIONS"));
 
             if (isManager && !isAdmin) {
-                sql.append(" AND t.state_code IN " + AreaScopeService.MANAGER_STATES_SUBQUERY + " ");
+                // A manager sees only their own zone's tasks: those they own or created. Other
+                // managers' tasks stay hidden even in the same state.
+                sql.append(" AND " + com.chasehorse.area.ZoneOwnershipService.MANAGER_TASKS_SQL + " ");
+                params.add(actorId);
                 params.add(actorId);
                 if (stateFilter != null && !stateFilter.isBlank()) {
                     sql.append(" AND t.state_code = ? ");
@@ -188,10 +194,17 @@ public class TaskService {
                 sql.append(" AND t.customer_id = ? ");
                 params.add(actorId);
             } else if (roles.stream().anyMatch(r -> r.equalsIgnoreCase("FIELD_WORKER") || r.equalsIgnoreCase("EMPLOYEE"))) {
-                // Own tasks always; open tasks only within the worker radius (default 100 km).
+                // Own tasks always; open tasks only of their own operations manager's zone, and only
+                // within the worker radius (default 100 km).
                 WorkerLocation worker = loadWorkerLocation(actorId);
                 sql.append(" AND (t.assigned_to = ? OR (t.status = 'OPEN' AND ");
                 params.add(actorId);
+                if (worker.managerId() != null) {
+                    sql.append("t.zone_manager_id = ? AND ");
+                    params.add(worker.managerId());
+                } else {
+                    sql.append("1 = 0 AND ");
+                }
                 appendOpenTaskReach(sql, params, worker);
                 // Tasks this worker already declined or dropped are not offered to them again.
                 sql.append(" AND NOT EXISTS (SELECT 1 FROM task_assignments x WHERE x.task_id = t.id AND x.employee_id = ?"
@@ -270,8 +283,8 @@ public class TaskService {
             boolean isManager = roles.stream().anyMatch(r -> r.equalsIgnoreCase("MANAGER") || r.equalsIgnoreCase("OPERATIONS"));
 
             if (isManager && !isAdmin) {
-                if (!areaScopeService.managerCovers(actorId, task.stateCode())) {
-                    // Foreign state returns 404 (not 403) so existence is not revealed
+                if (!zones.ownsTask(actorId, task.id())) {
+                    // Another manager's zone returns 404 (not 403) so existence is not revealed
                     throw ApiException.notFound("Task", idOrDisplayId);
                 }
             } else if (!isAdmin && !isManager) {
@@ -280,9 +293,13 @@ public class TaskService {
                         throw ApiException.forbidden("You do not own this task");
                     }
                 } else if (roles.stream().anyMatch(r -> r.equalsIgnoreCase("FIELD_WORKER") || r.equalsIgnoreCase("EMPLOYEE"))) {
-                    if (!actorId.equals(task.assignedTo()) && !"OPEN".equalsIgnoreCase(task.status())) {
-                        throw ApiException.forbidden("You are not assigned to this task");
+                    // Same rule as the task list: own tasks, or an OPEN task of their manager's zone
+                    // within the worker radius. Anything else is hidden (404), not just refused.
+                    if (!actorId.equals(task.assignedTo()) && !workerCanSeeOpenTask(task, actorId)) {
+                        throw ApiException.notFound("Task", idOrDisplayId);
                     }
+                } else {
+                    throw ApiException.notFound("Task", idOrDisplayId);
                 }
             }
         }
@@ -350,21 +367,30 @@ public class TaskService {
         String displayId = idGenerator.nextTaskId(creatorRole);
         int geofenceRadius = cmd.geofenceRadiusMeters() != null ? cmd.geofenceRadiusMeters() : 200;
 
+        // The owning operations manager: the creating manager, else the nearest one to the task.
+        boolean creatorIsManager = "MANAGER".equals(creatorRole) || "OPERATIONS".equals(creatorRole);
+        UUID owner = zones.ownerForNewTask(cmd.actorId(), creatorIsManager,
+            lat != null ? lat.doubleValue() : null, lng != null ? lng.doubleValue() : null, state);
+
         jdbc.update("""
             INSERT INTO tasks (id, display_id, title, description, category, status, priority, created_by,
                                created_by_role, customer_id, checklist_template_id, location_area, location_address,
-                               location_lat, location_lng, state_code, geofence_radius_meters, due_at, reward_amount, currency)
-            VALUES (?, ?, ?, ?, ?, 'OPEN', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'INR')
+                               location_lat, location_lng, state_code, geofence_radius_meters, due_at, reward_amount, currency,
+                               zone_manager_id)
+            VALUES (?, ?, ?, ?, ?, 'OPEN', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'INR', ?)
             """,
             taskId, displayId, cmd.title().trim(), cmd.description(), category, priority, cmd.actorId(),
             creatorRole, customerId, cmd.checklistTemplateId(), cmd.locationArea(), cmd.locationAddress(),
-            lat, lng, state, geofenceRadius, cmd.dueAt() != null ? cmd.dueAt() : OffsetDateTime.now().plusDays(1), reward);
+            lat, lng, state, geofenceRadius, cmd.dueAt() != null ? cmd.dueAt() : OffsetDateTime.now().plusDays(1), reward,
+            owner);
 
         audit.log(cmd.actorId(), "TASK_CREATED", "TASK", taskId,
-            Map.of("displayId", displayId, "title", cmd.title(), "reward", reward.toString(), "state_code", state));
+            Map.of("displayId", displayId, "title", cmd.title(), "reward", reward.toString(), "state_code", state,
+                "zone_manager", owner != null ? owner.toString() : ""));
 
-        // Zone managers see new work straight away (pop-up + bell); nearby workers find it in Nearby.
-        Set<UUID> staff = new java.util.LinkedHashSet<>(notifier.zoneManagers(state));
+        // The owning manager sees new work straight away (pop-up + bell); their nearby workers find it
+        // in Nearby. A task nobody could be mapped to goes to the admins.
+        Set<UUID> staff = new java.util.LinkedHashSet<>(owner != null ? List.of(owner) : notifier.admins());
         staff.remove(cmd.actorId());
         notifier.notifyAll(staff, "New task in your zone: " + displayId,
             cmd.title().trim() + (cmd.locationArea() != null ? " · " + cmd.locationArea() : "")
@@ -416,8 +442,12 @@ public class TaskService {
         boolean isManager = actorRoles.stream().anyMatch(r -> r.equalsIgnoreCase("MANAGER") || r.equalsIgnoreCase("OPERATIONS"));
 
         if (isManager && !isAdmin) {
-            if (!areaScopeService.managerCovers(actorId, task.stateCode())) {
+            if (!zones.ownsTask(actorId, taskId)) {
                 throw ApiException.notFound("Task", taskId);
+            }
+            // A manager can only hand work to their own team.
+            if (!zones.ownsWorker(actorId, employeeId)) {
+                throw ApiException.badRequest("This worker is not in your team. Pick one of your own field workers.");
             }
         }
 
@@ -473,7 +503,7 @@ public class TaskService {
         if (!isAdmin) {
             WorkerLocation location = loadWorkerLocation(employeeId);
             if (location.stateCode() == null && empState != null) {
-                location = new WorkerLocation(empState, location.reference());
+                location = new WorkerLocation(empState, location.reference(), location.managerId());
             }
             try {
                 assertTaskWithinReach(task, location);
@@ -565,12 +595,16 @@ public class TaskService {
         }
 
         // A task a manager assigned to this worker can be accepted wherever it is (the manager
-        // decided). An open task must be within the worker radius of their location / zone.
+        // decided). An open task must belong to the worker's own manager's zone and be within the
+        // worker radius of their location / zone.
         boolean offeredToMe = "ASSIGNED".equalsIgnoreCase(task.status()) && actorId.equals(task.assignedTo());
         if (!offeredToMe) {
             WorkerLocation location = loadWorkerLocation(actorId);
             if (location.stateCode() == null && workerState != null) {
-                location = new WorkerLocation(workerState, location.reference());
+                location = new WorkerLocation(workerState, location.reference(), location.managerId());
+            }
+            if (location.managerId() == null || !location.managerId().equals(zones.taskOwner(taskId))) {
+                throw ApiException.forbidden("This task belongs to another operations zone. You can only take tasks of your own operations manager.");
             }
             assertTaskWithinReach(task, location);
         }
@@ -599,7 +633,7 @@ public class TaskService {
         if (notificationEmails != null) {
             notificationEmails.taskAccepted(taskId);
         }
-        Set<UUID> watchers = new java.util.LinkedHashSet<>(notifier.zoneManagers(task.stateCode()));
+        Set<UUID> watchers = new java.util.LinkedHashSet<>(taskManagers(task));
         if (task.createdBy() != null) watchers.add(task.createdBy());
         if (task.customerId() != null) watchers.add(task.customerId());
         watchers.remove(actorId);
@@ -645,7 +679,7 @@ public class TaskService {
             Map.of("worker", actorId.toString(), "was_assigned", assignedToMe, "reason", cleanReason != null ? cleanReason : ""));
 
         if (assignedToMe) {
-            notifier.notifyAll(notifier.staffFor(task.stateCode(), actorId, task.createdBy()),
+            notifier.notifyAll(staffForTask(task, actorId),
                 "Task declined: " + codeOf(task),
                 displayName(actorId) + " declined '" + task.title() + "'. Reason: " + cleanReason + ". It is open again: re-assign it.",
                 "TASK_DECLINED", "TASK", taskId);
@@ -691,7 +725,7 @@ public class TaskService {
         audit.log(actorId, "TASK_DROPPED", "TASK", taskId,
             Map.of("worker", actorId.toString(), "previous_status", status, "reason", cleanReason));
 
-        notifier.notifyAll(notifier.staffFor(task.stateCode(), actorId, task.createdBy()),
+        notifier.notifyAll(staffForTask(task, actorId),
             "Task dropped: " + codeOf(task),
             displayName(actorId) + " dropped '" + task.title() + "'. Reason: " + cleanReason + ". It is open again: re-assign it.",
             "TASK_DROPPED", "TASK", taskId);
@@ -706,9 +740,25 @@ public class TaskService {
     public record EligibleWorker(UUID id, String displayId, String name, String zone, Double distanceKm,
                                  String locationSource, boolean withinRadius, int activeTasks) {}
 
+    /** The operations managers to tell about a task: its owner, else the state's managers (legacy). */
+    private List<UUID> taskManagers(TaskView task) {
+        UUID owner = zones.taskOwner(task.id());
+        return owner != null ? List.of(owner) : notifier.zoneManagers(task.stateCode());
+    }
+
+    /** Owning manager + admins + the creator, without the actor. */
+    private Set<UUID> staffForTask(TaskView task, UUID actorId) {
+        Set<UUID> ids = new java.util.LinkedHashSet<>(taskManagers(task));
+        ids.addAll(notifier.admins());
+        if (task.createdBy() != null) ids.add(task.createdBy());
+        if (actorId != null) ids.remove(actorId);
+        return ids;
+    }
+
     /**
-     * Active field workers of the task's zone with their distance to the task (live location if
-     * shared in the last 12 h, else registered zone), nearest first. Managers only for their zones.
+     * Active field workers of the task's owning manager (their team) with their distance to the task
+     * (live location if shared in the last 12 h, else registered zone), nearest first. Managers only
+     * for their own tasks (getTask enforces it).
      */
     public List<EligibleWorker> eligibleWorkers(UUID taskId, Jwt jwt) {
         TaskView task = getTask(taskId, jwt);
@@ -716,6 +766,8 @@ public class TaskService {
             ? new GeoDistance.Point(task.locationLat().doubleValue(), task.locationLng().doubleValue()) : null;
         double maxKm = radius.workerRadiusKm();
         OffsetDateTime freshAfter = OffsetDateTime.now(ZoneOffset.UTC).minus(LIVE_LOCATION_MAX_AGE);
+        zones.mapUnassignedWorkers();
+        UUID owner = zones.taskOwner(taskId);
 
         List<EligibleWorker> out = new ArrayList<>(jdbc.query("""
             SELECT p.id, p.display_id, p.display_name, p.zone_place, p.zone_district,
@@ -723,6 +775,7 @@ public class TaskService {
                    (SELECT COUNT(*) FROM tasks a WHERE a.assigned_to = p.id AND a.status IN ('ASSIGNED', 'IN_PROGRESS')) AS active_tasks
             FROM app_profiles p
             WHERE p.account_status = 'ACTIVE' AND p.state_code = ?
+              AND (CAST(? AS UUID) IS NULL OR p.manager_id = ?)
               AND EXISTS (SELECT 1 FROM app_role_assignments r WHERE r.user_id = p.id AND r.role IN ('EMPLOYEE', 'FIELD_WORKER'))
               AND NOT EXISTS (SELECT 1 FROM app_role_assignments r WHERE r.user_id = p.id AND r.role IN ('ADMIN', 'MANAGER', 'OPERATIONS'))
             """, (rs, n) -> {
@@ -747,7 +800,7 @@ public class TaskService {
                 return new EligibleWorker(rs.getObject("id", UUID.class), rs.getString("display_id"),
                     rs.getString("display_name"), joinZone(rs.getString("zone_place"), rs.getString("zone_district")),
                     km, source, within, rs.getInt("active_tasks"));
-            }, task.stateCode()));
+            }, task.stateCode(), owner, owner));
         out.sort(java.util.Comparator.comparing((EligibleWorker w) -> !w.withinRadius())
             .thenComparing(w -> w.distanceKm() == null ? Double.MAX_VALUE : w.distanceKm()));
         return out;
@@ -840,13 +893,46 @@ public class TaskService {
 
     // ---------------------------------------------------------------- worker radius
 
-    /** A worker's zone state and the point their task radius is measured from (null if unknown). */
-    record WorkerLocation(String stateCode, GeoDistance.Point reference) {}
+    /**
+     * A worker's zone state, the point their task radius is measured from (null if unknown) and the
+     * operations manager they belong to (null until mapped).
+     */
+    record WorkerLocation(String stateCode, GeoDistance.Point reference, UUID managerId) {
+        WorkerLocation(String stateCode, GeoDistance.Point reference) { this(stateCode, reference, null); }
+    }
 
-    /** Live location if fresh, otherwise the registered operational-zone point. */
+    /** An OPEN task a worker may see: their manager's zone, within the radius, not declined before. */
+    private boolean workerCanSeeOpenTask(TaskView task, UUID workerId) {
+        if (!"OPEN".equalsIgnoreCase(task.status())) return false;
+        WorkerLocation worker = loadWorkerLocation(workerId);
+        if (worker.managerId() == null || !worker.managerId().equals(zones.taskOwner(task.id()))) return false;
+        try {
+            assertTaskWithinReach(task, worker);
+        } catch (ApiException e) {
+            return false;
+        }
+        Integer declined = jdbc.queryForObject("""
+            SELECT COUNT(*) FROM task_assignments WHERE task_id = ? AND employee_id = ? AND action IN ('REJECTED', 'DROPPED')
+            """, Integer.class, task.id(), workerId);
+        return declined == null || declined == 0;
+    }
+
+    /**
+     * Live location if fresh, otherwise the registered operational-zone point. A worker not yet
+     * mapped to a manager is mapped to the nearest one first.
+     */
     WorkerLocation loadWorkerLocation(UUID workerId) {
+        WorkerLocation found = readWorkerLocation(workerId);
+        if (found.managerId() == null && found.stateCode() != null) {
+            zones.mapUnassignedWorkers();
+            found = readWorkerLocation(workerId);
+        }
+        return found;
+    }
+
+    private WorkerLocation readWorkerLocation(UUID workerId) {
         return jdbc.query("""
-            SELECT state_code, current_lat, current_lng, location_updated_at, zone_lat, zone_lng
+            SELECT state_code, current_lat, current_lng, location_updated_at, zone_lat, zone_lng, manager_id
             FROM app_profiles WHERE id = ?
             """,
             (rs, n) -> {
@@ -865,7 +951,7 @@ public class TaskService {
                         point = new GeoDistance.Point(zoneLat.doubleValue(), zoneLng.doubleValue());
                     }
                 }
-                return new WorkerLocation(rs.getString("state_code"), point);
+                return new WorkerLocation(rs.getString("state_code"), point, rs.getObject("manager_id", UUID.class));
             },
             workerId).stream().findFirst().orElse(new WorkerLocation(null, null));
     }

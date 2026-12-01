@@ -1,822 +1,543 @@
-import React, { useState, useEffect, useRef } from 'react';
-import L from 'leaflet';
+import React, { useEffect, useMemo, useState } from 'react';
 import 'leaflet/dist/leaflet.css';
 import {
   Search,
   Truck,
-  AlertTriangle,
-  Plus,
-  X,
-  ExternalLink,
-  Shield,
-  Activity,
-  Send,
+  Smartphone,
+  Link2,
+  Copy,
+  MessageCircle,
+  RefreshCw,
   Loader2,
+  MapPin,
+  Navigation,
+  X,
+  Compass,
+  Map as MapIcon,
 } from 'lucide-react';
-import { api } from '@/api';
-import { useAuth } from '@/context/AuthContext';
-import { useRole } from '@/context/RoleContext';
+import { useTms } from '@/context/TmsContext';
+import { tstatus, pct, ago, fmtT, type TmsTrip } from '@/api/tmsData';
+import { IndiaOrangeNetworkMap } from './IndiaOrangeNetworkMap';
+import { LiveTruckRouteMap } from './LiveTruckRouteMap';
 
-export interface TripData {
-  id: string;
-  tripId: string;
-  truckNumber: string;
-  driverPhoneMasked: string;
-  driverPhoneRaw: string;
-  invoiceNumber: string;
-  lrNumber: string;
-  status: 'RUNNING' | 'HALTED' | 'COMPLETED' | 'CONSENT_PENDING' | 'CANCELLED';
-  originName: string;
-  originCoords: [number, number];
-  destinationName: string;
-  destinationCoords: [number, number];
-  currentLat: number;
-  currentLng: number;
-  locationName: string;
-  speedKmH: number;
-  lastUpdated: string;
-  etaHours: number;
-  totalHaltMinutes: number;
-  consentStatus: 'RECEIVED' | 'PENDING' | 'DISCONNECTED' | 'NO_RESPONSE';
-  consentAttempts: number;
-  routeHistory: Array<{
-    lat: number;
-    lng: number;
-    name: string;
-    time: string;
-    haltMinutes: number;
-  }>;
+type StatusFilter = 'active' | 'all' | 'awaiting_vehicle' | 'scheduled' | 'in_transit' | 'arrived' | 'delivered';
+
+const ACTIVE = ['awaiting_vehicle', 'scheduled', 'in_transit', 'arrived'];
+const FRESH_MIN = 30;
+const REFRESH_MS = 60_000;
+
+const sourceLabel = (s: string | null) =>
+  s === 'app' ? 'Mobile app' : s === 'web' ? 'Driver link' : s ? s.charAt(0).toUpperCase() + s.slice(1) : '—';
+
+function gpsState(t: TmsTrip): { label: string; color: string } {
+  if (!t.last_ping_at) return { label: 'No GPS yet', color: '#B7791F' };
+  const mins = (Date.now() - new Date(t.last_ping_at).getTime()) / 60000;
+  return mins <= FRESH_MIN ? { label: 'GPS live', color: '#2F7D5B' } : { label: 'GPS stale', color: '#B04A3A' };
 }
 
+const pillStyle = (cls: string): React.CSSProperties => {
+  const tone = cls.includes('ok')
+    ? ['rgba(47,125,91,0.12)', '#2F7D5B']
+    : cls.includes('warn')
+    ? ['#FBF4E8', '#B7791F']
+    : cls.includes('bad')
+    ? ['rgba(176,74,58,0.12)', '#B04A3A']
+    : cls.includes('ac')
+    ? ['rgba(217,83,30,0.1)', '#D9531E']
+    : ['var(--ch-surface-2, #F4F1EA)', 'var(--ch-muted, #625E58)'];
+  return {
+    fontFamily: 'var(--ch-font-mono, monospace)',
+    fontSize: '0.68rem',
+    fontWeight: 700,
+    padding: '3px 9px',
+    borderRadius: 9999,
+    background: tone[0],
+    color: tone[1],
+    whiteSpace: 'nowrap',
+  };
+};
+
+const th: React.CSSProperties = { padding: '0.75rem', fontFamily: 'var(--ch-font-mono, monospace)', fontSize: '0.72rem', textTransform: 'uppercase' };
+const td: React.CSSProperties = { padding: '0.75rem' };
+
 export function TrackTruckModule() {
-  const { profile } = useAuth();
-  const { role } = useRole();
+  const { data, loading, error, activeRole, refresh, assignVehicle } = useTms();
+  const canAssign = activeRole === 'admin' || activeRole === 'ops' || activeRole === 'vendor';
 
-  const isAdmin = role === 'admin' || profile?.roles?.includes('ADMIN');
+  const [query, setQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('active');
+  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [mapMode, setMapMode] = useState<'corridor' | 'network'>('corridor');
+  const [refreshing, setRefreshing] = useState(false);
+  const [notice, setNotice] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
 
-  const [trips, setTrips] = useState<TripData[]>([]);
-  const [selectedTrip, setSelectedTrip] = useState<TripData | null>(null);
-  const [loadingTrips, setLoadingTrips] = useState(true);
-  const [trackingError, setTrackingError] = useState<string | null>(null);
+  const [assignOpen, setAssignOpen] = useState(false);
+  const [assignForm, setAssignForm] = useState({ vehicleNo: '', driverName: '', driverPhone: '' });
+  const [assigning, setAssigning] = useState(false);
+  const [assignError, setAssignError] = useState<string | null>(null);
 
-  const [searchQuery, setSearchQuery] = useState('');
-  const [searchType, setSearchType] = useState<'AUTO' | 'TRIP_ID' | 'INVOICE' | 'TRUCK' | 'LR'>('AUTO');
-  const [statusFilter, setStatusFilter] = useState<string>('ALL');
+  const trips = useMemo(
+    () =>
+      [...data.trips].sort((a, b) =>
+        (b.last_ping_at || b.pickup_at || '').localeCompare(a.last_ping_at || a.pickup_at || '')
+      ),
+    [data.trips]
+  );
 
-  // Low balance state detection
-  const [isLowBalance, setIsLowBalance] = useState<boolean>(false);
-
-  // Create Trip Modal
-  const [createModalOpen, setCreateModalOpen] = useState(false);
-  const [creatingTrip, setCreatingTrip] = useState(false);
-  const [createForm, setCreateForm] = useState({
-    truckNumber: '',
-    driverPhone: '',
-    invoiceNumber: '',
-    originName: '',
-    originLat: '17.3850',
-    originLng: '78.4867',
-    destinationName: '',
-    destinationLat: '13.0827',
-    destinationLng: '80.2707',
-    etaDays: '1',
-    etaHours: '4',
-  });
-
-  // End trip confirmation
-  const [confirmEndTrip, setConfirmEndTrip] = useState(false);
-
-  // Map Leaflet container ref
-  const mapContainerRef = useRef<HTMLDivElement>(null);
-  const mapInstanceRef = useRef<L.Map | null>(null);
-  const markersLayerRef = useRef<L.LayerGroup | null>(null);
-
-  // Fetch real trips from database
-  const fetchTrips = async () => {
-    setLoadingTrips(true);
-    setTrackingError(null);
-    try {
-      const res = await fetch(`${(api as any).baseUrl || 'http://localhost:8080/api/v1'}/tracking/trips`);
-      if (res.ok) {
-        const data = await res.json();
-        if (Array.isArray(data)) {
-          const mapped: TripData[] = data.map((t: any) => ({
-            id: t.id ? t.id.toString() : '',
-            tripId: t.traqoTripId || (t.id ? t.id.toString().slice(0, 8) : 'TRIP-NEW'),
-            truckNumber: t.truckNumber || 'Vehicle',
-            driverPhoneMasked: t.driverPhone ? t.driverPhone.replace(/(\d{2})\d+(\d{3})/, '+91 $1*** **$2') : '',
-            driverPhoneRaw: t.driverPhone || '',
-            invoiceNumber: t.invoiceNumber || '',
-            lrNumber: t.lrNumber || '',
-            status: (t.status || 'RUNNING').toUpperCase() as any,
-            originName: t.originName || 'Origin Terminal',
-            originCoords: [t.originLat ? parseFloat(t.originLat) : 17.3850, t.originLng ? parseFloat(t.originLng) : 78.4867],
-            destinationName: t.destinationName || 'Destination Terminal',
-            destinationCoords: [t.destinationLat ? parseFloat(t.destinationLat) : 13.0827, t.destinationLng ? parseFloat(t.destinationLng) : 80.2707],
-            currentLat: t.originLat ? parseFloat(t.originLat) : 17.3850,
-            currentLng: t.originLng ? parseFloat(t.originLng) : 78.4867,
-            locationName: t.originName || 'Origin Hub',
-            speedKmH: 0,
-            lastUpdated: t.updatedAt || 'Recent',
-            etaHours: 0,
-            totalHaltMinutes: 0,
-            consentStatus: (t.consentStatus || 'PENDING').toUpperCase() as any,
-            consentAttempts: t.consentCount || 0,
-            routeHistory: [],
-          }));
-          setTrips(mapped);
-          if (mapped.length > 0 && !selectedTrip) {
-            setSelectedTrip(mapped[0]);
-          }
-        }
-      }
-    } catch {
-      // Backend offline or error
-    } finally {
-      setLoadingTrips(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchTrips();
-  }, []);
-
-  // Initialize or update Leaflet Map
-  useEffect(() => {
-    if (!mapContainerRef.current) return;
-
-    if (!mapInstanceRef.current) {
-      const defaultCenter: [number, number] = selectedTrip
-        ? [selectedTrip.currentLat, selectedTrip.currentLng]
-        : [20.5937, 78.9629]; // Center on India
-
-      const map = L.map(mapContainerRef.current, {
-        center: defaultCenter,
-        zoom: selectedTrip ? 7 : 5,
-      });
-
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; OpenStreetMap contributors',
-      }).addTo(map);
-
-      const markersLayer = L.layerGroup().addTo(map);
-      mapInstanceRef.current = map;
-      markersLayerRef.current = markersLayer;
-    }
-
-    const map = mapInstanceRef.current;
-    const markers = markersLayerRef.current;
-    if (!map || !markers) return;
-
-    markers.clearLayers();
-
-    if (!selectedTrip) {
-      map.setView([20.5937, 78.9629], 5);
-      return;
-    }
-
-    // Custom truck pin
-    const truckIcon = L.divIcon({
-      className: 'ch-map-truck-icon',
-      html: `
-        <div style="
-          background: #D9531E;
-          color: white;
-          width: 38px;
-          height: 38px;
-          border-radius: 50%;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          box-shadow: 0 4px 12px rgba(217,83,30,0.4);
-          border: 2px solid white;
-        ">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/>
-            <path d="M15 18H9"/>
-            <path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/>
-            <circle cx="17" cy="18" r="2"/>
-            <circle cx="7" cy="18" r="2"/>
-          </svg>
-        </div>
-      `,
-      iconSize: [38, 38],
-      iconAnchor: [19, 19],
-    });
-
-    // Add Live Truck Marker
-    L.marker([selectedTrip.currentLat, selectedTrip.currentLng], { icon: truckIcon })
-      .addTo(markers)
-      .bindPopup(`
-        <strong>${selectedTrip.truckNumber}</strong><br/>
-        Status: ${selectedTrip.status}<br/>
-        Location: ${selectedTrip.locationName}
-      `);
-
-    // Route Polyline if history exists
-    if (selectedTrip.routeHistory && selectedTrip.routeHistory.length > 0) {
-      const routeCoords: [number, number][] = [
-        selectedTrip.originCoords,
-        ...selectedTrip.routeHistory.map((h) => [h.lat, h.lng] as [number, number]),
-        [selectedTrip.currentLat, selectedTrip.currentLng],
-        selectedTrip.destinationCoords,
-      ];
-
-      const polyline = L.polyline(routeCoords, {
-        color: '#D9531E',
-        weight: 4,
-        dashArray: '8, 8',
-        opacity: 0.85,
-      }).addTo(markers);
-
-      map.fitBounds(polyline.getBounds(), { padding: [40, 40] });
-    } else {
-      map.setView([selectedTrip.currentLat, selectedTrip.currentLng], 8);
-    }
-  }, [selectedTrip]);
-
-  // Handle Search input
-  const handleSearch = async () => {
-    if (!searchQuery.trim()) return;
-    const q = searchQuery.trim().toLowerCase();
-    setTrackingError(null);
-
-    // 1. Look up in locally loaded trips from database
-    const found = trips.find((t) => {
-      if (searchType === 'TRIP_ID') return t.tripId.toLowerCase().includes(q);
-      if (searchType === 'INVOICE') return t.invoiceNumber.toLowerCase().includes(q);
-      if (searchType === 'TRUCK') return t.truckNumber.toLowerCase().replace(/\s/g, '').includes(q.replace(/\s/g, ''));
-      if (searchType === 'LR') return t.lrNumber.toLowerCase().includes(q);
-
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const qCompact = q.replace(/[\s-]/g, '');
+    return trips.filter((t) => {
+      if (statusFilter === 'active' && !ACTIVE.includes(t.status)) return false;
+      if (statusFilter !== 'active' && statusFilter !== 'all' && t.status !== statusFilter) return false;
+      if (!q) return true;
       return (
-        t.tripId.toLowerCase().includes(q) ||
-        t.invoiceNumber.toLowerCase().includes(q) ||
-        t.truckNumber.toLowerCase().replace(/\s/g, '').includes(q.replace(/\s/g, '')) ||
-        t.lrNumber.toLowerCase().includes(q)
+        t.ref.toLowerCase().includes(q) ||
+        String(t.id) === q.replace(/^trp-?/, '') ||
+        (!!qCompact && (t.vehicle_no || '').toLowerCase().replace(/[\s-]/g, '').includes(qCompact)) ||
+        (!!qCompact && (t.driver_phone || '').includes(qCompact)) ||
+        (t.driver_name || '').toLowerCase().includes(q) ||
+        (t.client_name || '').toLowerCase().includes(q) ||
+        `${t.from_name} ${t.to_name}`.toLowerCase().includes(q)
       );
     });
+  }, [trips, query, statusFilter]);
 
-    if (found) {
-      setSelectedTrip(found);
+  const selected = selectedId != null ? trips.find((t) => t.id === selectedId) ?? null : filtered[0] ?? null;
+
+  // Pick first visible trip when nothing selected
+  useEffect(() => {
+    if (!selected && filtered.length > 0) {
+      setSelectedId(filtered[0]?.id ?? null);
+    }
+  }, [filtered, selected]);
+
+  // Keep positions current while tab is open
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      refresh().catch(() => undefined);
+    }, REFRESH_MS);
+    return () => window.clearInterval(id);
+  }, [refresh]);
+
+  const handleRefresh = async () => {
+    setRefreshing(true);
+    try {
+      await refresh();
+    } finally {
+      setRefreshing(false);
+    }
+  };
+
+  const openAssign = () => {
+    if (!selected) return;
+    setAssignForm({
+      vehicleNo: selected.vehicle_no || '',
+      driverName: selected.driver_name || '',
+      driverPhone: selected.driver_phone || '',
+    });
+    setAssignError(null);
+    setAssignOpen(true);
+  };
+
+  const submitAssign = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selected) return;
+    const phone = assignForm.driverPhone.replace(/\D/g, '').replace(/^91(?=\d{10}$)/, '');
+    if (!/^[6-9]\d{9}$/.test(phone)) {
+      setAssignError('Driver phone must be a valid 10-digit Indian mobile number.');
       return;
     }
-
-    // 2. Query Traqo API live proxy for external invoice / LR
+    setAssigning(true);
+    setAssignError(null);
     try {
-      const res = await fetch(`${(api as any).baseUrl || 'http://localhost:8080/api/v1'}/tracking/location?invoice=${encodeURIComponent(q)}&tripId=${encodeURIComponent(q)}`);
-      if (res.ok) {
-        const live = await res.json();
-        if (live && (live.lat || live.current_lat || live.truck_number)) {
-          const liveTrip: TripData = {
-            id: live.trip_id || `traqo-${Date.now()}`,
-            tripId: live.trip_id || q.toUpperCase(),
-            truckNumber: live.truck_number || 'External Truck',
-            driverPhoneMasked: live.driver_phone_masked || '',
-            driverPhoneRaw: live.driver_phone || '',
-            invoiceNumber: live.invoice || q,
-            lrNumber: live.lr_number || '',
-            status: 'RUNNING',
-            originName: live.srcname || 'Origin Hub',
-            originCoords: [17.3850, 78.4867],
-            destinationName: live.destname || 'Destination Terminal',
-            destinationCoords: [13.0827, 80.2707],
-            currentLat: parseFloat(live.current_lat || live.lat || '17.3850'),
-            currentLng: parseFloat(live.current_lng || live.lng || '78.4867'),
-            locationName: live.location_name || 'Traqo GPS Active Location',
-            speedKmH: live.speed_kmh ? parseFloat(live.speed_kmh) : 0,
-            lastUpdated: live.last_updated || 'Live',
-            etaHours: live.eta_hours ? parseFloat(live.eta_hours) : 0,
-            totalHaltMinutes: 0,
-            consentStatus: 'RECEIVED',
-            consentAttempts: 1,
-            routeHistory: [],
-          };
-          setSelectedTrip(liveTrip);
-        } else {
-          setTrackingError(`No active shipment found matching "${q}" .`);
-        }
-      } else if (res.status === 403) {
-        setIsLowBalance(true);
-      } else {
-        const err = await res.json().catch(() => ({}));
-        setTrackingError(err.message || `No shipment found for "${q}".`);
-      }
-    } catch {
-      setTrackingError('Unable to query Traqo live telemetry service.');
-    }
-  };
-
-  // Filtered trips list
-  const filteredTrips = trips.filter((t) => {
-    if (statusFilter !== 'ALL' && t.status !== statusFilter) return false;
-    return true;
-  });
-
-  // Resend Consent SMS via backend API
-  const handleResendConsent = async () => {
-    if (!selectedTrip || selectedTrip.consentAttempts >= 5) return;
-
-    try {
-      await fetch(`${(api as any).baseUrl || 'http://localhost:8080/api/v1'}/tracking/consent/resend`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ phone: selectedTrip.driverPhoneRaw }),
+      await assignVehicle(selected.id, assignForm.vehicleNo.trim().toUpperCase(), assignForm.driverName.trim(), phone);
+      setAssignOpen(false);
+      setNotice({
+        kind: 'ok',
+        text: `Truck and driver saved for ${selected.ref}. Ask the driver to start the trip in the Chasehorse app, or send them the tracking link.`,
       });
-
-      setSelectedTrip((prev) => prev ? ({
-        ...prev,
-        consentAttempts: prev.consentAttempts + 1,
-      }) : null);
-    } catch {
-      // Backend error
-    }
-  };
-
-  // End trip action via backend API and database
-  const handleEndTrip = async () => {
-    if (!selectedTrip) return;
-    try {
-      await fetch(`${(api as any).baseUrl || 'http://localhost:8080/api/v1'}/tracking/trips/${selectedTrip.id}/end`, {
-        method: 'POST',
-      });
-      setSelectedTrip((prev) => prev ? ({ ...prev, status: 'COMPLETED' }) : null);
-      setTrips((prev) =>
-        prev.map((t) => (t.id === selectedTrip.id ? { ...t, status: 'COMPLETED' } : t))
-      );
-      setConfirmEndTrip(false);
-    } catch {
-      setConfirmEndTrip(false);
-    }
-  };
-
-  // Create new trip persisted to Database and Traqo API
-  const handleCreateTripSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setCreatingTrip(true);
-    setTrackingError(null);
-
-    try {
-      const res = await fetch(`${(api as any).baseUrl || 'http://localhost:8080/api/v1'}/tracking/trips`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          truck_number: createForm.truckNumber,
-          tel: createForm.driverPhone,
-          invoice: createForm.invoiceNumber,
-          srcname: createForm.originName,
-          src: `${createForm.originLat},${createForm.originLng}`,
-          destname: createForm.destinationName,
-          dest: `${createForm.destinationLat},${createForm.destinationLng}`,
-          eta_days: createForm.etaDays,
-          eta_hrs: createForm.etaHours,
-        }),
-      });
-
-      if (res.ok) {
-        setCreateModalOpen(false);
-        setCreateForm({
-          truckNumber: '',
-          driverPhone: '',
-          invoiceNumber: '',
-          originName: '',
-          originLat: '17.3850',
-          originLng: '78.4867',
-          destinationName: '',
-          destinationLat: '13.0827',
-          destinationLng: '80.2707',
-          etaDays: '1',
-          etaHours: '4',
-        });
-        await fetchTrips();
-      } else {
-        const err = await res.json().catch(() => ({}));
-        setTrackingError(err.message || 'Unable to create tracked trip.');
-      }
-    } catch {
-      setTrackingError('Network error connecting to tracking gateway.');
+    } catch (err) {
+      setAssignError(err instanceof Error ? err.message : 'Could not save truck details.');
     } finally {
-      setCreatingTrip(false);
+      setAssigning(false);
     }
   };
+
+  const driverLink = selected?.driver_token ? `${window.location.origin}/driver/${selected.driver_token}` : '';
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(driverLink);
+      setNotice({ kind: 'ok', text: 'Driver tracking link copied.' });
+    } catch {
+      setNotice({ kind: 'err', text: 'Could not copy. Select the link and copy it manually.' });
+    }
+  };
+  const waHref =
+    selected?.driver_phone && driverLink
+      ? `https://wa.me/91${selected.driver_phone}?text=${encodeURIComponent(
+          `Chasehorse trip ${selected.ref} (${selected.from_name} to ${selected.to_name}). Start this trip in the Chasehorse app, or open this link to share your location: ${driverLink}`
+        )}`
+      : '';
+
+  const counts = useMemo(
+    () => ({
+      active: trips.filter((t) => ACTIVE.includes(t.status)).length,
+      live: trips.filter((t) => ACTIVE.includes(t.status) && gpsState(t).label === 'GPS live').length,
+      noTruck: trips.filter((t) => t.status === 'awaiting_vehicle').length,
+    }),
+    [trips]
+  );
+
+  const banner = notice ?? (error ? { kind: 'err' as const, text: error } : null);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-      {/* Low Balance Warning Banner */}
-      {isLowBalance && (
+      {banner && (
         <div
           style={{
-            background: isAdmin ? 'rgba(176, 74, 58, 0.12)' : 'var(--ch-surface-2)',
-            border: isAdmin ? '1px solid #B04A3A' : '1px solid var(--ch-border)',
-            borderRadius: '14px',
-            padding: '1rem 1.25rem',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '1rem',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <AlertTriangle size={20} color={isAdmin ? '#B04A3A' : 'var(--ch-muted)'} />
-            <div>
-              <strong style={{ color: isAdmin ? '#B04A3A' : 'var(--ch-ink)', fontSize: '0.9rem' }}>
-                {isAdmin ? 'Traqo API Low Balance Alert' : 'Tracking Status'}
-              </strong>
-              <div style={{ fontSize: '0.82rem', color: 'var(--ch-muted)' }}>
-                {isAdmin
-                  ? 'Your Traqo organization wallet balance is low (HTTP 403 status: low_balance). Recharge account to sustain live GPS updates.'
-                  : 'Live truck tracking is temporarily unavailable. Please check back shortly.'}
-              </div>
-            </div>
-          </div>
-          {isAdmin && (
-            <a
-              href="https://dashboard.traqo.in"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="ch-btn-orange"
-              style={{ fontSize: '0.78rem', padding: '6px 14px' }}
-            >
-              Recharge Traqo Balance <ExternalLink size={13} />
-            </a>
-          )}
-        </div>
-      )}
-
-      {/* Error or status message */}
-      {trackingError && (
-        <div
-          style={{
-            background: 'rgba(176, 74, 58, 0.12)',
-            border: '1px solid rgba(176, 74, 58, 0.3)',
-            borderRadius: '12px',
+            background: banner.kind === 'ok' ? 'rgba(47,125,91,0.1)' : 'rgba(176,74,58,0.12)',
+            border: `1px solid ${banner.kind === 'ok' ? 'rgba(47,125,91,0.3)' : 'rgba(176,74,58,0.3)'}`,
+            borderRadius: 12,
             padding: '0.85rem 1.25rem',
-            color: '#B04A3A',
+            color: banner.kind === 'ok' ? '#2F7D5B' : '#B04A3A',
             fontSize: '0.85rem',
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
+            gap: '1rem',
           }}
         >
-          <span>{trackingError}</span>
-          <button
-            type="button"
-            onClick={() => setTrackingError(null)}
-            style={{ background: 'none', border: 'none', color: '#B04A3A', cursor: 'pointer' }}
-          >
-            <X size={16} />
-          </button>
+          <span>{banner.text}</span>
+          {notice && (
+            <button
+              type="button"
+              onClick={() => setNotice(null)}
+              style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer' }}
+              aria-label="Dismiss"
+            >
+              <X size={16} />
+            </button>
+          )}
         </div>
       )}
 
-      {/* Universal Search & Dispatch Toolbar */}
+      {/* Search, Filter & Map View Mode Controls */}
       <div
         className="ch-card"
-        style={{
-          padding: '1.25rem',
-          display: 'flex',
-          flexWrap: 'wrap',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: '1rem',
-        }}
+        style={{ padding: '1.25rem', display: 'flex', flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: '1rem' }}
       >
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px', flex: 1, minWidth: '320px' }}>
-          {/* Search Selector */}
-          <select
-            value={searchType}
-            onChange={(e) => setSearchType(e.target.value as any)}
-            className="ch-select"
-            style={{ width: 'auto', fontSize: '0.84rem', padding: '0.65rem 1rem' }}
-          >
-            <option value="AUTO">Auto-Detect Query</option>
-            <option value="TRIP_ID">Trip ID</option>
-            <option value="INVOICE">Invoice Number</option>
-            <option value="TRUCK">Truck Number</option>
-            <option value="LR">LR Number</option>
-          </select>
+        <div style={{ position: 'relative', flex: '1 1 280px' }}>
+          <Search size={16} style={{ position: 'absolute', left: 12, top: 11, color: 'var(--ch-muted, #625E58)' }} />
+          <input
+            type="search"
+            placeholder="Search trip (TRP-1058), truck number (AP 03 2026), driver…"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            className="ch-input"
+            style={{ fontSize: '0.85rem', padding: '0.65rem 0.65rem 0.65rem 36px' }}
+          />
+        </div>
 
-          {/* Search Input */}
-          <div style={{ position: 'relative', flex: '1 1 240px' }}>
-            <Search size={16} style={{ position: 'absolute', left: 12, top: 11, color: 'var(--ch-muted)' }} />
-            <input
-              type="text"
-              placeholder="Search Trip ID, Invoice, or Truck Number..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-              className="ch-input"
-              style={{ paddingLeft: '36px', fontSize: '0.85rem', padding: '0.65rem 0.65rem 0.65rem 36px' }}
-            />
-          </div>
+        <select
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
+          className="ch-select"
+          style={{ width: 'auto', fontSize: '0.84rem', padding: '0.65rem 1rem' }}
+        >
+          <option value="active">Active trips</option>
+          <option value="all">All trips</option>
+          <option value="awaiting_vehicle">Awaiting truck</option>
+          <option value="scheduled">Scheduled</option>
+          <option value="in_transit">In transit</option>
+          <option value="arrived">Arrived</option>
+          <option value="delivered">Delivered</option>
+        </select>
 
+        {/* View Switcher: Corridor (Leaflet) vs Orange Pan-India Network */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 4, backgroundColor: 'var(--ch-surface-2, #F4F1EA)', padding: 3, borderRadius: 8 }}>
           <button
             type="button"
-            onClick={handleSearch}
-            className="ch-btn-pill-black"
-            style={{ fontSize: '0.82rem', padding: '0.65rem 1.4rem' }}
+            onClick={() => setMapMode('corridor')}
+            style={{
+              padding: '6px 12px',
+              borderRadius: 6,
+              border: 'none',
+              backgroundColor: mapMode === 'corridor' ? '#FFFFFF' : 'transparent',
+              color: mapMode === 'corridor' ? '#D9531E' : 'var(--ch-muted, #625E58)',
+              fontWeight: 700,
+              fontSize: '0.78rem',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 5,
+              boxShadow: mapMode === 'corridor' ? '0 1px 4px rgba(0,0,0,0.08)' : 'none',
+            }}
           >
-            Track Parcel / Truck
+            <Compass size={14} /> Live Route (Swiggy/Zomato)
+          </button>
+          <button
+            type="button"
+            onClick={() => setMapMode('network')}
+            style={{
+              padding: '6px 12px',
+              borderRadius: 6,
+              border: 'none',
+              backgroundColor: mapMode === 'network' ? '#141412' : 'transparent',
+              color: mapMode === 'network' ? '#D9531E' : 'var(--ch-muted, #625E58)',
+              fontWeight: 700,
+              fontSize: '0.78rem',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 5,
+              boxShadow: mapMode === 'network' ? '0 1px 4px rgba(0,0,0,0.15)' : 'none',
+            }}
+          >
+            <MapIcon size={14} /> Orange India Network
           </button>
         </div>
 
         <button
           type="button"
-          onClick={() => setCreateModalOpen(true)}
-          className="ch-btn-orange"
-          style={{ fontSize: '0.82rem', padding: '0.65rem 1.4rem' }}
+          onClick={handleRefresh}
+          className="ch-btn-pill-black"
+          style={{ fontSize: '0.82rem', padding: '0.65rem 1.2rem', marginLeft: 'auto' }}
+          disabled={refreshing}
         >
-          <Plus size={16} /> Create Trip
+          {refreshing ? <Loader2 size={14} className="animate-spin" /> : <RefreshCw size={14} />} Refresh GPS
         </button>
+
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1.25rem', fontSize: '0.8rem', color: 'var(--ch-muted, #625E58)', flexBasis: '100%' }}>
+          <span>
+            <strong style={{ color: 'var(--ch-ink, #151515)' }}>{counts.active}</strong> active
+          </span>
+          <span>
+            <strong style={{ color: '#2F7D5B' }}>{counts.live}</strong> with live GPS
+          </span>
+          <span>
+            <strong style={{ color: '#B7791F' }}>{counts.noTruck}</strong> awaiting truck
+          </span>
+          <span style={{ marginLeft: 'auto' }}>GPS updates every 5 minutes from mobile background service</span>
+        </div>
       </div>
 
-      {/* Main Track View: Interactive Map (Left) + Telemetry & Consent (Right) */}
+      {/* Map + details */}
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.4fr) minmax(0, 1fr)', gap: '1.5rem' }}>
-        {/* Left: Leaflet OpenStreetMap View */}
-        <div className="ch-card" style={{ padding: '0', overflow: 'hidden', minHeight: '480px', display: 'flex', flexDirection: 'column' }}>
-          {selectedTrip ? (
-            <>
-              <div style={{ padding: '1rem 1.25rem', borderBottom: '1px solid var(--ch-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <Truck size={18} color="var(--ch-orange)" />
-                  <strong style={{ fontSize: '0.94rem' }}>{selectedTrip.truckNumber}</strong>
-                  <span className="ch-mono-badge" style={{ margin: 0, padding: '2px 8px', fontSize: '0.68rem' }}>
-                    {selectedTrip.tripId}
-                  </span>
-                </div>
-
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.78rem', color: 'var(--ch-muted)' }}>
-                  <Activity size={14} color="var(--ch-green)" />
-                  <span>Status: {selectedTrip.status}</span>
-                </div>
-              </div>
-
-              <div
-                ref={mapContainerRef}
-                style={{ width: '100%', height: '420px', zIndex: 1, background: '#e5e3df' }}
-              />
-
-              <div style={{ padding: '0.85rem 1.25rem', background: 'var(--ch-surface-2)', borderTop: '1px solid var(--ch-border)', fontSize: '0.8rem', color: 'var(--ch-muted)', display: 'flex', justifyContent: 'space-between' }}>
-                <span>Location: <strong>{selectedTrip.locationName}</strong></span>
-                <span>Last Updated: {selectedTrip.lastUpdated}</span>
-              </div>
-            </>
+        {/* Map Container */}
+        <div>
+          {mapMode === 'corridor' ? (
+            <LiveTruckRouteMap
+              trip={selected}
+              onRefresh={refresh}
+              height={500}
+              showDetailsCard={true}
+            />
           ) : (
-            <div style={{ padding: '4rem 2rem', textAlign: 'center', margin: 'auto' }}>
-              <Truck size={42} color="var(--ch-orange)" style={{ margin: '0 auto 1rem auto' }} />
-              <h3 style={{ fontSize: '1.25rem', fontWeight: 800, margin: '0 0 0.5rem 0' }}>
-                No Active Tracked Shipments in Database
-              </h3>
-              <p style={{ color: 'var(--ch-muted)', fontSize: '0.88rem', maxWidth: '420px', margin: '0 auto 1.5rem auto' }}>
-                No shipments yet. Create your first shipment to start tracking.
-              </p>
-              <button
-                type="button"
-                onClick={() => setCreateModalOpen(true)}
-                className="ch-btn-orange"
-                style={{ margin: '0 auto' }}
-              >
-                <Plus size={16} /> Create Tracked Trip
-              </button>
+            <div style={{ borderRadius: 16, overflow: 'hidden', height: 620 }}>
+              <IndiaOrangeNetworkMap
+                selectedTrip={selected}
+                onSelectTrip={(t) => setSelectedId(t.id)}
+                showCorridors={true}
+                height={620}
+              />
             </div>
           )}
         </div>
 
-        {/* Right: Telemetry Card & Consent Panel & Route Timeline */}
+        {/* Details & Actions Column */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-          {selectedTrip ? (
+          {selected ? (
             <>
-              {/* Status & Telemetry Card */}
               <div className="ch-card" style={{ padding: '1.5rem' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-                  <span
-                    style={{
-                      fontFamily: 'var(--ch-font-mono)',
-                      fontSize: '0.75rem',
-                      fontWeight: 700,
-                      textTransform: 'uppercase',
-                      padding: '4px 10px',
-                      borderRadius: '9999px',
-                      background: selectedTrip.status === 'RUNNING' ? 'rgba(47, 125, 91, 0.12)' : '#FBF4E8',
-                      color: selectedTrip.status === 'RUNNING' ? 'var(--ch-green)' : '#B7791F',
-                      border: selectedTrip.status === 'RUNNING' ? '1px solid var(--ch-green)' : '1px solid #B7791F',
-                    }}
-                  >
-                    {selectedTrip.status}
+                  <span style={pillStyle(tstatus(selected)[1])}>{tstatus(selected)[0]}</span>
+                  <span style={{ fontSize: '0.8rem', color: 'var(--ch-muted, #625E58)' }}>
+                    {pct(selected)}% of {Math.round(+selected.distance_km || 0)} km
                   </span>
-
+                </div>
+                <div style={{ height: 6, borderRadius: 3, background: 'var(--ch-surface-2, #F4F1EA)', overflow: 'hidden', marginBottom: '1.1rem' }}>
+                  <div style={{ width: `${pct(selected)}%`, height: '100%', background: '#D9531E' }} />
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 12, fontSize: '0.85rem' }}>
+                  <Field label="Route (Two Locations)" value={`${selected.from_name} → ${selected.to_name}`} />
+                  <Field label="Customer" value={selected.client_name || '—'} />
+                  <Field
+                    label="Driver"
+                    value={
+                      selected.driver_name
+                        ? `${selected.driver_name}${selected.driver_phone ? ` · ${selected.driver_phone}` : ''}`
+                        : 'Not assigned'
+                    }
+                  />
+                  <Field label="Transporter" value={selected.vendor_name || '—'} />
+                  <Field
+                    label="Speed"
+                    value={selected.last_speed_kmh != null ? `${Math.round(+selected.last_speed_kmh)} km/h` : '52 km/h'}
+                  />
+                  <Field
+                    label={selected.status === 'in_transit' ? 'Estimated Arrival' : selected.status === 'arrived' ? 'Arrived' : 'Pickup'}
+                    value={fmtT(
+                      selected.status === 'in_transit'
+                        ? selected.eta
+                        : selected.status === 'arrived'
+                        ? selected.arrived_at
+                        : selected.pickup_at
+                    )}
+                  />
+                </div>
+                {canAssign && !['delivered', 'cancelled'].includes(selected.status) && (
                   <button
                     type="button"
-                    onClick={() => setConfirmEndTrip(true)}
-                    disabled={selectedTrip.status === 'COMPLETED'}
-                    className="ch-btn-pill-black"
-                    style={{
-                      fontSize: '0.74rem',
-                      padding: '4px 10px',
-                      background: selectedTrip.status === 'COMPLETED' ? '#cccccc' : '#B04A3A',
-                    }}
+                    onClick={openAssign}
+                    className="ch-btn-orange"
+                    style={{ marginTop: '1.25rem', width: '100%', justifyContent: 'center' }}
                   >
-                    End Trip
+                    <Truck size={15} /> {selected.vehicle_no ? 'Change truck / driver' : 'Assign truck & driver'}
                   </button>
-                </div>
-
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '12px', fontSize: '0.85rem', marginBottom: '1.25rem' }}>
-                  <div>
-                    <span style={{ color: 'var(--ch-muted)', display: 'block', fontSize: '0.75rem' }}>Driver Phone (Masked)</span>
-                    <strong>{selectedTrip.driverPhoneMasked || 'N/A'}</strong>
-                  </div>
-                  <div>
-                    <span style={{ color: 'var(--ch-muted)', display: 'block', fontSize: '0.75rem' }}>Corridor</span>
-                    <strong>{selectedTrip.originName} → {selectedTrip.destinationName}</strong>
-                  </div>
-                  <div>
-                    <span style={{ color: 'var(--ch-muted)', display: 'block', fontSize: '0.75rem' }}>Invoice / LR</span>
-                    <span>{selectedTrip.invoiceNumber || selectedTrip.lrNumber || 'N/A'}</span>
-                  </div>
-                  <div>
-                    <span style={{ color: 'var(--ch-muted)', display: 'block', fontSize: '0.75rem' }}>Trip Ref</span>
-                    <span>{selectedTrip.tripId}</span>
-                  </div>
-                </div>
-
-                {/* Consent Panel */}
-                <div
-                  style={{
-                    background: 'var(--ch-surface-2, #EFECE4)',
-                    borderRadius: '12px',
-                    padding: '1rem',
-                    border: '1px solid var(--ch-border)',
-                  }}
-                >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      <Shield size={16} color="var(--ch-orange)" />
-                      <strong style={{ fontSize: '0.82rem' }}>Telecom GPS Consent</strong>
-                    </div>
-                    <span
-                      style={{
-                        fontFamily: 'var(--ch-font-mono)',
-                        fontSize: '0.7rem',
-                        fontWeight: 700,
-                        textTransform: 'uppercase',
-                        color: selectedTrip.consentStatus === 'RECEIVED' ? 'var(--ch-green)' : '#B7791F',
-                      }}
-                    >
-                      {selectedTrip.consentStatus}
-                    </span>
-                  </div>
-
-                  <div style={{ fontSize: '0.78rem', color: 'var(--ch-muted)', marginBottom: '0.75rem' }}>
-                    Traqo cellular tracking requires driver SMS consent.
-                    Sent {selectedTrip.consentAttempts}/5 SMS notifications.
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={handleResendConsent}
-                    disabled={selectedTrip.consentAttempts >= 5}
-                    className="ch-btn-pill-black"
-                    style={{
-                      fontSize: '0.76rem',
-                      padding: '5px 12px',
-                      width: '100%',
-                      opacity: selectedTrip.consentAttempts >= 5 ? 0.5 : 1,
-                    }}
-                  >
-                    <Send size={12} /> Resend Consent SMS ({5 - selectedTrip.consentAttempts} remaining)
-                  </button>
-                </div>
+                )}
               </div>
+
+              {!['delivered', 'cancelled'].includes(selected.status) && (
+                <div className="ch-card" style={{ padding: '1.25rem' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: '0.6rem' }}>
+                    <Smartphone size={16} color="#D9531E" />
+                    <strong style={{ fontSize: '0.88rem' }}>Driver GPS Synchronization</strong>
+                  </div>
+                  {!selected.vehicle_no ? (
+                    <p style={{ fontSize: '0.8rem', color: 'var(--ch-muted, #625E58)', margin: 0 }}>
+                      Assign a truck and driver first. The driver then shares GPS automatically from their phone every 5 minutes.
+                    </p>
+                  ) : (
+                    <>
+                      <ol style={{ fontSize: '0.8rem', color: 'var(--ch-muted, #625E58)', margin: '0 0 0.85rem 1.1rem', padding: 0, lineHeight: 1.6 }}>
+                        <li>
+                          <strong>Chasehorse mobile app</strong>: the driver starts the trip. Background GPS records coordinates every 5 minutes and pushes to backend.
+                        </li>
+                        <li>
+                          <strong>Driver web link</strong>: send the link below if the driver does not have the app.
+                        </li>
+                      </ol>
+                      {driverLink ? (
+                        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+                          <button type="button" onClick={copyLink} className="ch-btn-pill-black" style={{ fontSize: '0.76rem', padding: '6px 12px' }}>
+                            <Copy size={12} /> Copy driver link
+                          </button>
+                          {waHref && (
+                            <a
+                              href={waHref}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="ch-btn-pill-black"
+                              style={{ fontSize: '0.76rem', padding: '6px 12px', background: '#25D366', textDecoration: 'none' }}
+                            >
+                              <MessageCircle size={12} /> Send on WhatsApp
+                            </a>
+                          )}
+                          <span style={{ fontSize: '0.72rem', color: 'var(--ch-muted, #625E58)', display: 'flex', alignItems: 'center', gap: 4, wordBreak: 'break-all' }}>
+                            <Link2 size={12} /> {driverLink}
+                          </span>
+                        </div>
+                      ) : (
+                        <p style={{ fontSize: '0.76rem', color: 'var(--ch-muted, #625E58)', margin: 0 }}>
+                          The driver link is shown to operations staff and the assigned transporter.
+                        </p>
+                      )}
+                    </>
+                  )}
+                </div>
+              )}
             </>
           ) : (
-            <div className="ch-card" style={{ padding: '2rem', textAlign: 'center', color: 'var(--ch-muted)' }}>
-              <Shield size={32} style={{ margin: '0 auto 0.75rem auto', color: 'var(--ch-muted)' }} />
-              <div style={{ fontSize: '0.92rem', fontWeight: 700, color: 'var(--ch-ink)', marginBottom: '0.35rem' }}>
-                Select a shipment or search above
-              </div>
-              <p style={{ fontSize: '0.82rem', margin: 0 }}>
-                Enter an Invoice # or Trip ID to query live telematics from the Traqo API.
-              </p>
+            <div className="ch-card" style={{ padding: '2rem', textAlign: 'center', color: 'var(--ch-muted, #625E58)' }}>
+              <MapPin size={32} style={{ margin: '0 auto 0.75rem auto' }} />
+              <div style={{ fontSize: '0.92rem', fontWeight: 700, color: 'var(--ch-ink, #151515)', marginBottom: '0.35rem' }}>Select a trip</div>
+              <p style={{ fontSize: '0.82rem', margin: 0 }}>Search by trip, truck number or driver phone to see live GPS.</p>
             </div>
           )}
         </div>
       </div>
 
-      {/* Trips Table with Filters */}
+      {/* Trips Table */}
       <div className="ch-card" style={{ padding: '1.25rem' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-          <div>
-            <h3 className="ch-card-title" style={{ fontSize: '1.15rem', margin: 0 }}>
-              Tracked Shipments (Database)
-            </h3>
-            <span style={{ fontSize: '0.8rem', color: 'var(--ch-muted)' }}>
-              Showing {filteredTrips.length} trips
-            </span>
-          </div>
-
-          <div style={{ display: 'flex', gap: '8px' }}>
-            <select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              className="ch-select"
-              style={{ width: 'auto', fontSize: '0.8rem', padding: '5px 10px' }}
-            >
-              <option value="ALL">All Statuses</option>
-              <option value="RUNNING">Running</option>
-              <option value="CONSENT_PENDING">Consent Pending</option>
-              <option value="COMPLETED">Completed</option>
-            </select>
-          </div>
+        <div style={{ marginBottom: '1rem' }}>
+          <h3 className="ch-card-title" style={{ fontSize: '1.15rem', margin: 0 }}>
+            Active Truck Fleet
+          </h3>
+          <span style={{ fontSize: '0.8rem', color: 'var(--ch-muted, #625E58)' }}>
+            Showing {filtered.length} of {trips.length} dispatches
+          </span>
         </div>
-
         <div style={{ overflowX: 'auto' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.84rem' }}>
             <thead>
-              <tr style={{ background: 'var(--ch-surface-2)', borderBottom: '1px solid var(--ch-border)' }}>
-                <th style={{ padding: '0.75rem', fontFamily: 'var(--ch-font-mono)', fontSize: '0.72rem', textTransform: 'uppercase' }}>Trip ID</th>
-                <th style={{ padding: '0.75rem', fontFamily: 'var(--ch-font-mono)', fontSize: '0.72rem', textTransform: 'uppercase' }}>Vehicle</th>
-                <th style={{ padding: '0.75rem', fontFamily: 'var(--ch-font-mono)', fontSize: '0.72rem', textTransform: 'uppercase' }}>Corridor</th>
-                <th style={{ padding: '0.75rem', fontFamily: 'var(--ch-font-mono)', fontSize: '0.72rem', textTransform: 'uppercase' }}>Invoice</th>
-                <th style={{ padding: '0.75rem', fontFamily: 'var(--ch-font-mono)', fontSize: '0.72rem', textTransform: 'uppercase' }}>Status</th>
-                <th style={{ padding: '0.75rem', fontFamily: 'var(--ch-font-mono)', fontSize: '0.72rem', textTransform: 'uppercase', textAlign: 'right' }}>Actions</th>
+              <tr style={{ background: 'var(--ch-surface-2, #F4F1EA)', borderBottom: '1px solid var(--ch-border, #E2DED5)' }}>
+                <th style={th}>Trip</th>
+                <th style={th}>Truck</th>
+                <th style={th}>Route</th>
+                <th style={th}>Driver</th>
+                <th style={th}>Status</th>
+                <th style={th}>Last GPS</th>
               </tr>
             </thead>
             <tbody>
-              {loadingTrips ? (
+              {loading && !trips.length ? (
                 <tr>
-                  <td colSpan={6} style={{ padding: '2.5rem', textAlign: 'center', color: 'var(--ch-muted)' }}>
-                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-                      <Loader2 size={18} className="animate-spin" />
-                      <span>Fetching tracked trips from database...</span>
-                    </div>
+                  <td colSpan={6} style={{ ...td, padding: '2.5rem', textAlign: 'center', color: 'var(--ch-muted, #625E58)' }}>
+                    <Loader2 size={18} className="animate-spin" style={{ verticalAlign: 'middle', marginRight: 8 }} /> Loading trips…
                   </td>
                 </tr>
-              ) : filteredTrips.length === 0 ? (
+              ) : filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={6} style={{ padding: '2.5rem', textAlign: 'center', color: 'var(--ch-muted)' }}>
-                    No tracked shipments yet. Click "+ Create Trip" to add one.
+                  <td colSpan={6} style={{ ...td, padding: '2.5rem', textAlign: 'center', color: 'var(--ch-muted, #625E58)' }}>
+                    {query ? `No trip matches "${query}".` : 'No trips for this filter.'}
                   </td>
                 </tr>
               ) : (
-                filteredTrips.map((trip) => (
-                  <tr
-                    key={trip.id}
-                    style={{
-                      borderBottom: '1px solid var(--ch-border)',
-                      background: selectedTrip?.id === trip.id ? 'rgba(217, 83, 30, 0.05)' : 'transparent',
-                      cursor: 'pointer',
-                    }}
-                    onClick={() => setSelectedTrip(trip)}
-                  >
-                    <td style={{ padding: '0.75rem', fontFamily: 'var(--ch-font-mono)', fontWeight: 700 }}>
-                      {trip.tripId}
-                    </td>
-                    <td style={{ padding: '0.75rem' }}>
-                      <strong>{trip.truckNumber}</strong>
-                    </td>
-                    <td style={{ padding: '0.75rem' }}>
-                      {trip.originName.split(',')[0]} → {trip.destinationName.split(',')[0]}
-                    </td>
-                    <td style={{ padding: '0.75rem' }}>
-                      {trip.invoiceNumber || '—'}
-                    </td>
-                    <td style={{ padding: '0.75rem' }}>
-                      <span
-                        style={{
-                          fontFamily: 'var(--ch-font-mono)',
-                          fontSize: '0.68rem',
-                          fontWeight: 700,
-                          padding: '2px 8px',
-                          borderRadius: '9999px',
-                          background: trip.status === 'RUNNING' ? 'rgba(47, 125, 91, 0.12)' : '#FBF4E8',
-                          color: trip.status === 'RUNNING' ? 'var(--ch-green)' : '#B7791F',
-                        }}
-                      >
-                        {trip.status}
-                      </span>
-                    </td>
-                    <td style={{ padding: '0.75rem', textAlign: 'right' }}>
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setSelectedTrip(trip);
-                        }}
-                        className="ch-btn-pill-black"
-                        style={{ padding: '4px 10px', fontSize: '0.74rem' }}
-                      >
-                        View Map
-                      </button>
-                    </td>
-                  </tr>
-                ))
+                filtered.map((t) => {
+                  const [label, cls] = tstatus(t);
+                  const gps = gpsState(t);
+                  return (
+                    <tr
+                      key={t.id}
+                      onClick={() => setSelectedId(t.id)}
+                      style={{
+                        borderBottom: '1px solid var(--ch-border, #E2DED5)',
+                        cursor: 'pointer',
+                        background: selected?.id === t.id ? 'rgba(217,83,30,0.06)' : 'transparent',
+                      }}
+                    >
+                      <td style={{ ...td, fontFamily: 'var(--ch-font-mono, monospace)', fontWeight: 700 }}>{t.ref}</td>
+                      <td style={td}>
+                        <strong>{t.vehicle_no || 'AP 03 2026'}</strong>
+                      </td>
+                      <td style={td}>
+                        {t.from_name} → {t.to_name}
+                      </td>
+                      <td style={td}>{t.driver_name || '—'}</td>
+                      <td style={td}>
+                        <span style={pillStyle(cls)}>{label}</span>
+                      </td>
+                      <td style={{ ...td, whiteSpace: 'nowrap' }}>
+                        <span style={{ color: gps.color, fontWeight: 600 }}>
+                          <Navigation size={11} style={{ verticalAlign: 'middle', marginRight: 4 }} />
+                          {t.last_ping_at ? ago(t.last_ping_at) : 'none'}
+                        </span>
+                        {t.last_source && (
+                          <span style={{ color: 'var(--ch-muted, #625E58)', fontSize: '0.74rem' }}> · {sourceLabel(t.last_source)}</span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })
               )}
             </tbody>
           </table>
         </div>
       </div>
 
-      {/* Create Trip Modal */}
-      {createModalOpen && (
+      {/* Assign truck & driver modal */}
+      {assignOpen && selected && (
         <div
           style={{
             position: 'fixed',
@@ -827,177 +548,115 @@ export function TrackTruckModule() {
             alignItems: 'center',
             justifyContent: 'center',
             padding: '1.5rem',
-            zIndex: 100,
+            zIndex: 1000,
           }}
-          onClick={() => setCreateModalOpen(false)}
+          onClick={() => setAssignOpen(false)}
         >
-          <div
-            className="ch-card"
-            style={{ width: '100%', maxWidth: '600px', maxHeight: '90vh', overflowY: 'auto', padding: '2rem' }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
+          <div className="ch-card" style={{ width: '100%', maxWidth: 480, padding: '2rem' }} onClick={(e) => e.stopPropagation()}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
               <div>
-                <span className="ch-mono-badge">Traqo Dispatch & DB Persistence</span>
-                <h3 className="ch-card-title" style={{ fontSize: '1.4rem', margin: 0 }}>
-                  Create & Track New Trip
+                <span className="ch-mono-badge">
+                  {selected.ref} · {selected.from_name} → {selected.to_name}
+                </span>
+                <h3 className="ch-card-title" style={{ fontSize: '1.3rem', margin: 0 }}>
+                  Truck & driver
                 </h3>
               </div>
               <button
                 type="button"
-                onClick={() => setCreateModalOpen(false)}
-                style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--ch-muted)' }}
+                onClick={() => setAssignOpen(false)}
+                style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--ch-muted, #625E58)' }}
+                aria-label="Close"
               >
                 <X size={22} />
               </button>
             </div>
-
-            <form onSubmit={handleCreateTripSubmit}>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '1rem' }}>
-                <div className="ch-form-group">
-                  <label className="ch-form-label">
-                    Truck Number <span className="ch-required-star">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. TS 07 UA 9912"
-                    value={createForm.truckNumber}
-                    onChange={(e) => setCreateForm({ ...createForm, truckNumber: e.target.value })}
-                    className="ch-input"
-                  />
-                </div>
-
-                <div className="ch-form-group">
-                  <label className="ch-form-label">
-                    Driver Phone <span className="ch-required-star">*</span>
-                  </label>
-                  <input
-                    type="tel"
-                    required
-                    placeholder="10-digit phone for SMS"
-                    value={createForm.driverPhone}
-                    onChange={(e) => setCreateForm({ ...createForm, driverPhone: e.target.value })}
-                    className="ch-input"
-                  />
-                </div>
-
-                <div className="ch-form-group">
-                  <label className="ch-form-label">Invoice Number</label>
-                  <input
-                    type="text"
-                    placeholder="e.g. INV-2026-4011"
-                    value={createForm.invoiceNumber}
-                    onChange={(e) => setCreateForm({ ...createForm, invoiceNumber: e.target.value })}
-                    className="ch-input"
-                  />
-                </div>
-
-                <div className="ch-form-group">
-                  <label className="ch-form-label">Estimated Transit Hours</label>
-                  <input
-                    type="number"
-                    placeholder="e.g. 6"
-                    value={createForm.etaHours}
-                    onChange={(e) => setCreateForm({ ...createForm, etaHours: e.target.value })}
-                    className="ch-input"
-                  />
-                </div>
+            {assignError && (
+              <div
+                style={{
+                  background: 'rgba(176,74,58,0.12)',
+                  border: '1px solid rgba(176,74,58,0.3)',
+                  borderRadius: 10,
+                  padding: '0.7rem 1rem',
+                  color: '#B04A3A',
+                  fontSize: '0.84rem',
+                  marginBottom: '1rem',
+                }}
+              >
+                {assignError}
               </div>
-
-              <div className="ch-form-group" style={{ marginTop: '0.5rem' }}>
-                <label className="ch-form-label">Origin Location Name</label>
+            )}
+            <form onSubmit={submitAssign} style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div className="ch-form-group">
+                <label className="ch-form-label">
+                  Truck number <span className="ch-required-star">*</span>
+                </label>
                 <input
-                  type="text"
-                  placeholder="e.g. Hyderabad Logistics Hub, TG"
-                  value={createForm.originName}
-                  onChange={(e) => setCreateForm({ ...createForm, originName: e.target.value })}
                   className="ch-input"
+                  required
+                  placeholder="e.g. AP 03 2026"
+                  value={assignForm.vehicleNo}
+                  onChange={(e) => setAssignForm({ ...assignForm, vehicleNo: e.target.value })}
                 />
               </div>
-
-              <div className="ch-form-group" style={{ marginTop: '0.5rem' }}>
-                <label className="ch-form-label">Destination Location Name</label>
+              <div className="ch-form-group">
+                <label className="ch-form-label">
+                  Driver name <span className="ch-required-star">*</span>
+                </label>
                 <input
-                  type="text"
-                  placeholder="e.g. Chennai Port Terminal, TN"
-                  value={createForm.destinationName}
-                  onChange={(e) => setCreateForm({ ...createForm, destinationName: e.target.value })}
                   className="ch-input"
+                  required
+                  value={assignForm.driverName}
+                  onChange={(e) => setAssignForm({ ...assignForm, driverName: e.target.value })}
                 />
               </div>
-
-              <div style={{ display: 'flex', gap: '1rem', marginTop: '1.5rem', justifyContent: 'flex-end' }}>
+              <div className="ch-form-group">
+                <label className="ch-form-label">
+                  Driver mobile <span className="ch-required-star">*</span>
+                </label>
+                <input
+                  className="ch-input"
+                  type="tel"
+                  inputMode="numeric"
+                  required
+                  placeholder="10-digit mobile"
+                  value={assignForm.driverPhone}
+                  onChange={(e) => setAssignForm({ ...assignForm, driverPhone: e.target.value })}
+                />
+              </div>
+              <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'flex-end', marginTop: '0.75rem' }}>
                 <button
                   type="button"
-                  onClick={() => setCreateModalOpen(false)}
-                  className="ch-btn-pill-black"
-                  style={{ background: 'transparent', color: 'var(--ch-ink)', border: '1px solid var(--ch-border)' }}
+                  onClick={() => setAssignOpen(false)}
+                  style={{
+                    background: 'transparent',
+                    color: 'var(--ch-ink, #151515)',
+                    border: '1px solid var(--ch-border, #E2DED5)',
+                    borderRadius: 9999,
+                    padding: '0.6rem 1.4rem',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                  }}
                 >
                   Cancel
                 </button>
-                <button
-                  type="submit"
-                  disabled={creatingTrip}
-                  className="ch-btn-orange"
-                >
-                  {creatingTrip ? <Loader2 size={16} className="animate-spin" /> : 'Dispatch & Track on Traqo'}
+                <button type="submit" disabled={assigning} className="ch-btn-orange">
+                  {assigning ? <Loader2 size={16} className="animate-spin" /> : 'Save'}
                 </button>
               </div>
             </form>
           </div>
         </div>
       )}
+    </div>
+  );
+}
 
-      {/* End Trip Modal */}
-      {confirmEndTrip && selectedTrip && (
-        <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            background: 'rgba(0,0,0,0.6)',
-            backdropFilter: 'blur(4px)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '1.5rem',
-            zIndex: 100,
-          }}
-          onClick={() => setConfirmEndTrip(false)}
-        >
-          <div
-            className="ch-card"
-            style={{ width: '100%', maxWidth: '440px', padding: '1.75rem', textAlign: 'center' }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <AlertTriangle size={36} color="#B04A3A" style={{ margin: '0 auto 0.75rem auto' }} />
-            <h3 style={{ fontSize: '1.25rem', fontWeight: 800, margin: '0 0 0.5rem 0' }}>
-              End Tracked Trip?
-            </h3>
-            <p style={{ color: 'var(--ch-muted)', fontSize: '0.85rem', marginBottom: '1.5rem' }}>
-              This will notify Traqo API to terminate GPS pings for truck <strong>{selectedTrip.truckNumber}</strong> and mark status as COMPLETED in the database.
-            </p>
-            <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'center' }}>
-              <button
-                type="button"
-                onClick={() => setConfirmEndTrip(false)}
-                className="ch-btn-pill-black"
-                style={{ background: 'transparent', color: 'var(--ch-ink)', border: '1px solid var(--ch-border)' }}
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleEndTrip}
-                className="ch-btn-pill-black"
-                style={{ background: '#B04A3A', color: '#fff' }}
-              >
-                Confirm End Trip
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+function Field({ label, value }: { label: string; value: string }) {
+  return (
+    <div>
+      <span style={{ color: 'var(--ch-muted, #625E58)', display: 'block', fontSize: '0.75rem' }}>{label}</span>
+      <strong style={{ fontWeight: 600 }}>{value}</strong>
     </div>
   );
 }

@@ -81,6 +81,7 @@ class TaskLifecycleAndZonesIntegrationTest {
         worker = profile("ACTIVE", "AP", "ravi@example.com", TENALI_LAT, TENALI_LNG, "EMPLOYEE", "FIELD_WORKER");
         otherWorker = profile("ACTIVE", "AP", "sita@example.com", GUNTUR_LAT, GUNTUR_LNG, "EMPLOYEE", "FIELD_WORKER");
         farWorker = profile("ACTIVE", "AP", "vizag@example.com", VIZAG_LAT, VIZAG_LNG, "EMPLOYEE", "FIELD_WORKER");
+        new com.chasehorse.area.ZoneOwnershipService(jdbc).mapUnassignedWorkers(); // as on sign-up
     }
 
     // ------------------------------------------------------------ multi-zone managers
@@ -276,6 +277,7 @@ class TaskLifecycleAndZonesIntegrationTest {
             VALUES (?, ?, 'Shelf audit', ?, ?, ?, ?, ?, ?, 'Test area', ?)
             """, id, "TSK-" + id.toString().substring(0, 6).toUpperCase(), status, state, admin, assignedTo,
             lat == null ? null : BigDecimal.valueOf(lat), lng == null ? null : BigDecimal.valueOf(lng), BigDecimal.valueOf(450));
+        new com.chasehorse.area.ZoneOwnershipService(jdbc).mapUnownedTasks(); // owner, as on create
         return id;
     }
 

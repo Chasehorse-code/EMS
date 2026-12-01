@@ -51,6 +51,59 @@ public class AdminAreaController {
     /** stateCodes (preferred; an empty list unassigns) or the legacy single stateCode. */
     public record AssignAreaRequest(String stateCode, List<String> stateCodes) {}
 
+    /** Where a manager's zone is: tasks and field workers go to the nearest manager. */
+    public record ZoneLocationRequest(String zonePlace, String zoneDistrict, Double zoneLat, Double zoneLng) {}
+    public record ZoneLocation(UUID managerId, String zonePlace, String zoneDistrict, Double zoneLat, Double zoneLng,
+                               int workersRematched, int tasksRematched) {}
+
+    /** Every manager's zone location (null coordinates when not set yet). */
+    @GetMapping("/zone-locations")
+    @PreAuthorize("@roleAuthorization.hasAny(authentication, 'ADMIN')")
+    public List<ZoneLocation> zoneLocations() {
+        return jdbc.query("""
+            SELECT p.id, p.zone_place, p.zone_district, p.zone_lat, p.zone_lng,
+                   (SELECT COUNT(*) FROM app_profiles w WHERE w.manager_id = p.id) AS team,
+                   (SELECT COUNT(*) FROM tasks t WHERE t.zone_manager_id = p.id AND t.status = 'OPEN') AS open_tasks
+            FROM app_profiles p
+            WHERE EXISTS (SELECT 1 FROM app_role_assignments r WHERE r.user_id = p.id AND r.role IN ('MANAGER', 'OPERATIONS'))
+            """, (rs, n) -> new ZoneLocation(rs.getObject("id", UUID.class), rs.getString("zone_place"),
+                rs.getString("zone_district"),
+                rs.getBigDecimal("zone_lat") == null ? null : rs.getBigDecimal("zone_lat").doubleValue(),
+                rs.getBigDecimal("zone_lng") == null ? null : rs.getBigDecimal("zone_lng").doubleValue(),
+                rs.getInt("team"), rs.getInt("open_tasks")));
+    }
+
+    /** Sets a manager's zone location, then re-matches field workers and open tasks to the nearest manager. */
+    @PutMapping("/{managerId}/zone-location")
+    @Transactional
+    @PreAuthorize("@roleAuthorization.hasAny(authentication, 'ADMIN')")
+    public ZoneLocation setZoneLocation(@PathVariable UUID managerId, @RequestBody ZoneLocationRequest request,
+                                        @AuthenticationPrincipal Jwt jwt) {
+        boolean isManager = !jdbc.query(
+            "SELECT 1 FROM app_role_assignments WHERE user_id = ? AND role IN ('MANAGER', 'OPERATIONS')",
+            (rs, n) -> 1, managerId).isEmpty();
+        if (!isManager) throw ApiException.badRequest("Only an operations manager can have a zone location.");
+        if (request == null || request.zoneLat() == null || request.zoneLng() == null
+            || !com.chasehorse.tasks.GeoDistance.isInIndia(request.zoneLat(), request.zoneLng())) {
+            throw ApiException.badRequest("Choose the manager's zone location: a place in India.");
+        }
+        jdbc.update("""
+            UPDATE app_profiles SET zone_place = ?, zone_district = ?, zone_lat = ?, zone_lng = ?, updated_at = CURRENT_TIMESTAMP
+            WHERE id = ?
+            """, trimToNull(request.zonePlace()), trimToNull(request.zoneDistrict()),
+            java.math.BigDecimal.valueOf(request.zoneLat()), java.math.BigDecimal.valueOf(request.zoneLng()), managerId);
+        int[] moved = new ZoneOwnershipService(jdbc).rebalance();
+        audit.log(jwt != null ? UUID.fromString(jwt.getSubject()) : null, "MANAGER_ZONE_LOCATION_SET", "PROFILE", managerId,
+            Map.<String, Object>of("place", request.zonePlace() == null ? "" : request.zonePlace(),
+                "workersRematched", moved[0], "tasksRematched", moved[1]));
+        return new ZoneLocation(managerId, request.zonePlace(), request.zoneDistrict(), request.zoneLat(), request.zoneLng(),
+            moved[0], moved[1]);
+    }
+
+    private static String trimToNull(String s) {
+        return s == null || s.isBlank() ? null : s.trim();
+    }
+
     /** One manager × zone row (package-visible for tests). */
     record Row(UUID managerId, String name, String email, String stateCode, String stateName,
                        UUID assignedBy, OffsetDateTime assignedAt) {}
@@ -142,6 +195,9 @@ public class AdminAreaController {
 
         audit.log(adminId, "MANAGER_AREA_ASSIGNED", "PROFILE", managerId,
             Map.of("state_codes", String.join(",", requested), "previous", String.join(",", current)));
+
+        // Which manager is nearest can change with the states they cover: re-match workers and open tasks.
+        new ZoneOwnershipService(jdbc).rebalance();
 
         return getManagerArea(managerId);
     }

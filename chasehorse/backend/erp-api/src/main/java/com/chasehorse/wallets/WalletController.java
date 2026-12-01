@@ -89,21 +89,21 @@ public class WalletController {
                 params = new Object[] {};
             }
         } else {
-            // Manager: only see field workers belonging to their assigned state
+            // Manager: only their own team. Role check via EXISTS: a join would count a worker's
+            // ledger once per role (EMPLOYEE + FIELD_WORKER) and double the balance.
             sql = """
                 SELECT w.user_id, COALESCE(SUM(w.amount), 0) AS balance
                 FROM wallet_ledger w
                 JOIN app_profiles p ON p.id = w.user_id
-                JOIN app_role_assignments r ON r.user_id = p.id
-                WHERE p.state_code = ?
-                  AND r.role IN ('EMPLOYEE', 'FIELD_WORKER')
+                WHERE p.manager_id = ?
+                  AND EXISTS (SELECT 1 FROM app_role_assignments r WHERE r.user_id = p.id AND r.role IN ('EMPLOYEE', 'FIELD_WORKER'))
                   AND NOT EXISTS (
                       SELECT 1 FROM app_role_assignments r2
                       WHERE r2.user_id = p.id AND r2.role IN ('ADMIN', 'MANAGER', 'OPERATIONS')
                   )
                 GROUP BY w.user_id
                 """;
-            params = new Object[] { scope.stateCode() };
+            params = new Object[] { scope.actorId() };
         }
 
         return jdbc.query(sql,

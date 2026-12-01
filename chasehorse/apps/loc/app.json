@@ -1,0 +1,107 @@
+{
+  "expo": {
+    "name": "Chasehorse Loc",
+    "slug": "chasehorse-loc",
+    "scheme": "chasehorse-loc",
+    "version": "1.0.1",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
+    "android": {
+      "package": "com.chasehorse.loc",
+      "versionCode": 2,
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ],
+          "data": [
+            {
+              "scheme": "https",
+              "host": "ems-eta-nine.vercel.app",
+              "pathPrefix": "/l/"
+            }
+          ]
+        },
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ],
+          "data": [
+            {
+              "scheme": "https",
+              "host": "chasehorse.com",
+              "pathPrefix": "/l/"
+            },
+            {
+              "scheme": "https",
+              "host": "www.chasehorse.com",
+              "pathPrefix": "/l/"
+            }
+          ]
+        }
+      ],
+      "permissions": [
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_BACKGROUND_LOCATION",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_LOCATION",
+        "android.permission.CAMERA"
+      ],
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.READ_CONTACTS"
+      ],
+      "allowBackup": false
+    },
+    "plugins": [
+      "expo-secure-store",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Chasehorse Loc shares your location with dispatch while an assignment is open.",
+          "locationAlwaysAndWhenInUsePermission": "Chasehorse Loc keeps sharing your location while the assignment is open, even when the screen is off. It stops when you complete the assignment.",
+          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Chasehorse Loc uses the camera for the proof photo when you complete an assignment.",
+          "photosPermission": false,
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "kotlinVersion": "1.9.25",
+            "enableProguardInReleaseBuilds": true,
+            "enableShrinkResourcesInReleaseBuilds": true
+          }
+        }
+      ],
+      "expo-sqlite",
+      "expo-asset",
+      "./plugins/withArmOnly"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "65164848-0eda-4741-b573-7ff5a7f1202b"
+      }
+    },
+    "owner": "chasehorse"
+  }
+}

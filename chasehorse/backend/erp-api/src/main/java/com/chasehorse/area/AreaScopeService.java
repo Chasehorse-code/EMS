@@ -148,9 +148,11 @@ public class AreaScopeService {
             throw ApiException.notFound("Employee", employeeId);
         }
 
-        String empState = arr.length > 1 && arr[1] instanceof String s ? s : null;
-        if (!scope.coversState(empState)) {
-            // Foreign state returns 404 so existence is not revealed
+        // A manager sees only their own team (workers mapped to them by location). Another manager's
+        // worker returns 404 so existence is not revealed, even within the same state.
+        Integer mine = jdbc.queryForObject(
+            "SELECT COUNT(*) FROM app_profiles WHERE id = ? AND manager_id = ?", Integer.class, employeeId, scope.actorId());
+        if (mine == null || mine == 0) {
             throw ApiException.notFound("Employee", employeeId);
         }
     }
@@ -173,8 +175,11 @@ public class AreaScopeService {
         }
 
         if (scope.isManager()) {
-            String taskState = taskList.get(0) instanceof String s ? s : null;
-            if (!scope.coversState(taskState)) {
+            // Only the owning manager (or the manager who created it) can reach a task.
+            Integer mine = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM tasks WHERE id = ? AND (zone_manager_id = ? OR created_by = ?)",
+                Integer.class, taskId, scope.actorId(), scope.actorId());
+            if (mine == null || mine == 0) {
                 throw ApiException.notFound("Task", taskId);
             }
         }

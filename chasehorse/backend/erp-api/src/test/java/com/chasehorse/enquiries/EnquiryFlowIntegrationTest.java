@@ -205,6 +205,44 @@ class EnquiryFlowIntegrationTest {
         assertThat(EnquiryService.cell("Plain")).isEqualTo("\"Plain\"");
     }
 
+    @Test
+    @DisplayName("Rebuilt Book Truck form: a full pickup address in the location field and the step-2 details are stored")
+    void bookTruckFormWithFullAddress() {
+        String pickup = "Plot 45, Phase 2, IDA Bollaram Industrial Area, Near Kaveri Seeds Warehouse, "
+            + "Jinnaram Mandal, Sangareddy District, Hyderabad, Telangana 502325";
+        assertThat(pickup.length()).isGreaterThan(120);
+        Map<String, Object> details = new LinkedHashMap<>();
+        details.put("Form", "Book Truck Now");
+        details.put("Requested action", "Book Now");
+        details.put("Delivery Location", "Chakan MIDC, Pune");
+        details.put("Truck Capacity", "32 Ft");
+        details.put("Service Type", "Full Truck Load (FTL)");
+        details.put("GST Number", "36ABCDE1234F1Z5");
+        details.put("Type of Goods", "Auto parts");
+        details.put("Expected Delivery Date", "2026-12-08");
+        details.put("Fragile Goods", "No");
+
+        var receipt = enquiries.submit(new EnquiryService.SubmitCommand("BOOK_TRUCK", "/live-market/book-truck",
+            "Anand Verma", EMAIL, "+91 98765 43210", "Tata Autocomp", pickup, null, details, verifiedToken(EMAIL)),
+            "client-b", "JUnit");
+
+        Map<String, Object> row = jdbc.queryForMap("SELECT * FROM enquiries WHERE reference = ?", receipt.reference());
+        assertThat(row.get("CITY")).isEqualTo(pickup);
+        assertThat(row.get("FORM_TYPE")).isEqualTo("BOOK_TRUCK");
+        assertThat((String) row.get("DETAILS")).contains("Requested action").contains("32 Ft").contains("Fragile Goods");
+    }
+
+    @Test
+    @DisplayName("A location longer than 300 characters is still refused with a clear message")
+    void locationTooLong() {
+        String token = verifiedToken(EMAIL);
+        ApiException ex = assertThrows(ApiException.class, () -> enquiries.submit(new EnquiryService.SubmitCommand(
+            "BOOK_TRUCK", "/live-market/book-truck", "Anand Verma", EMAIL, null, null, "x".repeat(301), null,
+            Map.of(), token), "c", "ua"));
+        assertEquals(HttpStatus.BAD_REQUEST, ex.getStatus());
+        assertThat(ex.getMessage()).contains("Location is too long");
+    }
+
     // ---------------------------------------------------------------- helpers
 
     private String verifiedToken(String email) {

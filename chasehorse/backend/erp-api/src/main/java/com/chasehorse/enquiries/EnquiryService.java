@@ -67,7 +67,8 @@ public class EnquiryService {
         String phone = optional(cmd.phone(), "Phone", 30);
         if (phone != null && !phone.matches("^[+0-9 ()-]{6,30}$")) throw ApiException.badRequest("Enter a valid phone number.");
         String company = optional(cmd.company(), "Company", 200);
-        String city = optional(cmd.city(), "City", 120);
+        // The rebuilt website forms send an address here ("Pickup location", "Site location"), not only a city.
+        String city = optional(cmd.city(), "Location", 300);
         String message = optional(cmd.message(), "Message", 5000);
         String sourcePage = optional(cmd.sourcePage(), "Source page", 300);
         Map<String, String> details = cleanDetails(cmd.details());

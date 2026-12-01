@@ -9,6 +9,7 @@ import {
   Platform,
   Modal,
   Alert,
+  Linking,
 } from 'react-native';
 import { StatusBar as ExpoStatusBar } from 'expo-status-bar';
 import { AuthProvider, useAuth } from './src/context/AuthContext';
@@ -33,6 +34,7 @@ import { RegisterDriverScreen } from './src/screens/auth/RegisterDriverScreen';
 // Truck driver (TMS mode)
 import { DriverHomeScreen } from './src/screens/driver/DriverHomeScreen';
 import { DriverLinkScreen } from './src/screens/driver/DriverLinkScreen';
+import { PublicDriverTripScreen } from './src/screens/driver/PublicDriverTripScreen';
 import { VerifierDashboardScreen } from './src/screens/verifier/VerifierDashboardScreen';
 
 // Customer Screens
@@ -69,6 +71,18 @@ import { TaskFeedbackModal } from './src/components/customer/TaskFeedbackModal';
 function MainAppNavigator() {
   const { isAuthenticated, isPendingApproval, role, user, signOut, checkApprovalStatus } = useAuth();
   const { colors: themeColors } = useTheme();
+  const [publicDriverToken, setPublicDriverToken] = useState<string | null>(null);
+
+  useEffect(() => {
+    const readDriverLink = (url: string | null) => {
+      if (!url) return;
+      const match = url.match(/\/driver\/([0-9a-f-]{36})/i);
+      if (match) setPublicDriverToken(match[1]);
+    };
+    Linking.getInitialURL().then(readDriverLink).catch(() => undefined);
+    const subscription = Linking.addEventListener('url', ({ url }) => readDriverLink(url));
+    return () => subscription.remove();
+  }, []);
 
   // Intro animation state (once per app session)
   const [showIntro, setShowIntro] = useState(true);
@@ -107,6 +121,8 @@ function MainAppNavigator() {
   const [feedbackTaskId, setFeedbackTaskId] = useState<string | null>(null);
   const [showNotifications, setShowNotifications] = useState(false);
   const [showSupport, setShowSupport] = useState(false);
+
+  if (publicDriverToken) return <PublicDriverTripScreen token={publicDriverToken} />;
 
   // 0. Intro Animation
   if (showIntro) {

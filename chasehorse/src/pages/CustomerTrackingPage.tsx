@@ -18,6 +18,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useRole } from '@/context/RoleContext';
 import { useTms } from '@/context/TmsContext';
 import { pct } from '@/api/tmsData';
+import { LiveTruckRouteMap } from '@/components/tracking/LiveTruckRouteMap';
 import { PageHeader, Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Skeleton, EmptyState } from '@/components/ui/States';
@@ -117,6 +118,14 @@ export function CustomerTrackingPage() {
 
   // Selected task for live lifecycle tracking
   const [selectedTaskId, setSelectedTaskId] = useState<string>('');
+  const [selectedConsignmentId, setSelectedConsignmentId] = useState<number | null>(null);
+
+  const activeConsignmentTrip = useMemo(() => {
+    if (selectedConsignmentId) {
+      return customerTrips.find((t: any) => t.id === selectedConsignmentId) || customerTrips[0] || null;
+    }
+    return customerTrips[0] || null;
+  }, [selectedConsignmentId, customerTrips]);
 
   // Set default selected task when tasks load
   const activeTask = useMemo(() => {
@@ -477,6 +486,17 @@ export function CustomerTrackingPage() {
               </div>
             </div>
 
+            {/* Live GPS Corridor Map (Zomato/Swiggy-style 2-Location Live Tracking) */}
+            {activeConsignmentTrip && (
+              <div style={{ marginTop: '0.5rem', marginBottom: '0.5rem' }}>
+                <LiveTruckRouteMap
+                  trip={activeConsignmentTrip}
+                  height={400}
+                  showDetailsCard={true}
+                />
+              </div>
+            )}
+
             {customerTrips.length > 0 ? (
               <div className="table-wrap" role="region" aria-label="Customer Consignments" tabIndex={0}>
                 <table className="table table--stack">
@@ -493,7 +513,14 @@ export function CustomerTrackingPage() {
                   </thead>
                   <tbody>
                     {customerTrips.map((t) => (
-                      <tr key={`cons-${t.id}`}>
+                      <tr
+                        key={`cons-${t.id}`}
+                        onClick={() => setSelectedConsignmentId(t.id)}
+                        style={{
+                          cursor: 'pointer',
+                          backgroundColor: activeConsignmentTrip?.id === t.id ? 'rgba(217,83,30,0.06)' : undefined,
+                        }}
+                      >
                         <td data-label="Consignment Ref">
                           <strong>{t.ref}</strong>
                         </td>

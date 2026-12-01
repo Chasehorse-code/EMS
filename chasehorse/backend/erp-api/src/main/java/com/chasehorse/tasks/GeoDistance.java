@@ -3,15 +3,15 @@ package com.chasehorse.tasks;
 import java.util.List;
 
 /** Great-circle distance helpers for the field-worker task radius. */
-final class GeoDistance {
-    static final double EARTH_RADIUS_KM = 6371.0;
+public final class GeoDistance {
+    public static final double EARTH_RADIUS_KM = 6371.0;
 
     private GeoDistance() {}
 
-    record Point(double lat, double lng) {}
+    public record Point(double lat, double lng) {}
 
     /** Haversine distance in kilometres. */
-    static double km(double lat1, double lng1, double lat2, double lng2) {
+    public static double km(double lat1, double lng1, double lat2, double lng2) {
         double dLat = Math.toRadians(lat2 - lat1);
         double dLng = Math.toRadians(lng2 - lng1);
         double a = Math.pow(Math.sin(dLat / 2), 2)
@@ -20,7 +20,7 @@ final class GeoDistance {
     }
 
     /** Rough mainland + islands bounding box; rejects swapped or garbage coordinates. */
-    static boolean isInIndia(double lat, double lng) {
+    public static boolean isInIndia(double lat, double lng) {
         return lat >= 6 && lat <= 38 && lng >= 68 && lng <= 98;
     }
 

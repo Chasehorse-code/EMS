@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.chasehorse.loc",
+      "sha256_cert_fingerprints": [
+        "F5:66:05:A6:19:EE:F8:10:72:2A:F3:52:B5:14:0B:4E:81:99:3D:66:71:07:86:F6:F9:27:68:06:C3:3B:89:55"
+      ]
+    }
+  }
+]

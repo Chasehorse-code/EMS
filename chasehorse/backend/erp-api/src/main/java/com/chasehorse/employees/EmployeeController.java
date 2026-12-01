@@ -193,15 +193,16 @@ public class EmployeeController {
                 FROM app_profiles p
                 LEFT JOIN states s ON s.code = p.state_code
                 JOIN (SELECT DISTINCT user_id FROM app_role_assignments WHERE role IN ('EMPLOYEE', 'FIELD_WORKER')) r ON r.user_id = p.id
-                WHERE p.state_code IN (""" + scopeStatesSql(scope) + """
-                  )
+                WHERE p.manager_id = ?
                   AND NOT EXISTS (
                       SELECT 1 FROM app_role_assignments r2
                       WHERE r2.user_id = p.id AND r2.role IN ('ADMIN', 'MANAGER', 'OPERATIONS', 'PARTNER')
                   )
                 ORDER BY p.created_at DESC LIMIT 500
                 """;
-            params = scopeStatesParams(scope);
+            // Manager / Operations: only their own team (workers mapped to them by location).
+            new com.chasehorse.area.ZoneOwnershipService(jdbc).mapUnassignedWorkers();
+            params = new Object[] { scope.actorId() };
         }
 
         return jdbc.query(sql, (rs, rowNum) -> mapEmployeeRow(rs), params);
@@ -272,15 +273,16 @@ public class EmployeeController {
                 LEFT JOIN states s ON s.code = p.state_code
                 JOIN (SELECT DISTINCT user_id FROM app_role_assignments WHERE role IN ('EMPLOYEE', 'FIELD_WORKER')) r ON r.user_id = p.id
                 WHERE p.account_status = 'PENDING'
-                  AND p.state_code IN (""" + scopeStatesSql(scope) + """
-                  )
+                  AND p.manager_id = ?
                   AND NOT EXISTS (
                       SELECT 1 FROM app_role_assignments r2
                       WHERE r2.user_id = p.id AND r2.role IN ('ADMIN', 'MANAGER', 'OPERATIONS', 'PARTNER')
                   )
                 ORDER BY p.created_at DESC LIMIT 500
                 """;
-            params = scopeStatesParams(scope);
+            // Manager / Operations: only their own team (workers mapped to them by location).
+            new com.chasehorse.area.ZoneOwnershipService(jdbc).mapUnassignedWorkers();
+            params = new Object[] { scope.actorId() };
         }
 
         return jdbc.query(sql, (rs, rowNum) -> mapEmployeeRow(rs), params);
@@ -320,18 +322,6 @@ public class EmployeeController {
         EmployeeView emp = list.get(0);
         areaScopeService.assertCanAccessEmployee(scope, emp.id());
         return emp;
-    }
-
-    /** Placeholders for every zone in a manager's scope ("?, ?"); a scope with no zones matches nothing. */
-    private static String scopeStatesSql(AreaScope scope) {
-        int n = Math.max(1, scope.stateCodes().size());
-        return String.join(", ", java.util.Collections.nCopies(n, "?"));
-    }
-
-    private static Object[] scopeStatesParams(AreaScope scope) {
-        return scope.stateCodes().isEmpty()
-            ? new Object[] { com.chasehorse.area.AreaScopeService.NO_AREA_SENTINEL }
-            : scope.stateCodes().toArray();
     }
 
     private EmployeeView mapEmployeeRow(java.sql.ResultSet rs) throws java.sql.SQLException {

@@ -140,6 +140,9 @@ public class DeviceService {
 
     /** Pending phones the actor may decide on. */
     public List<DeviceView> pendingFor(UUID actorId) {
+        // Workers who registered a phone before being matched to a manager are matched now, so their
+        // manager sees the request.
+        new com.chasehorse.area.ZoneOwnershipService(jdbc).mapUnassignedWorkers();
         List<DeviceView> all = query("WHERE d.status = 'PENDING' ORDER BY d.created_at ASC");
         List<DeviceView> out = new ArrayList<>();
         for (DeviceView d : all) if (canDecide(actorId, d.userId())) out.add(d);
@@ -214,17 +217,16 @@ public class DeviceService {
             reason, deviceId);
     }
 
-    /** Admin; a manager whose zones include the user's state; or the transporter of a driver. */
+    /** Admin; the user's own operations manager; or the transporter of a driver. */
     public boolean canDecide(UUID actorId, UUID userId) {
         String actor = actorId.toString();
         if (!roles.hasRole(actor, "ADMIN") && !roles.hasRole(actor, "MANAGER") && !roles.hasRole(actor, "OPERATIONS")
             && !roles.hasRole(actor, "VENDOR")) return false;
         if (!isActive(actorId)) return false;
         if (roles.hasRole(actor, "ADMIN")) return true;
-        String state = jdbc.query("SELECT state_code FROM app_profiles WHERE id = ?", (rs, n) -> java.util.Optional.ofNullable(rs.getString(1)), userId)
-            .stream().findFirst().flatMap(o -> o).orElse(null);
+        // A manager approves phones of their own team only (workers mapped to them by location).
         if ((roles.hasRole(actor, "MANAGER") || roles.hasRole(actor, "OPERATIONS"))
-            && state != null && areas.managerCovers(actorId, state)) return true;
+            && new com.chasehorse.area.ZoneOwnershipService(jdbc).ownsWorker(actorId, userId)) return true;
         if (roles.hasRole(actor, "VENDOR")) {
             Integer n = jdbc.queryForObject("""
                 SELECT COUNT(*) FROM tms_drivers d JOIN app_profiles v ON v.tms_org_id = d.vendor_id

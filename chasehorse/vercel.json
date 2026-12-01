@@ -6,7 +6,7 @@
   "framework": "vite",
   "rewrites": [
     {
-      "source": "/((?!assets|data|favicon|logo|chasehorse).*)",
+      "source": "/((?!assets|data|favicon|logo|chasehorse|downloads|\\.well-known).*)",
       "destination": "/index.html"
     }
   ],

@@ -70,7 +70,7 @@ public class NotificationEmails {
             taskId).stream().findFirst().orElse(null);
         if (task == null || task.workerId() == null) return;
 
-        List<String> managers = zoneManagerEmails(task.stateCode());
+        List<String> managers = taskManagerEmails(task.id(), task.stateCode());
         String code = task.code() != null ? task.code() : task.id().toString().substring(0, 8);
         String where = joinNonBlank(task.area(), task.address());
 
@@ -162,7 +162,7 @@ public class NotificationEmails {
     public void taskAssigned(UUID taskId, UUID workerId, UUID previousWorkerId, String assignedByName) {
         TaskInfo task = loadTask(taskId, workerId);
         if (task == null || task.workerEmail() == null || task.workerEmail().isBlank()) return;
-        List<String> managers = zoneManagerEmails(task.stateCode());
+        List<String> managers = taskManagerEmails(task.id(), task.stateCode());
         String code = codeOf(task);
         Map<String, String> facts = taskFacts(task);
         if (assignedByName != null && !assignedByName.isBlank()) facts.put("Assigned by", assignedByName);
@@ -230,7 +230,7 @@ public class NotificationEmails {
     private void taskReleased(UUID taskId, UUID workerId, String reason, String template, String verb, String explanation) {
         TaskInfo task = loadTask(taskId, workerId);
         if (task == null) return;
-        List<String> to = new ArrayList<>(zoneManagerEmails(task.stateCode()));
+        List<String> to = new ArrayList<>(taskManagerEmails(task.id(), task.stateCode()));
         String creatorEmail = jdbc.query("""
             SELECT p.email FROM tasks t JOIN app_profiles p ON p.id = t.created_by
             WHERE t.id = ? AND p.email IS NOT NULL
@@ -310,7 +310,16 @@ public class NotificationEmails {
 
     // ---------------------------------------------------------------- helpers
 
-    /** Active operations managers assigned to the zone (state). */
+    /** The task's owning operations manager; tasks without an owner fall back to the state's managers. */
+    List<String> taskManagerEmails(UUID taskId, String stateCode) {
+        List<String> owner = jdbc.query("""
+            SELECT p.email FROM tasks t JOIN app_profiles p ON p.id = t.zone_manager_id
+            WHERE t.id = ? AND p.account_status = 'ACTIVE' AND p.email IS NOT NULL
+            """, (rs, n) -> rs.getString("email"), taskId);
+        return owner.isEmpty() ? zoneManagerEmails(stateCode) : owner;
+    }
+
+    /** Active operations managers assigned to the zone (state). Used for support tickets. */
     List<String> zoneManagerEmails(String stateCode) {
         if (stateCode == null || stateCode.isBlank()) return List.of();
         return jdbc.query("""

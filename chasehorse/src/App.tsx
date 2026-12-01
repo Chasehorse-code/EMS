@@ -31,6 +31,7 @@ const RegisterCustomerPage = page(() => import('@/pages/RegisterCustomerPage'), 
 const PendingApprovalPage = page(() => import('@/pages/PendingApprovalPage'), 'PendingApprovalPage');
 const PartnerRegistrationPage = page(() => import('@/pages/PartnerRegistrationPage'), 'PartnerRegistrationPage');
 const DriverTripPage = page(() => import('@/pages/DriverTripPage'), 'DriverTripPage');
+const LocLinkPage = page(() => import('@/pages/LocLinkPage'), 'LocLinkPage');
 
 // Shared portal pages
 const NotFound = page(() => import('@/pages/AccessDenied'), 'NotFound');
@@ -101,6 +102,8 @@ export default function App() {
                     <Route path="partners/register/:partnerType" element={<PartnerRegistrationPage />} />
                     {/* Driver phone page: no login, needs a valid active-trip link */}
                     <Route path="driver/:token" element={<DriverTripPage />} />
+                    {/* chasehorse-loc assignment link: opens the app, or offers the APK */}
+                    <Route path="l/:token" element={<LocLinkPage />} />
 
                     {/* ---------- Signed-in portals ---------- */}
                     <Route element={<AppShell />}>
