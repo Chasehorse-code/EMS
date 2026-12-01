@@ -766,6 +766,33 @@ export const restApi: ChaseHorseApi = {
     });
   },
 
+  async getAccountTypes() {
+    return await http<import('@/types').AccountTypeOption[]>('/accounts/types');
+  },
+
+  async listAccounts() {
+    return await http<import('@/types').CreatedAccount[]>('/accounts');
+  },
+
+  async createAccount(input) {
+    return await http<import('@/types').CreatedAccount>('/accounts', { method: 'POST', body: JSON.stringify(input) });
+  },
+
+  async resendAccountInvite(userId) {
+    return await http<import('@/types').CreatedAccount>(`/accounts/${encodeURIComponent(userId)}/resend`, { method: 'POST' });
+  },
+
+  async getAccountPermissions() {
+    return await http<import('@/types').ManagerAccountPermission[]>('/accounts/permissions');
+  },
+
+  async setAccountPermission(managerId, allowedTypes) {
+    return await http<import('@/types').ManagerAccountPermission>(`/accounts/permissions/${encodeURIComponent(managerId)}`, {
+      method: 'PUT',
+      body: JSON.stringify({ allowedTypes }),
+    });
+  },
+
   async getManagerZoneLocations(): Promise<import('@/types').ManagerZoneLocation[]> {
     try {
       const data = await http<import('@/types').ManagerZoneLocation[]>('/admin/managers/zone-locations');

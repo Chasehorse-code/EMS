@@ -372,23 +372,12 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
           )}
         </View>
 
-        {/* Registration Links */}
+        {/* Self-registration is closed: admins create every account and e-mail a set-password link. */}
         <View style={styles.regSection}>
-          <Text style={styles.regPrompt}>Don't have an enterprise account?</Text>
-          <View style={styles.regLinksRow}>
-            <TouchableOpacity style={styles.linkBtn} onPress={onNavigateToRegisterEmployee}>
-              <Text style={styles.linkText}>Register Field Worker</Text>
-            </TouchableOpacity>
-            <Text style={styles.bullet}>•</Text>
-            <TouchableOpacity style={styles.linkBtn} onPress={onNavigateToRegisterCustomer}>
-              <Text style={styles.linkText}>Register Client Entity</Text>
-            </TouchableOpacity>
-            {onNavigateToRegisterDriver && (
-              <TouchableOpacity style={styles.linkBtn} onPress={onNavigateToRegisterDriver}>
-                <Text style={styles.linkText}>I'm a Truck Driver</Text>
-              </TouchableOpacity>
-            )}
-          </View>
+          <Text style={styles.regPrompt}>Don't have an account?</Text>
+          <Text style={[styles.regPrompt, { textAlign: 'center', marginTop: 4 }]}>
+            Your Chasehorse admin or operations manager creates it and e-mails you a link to set your password.
+          </Text>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>

@@ -44,6 +44,9 @@ public class SecurityConfig {
                 // protected by e-mail ownership verification). POST only.
                 .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/v1/public/enquiries", "/api/v1/public/enquiries/**")
                 .permitAll()
+                // "Forgot password": always answers the same, whether or not the address has an account.
+                .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/v1/public/password-reset")
+                .permitAll()
                 .anyRequest().authenticated())
             .oauth2ResourceServer(oauth -> oauth.jwt(Customizer.withDefaults()))
             .build();

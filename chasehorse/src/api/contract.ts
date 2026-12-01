@@ -154,6 +154,15 @@ export interface ChaseHorseApi {
   assignManagerZones(managerId: string, stateCodes: string[]): Promise<import('@/types').ManagerOption>;
   /** Every manager's zone location; tasks and new field workers go to the nearest manager. */
   getManagerZoneLocations(): Promise<import('@/types').ManagerZoneLocation[]>;
+  /** Account types the signed-in admin / manager may create. */
+  getAccountTypes(): Promise<import('@/types').AccountTypeOption[]>;
+  /** Admin: every account created; manager: the ones they created. */
+  listAccounts(): Promise<import('@/types').CreatedAccount[]>;
+  createAccount(input: import('@/types').CreateAccountInput): Promise<import('@/types').CreatedAccount>;
+  resendAccountInvite(userId: string): Promise<import('@/types').CreatedAccount>;
+  /** Admin: which account types each operations manager may create. */
+  getAccountPermissions(): Promise<import('@/types').ManagerAccountPermission[]>;
+  setAccountPermission(managerId: string, allowedTypes: string[]): Promise<import('@/types').ManagerAccountPermission>;
   /** Sets a manager's zone location and re-matches field workers and open tasks. */
   setManagerZoneLocation(
     managerId: string,

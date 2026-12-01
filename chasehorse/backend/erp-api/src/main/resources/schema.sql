@@ -696,3 +696,20 @@ CREATE TABLE IF NOT EXISTS retention_policies (
     updated_at     TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
     note           CLOB
 );
+
+-- V30: admin-created accounts
+CREATE TABLE IF NOT EXISTS account_creation_permissions (
+    manager_id    UUID PRIMARY KEY REFERENCES app_profiles(id) ON DELETE CASCADE,
+    allowed_types VARCHAR(200) NOT NULL DEFAULT '',
+    updated_by    UUID REFERENCES app_profiles(id) ON DELETE SET NULL,
+    updated_at    TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS account_invites (
+    user_id       UUID PRIMARY KEY REFERENCES app_profiles(id) ON DELETE CASCADE,
+    account_type  VARCHAR(40) NOT NULL,
+    invited_by    UUID REFERENCES app_profiles(id) ON DELETE SET NULL,
+    invited_at    TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    last_sent_at  TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    send_count    INT NOT NULL DEFAULT 1
+);

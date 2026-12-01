@@ -26,12 +26,13 @@ const WebsiteLayout = lazy(() => import('@/website/WebsiteLayout'));
 
 // Sign-in, registration & public utility pages
 const LoginPage = page(() => import('@/pages/LoginPage'), 'LoginPage');
-const RegisterEmployeePage = page(() => import('@/pages/RegisterEmployeePage'), 'RegisterEmployeePage');
-const RegisterCustomerPage = page(() => import('@/pages/RegisterCustomerPage'), 'RegisterCustomerPage');
 const PendingApprovalPage = page(() => import('@/pages/PendingApprovalPage'), 'PendingApprovalPage');
-const PartnerRegistrationPage = page(() => import('@/pages/PartnerRegistrationPage'), 'PartnerRegistrationPage');
 const DriverTripPage = page(() => import('@/pages/DriverTripPage'), 'DriverTripPage');
 const LocLinkPage = page(() => import('@/pages/LocLinkPage'), 'LocLinkPage');
+const SetPasswordPage = page(() => import('@/pages/PasswordPages'), 'SetPasswordPage');
+const ForgotPasswordPage = page(() => import('@/pages/PasswordPages'), 'ForgotPasswordPage');
+const RegistrationClosedPage = page(() => import('@/pages/PasswordPages'), 'RegistrationClosedPage');
+const AccountsPage = page(() => import('@/pages/AccountsPage'), 'AccountsPage');
 
 // Shared portal pages
 const NotFound = page(() => import('@/pages/AccessDenied'), 'NotFound');
@@ -93,13 +94,15 @@ export default function App() {
 
                     {/* ---------- Sign-in & registration ---------- */}
                     <Route path="login" element={<LoginPage />} />
-                    <Route path="register" element={<RegisterEmployeePage />} />
-                    <Route path="register/worker" element={<RegisterEmployeePage />} />
-                    <Route path="register/employee" element={<RegisterEmployeePage />} />
-                    <Route path="register/customer" element={<RegisterCustomerPage />} />
+                    {/* Self-registration is closed: admins create every account (Accounts page). */}
+                    <Route path="register" element={<RegistrationClosedPage />} />
+                    <Route path="register/*" element={<RegistrationClosedPage />} />
+                    <Route path="set-password" element={<SetPasswordPage />} />
+                    <Route path="reset-password" element={<SetPasswordPage />} />
+                    <Route path="forgot-password" element={<ForgotPasswordPage />} />
                     <Route path="pending-approval" element={<PendingApprovalPage />} />
                     <Route path="partners/register" element={<Navigate to="/partners" replace />} />
-                    <Route path="partners/register/:partnerType" element={<PartnerRegistrationPage />} />
+                    <Route path="partners/register/:partnerType" element={<RegistrationClosedPage />} />
                     {/* Driver phone page: no login, needs a valid active-trip link */}
                     <Route path="driver/:token" element={<DriverTripPage />} />
                     {/* chasehorse-loc assignment link: opens the app, or offers the APK */}
@@ -119,6 +122,7 @@ export default function App() {
                       <Route path="tasks/:taskId" element={<CustomerTaskDetailsPage />} />
                       <Route path="approvals" element={<ApprovalsPage />} />
                       <Route path="employees" element={<EmployeesPage />} />
+                      <Route path="accounts" element={<AccountsPage />} />
                       <Route path="checklists" element={<ChecklistsPage />} />
                       <Route path="wallet" element={<WalletPage />} />
                       <Route path="admin/areas" element={<AdminAreasPage />} />

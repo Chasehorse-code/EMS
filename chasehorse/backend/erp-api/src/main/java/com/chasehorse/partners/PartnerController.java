@@ -18,11 +18,13 @@ public class PartnerController {
     }
 
     /**
-     * Public Registration endpoint for the 7 partner types.
+     * Closed: every account, partners included, is created by Chasehorse admins (Accounts page).
+     * Partners apply through the website's Partners forms, which reach the enquiry desk.
      */
     @PostMapping("/register")
     public PartnerProfile register(@RequestBody PartnerService.RegistrationRequest req) {
-        return partnerService.register(req);
+        throw com.chasehorse.common.ApiException.forbidden(
+            "Partner accounts are created by Chasehorse. Apply on the Partners page and our team will create your account.");
     }
 
     /**

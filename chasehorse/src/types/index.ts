@@ -496,3 +496,49 @@ export interface ManagerZoneLocation {
 }
 
 
+
+/** Admin-created accounts (Accounts page). */
+export type AccountTypeCode = 'FIELD_WORKER' | 'PARTNER' | 'CUSTOMER' | 'DRIVER' | 'OPERATIONS' | 'ENQUIRY_MANAGER' | 'ADMIN';
+
+export interface AccountTypeOption {
+  type: AccountTypeCode;
+  label: string;
+}
+
+export interface CreateAccountInput {
+  accountType: AccountTypeCode;
+  name: string;
+  email: string;
+  phone?: string;
+  company?: string;
+  stateCode?: string;
+  zonePlace?: string;
+  zoneDistrict?: string;
+  zoneLat?: number;
+  zoneLng?: number;
+}
+
+export interface CreatedAccount {
+  userId: string;
+  displayId: string | null;
+  name: string;
+  email: string;
+  phone: string | null;
+  company: string | null;
+  accountType: AccountTypeCode;
+  typeLabel: string;
+  /** INVITED until the person sets their password, then their account status (ACTIVE, SUSPENDED…). */
+  status: string;
+  invitedByName: string | null;
+  invitedAt: string;
+  lastSentAt: string;
+  sendCount: number;
+}
+
+export interface ManagerAccountPermission {
+  managerId: string;
+  name: string;
+  email: string;
+  displayId: string | null;
+  allowedTypes: AccountTypeCode[];
+}
