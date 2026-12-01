@@ -21,6 +21,10 @@ export interface MapHighlight {
   radiusKm?: number;
   /** Locations matching the client requirement (others are dimmed). */
   relevantIds?: Set<string>;
+  /** Road route to draw, as [lat, lng] points from start to end. */
+  route?: [number, number][];
+  /** Cities the route passes through, shown as small labelled dots. */
+  routeVia?: { name: string; lat: number; lng: number }[];
 }
 
 interface NetworkMapProps extends MapHighlight {
@@ -30,6 +34,8 @@ interface NetworkMapProps extends MapHighlight {
   onSelect: (loc: LogisticsLocation) => void;
   /** When this changes, the map animates to fit these locations. */
   focus: { key: string; ids: string[] } | null;
+  /** Smaller embed: hides the region shortcuts and the legend. */
+  compact?: boolean;
 }
 
 const REGIONS: { label: string; bbox?: [number, number, number, number] }[] = [
@@ -75,6 +81,9 @@ export const NetworkMap: React.FC<NetworkMapProps> = ({
   stopIds,
   radiusKm,
   relevantIds,
+  route,
+  routeVia,
+  compact = false,
 }) => {
   const svgRef = useRef<SVGSVGElement>(null);
   const [box, setBox] = useState<ViewBox>(FULL);
@@ -93,7 +102,8 @@ export const NetworkMap: React.FC<NetworkMapProps> = ({
     const pts = focus.ids.map((id) => projected.get(id)).filter(Boolean) as [number, number][];
     const sel = selectedId ? locations.find((l) => l.id === selectedId) : undefined;
     const ringPad = sel && radiusKm && focus.ids.includes(sel.id) ? radiusKm * unitsPerKm(sel.lat, sel.lng) * 1.35 : 0;
-    if (pts.length) setBox(fitBox(pts, Math.max(pts.length === 1 ? 45 : 25, ringPad)));
+    const pad = compact ? (pts.length === 1 ? 90 : 60) : pts.length === 1 ? 45 : 25;
+    if (pts.length) setBox(fitBox(pts, Math.max(pad, ringPad)));
   }, [focus?.key]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Screen px → map units
@@ -163,7 +173,8 @@ export const NetworkMap: React.FC<NetworkMapProps> = ({
   };
 
   // Everything is sized relative to the current zoom so points stay the same size on screen
-  const s = box.w / FULL.w;
+  // Marks and labels are sized in map units; the small embed needs them larger to read at the same size
+  const s = (box.w / FULL.w) * (compact ? 1.9 : 1);
   const zoom = 1 / s;
   const stopIndex = useMemo(() => new Map((stopIds ?? []).map((id, i) => [id, i + 1])), [stopIds]);
   const hasFocus = Boolean(selectedId || (stopIds && stopIds.length));
@@ -179,6 +190,7 @@ export const NetworkMap: React.FC<NetworkMapProps> = ({
   return (
     <div className="relative w-full h-full select-none">
       {/* Region shortcuts */}
+      {!compact && (
       <div className="absolute top-3 left-3 right-14 z-10 flex gap-1.5 overflow-x-auto [scrollbar-width:none]">
         {REGIONS.map((r) => (
           <button
@@ -193,6 +205,7 @@ export const NetworkMap: React.FC<NetworkMapProps> = ({
           </button>
         ))}
       </div>
+      )}
 
       {/* Zoom controls */}
       <div className="absolute top-3 right-3 z-10 flex flex-col rounded-lg overflow-hidden border border-white/10 bg-[#141414]/90">
@@ -245,6 +258,42 @@ export const NetworkMap: React.FC<NetworkMapProps> = ({
             strokeDasharray={`${3 * s} ${3 * s}`}
           />
         ) : null}
+
+        {/* Road route along the highway corridors */}
+        {route && route.length > 1 ? (() => {
+          const d = route
+            .map(([lat, lng], i) => {
+              const [x, y] = projectLatLng(lat, lng);
+              return `${i ? 'L' : 'M'} ${x} ${y}`;
+            })
+            .join(' ');
+          return (
+            <g pointerEvents="none">
+              <path d={d} fill="none" stroke="#C8582F" strokeOpacity={0.3} strokeWidth={6 * s} strokeLinecap="round" strokeLinejoin="round" />
+              <path d={d} fill="none" stroke="#DB8160" strokeWidth={2 * s} strokeLinecap="round" strokeLinejoin="round" />
+              {(routeVia ?? []).map((v) => {
+                const [x, y] = projectLatLng(v.lat, v.lng);
+                return (
+                  <g key={v.name}>
+                    <circle cx={x} cy={y} r={2.4 * s} fill="#0E0E0E" stroke="#DB8160" strokeWidth={1.2 * s} />
+                    <text
+                      x={x + 4.5 * s}
+                      y={y + 2.6 * s}
+                      fontSize={7 * s}
+                      fontWeight={500}
+                      fill="rgba(255,255,255,0.7)"
+                      stroke="#0E0E0E"
+                      strokeWidth={2.5 * s}
+                      paintOrder="stroke"
+                    >
+                      {v.name}
+                    </text>
+                  </g>
+                );
+              })}
+            </g>
+          );
+        })() : null}
 
         {/* Points */}
         {ordered.map((l) => {
@@ -311,6 +360,7 @@ export const NetworkMap: React.FC<NetworkMapProps> = ({
       </svg>
 
       {/* Legend */}
+      {!compact && (
       <div className="absolute bottom-3 left-3 z-10 flex flex-wrap items-center gap-x-4 gap-y-1.5 px-3 py-2 rounded-lg bg-[#141414]/90 border border-white/10 text-[10.5px] text-white/70">
         <span className="flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 rounded-full bg-[#C8582F] ring-2 ring-[#C8582F]/40" /> Chasehorse hub
@@ -322,6 +372,7 @@ export const NetworkMap: React.FC<NetworkMapProps> = ({
           <span className="w-2.5 h-2.5 rounded-full bg-white border-2 border-[#C8582F]" /> Path stop
         </span>
       </div>
+      )}
     </div>
   );
 };

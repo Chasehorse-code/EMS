@@ -10,8 +10,8 @@ import { PartnerNetworkForm } from './PartnerNetworkForm';
 
 /**
  * Partner applications. Two separate forms:
- *  - ?type=on-field → On-field Logistics Professionals onboarding
- *  - anything else  → Transport & Fleet Partners (common details → role → that role's details)
+ *  - ?type=on-field → Logistics Professionals onboarding
+ *  - anything else  → Logistics Market Partners (common details → role → that role's details)
  */
 export const PartnerApplyPage: React.FC = () => {
   const [params] = useSearchParams();
@@ -23,7 +23,7 @@ export const PartnerApplyPage: React.FC = () => {
       navId="partners"
       hideSidebar
       eyebrow="Partner Onboarding"
-      title={onField ? 'On-field Professionals Application' : 'Transport & Fleet Partners Application'}
+      title={onField ? 'Logistics Professionals Application' : 'Logistics Market Partners Application'}
       intro={
         onField
           ? 'Supervisors, auditors and dock leads: tell us about your experience. Our partner desk reviews every application and gets back to you within 2 business days.'

@@ -25,13 +25,13 @@ const MenuLink: React.FC<{ link: NavCardLink; onNavigate: () => void; className:
     </Link>
   );
 
-/** Tesla-style tile (text only): name, ~2-line description, "Learn more". The whole tile is one link. */
+/** Tesla-style tile (text only): name, short tagline, and its link text ("Learn more" unless the card sets one). The whole tile is one link. */
 const MenuTile: React.FC<{ card: NavCard; onNavigate: () => void }> = ({ card, onNavigate }) => (
   <MenuLink link={card} onNavigate={onNavigate} className="group/tile flex flex-col items-center text-center px-3 py-4 rounded-xl hover:bg-[#F4F4F4] transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[#C8582F]">
     <span className="text-[15px] font-semibold text-[#171A20] leading-snug">{card.title}</span>
-    <span className="mt-1 text-[12.5px] leading-[1.45] text-[#5C5E62]" data-desc>{card.description}</span>
+    <span className="mt-1 text-[12.5px] leading-[1.45] text-[#5C5E62]" data-desc>{card.short}</span>
     <span className="mt-1.5 text-[12.5px] font-medium text-[#393C41] underline underline-offset-4 decoration-[#C9C9C9] group-hover/tile:decoration-[#171A20]">
-      Learn more
+      {card.cta ?? 'Learn more'}
     </span>
   </MenuLink>
 );
@@ -55,14 +55,14 @@ const SideLinks: React.FC<{ groups: NavSideGroup[]; onNavigate: () => void }> = 
   </div>
 );
 
-/** Mobile row: name and description. */
+/** Mobile row: name and short tagline. */
 const MobileTile: React.FC<{ card: NavCard; onNavigate: () => void }> = ({ card, onNavigate }) => (
   <MenuLink link={card} onNavigate={onNavigate} className="flex items-center gap-3 p-2 rounded-xl hover:bg-[#F4F4F4]">
     <span className="min-w-0">
       <span className="flex items-center gap-1 text-[14px] font-semibold text-[#171A20]">
         {card.title} <ArrowRight className="w-3.5 h-3.5 text-[#8C8C8C]" />
       </span>
-      <span className="block text-[12px] leading-snug text-[#5C5E62] line-clamp-2">{card.description}</span>
+      <span className="block text-[12px] leading-snug text-[#5C5E62]">{card.short}</span>
     </span>
   </MenuLink>
 );

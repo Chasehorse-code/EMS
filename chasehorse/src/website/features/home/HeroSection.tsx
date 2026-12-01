@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { HeroTrackEnquiry } from './HeroTrackEnquiry';
+import { GelpNetworkGraphic } from './GelpNetworkGraphic';
 import { motion } from 'framer-motion';
 import { 
   ArrowRight, 
@@ -93,42 +94,22 @@ export const HeroSection: React.FC = () => {
             </div>
 
             {/* Description */}
-            <p className="text-[15px] sm:text-base lg:text-[17px] text-[#625E58] leading-[2] tracking-[0.01em] [word-spacing:0.08em] max-w-xl">
-              <strong className="font-bold text-[#171717]">Chasehorse</strong> brings together ready-to-deploy vetted on-ground talent, intelligent logistics tech, sustainability frameworks and an established market ecosystem seamlessly integrated to scale your operations without bottlenecks, at the best cost and with a high-CX model, enabling businesses to scale rapidly.
+            <p
+              className="text-[14px] sm:text-[15px] text-[#625E58] leading-[1.75] max-w-lg"
+              style={{ fontFamily: "'Figtree', 'Plus Jakarta Sans', sans-serif" }}
+            >
+              Chasehorse integrates the core pillars of logistics: ready-to-deploy
+              talent, ready-to-use digital solutions and a ready sustainability framework. Together they form one platform for industry,
+              bringing a consistent, effective, high-quality customer experience and rapid growth.
             </p>
-
-            {/* The 4 Core Capability Pillars (From Odoo Website in Image 1 & 2) */}
-            <div className="space-y-2">
-              <span className="text-[11px] font-mono uppercase tracking-wider text-[#8C877D] font-bold block">
-                Integrated Operational Layers:
-              </span>
-              <div className="flex flex-wrap gap-2">
-                <span className="px-3 py-1.5 rounded-xl bg-white border border-[#E2DED5] text-xs font-bold text-[#171717] hover:border-[#C8582F] transition-colors flex items-center space-x-1.5 shadow-sm">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#C8582F]" />
-                  <span>Ready to Deploy +</span>
-                </span>
-                <span className="px-3 py-1.5 rounded-xl bg-white border border-[#E2DED5] text-xs font-bold text-[#171717] hover:border-[#C8582F] transition-colors flex items-center space-x-1.5 shadow-sm">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#C8582F]" />
-                  <span>Technology +</span>
-                </span>
-                <span className="px-3 py-1.5 rounded-xl bg-white border border-[#E2DED5] text-xs font-bold text-[#171717] hover:border-[#C8582F] transition-colors flex items-center space-x-1.5 shadow-sm">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#107C41]" />
-                  <span>ESG-Sustainability +</span>
-                </span>
-                <span className="px-3 py-1.5 rounded-xl bg-white border border-[#E2DED5] text-xs font-bold text-[#171717] hover:border-[#C8582F] transition-colors flex items-center space-x-1.5 shadow-sm">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#171717]" />
-                  <span>Live Market</span>
-                </span>
-              </div>
-            </div>
 
             {/* Primary Action Buttons */}
             <div className="pt-2 flex flex-wrap items-center gap-3">
               <Link
-                to="/discover/network"
+                to="/platform/what-is-gelp"
                 className="w-full sm:w-auto justify-center px-6 py-3.5 bg-[#C8582F] hover:bg-[#AE4A26] text-white font-bold rounded-xl text-sm flex items-center space-x-2 shadow-lg shadow-[#C8582F]/25 transition-all group"
               >
-                <span>Explore the Network</span>
+                <span>Know More</span>
                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
               </Link>
 
@@ -144,7 +125,8 @@ export const HeroSection: React.FC = () => {
           </div>
 
           {/* ================= RIGHT: LIVE + TRACK ================= */}
-          <div className="lg:col-span-5">
+          <div className="lg:col-span-5 space-y-2">
+            <GelpNetworkGraphic className="w-[108%] max-w-none -mx-[4%]" />
             <HeroTrackEnquiry />
           </div>
 

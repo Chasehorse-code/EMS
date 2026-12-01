@@ -60,8 +60,9 @@ const gstOptional: FieldDef = { key: 'gst', label: 'GST Number', type: 'text', p
 export const BOOK_TRUCK_RATE_FIELDS: FieldDef[] = [
   { key: 'pickup', label: 'Pickup Location', type: 'text', required: true, role: 'city', placeholder: 'Address or city' },
   { key: 'delivery', label: 'Delivery Location', type: 'text', required: true, placeholder: 'Address or city' },
-  { key: 'vehicle', label: 'Truck Capacity', type: 'select', required: true, options: TRUCK_VEHICLES },
-  { key: 'serviceType', label: 'Service Type', type: 'select', required: true, options: ['Full Truck Load (FTL)', 'Part Truck Load (PTL)', 'Express Delivery', 'Dedicated Vehicle'] },
+  { key: 'serviceType', label: 'Service Type', type: 'choice', required: true, wide: true, options: ['Full Truck Load (FTL)', 'Part Truck Load (PTL)', 'Express Delivery', 'Dedicated Vehicle'] },
+  { key: 'vehicle', label: 'Truck Capacity', type: 'choice', required: true, wide: true, options: TRUCK_VEHICLES },
+  { key: 'trucks', label: 'Number of Trucks', type: 'count', required: true, wide: true },
 ];
 
 /** Step 1b: Share details to be connected (laid out in two rows; the e-mail follows the phone). */
@@ -178,7 +179,7 @@ export const CONNECT_FORM: FormDef = {
   actions: [{ label: 'Connect Now' }],
 };
 
-/* ---------- Partners: combined "Transport & Fleet Partners" form (sheet items 10–14) ---------- */
+/* ---------- Partners: combined "Logistics Market Partners" form (sheet items 10–14) ---------- */
 
 /** Step 1 — asked once, whatever the role. */
 export const PARTNER_COMMON_FIELDS: FieldDef[] = [

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, Clock, MapPin, Radio, Truck } from 'lucide-react';
+import { ArrowRight, Check, Clock, MapPin, Truck } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import {
   FieldGrid,
@@ -16,6 +16,32 @@ import { EnquiryError, EnquiryReceiptCard } from '../../components/enquiries/Enq
 import { BOOK_TRUCK_BOOKING_FIELDS, BOOK_TRUCK_CONTACT_FIELDS, BOOK_TRUCK_RATE_FIELDS } from '../../data/serviceForms';
 
 const STEP_ONE_FIELDS: FieldDef[] = [...BOOK_TRUCK_RATE_FIELDS, ...BOOK_TRUCK_CONTACT_FIELDS];
+const CONTACT_FIELDS = BOOK_TRUCK_CONTACT_FIELDS.map((f) => (f.key === 'goods' ? { ...f, wide: true } : f));
+
+const STEPS = ['Route & contact', 'Departure & load', 'Confirmed'];
+
+/** Progress across the three stages of a booking. */
+const Stepper: React.FC<{ current: number }> = ({ current }) => (
+  <ol className="flex items-center gap-2 sm:gap-3">
+    {STEPS.map((label, i) => {
+      const done = i < current;
+      const active = i === current;
+      return (
+        <li key={label} className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1 last:flex-none">
+          <span
+            className={`shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-xs font-black transition-colors ${
+              done ? 'bg-[#C8582F] text-white' : active ? 'bg-[#171717] text-white ring-4 ring-[#171717]/10' : 'bg-[#F1EEE8] text-[#8C877D]'
+            }`}
+          >
+            {done ? <Check className="w-3.5 h-3.5" /> : i + 1}
+          </span>
+          <span className={`hidden sm:block text-xs font-bold truncate ${active ? 'text-[#171717]' : 'text-[#8C877D]'}`}>{label}</span>
+          {i < STEPS.length - 1 && <span className={`flex-1 h-px min-w-4 ${done ? 'bg-[#C8582F]' : 'bg-[#E2DED5]'}`} />}
+        </li>
+      );
+    })}
+  </ol>
+);
 
 interface Departure {
   id: string;
@@ -42,9 +68,9 @@ function sampleDepartures(now: Date): Departure[] {
 const fmtTime = (d: Date) =>
   d.toLocaleString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 
-const SectionTitle: React.FC<{ n: number; title: string; hint?: string }> = ({ n, title, hint }) => (
-  <div className="flex items-baseline gap-3">
-    <span className="w-6 h-6 shrink-0 rounded-full bg-[#171717] text-white text-xs font-bold flex items-center justify-center">{n}</span>
+const SectionTitle: React.FC<{ n: number; title: string; hint?: string }> = ({ title, hint }) => (
+  <div className="flex gap-3">
+    <span aria-hidden className="w-1 shrink-0 rounded-full bg-[#C8582F]" />
     <div>
       <h3 className="text-base sm:text-lg font-extrabold text-[#171717]">{title}</h3>
       {hint && <p className="text-xs text-[#625E58]">{hint}</p>}
@@ -53,14 +79,21 @@ const SectionTitle: React.FC<{ n: number; title: string; hint?: string }> = ({ n
 );
 
 /** Book Truck Now: check rates + contact details → Book Now → vehicle schedule + load details → submit (breakup e-mailed). */
-export const BookTruckFlow: React.FC = () => {
-  const [values, setValues] = useState<FormValues>({});
+export const BookTruckFlow: React.FC<{
+  /** Called whenever the pickup or delivery text changes (drives the route map). */
+  onRouteChange?: (pickup: string, delivery: string) => void;
+}> = ({ onRouteChange }) => {
+  const [values, setValues] = useState<FormValues>({ trucks: '1' });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [step, setStep] = useState<'details' | 'book'>('details');
   const [departureId, setDepartureId] = useState<string | null>(null);
   const enquiry = useEnquiry();
   const account = useAccountDetails();
   const departures = useMemo(() => sampleDepartures(new Date()), []);
+
+  useEffect(() => {
+    onRouteChange?.(values.pickup ?? '', values.delivery ?? '');
+  }, [values.pickup, values.delivery]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Fill name / company / phone / e-mail from the signed-in account, without overwriting anything typed.
   const accountKey = account ? JSON.stringify(account) : '';
@@ -141,15 +174,16 @@ export const BookTruckFlow: React.FC = () => {
     setStep('details');
     setDepartureId(null);
     setErrors({});
-    setValues((p) => Object.fromEntries(BOOK_TRUCK_CONTACT_FIELDS.filter((f) => f.role).map((f) => [f.key, p[f.key] ?? ''])));
+    setValues((p) => ({ trucks: '1', ...Object.fromEntries(BOOK_TRUCK_CONTACT_FIELDS.filter((f) => f.role).map((f) => [f.key, p[f.key] ?? ''])) }));
     enquiry.reset();
   };
 
-  const card = 'bg-white rounded-3xl border border-[#E2DED5] p-6 sm:p-8 shadow-sm space-y-6';
+  const card = 'bg-white rounded-3xl border border-[#E2DED5] p-6 sm:p-8 shadow-[0_20px_50px_-30px_rgba(23,23,23,0.35)] space-y-6';
 
   if (enquiry.receipt) {
     return (
       <div className={card}>
+        <Stepper current={2} />
         <EnquiryReceiptCard
           receipt={enquiry.receipt}
           email={enquiry.email}
@@ -161,29 +195,16 @@ export const BookTruckFlow: React.FC = () => {
     );
   }
 
-  const liveBanner = (
-    <div className="flex items-center gap-3 px-4 py-3 rounded-2xl bg-[#171717] text-white">
-      <span className="relative flex w-2.5 h-2.5 shrink-0">
-        <span className="absolute inset-0 rounded-full bg-[#C8582F] opacity-60 animate-ping" />
-        <span className="relative w-2.5 h-2.5 rounded-full bg-[#C8582F]" />
-      </span>
-      <Radio className="w-4 h-4 text-[#C8582F] shrink-0" />
-      <p className="text-xs sm:text-sm">
-        <span className="font-bold">Live booking coming soon</span>
-      </p>
-    </div>
-  );
-
   if (step === 'book') {
     return (
       <div className="space-y-6">
-        {liveBanner}
         <div className={card}>
+          <Stepper current={1} />
           <div className="flex items-center justify-between gap-3 p-4 rounded-2xl bg-[#FAF8F5] border border-[#E2DED5]">
             <div className="min-w-0">
               <span className="block text-[11px] font-mono font-bold uppercase tracking-wider text-[#C8582F]">Book Now</span>
               <span className="block text-sm font-bold text-[#171717] truncate">
-                {values.pickup} → {values.delivery} · {values.vehicle} · {values.serviceType}
+                {values.pickup} → {values.delivery} · {values.trucks} × {values.vehicle} · {values.serviceType}
               </span>
             </div>
             <button type="button" onClick={() => setStep('details')} className="shrink-0 text-xs font-bold text-[#625E58] hover:text-[#C8582F]">
@@ -251,22 +272,22 @@ export const BookTruckFlow: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {liveBanner}
       <div className={card}>
-        <SectionTitle n={1} title="Check Freight Rates" />
+        <Stepper current={0} />
+
+        <SectionTitle n={1} title="Check Freight Rates" hint="Where is the load going? The route appears on the map as you type." />
         <FieldGrid fields={BOOK_TRUCK_RATE_FIELDS} values={values} errors={errors} idPrefix="book-truck-rate" onChange={set} />
 
         <div className="border-t border-[#E2DED5]" />
 
         <SectionTitle n={2} title="Share details to be connected" />
         <FieldGrid
-          fields={BOOK_TRUCK_CONTACT_FIELDS}
+          fields={CONTACT_FIELDS}
           values={values}
           errors={errors}
           idPrefix="book-truck"
           onChange={set}
-          columns={3}
-          emailAfter="phone"
+          emailAfter="goods"
           emailSlot={<VerifiedEmailField {...enquiry.emailField} id="book-truck-email" label="Email ID *" />}
         />
 
@@ -276,10 +297,10 @@ export const BookTruckFlow: React.FC = () => {
           <button
             type="button"
             onClick={bookNow}
-            className="w-full px-6 py-3.5 rounded-xl bg-[#C8582F] hover:bg-[#AE4A26] text-white shadow-md transition-colors inline-flex flex-col items-center"
+            className="group w-full px-6 py-4 rounded-2xl bg-[#C8582F] hover:bg-[#AE4A26] text-white shadow-[0_12px_30px_-12px_rgba(200,88,47,0.8)] transition-colors inline-flex flex-col items-center"
           >
             <span className="inline-flex items-center gap-2 text-sm font-bold">
-              Book Now <ArrowRight className="w-4 h-4" />
+              Book Now <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
             </span>
             <span className="text-[11px] font-medium text-white/80">Confirmation in 30 min</span>
           </button>

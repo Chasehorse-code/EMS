@@ -84,7 +84,7 @@ const formatDob = (iso: string) => {
 const buildMessage = (f: OnFieldForm) => {
   const permanent = f.sameAddress ? f.currentAddress : f.permanentAddress;
   const lines = [
-    'Hi Chasehorse team! Here is my On-Field CX Lead onboarding application.',
+    'Hi Chasehorse team! Here is my Logistics Professional onboarding application.',
     '',
     '*Personal details*',
     `Full Name: ${f.name}`,

@@ -6,7 +6,7 @@ import { IndiaLogisticsNetwork } from '../discover/network/IndiaLogisticsNetwork
 
 export const HomePage: React.FC = () => {
   return (
-    <div className="w-full bg-[#f3f0e8]">
+    <div className="w-full bg-white">
       {/* 1. Hero Section (fills the first screen) */}
       <HeroSection />
 

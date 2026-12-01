@@ -8,16 +8,16 @@ export type PartnersTopic = 'on-field' | 'network';
 
 const PAGES: Record<PartnersTopic, { title: string; intro: string }> = {
   'on-field': {
-    title: 'On-field Logistics Professionals',
+    title: 'Logistics Professionals',
     intro: 'Join our vetted network of warehouse supervisors, dock inspection leads, packaging auditors, and GST liaison specialists.',
   },
   network: {
-    title: 'Transport & Fleet Partners',
+    title: 'Logistics Market Partners',
     intro: 'Steady loads, verified clients and fast payments. Fill in one short form and pick your role.',
   },
 };
 
-/** Who can apply as a Transport & Fleet partner — one short line each. */
+/** Who can apply as a Logistics Market Partner — one short line each. */
 const NETWORK_ROLES: { icon: React.ElementType; title: string; text: string }[] = [
   { icon: Truck, title: 'Transporters', text: 'Daily spot and contract loads, with no broker cut.' },
   { icon: Users, title: 'Fleet Owners', text: 'Return loads, verified shippers and quick settlements.' },
@@ -39,12 +39,14 @@ export const PartnersTopicPage: React.FC<{ topic: PartnersTopic }> = ({ topic })
       intro={page.intro}
       hideSidebar
       actions={
-        <Link
-          to={topic === 'on-field' ? '/partners/apply?type=on-field#apply' : '/partners/apply#apply'}
-          className="px-6 py-3.5 bg-[#C8582F] text-white font-bold rounded-xl hover:bg-[#AE4A26] transition-colors text-sm inline-flex items-center gap-2 shadow-lg"
-        >
-          {topic === 'on-field' ? 'Apply as On-field Professional' : 'Apply as Transport & Fleet Partner'} <ArrowRight className="w-4 h-4" />
-        </Link>
+        topic === 'on-field' ? (
+          <Link
+            to="/partners/apply?type=on-field#apply"
+            className="px-6 py-3.5 bg-[#C8582F] text-white font-bold rounded-xl hover:bg-[#AE4A26] transition-colors text-sm inline-flex items-center gap-2 shadow-lg"
+          >
+            Apply as Logistics Professional <ArrowRight className="w-4 h-4" />
+          </Link>
+        ) : undefined
       }
     >
       {topic === 'on-field' && <OnFieldPartnerSection onEnquire={() => {}} compact />}
@@ -64,6 +66,15 @@ export const PartnersTopicPage: React.FC<{ topic: PartnersTopic }> = ({ topic })
                 </div>
               </div>
             ))}
+          </div>
+          <div className="pt-2 border-t border-[#EFEAE2] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <p className="text-sm text-[#625E58]">One short form for every role. Pick yours on the next step.</p>
+            <Link
+              to="/partners/apply#apply"
+              className="shrink-0 px-6 py-3.5 bg-[#C8582F] text-white font-bold rounded-xl hover:bg-[#AE4A26] transition-colors text-sm inline-flex items-center justify-center gap-2 shadow-lg"
+            >
+              Apply as Logistics Market Partner <ArrowRight className="w-4 h-4" />
+            </Link>
           </div>
         </section>
       )}

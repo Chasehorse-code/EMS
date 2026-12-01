@@ -27,7 +27,7 @@ const STEPS: { id: Step; label: string }[] = [
 ];
 
 /**
- * Transport & Fleet Partners application.
+ * Logistics Market Partners application.
  * Step 1 asks the questions every role shares, step 2 picks a role,
  * step 3 opens only that role's own questions.
  */
@@ -91,7 +91,7 @@ export const PartnerNetworkForm: React.FC = () => {
       company: main.company,
       city: main.city,
       message: main.message,
-      details: { Form: 'Transport & Fleet Partners', 'Partner role': role.label, ...common.details, ...specific.details },
+      details: { Form: 'Logistics Market Partners', 'Partner role': role.label, ...common.details, ...specific.details },
     });
     if (!receipt) return;
     try {

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, MessageSquare, Mail, MapPin } from 'lucide-react';
+import { ArrowRight, MessageSquare, Mail, MapPin, Phone } from 'lucide-react';
+import { APP_CONFIG } from '../../lib/config';
 
 const HUBS = [
   { name: 'Bengaluru', hq: true },
@@ -23,11 +24,8 @@ export const SiteFooter: React.FC = () => {
               ● PAN-INDIA FIELD EXECUTION
             </span>
             <h3 className="text-2xl sm:text-3xl font-extrabold text-white">
-              Ready to eliminate transit damages, dock delays, and logistics blind spots?
+              Ready to scale your business with zero assets and high efficiency?
             </h3>
-            <p className="text-sm text-[#E2DED5]/80 leading-relaxed">
-              Deploy vetted field supervisors, digitize E-way bill tracking, or customize a Tier 1-3 operational framework for your supply chain today.
-            </p>
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-3 shrink-0">
@@ -61,9 +59,7 @@ export const SiteFooter: React.FC = () => {
                 draggable={false}
                 className="h-6 w-auto select-none"
               />
-              <p className="text-sm text-[#E2DED5]/70 leading-relaxed max-w-xs">
-                Growth Enabling Logiworkx Partner (GELP) — vetted people, technology and market access for on-ground logistics.
-              </p>
+              <p className="text-sm text-[#E2DED5]/70">Talent, technology and sustainability on one platform.</p>
             </div>
 
             {/* Operating hubs */}
@@ -94,6 +90,20 @@ export const SiteFooter: React.FC = () => {
               <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-white/50">
                 Get in touch
               </span>
+              <a
+                href={`tel:${APP_CONFIG.SUPPORT_PHONE.replace(/\s/g, '')}`}
+                className="inline-flex items-center gap-2 text-sm font-semibold text-white hover:text-[#C8582F] transition-colors"
+              >
+                <Phone className="w-4 h-4 text-[#C8582F]" />
+                {APP_CONFIG.SUPPORT_PHONE}
+              </a>
+              <a
+                href={`mailto:${APP_CONFIG.SUPPORT_EMAIL}`}
+                className="inline-flex items-center gap-2 text-sm font-semibold text-white hover:text-[#C8582F] transition-colors break-all"
+              >
+                <Mail className="w-4 h-4 text-[#C8582F] shrink-0" />
+                {APP_CONFIG.SUPPORT_EMAIL}
+              </a>
               <Link
                 to="/contact"
                 className="inline-flex items-center gap-2 rounded-xl border border-white/15 px-4 py-2.5 text-sm font-semibold text-white hover:border-[#C8582F] hover:text-[#C8582F] transition-colors"

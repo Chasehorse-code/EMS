@@ -21,11 +21,11 @@ export function validateFields(fields: FieldDef[], values: FormValues): Record<s
   for (const f of fields) {
     const v = (values[f.key] ?? '').trim();
     if (!v) {
-      if (f.required) errors[f.key] = f.type === 'select' || f.type === 'yesno' || f.type === 'multiselect' ? 'Please choose an option.' : 'This field is required.';
+      if (f.required) errors[f.key] = f.type === 'select' || f.type === 'choice' || f.type === 'yesno' || f.type === 'multiselect' ? 'Please choose an option.' : 'This field is required.';
       continue;
     }
     if (f.type === 'tel' && (digits(v).length < 10 || digits(v).length > 13)) errors[f.key] = 'Enter a valid mobile number.';
-    if (f.type === 'number' && !(Number(v) > 0)) errors[f.key] = 'Enter a number greater than 0.';
+    if ((f.type === 'number' || f.type === 'count') && !(Number(v) > 0)) errors[f.key] = 'Enter a number greater than 0.';
   }
   return errors;
 }
@@ -73,6 +73,70 @@ const FieldInput: React.FC<{
         </select>
       );
       break;
+    case 'choice': {
+      const count = field.options?.length ?? 0;
+      // Even grid: up to 4 options sit in one row, more fall into rows of 3
+      const cols = count <= 4 ? (count <= 2 ? 'grid-cols-2' : 'grid-cols-2 sm:grid-cols-4') : 'grid-cols-2 sm:grid-cols-3';
+      control = (
+        <div role="radiogroup" aria-labelledby={`${id}-label`} className={`grid ${cols} gap-2`}>
+          {field.options?.map((o) => {
+            const on = value === o;
+            return (
+              <button
+                key={o}
+                type="button"
+                role="radio"
+                aria-checked={on}
+                onClick={() => onChange(on ? '' : o)}
+                className={`min-h-[44px] px-3 py-2 rounded-xl border text-[13px] leading-tight text-center transition-colors ${
+                  on
+                    ? 'border-[#C8582F] bg-[#C8582F]/[0.08] text-[#171717] font-bold ring-1 ring-[#C8582F]'
+                    : `bg-white text-[#3A3833] font-semibold hover:border-[#171717]/40 ${error ? 'border-red-300' : 'border-[#E2DED5]'}`
+                }`}
+              >
+                {o}
+              </button>
+            );
+          })}
+        </div>
+      );
+      break;
+    }
+    case 'count': {
+      const n = Math.max(0, parseInt(value, 10) || 0);
+      const step = (d: number) => onChange(String(Math.max(1, n + d)));
+      const btn =
+        'w-9 h-9 shrink-0 rounded-lg bg-white border border-[#E2DED5] text-base font-bold text-[#171717] hover:border-[#171717]/40 disabled:opacity-40 transition-colors';
+      return (
+        <div className={field.wide ? 'sm:col-span-2' : ''} data-error={error ? 'true' : undefined}>
+          <div className={`flex items-center justify-between gap-4 px-4 py-2.5 rounded-xl border bg-[#FAF8F5] ${error ? 'border-red-400' : 'border-[#E2DED5]'}`}>
+            <label htmlFor={id} id={`${id}-label`} className="text-sm font-bold text-[#171717]">
+              {field.label}
+              {field.required && <span className="text-[#C8582F]"> *</span>}
+            </label>
+            <div className="flex items-center gap-1.5">
+              <button type="button" aria-label={`Fewer ${field.label.toLowerCase()}`} onClick={() => step(-1)} disabled={n <= 1} className={btn}>
+                −
+              </button>
+              <input
+                id={id}
+                aria-invalid={!!error}
+                type="number"
+                min={1}
+                inputMode="numeric"
+                value={value}
+                onChange={(e) => onChange(e.target.value.replace(/\D/g, ''))}
+                className="w-12 bg-transparent text-center text-base font-black text-[#171717] outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
+              />
+              <button type="button" aria-label={`More ${field.label.toLowerCase()}`} onClick={() => step(1)} className={btn}>
+                +
+              </button>
+            </div>
+          </div>
+          {error && <span className="mt-1 block text-xs font-semibold text-red-600">{error}</span>}
+        </div>
+      );
+    }
     case 'multiselect': {
       const chosen = value ? value.split(MULTI_SEP) : [];
       const toggle = (o: string) =>

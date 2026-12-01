@@ -130,7 +130,7 @@ export const PartnersPage: React.FC = () => {
   );
 };
 
-/** Partners › On-field Logistics Professionals */
+/** Partners › Logistics Professionals */
 /**
  * `compact` is used on the On-field page itself: its banner already carries the title,
  * description and Apply button, so only the benefits are shown here.
@@ -138,7 +138,7 @@ export const PartnersPage: React.FC = () => {
 export const OnFieldPartnerSection: React.FC<{ onEnquire: (title: string) => void; compact?: boolean }> = ({ compact = false }) => (
     <div id="on-field" className="bg-white rounded-3xl border border-[#E2DED5] p-8 sm:p-12 shadow-sm space-y-6 scroll-mt-24">
       {compact ? (
-        <h2 className="text-xl sm:text-2xl font-extrabold text-[#171717]">Why join as an on-field professional</h2>
+        <h2 className="text-xl sm:text-2xl font-extrabold text-[#171717]">Why join as a logistics professional</h2>
       ) : (
       <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
         <div className="space-y-3 max-w-2xl">
@@ -147,7 +147,7 @@ export const OnFieldPartnerSection: React.FC<{ onEnquire: (title: string) => voi
             <span>CATEGORY 1: ON-GROUND WORKFORCE</span>
           </div>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-[#171717]">
-            On-Field Logistics Professionals
+            Logistics Professionals
           </h2>
           <p className="text-sm text-[#625E58] leading-relaxed">
             We invite skilled warehouse supervisors, dock inspection leads, packaging auditors, and GST liaison specialists to join our certified field roster across our 6 metro zones.

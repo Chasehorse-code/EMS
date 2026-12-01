@@ -14,8 +14,13 @@ export interface NavCardLink {
 
 export interface NavCard {
   title: string;
+  /** Short "what | how" tagline shown in the navbar menus. */
+  short: string;
+  /** Longer description, used where a card has room (e.g. Live Market cards on the network map). */
   description: string;
   path: string;
+  /** Link text under the tagline in the navbar menu; defaults to "Learn more". */
+  cta?: string;
 }
 
 export interface NavSideGroup {
@@ -43,16 +48,19 @@ export const NAV_DROPDOWNS: Record<string, NavDropdown> = {
     cards: [
       {
         title: 'What is GELP',
+        short: 'Talent, tech & finance | one system',
         description: 'Growth Enabling Logiworkx Platform: vetted talent, tech and finance as one system.',
         path: '/platform/what-is-gelp',
       },
       {
         title: 'Design Your Solution',
+        short: 'Pick services | get your blueprint',
         description: 'Pick Tier 1–3 services, build your blueprint and get a tailored plan.',
         path: '/design-your-solution',
       },
       {
         title: 'Customer Stories',
+        short: 'Impact shown | case studies',
         description: 'Case studies and impact delivered on ground.',
         path: '/discover/stories',
       },
@@ -63,16 +71,19 @@ export const NAV_DROPDOWNS: Record<string, NavDropdown> = {
     cards: [
       {
         title: 'Sectors',
+        short: 'Shippers & 3PLs | retail & freight',
         description: 'Shippers, 3PLs, retailers and freight operators — built around how each runs.',
         path: '/solutions/sectors',
       },
       {
         title: 'Industries',
+        short: 'Auto & FMCG | pharma & machinery',
         description: 'Automotive, FMCG, pharma and heavy machinery playbooks, executed on ground.',
         path: '/solutions/industries',
       },
       {
         title: 'Partner Ecosystem',
+        short: 'Carriers | integrations & partners',
         description: 'Integrations, carriers and service partners that plug into your operations.',
         path: '/solutions/ecosystem',
       },
@@ -83,21 +94,25 @@ export const NAV_DROPDOWNS: Record<string, NavDropdown> = {
     cards: [
       {
         title: 'Book Truck Now',
+        short: 'FTL & part-load | terminal space',
         description: 'Instant FTL and part-load trucks, plus secure terminal space for your fleet.',
         path: '/live-market/book-truck',
       },
       {
         title: 'Deploy On-Field Lead',
+        short: 'Vetted leads | at your site',
         description: 'Vetted operational leads and supervisors dispatched to your dock or site.',
         path: '/live-market/on-field-lead',
       },
       {
         title: 'Today Freight Index',
+        short: 'Live ₹/km rates | trip finance',
         description: 'Live ₹/km lane rates across India, and working capital for your trips.',
         path: '/live-market/freight-index',
       },
       {
         title: 'Live Fleet Tracking',
+        short: 'Real-time GPS | 5-min updates',
         description: 'Real-time GPS truck tracking between origin and destination with 5-minute automated updates.',
         path: '/live-market/tracking',
       },
@@ -108,26 +123,31 @@ export const NAV_DROPDOWNS: Record<string, NavDropdown> = {
     cards: [
       {
         title: 'About Us',
+        short: 'Our story | our team',
         description: 'Our story, mission and the people behind it.',
         path: '/discover/about',
       },
       {
         title: 'India Logistics Network',
+        short: 'Hubs | routes',
         description: 'Hubs, locations and routes across India.',
         path: '/discover/network',
       },
       {
         title: 'Sustainability',
+        short: 'ESG | greener ops',
         description: 'ESG frameworks, emissions tracking and greener operations.',
         path: '/services/esg-sustainability',
       },
       {
         title: 'Careers',
+        short: 'Join us | grow with us',
         description: 'Build the backbone of Indian logistics with us.',
         path: '/careers',
       },
       {
         title: 'Contact Us',
+        short: 'Talk to us | quick reply',
         description: 'Talk to our team — we reply within a day.',
         path: '/contact',
       },
@@ -138,11 +158,13 @@ export const NAV_DROPDOWNS: Record<string, NavDropdown> = {
     cards: [
       {
         title: 'Online Store',
+        short: 'Certified PPE | delivered to site',
         description: 'Certified PPE, lashing gear and safety apparel, delivered to your sites.',
         path: '/hse-shop',
       },
       {
         title: 'Find Offline Store',
+        short: 'HSE depots | near your hubs',
         description: 'HSE depots near your hubs — or a managed store run inside your own facility.',
         path: '/hse-shop/offline-stores',
       },
@@ -152,14 +174,18 @@ export const NAV_DROPDOWNS: Record<string, NavDropdown> = {
   partners: {
     cards: [
       {
-        title: 'On-field professionals',
+        title: 'Logistics Professionals',
+        short: 'Supervisors & leads | join us',
         description: 'Join us — supervisors, auditors and dock leads in our vetted on-ground network.',
         path: '/partners/on-field',
+        cta: 'Register',
       },
       {
-        title: 'Transport & Fleet Partners',
+        title: 'Logistics Market Partners',
+        short: 'Transport, fleet & finance | one form',
         description: 'Transporters, fleet owners, drivers, freight traders, freight financials and terminal space owners — one application.',
         path: '/partners/network',
+        cta: 'Register',
       },
     ],
     footerActions: [

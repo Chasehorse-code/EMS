@@ -3,7 +3,7 @@ import { Mail, Phone, MapPin } from 'lucide-react';
 
 export const VerifiedContactBar: React.FC = () => {
   return (
-    <div className="w-full bg-[#f3f0e8] py-8 border-b border-[#171717]/10">
+    <div className="w-full bg-white py-8 border-b border-[#171717]/10">
       <div className="max-w-[1180px] mx-auto px-6">
         <div className="p-6 sm:p-8 bg-white rounded-[18px] border border-[#171717]/8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-center shadow-sm text-xs">
           <div>

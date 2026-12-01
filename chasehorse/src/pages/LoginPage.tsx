@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { Mail, Lock, Eye, EyeOff, ArrowRight, AlertCircle, Building2, User, ArrowLeft } from 'lucide-react';
+import { Mail, Lock, Eye, EyeOff, ArrowRight, AlertCircle, ArrowLeft } from 'lucide-react';
 import { useAuth, type UserProfile } from '@/context/AuthContext';
 import { ChaseHorseLogo } from '@/components/ui/ChaseHorseLogo';
 import { EmailOtpStep } from '@/components/auth/EmailOtpStep';
@@ -442,90 +442,6 @@ export function LoginPage() {
               <ArrowRight size={16} />
             </button>
           </form>
-
-          {/* New to Chasehorse Section */}
-          <div
-            style={{
-              marginTop: '1.5rem',
-              borderTop: '1px solid #EAE6DC',
-              paddingTop: '1.25rem',
-            }}
-          >
-            <p
-              style={{
-                margin: '0 0 0.75rem 0',
-                fontSize: '0.6875rem',
-                fontWeight: 700,
-                color: '#8E8B82',
-                textTransform: 'uppercase',
-                letterSpacing: '0.06em',
-                fontFamily: "'JetBrains Mono', 'SF Mono', Consolas, monospace",
-              }}
-            >
-              Don't have an account?
-            </p>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
-              <Link
-                to="/register/customer"
-                style={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  padding: '9px 12px',
-                  borderRadius: '8px',
-                  border: '1px solid #DDD8CC',
-                  background: '#FBFAF7',
-                  textDecoration: 'none',
-                  transition: 'border-color 150ms ease, transform 150ms ease',
-                }}
-                onMouseEnter={(e) => {
-                  (e.currentTarget as HTMLElement).style.borderColor = '#151515';
-                  (e.currentTarget as HTMLElement).style.transform = 'translateY(-1px)';
-                }}
-                onMouseLeave={(e) => {
-                  (e.currentTarget as HTMLElement).style.borderColor = '#DDD8CC';
-                  (e.currentTarget as HTMLElement).style.transform = 'none';
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#151515', fontWeight: 600, fontSize: '0.8125rem' }}>
-                  <Building2 size={14} />
-                  <span>Business</span>
-                </div>
-                <span style={{ fontSize: '0.6875rem', color: '#5E5B53', marginTop: '2px' }}>
-                  Post tasks
-                </span>
-              </Link>
-
-              <Link
-                to="/register/worker"
-                style={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  padding: '9px 12px',
-                  borderRadius: '8px',
-                  border: '1px solid #DDD8CC',
-                  background: '#FBFAF7',
-                  textDecoration: 'none',
-                  transition: 'border-color 150ms ease, transform 150ms ease',
-                }}
-                onMouseEnter={(e) => {
-                  (e.currentTarget as HTMLElement).style.borderColor = '#151515';
-                  (e.currentTarget as HTMLElement).style.transform = 'translateY(-1px)';
-                }}
-                onMouseLeave={(e) => {
-                  (e.currentTarget as HTMLElement).style.borderColor = '#DDD8CC';
-                  (e.currentTarget as HTMLElement).style.transform = 'none';
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#151515', fontWeight: 600, fontSize: '0.8125rem' }}>
-                  <User size={14} />
-                  <span>Worker</span>
-                </div>
-                <span style={{ fontSize: '0.6875rem', color: '#5E5B53', marginTop: '2px' }}>
-                  Join ground ops
-                </span>
-              </Link>
-            </div>
-          </div>
         </div>
 
         {/* Security Footer Note */}
