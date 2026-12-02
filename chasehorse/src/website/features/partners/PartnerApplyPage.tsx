@@ -27,7 +27,7 @@ export const PartnerApplyPage: React.FC = () => {
       intro={
         onField
           ? 'Supervisors, auditors and dock leads: tell us about your experience. Our partner desk reviews every application and gets back to you within 2 business days.'
-          : 'Transporters, fleet owners, drivers, freight traders, freight financials and terminal space owners. Fill in your details once, then choose your role.'
+          : 'Transporters, fleet owners, drivers, freight traders, freight financials and terminal space owners. Select your services, share your details once, then answer a few questions for each service.'
       }
     >
       <div id="apply" className="bg-white rounded-3xl border border-[#E2DED5] p-6 sm:p-10 shadow-sm scroll-mt-24">

@@ -29,7 +29,7 @@ const MenuLink: React.FC<{ link: NavCardLink; onNavigate: () => void; className:
 const MenuTile: React.FC<{ card: NavCard; onNavigate: () => void }> = ({ card, onNavigate }) => (
   <MenuLink link={card} onNavigate={onNavigate} className="group/tile flex flex-col items-center text-center px-3 py-4 rounded-xl hover:bg-[#F4F4F4] transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[#C8582F]">
     <span className="text-[15px] font-semibold text-[#171A20] leading-snug">{card.title}</span>
-    <span className="mt-1 text-[12.5px] leading-[1.45] text-[#5C5E62]" data-desc>{card.short}</span>
+    <span className="mt-1 text-[12.5px] leading-[1.45] text-[#5C5E62] whitespace-nowrap" data-desc>{card.short}</span>
     <span className="mt-1.5 text-[12.5px] font-medium text-[#393C41] underline underline-offset-4 decoration-[#C9C9C9] group-hover/tile:decoration-[#171A20]">
       {card.cta ?? 'Learn more'}
     </span>
@@ -237,7 +237,7 @@ export const SiteHeader: React.FC<{ onOpenSearch?: () => void }> = ({ onOpenSear
               <div className="flex justify-center items-start gap-10 w-full">
                 <div
                   className="grid gap-x-2 gap-y-2"
-                  style={{ gridTemplateColumns: `repeat(${tileColumns(cards.length)}, minmax(0, ${cards.length > 4 ? 182 : 300}px))` }}
+                  style={{ gridTemplateColumns: `repeat(${tileColumns(cards.length)}, minmax(${cards.length > 4 ? 182 : 220}px, max-content))` }}
                 >
                   {cards.map((card) => (
                     <MenuTile key={card.path + card.title} card={card} onNavigate={closeAll} />

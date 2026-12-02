@@ -46,8 +46,8 @@ export const DiscoverPage: React.FC = () => {
     <div className="w-full bg-white py-10 lg:py-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         
-        {/* Hero Header (hidden on Customer Stories and Internships, which show only their own content) */}
-        {activeTab !== 'stories' && activeTab !== 'internships' && (
+        {/* Hero Header (hidden on Customer Stories, Internships and About Us, which show only their own content) */}
+        {activeTab !== 'stories' && activeTab !== 'internships' && activeTab !== 'about' && (
         <div className="bg-[#171717] rounded-3xl text-white p-8 sm:p-12 relative overflow-hidden shadow-2xl border border-white/10">
           <div className="relative z-10 max-w-3xl space-y-4">
             <span className="text-xs font-mono uppercase tracking-widest text-[#C8582F] font-bold">
@@ -70,7 +70,7 @@ export const DiscoverPage: React.FC = () => {
             { id: 'courses', label: 'Courses & Certifications', icon: GraduationCap },
             { id: 'resources', label: 'SOPs & Resources', icon: BookOpen },
             { id: 'about', label: 'About Chasehorse', icon: Award },
-            { id: 'network', label: 'India Logistics Network', icon: Network },
+            { id: 'network', label: 'CH Indian Network', icon: Network },
           ].map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
@@ -282,41 +282,54 @@ export const DiscoverPage: React.FC = () => {
           </div>
         )}
 
-        {/* TAB 6: ABOUT CHASEHORSE */}
+        {/* ABOUT US: Our Story, then Our Mission with two photos */}
         {activeTab === 'about' && (
-          <div className="bg-white rounded-3xl border border-[#E2DED5] p-8 sm:p-12 space-y-8 shadow-sm">
-            <div className="max-w-3xl space-y-3">
-              <span className="text-xs font-mono uppercase tracking-widest text-[#C8582F] font-bold">
-                ● OUR HERITAGE & VISION
-              </span>
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-[#171717]">
-                Growth Enabling Logiworkx Partner
-              </h2>
-              <p className="text-sm text-[#625E58] leading-relaxed">
-                Founded to bridge the critical execution gap between digital supply chain software and physical reality on Indian docks and highways, Chasehorse provides enterprise clients with guaranteed operational reliability.
-              </p>
+          <div className="space-y-8">
+            <div className="rounded-3xl bg-[#171717] text-white p-8 sm:p-12 relative overflow-hidden border border-white/10"
+              style={{ backgroundImage: 'radial-gradient(90% 120% at 100% 0%, rgba(200,88,47,0.25) 0%, rgba(200,88,47,0) 55%)' }}>
+              <div className="relative max-w-3xl space-y-3">
+                <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight">About Us</h1>
+                <p className="text-sm sm:text-base text-[#E2DED5]/90 leading-relaxed">
+                  Chasehorse is a growth-enabling logistics partner for businesses across India.
+                  <br className="hidden sm:block" /> We bring people, technology and know-how together so your goods move safely and on time.
+                </p>
+              </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-4">
-              <div className="space-y-3">
-                <h3 className="font-bold text-lg text-[#171717]">Our Mission</h3>
-                <p className="text-xs sm:text-sm text-[#625E58] leading-relaxed">
-                  To eliminate friction, losses, and uncertainty in Indian logistics by combining vetted human intelligence on the ground with cutting-edge software and rapid capital access.
+            <div className="bg-white rounded-3xl border border-[#E2DED5] p-8 sm:p-12 shadow-sm">
+              <section className="max-w-3xl space-y-3">
+                <span className="text-xs font-mono uppercase tracking-widest text-[#C8582F] font-bold">● Our Story</span>
+                <h2 className="text-2xl sm:text-3xl font-extrabold text-[#171717]">Growth Enabling Logiworkx Partner</h2>
+                <p className="text-sm text-[#625E58] leading-relaxed">
+                  Founded to bridge the critical execution gap between digital supply chain software and physical reality on Indian docks and highways, Chasehorse provides enterprise clients with guaranteed operational reliability.
                 </p>
-              </div>
+              </section>
 
-              <div className="space-y-3">
-                <h3 className="font-bold text-lg text-[#171717]">Pan-India Presence</h3>
-                <p className="text-xs sm:text-sm text-[#625E58] leading-relaxed">
-                  Headquartered in Bengaluru with zonal operational commands in New Delhi NCR, Mumbai, Chennai, Kolkata, and Hyderabad.
-                </p>
-                <Link
-                  to="/locations"
-                  className="inline-flex items-center space-x-1.5 text-xs font-bold text-[#C8582F] hover:underline"
-                >
-                  <span>Explore All 6 Service Hub Locations →</span>
-                </Link>
-              </div>
+              <hr className="my-10 border-[#E2DED5]" />
+
+              <section className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+                <div className="space-y-3">
+                  <span className="text-xs font-mono uppercase tracking-widest text-[#C8582F] font-bold">● Our Mission</span>
+                  <h2 className="text-2xl sm:text-3xl font-extrabold text-[#171717]">Our Mission</h2>
+                  <p className="text-sm text-[#625E58] leading-relaxed">
+                    To eliminate friction, losses, and uncertainty in Indian logistics by combining vetted human intelligence on the ground with cutting-edge software and rapid capital access.
+                  </p>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <img
+                    src="https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?auto=format&fit=crop&w=600&q=80"
+                    alt="Trucks on an Indian highway"
+                    loading="lazy"
+                    className="w-full h-48 sm:h-60 object-cover rounded-2xl"
+                  />
+                  <img
+                    src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=600&q=80"
+                    alt="Warehouse operations"
+                    loading="lazy"
+                    className="w-full h-48 sm:h-60 object-cover rounded-2xl mt-6"
+                  />
+                </div>
+              </section>
             </div>
           </div>
         )}

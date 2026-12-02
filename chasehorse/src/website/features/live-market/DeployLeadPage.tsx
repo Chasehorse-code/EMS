@@ -58,7 +58,7 @@ const DeployMap: React.FC<{ initialId?: string; typedLocation?: string }> = ({ i
               </button>
             </>
           ) : (
-            <span className="text-white/60">India Logistics Network</span>
+            <span className="text-white/60">CH Indian Network</span>
           )}
         </span>
         <div role="radiogroup" aria-label="Radius shown on the map" className="shrink-0 flex items-center gap-0.5 p-0.5 rounded-lg bg-white/[0.06]">

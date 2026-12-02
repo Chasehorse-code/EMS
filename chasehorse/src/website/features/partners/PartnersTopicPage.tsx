@@ -13,7 +13,7 @@ const PAGES: Record<PartnersTopic, { title: string; intro: string }> = {
   },
   network: {
     title: 'Market Partners',
-    intro: 'Steady loads, verified clients and fast payments. Fill in one short form and pick your role.',
+    intro: 'Steady loads, verified clients and fast payments. Select your services and fill in one short form.',
   },
 };
 
@@ -68,7 +68,7 @@ export const PartnersTopicPage: React.FC<{ topic: PartnersTopic }> = ({ topic })
             ))}
           </div>
           <div className="pt-2 border-t border-[#EFEAE2] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <p className="text-sm text-[#625E58]">One short form for every role. Pick yours on the next step.</p>
+            <p className="text-sm text-[#625E58]">Select one or more services, then fill in one short form.</p>
             <Link
               to="/partners/apply#apply"
               className="shrink-0 px-6 py-3.5 bg-[#C8582F] text-white font-bold rounded-xl hover:bg-[#AE4A26] transition-colors text-sm inline-flex items-center justify-center gap-2 shadow-lg"

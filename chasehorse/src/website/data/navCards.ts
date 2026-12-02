@@ -124,31 +124,31 @@ export const NAV_DROPDOWNS: Record<string, NavDropdown> = {
     cards: [
       {
         title: 'About Us',
-        short: 'Our story | our team',
+        short: 'Our Story | Our Team',
         description: 'Our story, mission and the people behind it.',
         path: '/discover/about',
       },
       {
-        title: 'India Logistics Network',
-        short: 'Hubs | routes',
+        title: 'CH Indian Network',
+        short: 'Finders | Hubs | Support',
         description: 'Hubs, locations and routes across India.',
         path: '/discover/network',
       },
       {
         title: 'Sustainability',
-        short: 'ESG | greener ops',
+        short: 'ESG | CO₂ Tracking | Framework',
         description: 'ESG frameworks, emissions tracking and greener operations.',
         path: '/services/esg-sustainability',
       },
       {
         title: 'Careers',
-        short: 'Join us | grow with us',
+        short: 'Openings | Trainings | Life',
         description: 'Build the backbone of Indian logistics with us.',
         path: '/careers',
       },
       {
         title: 'Contact Us',
-        short: 'Talk to us | quick reply',
+        short: 'Talk to Us | Demo | Support',
         description: 'Talk to our team — we reply within a day.',
         path: '/contact',
       },
@@ -159,13 +159,13 @@ export const NAV_DROPDOWNS: Record<string, NavDropdown> = {
     cards: [
       {
         title: 'Online Store',
-        short: 'Certified PPE | delivered to site',
+        short: 'PPE | Office Products | General',
         description: 'Certified PPE, lashing gear and safety apparel, delivered to your sites.',
         path: '/hse-shop',
       },
       {
         title: 'Find Offline Store',
-        short: 'HSE depots | near your hubs',
+        short: 'Setup | Premises | Near You',
         description: 'HSE depots near your hubs — or a managed store run inside your own facility.',
         path: '/hse-shop/offline-stores',
       },
@@ -176,14 +176,14 @@ export const NAV_DROPDOWNS: Record<string, NavDropdown> = {
     cards: [
       {
         title: 'Logistics Professionals',
-        short: 'Supervisors & leads | join us',
+        short: 'Experts | On-field Leads | Freshers | Pan India',
         description: 'Join us — supervisors, auditors and dock leads in our vetted on-ground network.',
         path: '/partners/on-field',
         cta: 'Register',
       },
       {
         title: 'Market Partners',
-        short: 'Transport, fleet & finance | one form',
+        short: 'Transporters | Fleet Owners | Space | More',
         description: 'Transporters, fleet owners, drivers, freight traders, freight financials and terminal space owners — one application.',
         path: '/partners/network',
         cta: 'Register',
