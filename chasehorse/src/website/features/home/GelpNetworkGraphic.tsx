@@ -6,7 +6,7 @@ import React from 'react';
  */
 export const GelpNetworkGraphic: React.FC<{ className?: string }> = ({ className = '' }) => (
   <img
-    src="/gelp-network-v5.png"
+    src="/images/gelp-network-v5.png"
     alt="GELP Network: Ready-to-Deploy Talent, Ready-to-Use Technology, Market Integrated, and ESG Reportable Sustainability Framework, joined through one hub"
     width={1672}
     height={941}

@@ -13,17 +13,17 @@ import { Service, TierMeta } from './types';
 export const tiers: TierMeta[] = [
   {
     id: 'T1',
-    title: 'Tier 1 Core Business',
+    title: 'Tier I – 90° AdvantageC+',
     tagline: '90° AdvantageC+'
   },
   {
     id: 'T2',
-    title: 'Tier 2 Strategic & Growth',
+    title: 'Tier II – 180° World Class',
     tagline: '180° World Class'
   },
   {
     id: 'T3',
-    title: 'Tier 3 Advanced Tech',
+    title: 'Tier III – 360° Futuristic',
     tagline: '360° Futuristic'
   },
   {

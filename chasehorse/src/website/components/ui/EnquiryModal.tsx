@@ -5,7 +5,7 @@ import confetti from 'canvas-confetti';
 import { VerifiedEmailField } from '../enquiries/VerifiedEmailField';
 import { useEnquiry } from '../enquiries/useEnquiry';
 import { EnquiryError, EnquiryReceiptCard } from '../enquiries/EnquiryReceiptCard';
-import type { EnquiryFormType } from '../../lib/enquiries';
+import { COMPANY_NAME_PATTERN, COMPANY_NAME_ERROR, type EnquiryFormType } from '../../lib/enquiries';
 
 interface EnquiryModalProps {
   isOpen: boolean;
@@ -127,6 +127,8 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({
                   <input
                     type="text"
                     required
+                    pattern={COMPANY_NAME_PATTERN}
+                    title={COMPANY_NAME_ERROR}
                     value={formData.company}
                     onChange={(e) => setFormData({ ...formData, company: e.target.value })}
                     placeholder="e.g. Tata Autocomp"

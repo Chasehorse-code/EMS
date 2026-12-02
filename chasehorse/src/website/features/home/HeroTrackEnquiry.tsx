@@ -27,6 +27,7 @@ import { APP_CONFIG } from '../../lib/config';
 import { VerifiedEmailField } from '../../components/enquiries/VerifiedEmailField';
 import { useEnquiry } from '../../components/enquiries/useEnquiry';
 import { EnquiryError } from '../../components/enquiries/EnquiryReceiptCard';
+import { isValidCompanyName, COMPANY_NAME_ERROR } from '../../lib/enquiries';
 import {
   enquiryService,
   REQUEST_STATUSES,
@@ -57,6 +58,7 @@ function validate(f: FormState, services: string[]): Errors {
   if (digits.length < 10 || digits.length > 13) e.phone = 'Enter a valid mobile number.';
   // E-mail is checked (and verified by code) in <VerifiedEmailField />.
   if (!f.company.trim()) e.company = 'Enter your company name.';
+  else if (!isValidCompanyName(f.company)) e.company = COMPANY_NAME_ERROR;
   if (services.length === 0) e.service = 'Choose at least one service.';
   return e;
 }

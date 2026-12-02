@@ -1,32 +1,28 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { SERVICE_TIERS, ALL_SERVICES } from '../../data/services';
-import { ArrowRight, ChevronRight, Factory, Car, ShoppingCart, Pill } from 'lucide-react';
+import { ArrowRight, ChevronRight, ShoppingCart, HardHat, FlaskConical, Truck } from 'lucide-react';
 
 export const SECTORS_AND_INDUSTRIES = [
   {
-    icon: Car,
-    title: 'Automotive & Heavy Engineering',
-    desc: 'Just-in-Time (JIT) dock delivery, certified heavy cargo lashing, zero transit damage on precision machined parts.',
-    metrics: '94% Damage Reduction',
-  },
-  {
     icon: ShoppingCart,
-    title: 'FMCG & Fast-Moving Consumer Goods',
-    desc: 'High-velocity 3PL warehouse cross-docking, truck cube optimization, and rapid secondary market replenishment.',
-    metrics: '38% Faster Dock Turnaround',
+    title: 'FMCG',
+    desc: 'Fast loading and unloading so your goods reach stores on time. Quick restocking keeps shelves full every day.',
   },
   {
-    icon: Pill,
-    title: 'Pharmaceuticals & Biologics',
-    desc: 'Continuous cold-chain temperature telemetry, zero-tamper security seals, and air-freight express feeder transit.',
-    metrics: '100% Cold-Chain Compliance',
+    icon: HardHat,
+    title: 'Construction',
+    desc: 'Heavy materials and equipment delivered safely to your site. Trained crews handle loading so work never stops.',
   },
   {
-    icon: Factory,
-    title: 'Industrial Manufacturing & EPC',
-    desc: 'Oversize trailer staging, highway breakdown quick-response squads, and on-site factory HSE store management.',
-    metrics: 'Sub-4h Breakdown Triage',
+    icon: FlaskConical,
+    title: 'Chemicals',
+    desc: 'Safe handling and transport with proper safety checks. Trained staff follow the rules for every load.',
+  },
+  {
+    icon: Truck,
+    title: 'Transportation',
+    desc: 'More return loads, safe parking and on-ground support for your fleet. Fewer empty trips and faster turnarounds.',
   },
 ];
 
@@ -160,9 +156,6 @@ export const SolutionsPage: React.FC = () => {
                   </div>
                   <h4 className="font-bold text-base text-[#171717]">{sec.title}</h4>
                   <p className="text-xs text-[#625E58] leading-relaxed">{sec.desc}</p>
-                  <div className="pt-2 text-xs font-mono font-bold text-[#C8582F]">
-                    Impact: {sec.metrics}
-                  </div>
                 </div>
               );
             })}

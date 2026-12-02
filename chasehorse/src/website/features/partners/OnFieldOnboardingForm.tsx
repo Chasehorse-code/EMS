@@ -4,7 +4,7 @@ import { VerifiedEmailField } from '../../components/enquiries/VerifiedEmailFiel
 import { APP_CONFIG } from '../../lib/config';
 import { useEnquiry } from '../../components/enquiries/useEnquiry';
 import { EnquiryError } from '../../components/enquiries/EnquiryReceiptCard';
-import type { EnquiryReceipt } from '../../lib/enquiries';
+import { COMPANY_NAME_PATTERN, COMPANY_NAME_ERROR, type EnquiryReceipt } from '../../lib/enquiries';
 
 const LANGUAGES = ['English', 'Hindi', 'Telugu', 'Tamil', 'Kannada', 'Malayalam', 'Bengali', 'Gujarati'];
 const TRAVEL_DISTANCES = ['10 km', '15 km', '20 km', 'Within District', 'No Limit'];
@@ -339,7 +339,7 @@ export const OnFieldOnboardingForm: React.FC<{
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <label className={labelCls}>
             <span>Current company <Req /></span>
-            <input required value={f.company} onChange={set('company')} className={inputCls} autoComplete="organization" />
+            <input required pattern={COMPANY_NAME_PATTERN} title={COMPANY_NAME_ERROR} value={f.company} onChange={set('company')} className={inputCls} autoComplete="organization" />
           </label>
           <label className={labelCls}>
             <span>Current industry <Req /></span>

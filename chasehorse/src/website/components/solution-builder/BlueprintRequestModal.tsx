@@ -5,6 +5,7 @@ import { X, Send, Sparkles, CheckCircle2, MessageSquare } from 'lucide-react';
 import { Service, ThemeId, TierMeta } from './types';
 
 import { APP_CONFIG } from '../../lib/config';
+import { COMPANY_NAME_PATTERN, COMPANY_NAME_ERROR } from '../../lib/enquiries';
 import { VerifiedEmailField } from '../enquiries/VerifiedEmailField';
 import { useEnquiry } from '../enquiries/useEnquiry';
 import { EnquiryError } from '../enquiries/EnquiryReceiptCard';
@@ -167,7 +168,7 @@ export const BlueprintRequestModal: React.FC<BlueprintRequestModalProps> = ({ is
                   </label>
                   <label className="space-y-1 text-xs font-bold">
                     <span>Company</span>
-                    <input value={details.company} onChange={set('company')} placeholder="e.g. Tata Autocomp" className={inputCls} style={inputStyle} autoComplete="organization" />
+                    <input pattern={COMPANY_NAME_PATTERN} title={COMPANY_NAME_ERROR} value={details.company} onChange={set('company')} placeholder="e.g. Tata Autocomp" className={inputCls} style={inputStyle} autoComplete="organization" />
                   </label>
                   <label className="space-y-1 text-xs font-bold">
                     <span>Mobile Number *</span>

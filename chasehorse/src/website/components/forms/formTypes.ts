@@ -45,6 +45,8 @@ export interface FormDef {
    * these follow-up questions, which end in the "Chat on WhatsApp" button.
    */
   followUp?: { buttonLabel: string; fields: FieldDef[] };
+  /** Always verify the e-mail with a one-time code, even while FORMS_TEST_MODE is on. */
+  verifyEmail?: boolean;
   /** Optional "Chat on WhatsApp" button that opens a pre-filled chat with what the visitor typed. */
   whatsapp?: boolean;
 }

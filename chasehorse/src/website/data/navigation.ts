@@ -88,8 +88,8 @@ export const MAIN_NAVIGATION: MainNavItem[] = [
         {
           title: 'Solutions',
           items: [
-            { title: 'Sectors', description: 'Shippers, 3PLs, retailers, and freight operators', path: '/solutions/sectors' },
-            { title: 'Industries', description: 'Automotive, FMCG, Pharma, Heavy Machinery', path: '/solutions/industries' },
+            { title: 'Sectors', description: 'Manufacturers, retailers, export and logistics', path: '/solutions/sectors' },
+            { title: 'Industries', description: 'FMCG, construction, chemicals and transportation', path: '/solutions/industries' },
             { title: 'Partner Ecosystem', description: 'Integrations and carrier partnerships', path: '/solutions/ecosystem' },
             { title: 'Design Your Solution (DIY)', description: 'Select Tier 1-3 services by requirement & get estimate', path: '/design-your-solution', badge: 'Interactive' },
           ],
