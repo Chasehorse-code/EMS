@@ -330,6 +330,30 @@ export const DiscoverPage: React.FC = () => {
                   />
                 </div>
               </section>
+
+              <hr className="my-10 border-[#E2DED5]" />
+
+              <section className="space-y-6">
+                <div className="max-w-3xl space-y-3">
+                  <span className="text-xs font-mono uppercase tracking-widest text-[#C8582F] font-bold">● Our Team</span>
+                  <h2 className="text-2xl sm:text-3xl font-extrabold text-[#171717]">Our Team</h2>
+                  <p className="text-sm text-[#625E58] leading-relaxed">
+                    The people who plan, run and improve your logistics every day.
+                  </p>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  {[
+                    { title: 'Leadership', text: 'Logistics and supply chain experts who set the direction and stand behind every promise.' },
+                    { title: 'On-field Leads', text: 'Supervisors, auditors and dock leads who make things happen on the ground across India.' },
+                    { title: 'Technology', text: 'The team that builds GELP, so you can see and control every task in one place.' },
+                  ].map((t) => (
+                    <div key={t.title} className="h-full rounded-2xl border border-[#E2DED5] bg-[#FAF8F5] p-5 space-y-2">
+                      <h3 className="font-bold text-base text-[#171717]">{t.title}</h3>
+                      <p className="text-sm text-[#625E58] leading-relaxed">{t.text}</p>
+                    </div>
+                  ))}
+                </div>
+              </section>
             </div>
           </div>
         )}

@@ -12,29 +12,41 @@ const NAV_ITEMS = MAIN_NAVIGATION.filter((item) => NAV_IDS.includes(item.id));
 const isExternal = (link: NavCardLink) => link.external || link.path.startsWith('http');
 
 /** Internal routes use the router; external ones open in a new tab. */
-const MenuLink: React.FC<{ link: NavCardLink; onNavigate: () => void; className: string; children?: React.ReactNode }> = ({
-  link, onNavigate, className, children,
+const MenuLink: React.FC<{ link: NavCardLink; onNavigate: () => void; className: string; style?: React.CSSProperties; children?: React.ReactNode }> = ({
+  link, onNavigate, className, style, children,
 }) =>
   isExternal(link) ? (
-    <a href={link.path} target="_blank" rel="noopener noreferrer" onClick={onNavigate} className={className}>
+    <a href={link.path} target="_blank" rel="noopener noreferrer" onClick={onNavigate} className={className} style={style}>
       {children ?? link.title}
     </a>
   ) : (
-    <Link to={link.path} onClick={onNavigate} className={className}>
+    <Link to={link.path} onClick={onNavigate} className={className} style={style}>
       {children ?? link.title}
     </Link>
   );
 
-/** Tesla-style tile (text only): name, short tagline, and its link text ("Learn more" unless the card sets one). The whole tile is one link. */
-const MenuTile: React.FC<{ card: NavCard; onNavigate: () => void }> = ({ card, onNavigate }) => (
-  <MenuLink link={card} onNavigate={onNavigate} className="group/tile flex flex-col items-center text-center px-3 py-4 rounded-xl hover:bg-[#F4F4F4] transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[#C8582F]">
-    <span className="text-[15px] font-semibold text-[#171A20] leading-snug">{card.title}</span>
-    <span className="mt-1 text-[12.5px] leading-[1.45] text-[#5C5E62] whitespace-nowrap" data-desc>{card.short}</span>
-    <span className="mt-1.5 text-[12.5px] font-medium text-[#393C41] underline underline-offset-4 decoration-[#C9C9C9] group-hover/tile:decoration-[#171A20]">
-      {card.cta ?? 'Learn more'}
-    </span>
-  </MenuLink>
-);
+const BRAND_TILE = 'linear-gradient(135deg, #C8582F 0%, #8E3A1C 100%)';
+
+/** Tesla-style tile (text only): name, short tagline, and its link text ("Learn more" unless the card sets one). The whole tile is one link. Highlighted tiles use the brand gradient. */
+
+const MenuTile: React.FC<{ card: NavCard; onNavigate: () => void }> = ({ card, onNavigate }) =>
+  card.highlight ? (
+    <MenuLink link={card} onNavigate={onNavigate} className="group/tile flex flex-col items-center text-center px-3 py-4 rounded-xl text-white shadow-md hover:brightness-110 transition outline-none focus-visible:ring-2 focus-visible:ring-[#171717]" style={{ background: BRAND_TILE }}>
+      <span className="text-[15px] font-bold leading-snug">{card.title}</span>
+      <span className="mt-1 text-[12.5px] leading-[1.45] text-white/85 whitespace-nowrap" data-desc>{card.short}</span>
+      <span className="mt-1.5 text-[12.5px] font-semibold underline underline-offset-4 decoration-white/50 group-hover/tile:decoration-white">
+        {card.cta ?? 'Learn more'}
+      </span>
+    </MenuLink>
+  ) : (
+    <MenuLink link={card} onNavigate={onNavigate} className="group/tile flex flex-col items-center text-center px-3 py-4 rounded-xl hover:bg-[#F4F4F4] transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[#C8582F]">
+      <span className="text-[15px] font-semibold text-[#171A20] leading-snug">{card.title}</span>
+      <span className="mt-1 text-[12.5px] leading-[1.45] text-[#5C5E62] whitespace-nowrap" data-desc>{card.short}</span>
+      <span className="mt-1.5 text-[12.5px] font-medium text-[#393C41] underline underline-offset-4 decoration-[#C9C9C9] group-hover/tile:decoration-[#171A20]">
+        {card.cta ?? 'Learn more'}
+      </span>
+    </MenuLink>
+  );
 
 /** The plain text-link column on the right of a dropdown (secondary / folded-in pages). */
 const SideLinks: React.FC<{ groups: NavSideGroup[]; onNavigate: () => void }> = ({ groups, onNavigate }) => (
@@ -57,7 +69,12 @@ const SideLinks: React.FC<{ groups: NavSideGroup[]; onNavigate: () => void }> = 
 
 /** Mobile row: name and short tagline. */
 const MobileTile: React.FC<{ card: NavCard; onNavigate: () => void }> = ({ card, onNavigate }) => (
-  <MenuLink link={card} onNavigate={onNavigate} className="flex items-center gap-3 p-2 rounded-xl hover:bg-[#F4F4F4]">
+  <MenuLink
+    link={card}
+    onNavigate={onNavigate}
+    className={`flex items-center gap-3 p-2 rounded-xl ${card.highlight ? 'px-3 py-2.5 [&_*]:!text-white' : 'hover:bg-[#F4F4F4]'}`}
+    style={card.highlight ? { background: BRAND_TILE } : undefined}
+  >
     <span className="min-w-0">
       <span className="flex items-center gap-1 text-[14px] font-semibold text-[#171A20]">
         {card.title} <ArrowRight className="w-3.5 h-3.5 text-[#8C8C8C]" />

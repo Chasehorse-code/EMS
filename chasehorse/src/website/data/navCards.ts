@@ -21,6 +21,8 @@ export interface NavCard {
   path: string;
   /** Link text under the tagline in the navbar menu; defaults to "Learn more". */
   cta?: string;
+  /** Stand-out tile in the brand gradient (e.g. Contact Us). */
+  highlight?: boolean;
 }
 
 export interface NavSideGroup {
@@ -61,7 +63,7 @@ export const NAV_DROPDOWNS: Record<string, NavDropdown> = {
       },
       {
         title: 'Customer Stories',
-        short: 'Impact shown | case studies',
+        short: 'Impact | Case Studies',
         description: 'Case studies and impact delivered on ground.',
         path: '/discover/stories',
       },
@@ -107,7 +109,7 @@ export const NAV_DROPDOWNS: Record<string, NavDropdown> = {
       },
       {
         title: 'Today Freight Index',
-        short: 'Live ₹/km rates | trip finance',
+        short: 'Live ₹/km Rates | Trip Finance',
         description: 'Live ₹/km lane rates across India, and working capital for your trips.',
         path: '/live-market/freight-index',
       },
