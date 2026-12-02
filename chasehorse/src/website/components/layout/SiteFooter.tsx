@@ -1,7 +1,7 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
+import React, { useState } from 'react';
 import { ArrowRight, MessageSquare, Mail, MapPin, Phone } from 'lucide-react';
 import { APP_CONFIG } from '../../lib/config';
+import { EnquiryModal } from '../../components/ui/EnquiryModal';
 
 const HUBS = [
   { name: 'Bengaluru', hq: true },
@@ -13,6 +13,8 @@ const HUBS = [
 ];
 
 export const SiteFooter: React.FC = () => {
+  const [demoOpen, setDemoOpen] = useState(false);
+
   return (
     <footer className="bg-[#171717] text-white pt-16 pb-12 border-t border-[#333333]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -29,13 +31,14 @@ export const SiteFooter: React.FC = () => {
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-3 shrink-0">
-            <Link
-              to="/design-your-solution"
+            <button
+              type="button"
+              onClick={() => setDemoOpen(true)}
               className="px-6 py-3.5 bg-[#C8582F] text-white font-bold rounded-xl hover:bg-[#AE4A26] transition-all shadow-lg hover:shadow-[#C8582F]/20 flex items-center space-x-2 text-sm"
             >
-              <span>Design Your Solution</span>
+              <span>Book Your Demo</span>
               <ArrowRight className="w-4 h-4" />
-            </Link>
+            </button>
             <a
               href="https://wa.me/917337369111?text=Hi%20Chasehorse%2C%20I%20want%20to%20connect%20regarding%20logistics%20services"
               target="_blank"
@@ -50,7 +53,7 @@ export const SiteFooter: React.FC = () => {
 
         {/* Bottom Bar: brand + contact, operating hubs, copyright */}
         <div className="pt-10 border-t border-white/10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
             {/* Brand */}
             <div className="lg:col-span-4 flex flex-col items-center lg:items-start gap-4 text-center lg:text-left">
               <img
@@ -59,11 +62,10 @@ export const SiteFooter: React.FC = () => {
                 draggable={false}
                 className="h-6 w-auto select-none"
               />
-              <p className="text-sm text-[#E2DED5]/70">Talent, technology and sustainability on one platform.</p>
             </div>
 
             {/* Operating hubs */}
-            <div className="lg:col-span-5 flex flex-col items-center lg:items-start gap-3">
+            <div className="lg:col-span-8 flex flex-col items-center lg:items-start gap-3">
               <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-white/50">
                 Operating hubs
               </span>
@@ -84,12 +86,14 @@ export const SiteFooter: React.FC = () => {
                 ))}
               </ul>
             </div>
+          </div>
 
-            {/* Contact */}
-            <div className="lg:col-span-3 flex flex-col items-center lg:items-end gap-3">
-              <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-white/50">
-                Get in touch
-              </span>
+          {/* Bottom row: copyright + phone, e-mail and Support Us in one line */}
+          <div className="mt-10 pt-6 border-t border-white/10 flex flex-col lg:flex-row items-center justify-between gap-4">
+            <span className="text-xs text-[#E2DED5]/50 order-2 lg:order-1">
+              © {new Date().getFullYear()} Chasehorse. All rights reserved.
+            </span>
+            <div className="order-1 lg:order-2 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
               <a
                 href={`tel:${APP_CONFIG.SUPPORT_PHONE.replace(/\s/g, '')}`}
                 className="inline-flex items-center gap-2 text-sm font-semibold text-white hover:text-[#C8582F] transition-colors"
@@ -104,24 +108,19 @@ export const SiteFooter: React.FC = () => {
                 <Mail className="w-4 h-4 text-[#C8582F] shrink-0" />
                 {APP_CONFIG.SUPPORT_EMAIL}
               </a>
-              <Link
-                to="/contact"
-                className="inline-flex items-center gap-2 rounded-xl border border-white/15 px-4 py-2.5 text-sm font-semibold text-white hover:border-[#C8582F] hover:text-[#C8582F] transition-colors"
+              <a
+                href={`mailto:${APP_CONFIG.SUPPORT_EMAIL}?subject=${encodeURIComponent('Support request')}`}
+                className="inline-flex items-center gap-2 rounded-xl bg-[#C8582F] hover:bg-[#AE4A26] px-4 py-2 text-sm font-bold text-white shadow-md shadow-[#C8582F]/25 transition-colors"
               >
-                <Mail className="w-4 h-4 text-[#C8582F]" />
-                <span>Contact Us</span>
+                <span>Support Us</span>
                 <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
+              </a>
             </div>
-          </div>
-
-          {/* Copyright */}
-          <div className="mt-10 pt-6 border-t border-white/10 text-center lg:text-left text-xs text-[#E2DED5]/50">
-            © {new Date().getFullYear()} Chasehorse. All rights reserved.
           </div>
         </div>
 
       </div>
+      <EnquiryModal isOpen={demoOpen} onClose={() => setDemoOpen(false)} title="Book your demo" defaultService="Platform demo" />
     </footer>
   );
 };

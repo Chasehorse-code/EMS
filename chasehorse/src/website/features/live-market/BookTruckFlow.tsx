@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Check, Clock, MapPin, Truck } from 'lucide-react';
 import confetti from 'canvas-confetti';
+import { useSearchParams } from 'react-router-dom';
 import {
   FieldGrid,
   scrollToFirstError,
@@ -83,7 +84,13 @@ export const BookTruckFlow: React.FC<{
   /** Called whenever the pickup or delivery text changes (drives the route map). */
   onRouteChange?: (pickup: string, delivery: string) => void;
 }> = ({ onRouteChange }) => {
-  const [values, setValues] = useState<FormValues>({ trucks: '1' });
+  // ?from=&to= (sent from the India Logistics Network map) pre-fill pickup and delivery
+  const [searchParams] = useSearchParams();
+  const [values, setValues] = useState<FormValues>(() => {
+    const from = searchParams.get('from');
+    const to = searchParams.get('to');
+    return { trucks: '1', ...(from ? { pickup: from } : {}), ...(to ? { delivery: to } : {}) };
+  });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [step, setStep] = useState<'details' | 'book'>('details');
   const [departureId, setDepartureId] = useState<string | null>(null);

@@ -44,3 +44,13 @@ export const ONFIELD_LEAD_SKILLS = [
   { id: 'lead-incident', title: 'Roadside Incident & Transhipment Lead', ratePerShift: '₹3,500 / shift', experience: '7+ years', tags: ['Salvage', 'Police Liaison', 'Cranes & Fleet'] },
 ];
 
+
+/**
+ * Live Market figures shown beside the India Logistics Network map.
+ * PLACEHOLDERS: replace with real numbers (or wire to the live API) before publishing.
+ */
+export const NETWORK_LIVE_STATS = {
+  trucksAvailable: 240,
+  liveTrucks: 86,
+  onFieldLeads: 150,
+};

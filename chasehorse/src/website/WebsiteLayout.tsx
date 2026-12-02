@@ -4,6 +4,7 @@ import { CartProvider } from './hooks/useCart';
 import { LogoIntro } from './components/layout/LogoIntro';
 import { SiteHeader } from './components/layout/SiteHeader';
 import { SiteFooter } from './components/layout/SiteFooter';
+import { BackToTop } from './components/layout/BackToTop';
 import { CartDrawer } from './components/shop/CartDrawer';
 import { SearchModal } from './components/layout/SearchModal';
 import { ScrollToTop } from './app/router';
@@ -43,6 +44,9 @@ export const WebsiteLayout: React.FC = () => {
           {/* Enterprise Global Footer */}
           <SiteFooter />
         </div>
+
+        {/* Floating "go to top" button (bottom-right) */}
+        <BackToTop />
       </CartProvider>
     </div>
   );

@@ -13,13 +13,13 @@ export const HomePage: React.FC = () => {
       {/* What sits inside GELP: compact dark band, starts the second screen */}
       <GelpLayersBand />
 
-      {/* 2. Our Service Categories (Tier 1, Tier 2, Tier 3) */}
-      <ThreeTierSection />
-
-      {/* 3. India Logistics Network */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      {/* 2. India Logistics Network (sits above the services) */}
+      <div id="network-map" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 scroll-mt-16">
         <IndiaLogisticsNetwork />
       </div>
+
+      {/* 3. Our Service Categories (Tier 1, Tier 2, Tier 3) */}
+      <ThreeTierSection />
     </div>
   );
 };

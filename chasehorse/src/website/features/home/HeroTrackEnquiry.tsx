@@ -103,6 +103,8 @@ function buildMessage(r: { referenceId: string; service: string } & FormState) {
 /** Hero right-hand card: select services, raise a live service request, or track an existing one. */
 export const HeroTrackEnquiry: React.FC = () => {
   const [tab, setTab] = useState<Tab>('live');
+  /** Collapsed: only the Live and Track buttons show; clicking one opens its panel. */
+  const [open, setOpen] = useState(false);
   const [stage, setStage] = useState<LiveStage>('services');
   const [selectedServices, setSelectedServices] = useState<string[]>([]);
   const [serviceError, setServiceError] = useState<string>('');
@@ -244,26 +246,43 @@ export const HeroTrackEnquiry: React.FC = () => {
   );
 
   return (
-    <div className="bg-white rounded-3xl border border-[#E2DED5] shadow-[0_24px_60px_-20px_rgba(23,23,23,0.18)] overflow-hidden">
-      {/* Tabs */}
-      <div role="tablist" aria-label="Live request or track" className="grid grid-cols-2 p-0.5 mx-3 mt-3 mb-0 rounded-xl bg-[#F6F3EE]">
+    <div
+      className={`mx-auto bg-white rounded-2xl border border-[#E2DED5] shadow-[0_16px_40px_-20px_rgba(23,23,23,0.18)] overflow-hidden transition-[max-width] duration-300 ${
+        open ? 'max-w-[400px]' : 'max-w-[260px]'
+      }`}
+    >
+      {/* Live / Track: two small buttons. Live scrolls down to the India network map; Track opens its panel (click again to close) */}
+      <div role="tablist" aria-label="Live request or track" className={`grid grid-cols-2 gap-1 p-1 ${open ? 'pb-0' : ''}`}>
         {([
           { id: 'live', label: 'Live', icon: Zap },
           { id: 'track', label: 'Track', icon: PackageSearch },
         ] as const).map(({ id, label, icon: Icon }) => {
-          const active = tab === id;
+          const active = open && tab === id;
           return (
             <button
               key={id}
               role="tab"
               aria-selected={active}
+              aria-expanded={active}
               type="button"
-              onClick={() => setTab(id)}
-              className={`flex items-center justify-center gap-1.5 py-1 rounded-lg text-[12.5px] font-bold transition-all ${
-                active ? 'bg-white text-[#171717] shadow-sm' : 'text-[#625E58] hover:text-[#171717]'
+              onClick={() => {
+                if (id === 'live') {
+                  setOpen(false);
+                  (document.getElementById('network-live-market') ?? document.getElementById('network-map'))?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                } else if (active) {
+                  setOpen(false);
+                } else {
+                  setTab(id);
+                  setOpen(true);
+                }
+              }}
+              className={`flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-[13px] font-bold transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C8582F] ${
+                active
+                  ? 'bg-[#C8582F] text-white shadow-md shadow-[#C8582F]/25'
+                  : 'bg-[#F6F3EE] text-[#171717] hover:bg-[#F7ECE6]'
               }`}
             >
-              <Icon className={`w-4 h-4 ${active ? 'text-[#C8582F]' : ''}`} />
+              <Icon className={`w-4 h-4 ${active ? 'text-white' : 'text-[#C8582F]'}`} />
               {label}
               {id === 'live' && <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" aria-hidden />}
             </button>
@@ -271,13 +290,22 @@ export const HeroTrackEnquiry: React.FC = () => {
         })}
       </div>
 
-      {/* Same height for Live and Track so the card does not jump when switching */}
-      <div className="px-3 pt-2.5 pb-3 sm:px-4 lg:min-h-[196px]">
+      <AnimatePresence initial={false}>
+      {open && (
+      <motion.div
+        key="panel"
+        initial={{ height: 0, opacity: 0 }}
+        animate={{ height: 'auto', opacity: 1 }}
+        exit={{ height: 0, opacity: 0 }}
+        transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+        className="overflow-hidden"
+      >
+      <div className="px-3 pt-2.5 pb-3">
         {tab === 'track' ? (
           /* ======================= TRACK ======================= */
           <div className="space-y-2">
             <div>
-              <h3 className="font-hero text-[15px] xl:text-base font-extrabold tracking-tight text-[#171717]">Track your request</h3>
+              <h3 className="font-hero text-[13px] font-extrabold tracking-tight text-[#171717]">Track your request</h3>
               <p className="text-[12px] text-[#625E58]">Enter your reference ID and the mobile number you registered with.</p>
             </div>
 
@@ -311,7 +339,7 @@ export const HeroTrackEnquiry: React.FC = () => {
               <button
                 type="submit"
                 disabled={tracking}
-                className="w-full py-2 rounded-xl bg-[#171717] hover:bg-[#C8582F] disabled:opacity-70 text-white transition-colors flex items-center justify-center gap-2 text-sm font-bold"
+                className="w-full py-1.5 rounded-lg bg-[#171717] hover:bg-[#C8582F] disabled:opacity-70 text-white transition-colors flex items-center justify-center gap-2 text-sm font-bold"
               >
                 {tracking ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
                 Track Request
@@ -334,11 +362,6 @@ export const HeroTrackEnquiry: React.FC = () => {
               </div>
             )}
 
-            {result === undefined && (
-              <div className="rounded-xl border border-dashed border-[#E2DED5] px-3 py-2 text-center text-[11px] text-[#8C877D]">
-                Status updates for service requests, truck bookings and HSE orders.
-              </div>
-            )}
           </div>
         ) : submitted ? (
           /* ======================= SUCCESS ======================= */
@@ -432,10 +455,10 @@ export const HeroTrackEnquiry: React.FC = () => {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
               transition={{ duration: 0.25 }}
-              className="space-y-2.5"
+              className="space-y-1.5"
             >
               <div className="space-y-0.5">
-                <h3 className="font-hero text-[15px] xl:text-base font-extrabold tracking-tight text-[#171717]">
+                <h3 className="font-hero text-[13px] font-extrabold tracking-tight text-[#171717]">
                   Get it done, live with Chasehorse
                 </h3>
               </div>
@@ -452,20 +475,20 @@ export const HeroTrackEnquiry: React.FC = () => {
                       role="checkbox"
                       aria-checked={selected}
                       onClick={() => toggleService(service.label)}
-                      className={`group relative flex items-center gap-2 px-2 py-1.5 min-h-[44px] rounded-xl border text-left transition-all duration-200 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C8582F] ${
+                      className={`group relative flex items-center gap-2 px-1.5 py-1 min-h-[32px] rounded-lg border text-left transition-all duration-200 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C8582F] ${
                         selected
                           ? 'border-[#C8582F] bg-[#F7ECE6] ring-1 ring-[#C8582F]/40'
                           : 'border-[#E2DED5] bg-white hover:border-[#C8582F]/40 hover:bg-[#FAF8F5]'
                       }`}
                     >
                       <span
-                        className={`shrink-0 w-6 h-6 rounded-md flex items-center justify-center transition-colors ${
+                        className={`shrink-0 w-5 h-5 rounded-md flex items-center justify-center transition-colors ${
                           selected ? 'bg-[#C8582F] text-white' : 'bg-[#F6F1EA] text-[#625E58] group-hover:text-[#171717]'
                         }`}
                       >
                         {selected ? <Check className="w-3.5 h-3.5 stroke-[3]" /> : <Icon className="w-3.5 h-3.5" />}
                       </span>
-                      <span className="min-w-0 text-[11.5px] font-bold text-[#171717] leading-tight">{service.label}</span>
+                      <span className="min-w-0 text-[10px] font-bold text-[#171717] leading-tight">{service.label}</span>
                     </button>
                   );
                 })}
@@ -488,7 +511,7 @@ export const HeroTrackEnquiry: React.FC = () => {
               <button
                 type="button"
                 onClick={handleGetItDone}
-                className="w-full py-2 rounded-xl bg-[#C8582F] hover:bg-[#AE4A26] text-white font-hero font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-[#C8582F]/25 hover:shadow-[#C8582F]/35 active:scale-[0.99] transition-all group"
+                className="w-full py-1.5 rounded-lg bg-[#C8582F] hover:bg-[#AE4A26] text-white font-hero font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-[#C8582F]/25 hover:shadow-[#C8582F]/35 active:scale-[0.99] transition-all group"
               >
                 <span>Get it done</span>
                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
@@ -605,6 +628,9 @@ export const HeroTrackEnquiry: React.FC = () => {
           </AnimatePresence>
         )}
       </div>
+      </motion.div>
+      )}
+      </AnimatePresence>
     </div>
   );
 };

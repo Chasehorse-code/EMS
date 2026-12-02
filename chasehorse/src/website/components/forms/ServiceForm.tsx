@@ -266,6 +266,8 @@ interface ServiceFormProps {
   /** Extra context stored with the enquiry. */
   extraDetails?: Record<string, string>;
   onDone?: () => void;
+  /** Called whenever any field changes (e.g. to drive a map from the location field). */
+  onValuesChange?: (values: FormValues) => void;
 }
 
 /** Company / contact / phone / e-mail of the signed-in account, used to pre-fill the matching form fields. */
@@ -285,8 +287,11 @@ export function useAccountDetails() {
 }
 
 /** A website form built from a {@link FormDef}: fields, verified e-mail, one or more submit actions. */
-export const ServiceForm: React.FC<ServiceFormProps> = ({ def, initialValues, extraDetails, onDone }) => {
+export const ServiceForm: React.FC<ServiceFormProps> = ({ def, initialValues, extraDetails, onDone, onValuesChange }) => {
   const [values, setValues] = useState<FormValues>(initialValues ?? {});
+  useEffect(() => {
+    onValuesChange?.(values);
+  }, [values]); // eslint-disable-line react-hooks/exhaustive-deps
   const [errors, setErrors] = useState<Record<string, string>>({});
   const enquiry = useEnquiry();
   const account = useAccountDetails();

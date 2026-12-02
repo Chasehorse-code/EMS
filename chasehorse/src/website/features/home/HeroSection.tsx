@@ -26,21 +26,21 @@ export const HeroSection: React.FC = () => {
         {/* ================= 2-COLUMN HERO: content (left) + Track / Enquiry card (right) ================= */}
         {/* The India map now lives on Discover → Find Us */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-          <div className="lg:col-span-7 space-y-6">
+          <div className="lg:col-span-6 space-y-6">
             
             {/* Main Editorial Headline */}
             <div className="space-y-4">
               {/* Sub-headline (sits above the headline) */}
-              <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-base sm:text-lg lg:text-xl font-bold text-[#171717] tracking-tight">
+              <p className="flex flex-nowrap items-baseline gap-x-2 whitespace-nowrap text-[clamp(10px,2.4vw,17px)] lg:text-[clamp(13px,1.25vw,17px)] font-bold text-[#171717] tracking-tight">
                 <span
-                  className="font-normal tracking-[0.12em] text-[#C8582F]"
+                  className="font-normal tracking-[0.08em] text-[#C8582F]"
                   style={{ fontFamily: "'Lexend Exa', 'Montserrat', sans-serif" }}
                 >
                   GELP
                 </span>
                 <span aria-hidden className="text-[#8C877D]">&ndash;</span>
                 <span
-                  className="font-light tracking-[0.12em] text-[0.8em]"
+                  className="font-normal tracking-[0.08em]"
                   style={{ fontFamily: "'Lexend Exa', 'Montserrat', sans-serif" }}
                 >
                   Growth Enabler LOGIWORKX Platform
@@ -51,7 +51,7 @@ export const HeroSection: React.FC = () => {
                   initial={{ opacity: 0, y: 14 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-                  className="block font-hero font-extrabold text-[34px] sm:text-[52px] lg:text-[44px] xl:text-[54px] leading-[1.02] tracking-[-0.035em]"
+                  className="block font-hero font-extrabold text-[34px] sm:text-[52px] lg:text-[44px] xl:text-[54px] leading-[46px] sm:leading-[68px] lg:leading-[58px] xl:leading-[70px] tracking-[-0.035em]"
                 >
                   India&rsquo;s First
                 </motion.span>
@@ -60,12 +60,12 @@ export const HeroSection: React.FC = () => {
                   initial={{ opacity: 0, y: 14 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.6, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-                  className="mt-1 inline-flex flex-col"
+                  className="inline-flex flex-col"
                 >
-                  <span className="font-serif italic font-normal text-[#C8582F] text-[40px] min-[400px]:text-[44px] sm:text-[68px] lg:text-[56px] xl:text-[70px] leading-[0.98] tracking-[-0.02em] pr-2">
+                  <span className="font-serif italic font-normal text-[#C8582F] text-[40px] min-[400px]:text-[44px] sm:text-[68px] lg:text-[56px] xl:text-[70px] leading-[46px] sm:leading-[68px] lg:leading-[58px] xl:leading-[70px] tracking-[-0.02em] pr-2">
                     Muscled Supply Chain
                   </span>
-                  <span className="font-hero font-extrabold text-[#171717] text-[34px] sm:text-[52px] lg:text-[44px] xl:text-[54px] leading-[1.02] tracking-[-0.035em]">
+                  <span className="font-hero font-extrabold text-[#171717] text-[34px] sm:text-[52px] lg:text-[44px] xl:text-[54px] leading-[46px] sm:leading-[68px] lg:leading-[58px] xl:leading-[70px] tracking-[-0.035em]">
                     Network.
                   </span>
 
@@ -95,7 +95,7 @@ export const HeroSection: React.FC = () => {
 
             {/* Description */}
             <p
-              className="text-[14px] sm:text-[15px] text-[#625E58] leading-[1.75] max-w-lg"
+              className="text-[14px] sm:text-[15px] text-[#625E58] leading-[1.75] max-w-lg text-justify"
               style={{ fontFamily: "'Figtree', 'Plus Jakarta Sans', sans-serif" }}
             >
               Chasehorse integrates the core pillars of logistics: ready-to-deploy
@@ -125,8 +125,8 @@ export const HeroSection: React.FC = () => {
           </div>
 
           {/* ================= RIGHT: LIVE + TRACK ================= */}
-          <div className="lg:col-span-5 space-y-2">
-            <GelpNetworkGraphic className="w-[108%] max-w-none -mx-[4%]" />
+          <div className="lg:col-span-6 space-y-1">
+            <GelpNetworkGraphic className="w-full lg:w-[115%] lg:max-w-none lg:-mx-[7.5%]" />
             <HeroTrackEnquiry />
           </div>
 
