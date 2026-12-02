@@ -19,6 +19,8 @@ services:
         sync: false
       - key: SUPABASE_JWT_ISSUER
         sync: false
+      - key: SUPABASE_SECRET_KEY
+        sync: false
       # Migrations are applied to Supabase directly; the Flyway history table stops at V4, so letting
       # Flyway run would re-apply V5+ on start and fail. Keep false.
       - key: FLYWAY_ENABLED

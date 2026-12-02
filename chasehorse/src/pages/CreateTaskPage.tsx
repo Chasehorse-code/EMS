@@ -12,16 +12,20 @@ import {
   Layers,
   MapPin,
   ShieldCheck,
+  FileSpreadsheet,
 } from 'lucide-react';
 import { api } from '@/api';
 import { useAsync } from '@/hooks/useAsync';
 import { useAuth } from '@/context/AuthContext';
 import { useRole } from '@/context/RoleContext';
+import { useToast } from '@/context/ToastContext';
 import { PageHeader, Card, CardHeader } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Notice, Skeleton } from '@/components/ui/States';
 import { SelectField, TextAreaField, TextField } from '@/components/ui/Fields';
+import { ExcelChecklistImporter } from '@/components/checklists/ExcelChecklistImporter';
 import { OPERATIONAL_HUBS } from '@/config/locations';
+import type { ChecklistDraftItem, ParsedChecklistReport } from '@/utils/checklistExcel';
 import type { Task, TaskCategory, TaskPriority } from '@/types';
 
 const CATEGORIES: TaskCategory[] = [
@@ -52,11 +56,13 @@ interface FormErrors {
   rewardInr?: string;
   templateId?: string;
   customChecklist?: string;
+  excelTemplateName?: string;
 }
 
 export function CreateTaskPage() {
   const { user, profile, loading: authLoading } = useAuth();
   const { role, customerId: contextCustomerId } = useRole();
+  const { notify } = useToast();
   const location = useLocation();
 
   // Load available checklist templates from shared API client
@@ -79,13 +85,21 @@ export function CreateTaskPage() {
   const [rewardInr, setRewardInr] = useState('450');
   const [templateOverride, setTemplateOverride] = useState('');
 
-  // Checklist mode: 'template' | 'custom'
-  const [checklistMode, setChecklistMode] = useState<'template' | 'custom'>('template');
+  // Checklist mode: 'template' | 'custom' | 'excel'
+  const [checklistMode, setChecklistMode] = useState<'template' | 'custom' | 'excel'>('template');
+  const [customTemplateName, setCustomTemplateName] = useState('');
   const [customItems, setCustomItems] = useState<CustomItem[]>([
     { id: '1', label: 'Capture storefront entrance & signage', required: true, requiresPhoto: true },
     { id: '2', label: 'Verify shelf facing and count available SKU facings', required: true, requiresPhoto: true },
     { id: '3', label: 'Record store manager name & notes', required: false, requiresPhoto: false },
   ]);
+
+  // Excel upload checklist state
+  const [excelTemplateName, setExcelTemplateName] = useState('');
+  const [excelItems, setExcelItems] = useState<ChecklistDraftItem[]>([]);
+  const [excelReport, setExcelReport] = useState<ParsedChecklistReport | null>(null);
+  const [savingExcelTemplate, setSavingExcelTemplate] = useState(false);
+  const [savedExcelTemplateId, setSavedExcelTemplateId] = useState<string | null>(null);
 
   // Coordinates fine-tuning
   const selectedHub = OPERATIONAL_HUBS[areaKey] || OPERATIONAL_HUBS.central;
@@ -157,6 +171,43 @@ export function CreateTaskPage() {
     );
   };
 
+  async function persistExcelTemplate(): Promise<string> {
+    const cleanName = excelTemplateName.trim();
+    if (!cleanName) {
+      setErrors((prev) => ({ ...prev, excelTemplateName: 'Enter a name for this checklist template.' }));
+      throw new Error('Enter a name for this checklist template.');
+    }
+    const validItems = excelItems.filter((i) => i.label.trim());
+    if (validItems.length === 0) {
+      setErrors((prev) => ({ ...prev, customChecklist: 'Upload an Excel/CSV file with at least one valid checklist step.' }));
+      throw new Error('Upload an Excel/CSV file with at least one valid checklist step.');
+    }
+    setSavingExcelTemplate(true);
+    try {
+      const created = await api.createChecklist({
+        name: cleanName,
+        category,
+        items: validItems.map((item, idx) => ({
+          label: item.label.trim(),
+          required: item.required,
+          requiresPhoto: item.requiresPhoto,
+          sortOrder: idx + 1,
+        })),
+      });
+      setSavedExcelTemplateId(created.id);
+      setTemplateOverride(created.id);
+      checklistsState.reload();
+      notify(`Template "${created.name}" saved to database for future reuse.`, 'success');
+      return created.id;
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Could not save template to database.';
+      notify(msg, 'danger');
+      throw err;
+    } finally {
+      setSavingExcelTemplate(false);
+    }
+  }
+
   // Validation function
   function validateForm(): FormErrors {
     const errs: FormErrors = {};
@@ -218,6 +269,17 @@ export function CreateTaskPage() {
       }
     }
 
+    if (checklistMode === 'excel') {
+      if (excelItems.length === 0) {
+        errs.customChecklist = 'Upload an Excel or CSV checklist sheet with at least one verification step.';
+      } else if (excelItems.some((i) => !i.label.trim())) {
+        errs.customChecklist = 'All uploaded checklist steps must have a description.';
+      }
+      if (!excelTemplateName.trim()) {
+        errs.excelTemplateName = 'Enter a template name so this checklist can be saved and reused.';
+      }
+    }
+
     return errs;
   }
 
@@ -241,7 +303,7 @@ export function CreateTaskPage() {
       // If user built a custom checklist, create template first via API
       if (checklistMode === 'custom') {
         const createdTpl = await api.createChecklist({
-          name: `${title.trim()} Checklist`,
+          name: customTemplateName.trim() || `${title.trim()} Checklist`,
           category,
           items: customItems.map((item, idx) => ({
             label: item.label.trim(),
@@ -251,6 +313,9 @@ export function CreateTaskPage() {
           })),
         });
         activeTemplateId = createdTpl.id;
+        checklistsState.reload();
+      } else if (checklistMode === 'excel') {
+        activeTemplateId = savedExcelTemplateId || (await persistExcelTemplate());
       }
 
       const parsedLat = parseFloat(customLat) || selectedHub.lat;
@@ -296,6 +361,11 @@ export function CreateTaskPage() {
     setRewardInr('450');
     setTemplateOverride('');
     setChecklistMode('template');
+    setCustomTemplateName('');
+    setExcelTemplateName('');
+    setExcelItems([]);
+    setExcelReport(null);
+    setSavedExcelTemplateId(null);
     setErrors({});
     setNetworkError(null);
     setCreatedTask(null);
@@ -609,17 +679,17 @@ export function CreateTaskPage() {
 
             {/* Checklist Mode Toggle */}
             <div style={{ borderTop: '1px solid var(--color-border, rgba(0,0,0,0.08))', paddingTop: '1.25rem' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '1rem' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '0.9rem', fontWeight: 700, color: 'var(--color-text, #111315)' }}>
                     Verification Checklist
                   </label>
                   <p style={{ margin: '2px 0 0 0', fontSize: '0.775rem', color: 'var(--muted)' }}>
-                    Choose a preset template or configure custom audit checklist items.
+                    Choose a preset, build steps manually, or upload an Excel/CSV template to save and reuse.
                   </p>
                 </div>
 
-                <div style={{ display: 'flex', gap: '6px', background: 'rgba(0,0,0,0.05)', padding: '3px', borderRadius: '8px' }}>
+                <div style={{ display: 'flex', gap: '4px', background: 'rgba(0,0,0,0.05)', padding: '3px', borderRadius: '8px', flexWrap: 'wrap' }}>
                   <button
                     type="button"
                     className={`btn btn--sm ${checklistMode === 'template' ? 'btn--primary' : 'btn--ghost'}`}
@@ -635,6 +705,14 @@ export function CreateTaskPage() {
                     style={{ fontSize: '0.75rem', padding: '4px 10px' }}
                   >
                     <ListPlus size={13} style={{ marginRight: '4px' }} /> Custom Builder
+                  </button>
+                  <button
+                    type="button"
+                    className={`btn btn--sm ${checklistMode === 'excel' ? 'btn--primary' : 'btn--ghost'}`}
+                    onClick={() => setChecklistMode('excel')}
+                    style={{ fontSize: '0.75rem', padding: '4px 10px' }}
+                  >
+                    <FileSpreadsheet size={13} style={{ marginRight: '4px' }} /> Upload Excel
                   </button>
                 </div>
               </div>
@@ -658,9 +736,44 @@ export function CreateTaskPage() {
                     </option>
                   ))}
                 </SelectField>
+              ) : checklistMode === 'excel' ? (
+                <ExcelChecklistImporter
+                  templateName={excelTemplateName}
+                  onTemplateNameChange={(val) => {
+                    setExcelTemplateName(val);
+                    setSavedExcelTemplateId(null);
+                    if (errors.excelTemplateName) setErrors((prev) => ({ ...prev, excelTemplateName: undefined }));
+                  }}
+                  category={category}
+                  onCategoryChange={(cat) => setCategory(cat)}
+                  items={excelItems}
+                  onItemsChange={(nextItems) => {
+                    setExcelItems(nextItems);
+                    setSavedExcelTemplateId(null);
+                    if (errors.customChecklist) setErrors((prev) => ({ ...prev, customChecklist: undefined }));
+                  }}
+                  report={excelReport}
+                  onReportChange={setExcelReport}
+                  onSaveToDatabase={async () => {
+                    await persistExcelTemplate().catch(() => undefined);
+                  }}
+                  savingToDatabase={savingExcelTemplate}
+                  savedTemplateId={savedExcelTemplateId}
+                  nameError={errors.excelTemplateName}
+                  itemsError={errors.customChecklist}
+                  disabled={isSubmitting}
+                />
               ) : (
                 /* Custom Checklist Builder */
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                  <TextField
+                    label="Template Name (Optional — saved for reuse)"
+                    placeholder="e.g. Storefront Night Signage Audit"
+                    value={customTemplateName}
+                    disabled={isSubmitting}
+                    onChange={(e) => setCustomTemplateName(e.target.value)}
+                    hint="Leave blank to auto-name from the task title."
+                  />
                   {errors.customChecklist && (
                     <p style={{ margin: 0, fontSize: '0.8rem', color: '#ef4444' }}>
                       {errors.customChecklist}
@@ -763,85 +876,71 @@ export function CreateTaskPage() {
               id="preview-heading"
               title="Evidence Checklist Preview"
               subtitle={
-                checklistMode === 'custom'
-                  ? `Custom Checklist (${customItems.length} items)`
+                checklistMode === 'excel'
+                  ? `${excelTemplateName.trim() || 'Uploaded Excel Checklist'} (${excelItems.length} items)`
+                  : checklistMode === 'custom'
+                  ? `${customTemplateName.trim() || 'Custom Checklist'} (${customItems.length} items)`
                   : selectedTemplate
                   ? selectedTemplate.name
                   : 'Preset template'
               }
             />
 
-            {checklistMode === 'custom' ? (
-              <ol style={{ listStylePosition: 'inside', paddingLeft: 0, margin: 0 }}>
-                {customItems.map((item, idx) => (
-                  <li
-                    key={item.id}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      padding: '10px 0',
-                      borderBottom: '1px solid var(--color-border, rgba(0,0,0,0.06))',
-                      fontSize: '13.5px',
-                    }}
-                  >
-                    <span style={{ fontWeight: 500, color: 'var(--color-text, #111315)' }}>
-                      {item.label.trim() || `Step ${idx + 1}`}
-                    </span>
-                    <span style={{ display: 'flex', gap: '4px' }}>
-                      {item.required ? (
-                        <span className="chip chip--strong">Required</span>
-                      ) : (
-                        <span className="chip">Optional</span>
-                      )}
-                      {item.requiresPhoto && (
-                        <span className="chip chip--photo" style={{ display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
-                          <Camera size={11} aria-hidden /> Photo
-                        </span>
-                      )}
-                    </span>
-                  </li>
-                ))}
-              </ol>
-            ) : checklistsState.loading ? (
-              <Skeleton lines={4} />
-            ) : selectedTemplate ? (
-              <ol style={{ listStylePosition: 'inside', paddingLeft: 0, margin: 0 }}>
-                {selectedTemplate.items.map((item) => (
-                  <li
-                    key={item.id}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      padding: '10px 0',
-                      borderBottom: '1px solid var(--color-border, rgba(0,0,0,0.06))',
-                      fontSize: '13.5px',
-                    }}
-                  >
-                    <span style={{ fontWeight: 500, color: 'var(--color-text, #111315)' }}>
-                      {item.label}
-                    </span>
-                    <span style={{ display: 'flex', gap: '4px' }}>
-                      {item.required ? (
-                        <span className="chip chip--strong">Required</span>
-                      ) : (
-                        <span className="chip">Optional</span>
-                      )}
-                      {item.requiresPhoto && (
-                        <span className="chip chip--photo" style={{ display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
-                          <Camera size={11} aria-hidden /> Photo
-                        </span>
-                      )}
-                    </span>
-                  </li>
-                ))}
-              </ol>
-            ) : (
-              <p style={{ color: 'var(--color-text-muted, #64748b)', fontSize: '13px' }}>
-                No checklist template selected.
-              </p>
-            )}
+            {(() => {
+              if (checklistMode === 'template' && checklistsState.loading) {
+                return <Skeleton lines={4} />;
+              }
+              const previewItems =
+                checklistMode === 'excel'
+                  ? excelItems
+                  : checklistMode === 'custom'
+                  ? customItems
+                  : selectedTemplate?.items ?? [];
+
+              if (previewItems.length === 0) {
+                return (
+                  <p style={{ color: 'var(--color-text-muted, #64748b)', fontSize: '13px' }}>
+                    {checklistMode === 'excel'
+                      ? 'Upload an Excel (.xlsx, .xls) or CSV file on the left to check and preview verification steps.'
+                      : 'No checklist template selected.'}
+                  </p>
+                );
+              }
+
+              return (
+                <ol style={{ listStylePosition: 'inside', paddingLeft: 0, margin: 0 }}>
+                  {previewItems.map((item, idx) => (
+                    <li
+                      key={item.id}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        padding: '10px 0',
+                        borderBottom: '1px solid var(--color-border, rgba(0,0,0,0.06))',
+                        fontSize: '13.5px',
+                      }}
+                    >
+                      <span style={{ fontWeight: 500, color: 'var(--color-text, #111315)' }}>
+                        {item.label.trim() || `Step ${idx + 1}`}
+                      </span>
+                      <span style={{ display: 'flex', gap: '4px' }}>
+                        {item.required ? (
+                          <span className="chip chip--strong">Required</span>
+                        ) : (
+                          <span className="chip">Optional</span>
+                        )}
+                        {item.requiresPhoto && (
+                          <span className="chip chip--photo" style={{ display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
+                            <Camera size={11} aria-hidden /> Photo
+                          </span>
+                        )}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              );
+            })()}
           </Card>
 
           <Card>

@@ -1,18 +1,18 @@
 import { useEffect, useState } from 'react';
-import { ArrowDown, ArrowUp, Camera, Plus, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Camera, FileSpreadsheet, Plus, Trash2 } from 'lucide-react';
 import { api } from '@/api';
 import { useAsync } from '@/hooks/useAsync';
 import { useRole } from '@/context/RoleContext';
 import { useToast } from '@/context/ToastContext';
 import { PageHeader, Card, CardHeader } from '@/components/ui/Card';
 import { Async, Notice } from '@/components/ui/States';
-import { DemoTag } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { Dialog } from '@/components/ui/Dialog';
 import { SelectField, TextField } from '@/components/ui/Fields';
+import { ExcelChecklistImporter } from '@/components/checklists/ExcelChecklistImporter';
+import { TASK_CATEGORIES, type ChecklistDraftItem, type ParsedChecklistReport } from '@/utils/checklistExcel';
 import { formatDate } from '@/utils/format';
 import type { ChecklistTemplate, TaskCategory } from '@/types';
-
-const CATEGORIES: TaskCategory[] = ['Shelf audit', 'Site survey', 'Signage check', 'Equipment inspection', 'Delivery proof'];
 
 let itemCounter = 0;
 const newItemId = () => `n${++itemCounter}`;
@@ -25,6 +25,17 @@ export function ChecklistsPage() {
   const [draft, setDraft] = useState<ChecklistTemplate | null>(null);
   const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState(false);
+
+  // Excel import modal state
+  const [importOpen, setImportOpen] = useState(false);
+  const [importName, setImportName] = useState('');
+  const [importCategory, setImportCategory] = useState<TaskCategory>('Shelf audit');
+  const [importItems, setImportItems] = useState<ChecklistDraftItem[]>([]);
+  const [importReport, setImportReport] = useState<ParsedChecklistReport | null>(null);
+  const [importNameError, setImportNameError] = useState<string | undefined>();
+  const [importItemsError, setImportItemsError] = useState<string | undefined>();
+  const [importing, setImporting] = useState(false);
+
   const editable = can('editChecklists');
 
   const list = state.data;
@@ -70,6 +81,46 @@ export function ChecklistsPage() {
     setDirty(true);
   }
 
+  function openExcelImport() {
+    setImportName('');
+    setImportCategory('Shelf audit');
+    setImportItems([]);
+    setImportReport(null);
+    setImportNameError(undefined);
+    setImportItemsError(undefined);
+    setImportOpen(true);
+  }
+
+  async function saveImportedExcel() {
+    const cleanName = importName.trim();
+    const validItems = importItems.filter((i) => i.label.trim());
+    setImportNameError(cleanName ? undefined : 'Enter a template name.');
+    setImportItemsError(validItems.length ? undefined : 'Upload an Excel/CSV file with at least one verification step.');
+    if (!cleanName || validItems.length === 0) return;
+
+    setImporting(true);
+    try {
+      const created = await api.createChecklist({
+        name: cleanName,
+        category: importCategory,
+        items: validItems.map((item, idx) => ({
+          label: item.label.trim(),
+          required: item.required,
+          requiresPhoto: item.requiresPhoto,
+          sortOrder: idx + 1,
+        })),
+      });
+      notify(`Checklist template "${created.name}" saved to database.`, 'success');
+      setImportOpen(false);
+      setActiveId(created.id);
+      state.reload();
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Could not save checklist template.', 'danger');
+    } finally {
+      setImporting(false);
+    }
+  }
+
   async function save() {
     if (!draft) return;
     const cleaned = { ...draft, name: draft.name.trim() || 'Untitled checklist', items: draft.items.filter((i) => i.label.trim()) };
@@ -77,12 +128,27 @@ export function ChecklistsPage() {
       notify('Add at least one checklist item before saving.', 'info');
       return;
     }
+    const isNew = cleaned.id.startsWith('cl-new-') || !(list ?? []).some((t) => t.id === cleaned.id);
     setBusy(true);
     try {
-      await api.saveChecklist(cleaned);
-      notify('Checklist saved to demo data only (resets on refresh).');
-      setActiveId(cleaned.id);
+      const saved = isNew
+        ? await api.createChecklist({
+            name: cleaned.name,
+            category: cleaned.category,
+            items: cleaned.items.map((it, idx) => ({
+              label: it.label.trim(),
+              required: it.required,
+              requiresPhoto: it.requiresPhoto,
+              sortOrder: idx + 1,
+            })),
+          })
+        : await api.saveChecklist(cleaned);
+      notify(`Checklist template "${saved.name}" saved to database.`, 'success');
+      setActiveId(saved.id);
+      setDirty(false);
       state.reload();
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Could not save checklist template.', 'danger');
     } finally {
       setBusy(false);
     }
@@ -92,12 +158,18 @@ export function ChecklistsPage() {
     <>
       <PageHeader
         title="Checklist Templates"
-        description="Configure the steps and photo requirements employees must complete for each task category."
+        description="Configure the steps and photo requirements employees must complete for each task category, or import templates from Excel."
         actions={
-          <>
-            <DemoTag />
-            {editable && <Button icon={<Plus size={16} />} onClick={startNew}>New template</Button>}
-          </>
+          editable ? (
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+              <Button variant="secondary" icon={<FileSpreadsheet size={16} />} onClick={openExcelImport}>
+                Import Excel
+              </Button>
+              <Button icon={<Plus size={16} />} onClick={startNew}>
+                New template
+              </Button>
+            </div>
+          ) : undefined
         }
       />
 
@@ -127,7 +199,7 @@ export function ChecklistsPage() {
                   <div className="form__row">
                     <TextField label="Template name" value={draft.name} disabled={!editable} onChange={(e) => update({ name: e.target.value })} />
                     <SelectField label="Category" value={draft.category} disabled={!editable} onChange={(e) => update({ category: e.target.value as TaskCategory })}>
-                      {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
+                      {TASK_CATEGORIES.map((c) => <option key={c}>{c}</option>)}
                     </SelectField>
                   </div>
 
@@ -162,13 +234,54 @@ export function ChecklistsPage() {
                     <Button variant="primary" disabled={!editable || !dirty || busy} onClick={save}>Save template</Button>
                     <Button variant="ghost" disabled={!dirty} onClick={() => { const orig = templates.find((t) => t.id === draft.id); if (orig) { setDraft(structuredClone(orig)); setDirty(false); } else { setActiveId(templates[0]?.id ?? null); } }}>Discard changes</Button>
                   </div>
-                  {!editable && <Notice>Your demo role can view but not edit checklists.</Notice>}
+                  {!editable && <Notice>Your role can view but not edit checklists.</Notice>}
                 </div>
               )}
             </Card>
           </div>
         )}
       </Async>
+
+      <Dialog
+        open={importOpen}
+        onClose={() => !importing && setImportOpen(false)}
+        title="Import Checklist Template from Excel"
+        footer={
+          <div className="btn-row btn-row--end" style={{ width: '100%' }}>
+            <Button variant="ghost" onClick={() => setImportOpen(false)} disabled={importing}>
+              Cancel
+            </Button>
+            <Button
+              variant="primary"
+              disabled={importing || importItems.length === 0}
+              onClick={() => void saveImportedExcel()}
+            >
+              {importing ? 'Saving Template…' : 'Save Template to Database'}
+            </Button>
+          </div>
+        }
+      >
+        <ExcelChecklistImporter
+          templateName={importName}
+          onTemplateNameChange={(val) => {
+            setImportName(val);
+            setImportNameError(undefined);
+          }}
+          category={importCategory}
+          onCategoryChange={setImportCategory}
+          showCategorySelect={true}
+          items={importItems}
+          onItemsChange={(next) => {
+            setImportItems(next);
+            setImportItemsError(undefined);
+          }}
+          report={importReport}
+          onReportChange={setImportReport}
+          nameError={importNameError}
+          itemsError={importItemsError}
+          disabled={importing}
+        />
+      </Dialog>
     </>
   );
 }

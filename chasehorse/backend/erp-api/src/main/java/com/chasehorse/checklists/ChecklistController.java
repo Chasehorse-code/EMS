@@ -86,12 +86,19 @@ public class ChecklistController {
         @Valid @RequestBody SaveTemplateRequest request,
         @AuthenticationPrincipal Jwt jwt
     ) {
+        String cleanName = request.name().trim();
+        String cleanCategory = request.category().trim();
+        if (cleanName.length() > 255) throw ApiException.badRequest("Template name must be 255 characters or less.");
+        if (cleanCategory.length() > 100) throw ApiException.badRequest("Category must be 100 characters or less.");
+        if (request.items() == null || request.items().stream().noneMatch(i -> i != null && i.label() != null && !i.label().isBlank())) {
+            throw ApiException.badRequest("Add at least one checklist item.");
+        }
         UUID id = UUID.randomUUID();
         UUID actorId = UUID.fromString(jwt.getSubject());
         jdbc.update("""
             INSERT INTO checklist_templates (id, name, category, created_by)
             VALUES (?, ?, ?, ?)
-            """, id, request.name(), request.category(), actorId);
+            """, id, cleanName, cleanCategory, actorId);
 
         saveItems(id, request.items());
         return getTemplate(id);
@@ -99,15 +106,19 @@ public class ChecklistController {
 
     @PutMapping("/{id}")
     @Transactional
-    @PreAuthorize("@roleAuthorization.hasAny(authentication, 'ADMIN', 'MANAGER')")
+    @PreAuthorize("@roleAuthorization.hasAny(authentication, 'ADMIN', 'MANAGER', 'OPERATIONS')")
     public ChecklistTemplateView updateTemplate(
         @PathVariable UUID id,
         @Valid @RequestBody SaveTemplateRequest request
     ) {
+        String cleanName = request.name().trim();
+        String cleanCategory = request.category().trim();
+        if (cleanName.length() > 255) throw ApiException.badRequest("Template name must be 255 characters or less.");
+        if (cleanCategory.length() > 100) throw ApiException.badRequest("Category must be 100 characters or less.");
         int rows = jdbc.update("""
             UPDATE checklist_templates SET name = ?, category = ?, updated_at = now()
             WHERE id = ?
-            """, request.name(), request.category(), id);
+            """, cleanName, cleanCategory, id);
 
         if (rows == 0) throw ApiException.notFound("ChecklistTemplate", id);
 
@@ -135,10 +146,13 @@ public class ChecklistController {
         if (items == null) return;
         int order = 0;
         for (var it : items) {
+            if (it == null || it.label() == null || it.label().isBlank()) continue;
+            String label = it.label().trim();
+            if (label.length() > 500) label = label.substring(0, 500);
             jdbc.update("""
                 INSERT INTO checklist_items (id, template_id, label, required, requires_photo, sort_order)
                 VALUES (?, ?, ?, ?, ?, ?)
-                """, UUID.randomUUID(), templateId, it.label(), it.required(), it.requiresPhoto(), order++);
+                """, UUID.randomUUID(), templateId, label, it.required(), it.requiresPhoto(), order++);
         }
     }
 
