@@ -20,9 +20,12 @@ export const TmsClientDashboard: React.FC<{ onNavigate: (v: string) => void; onO
           <h1>Transport Dashboard</h1>
           <p>Monitor your active dispatches, view vendor quotes, and raise new transport requirements.</p>
         </div>
-        <div>
+        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
           <button className="tms-btn" onClick={() => onNavigate('c-new')}>
-            <Plus size={16} /> New Requirement
+            <Plus size={16} /> Logistics procurement
+          </button>
+          <button className="tms-btn tms-btn-sec" onClick={() => onNavigate('c-material')}>
+            <Plus size={16} /> Raw material procurement
           </button>
         </div>
       </div>
@@ -103,13 +106,21 @@ export const TmsClientDashboard: React.FC<{ onNavigate: (v: string) => void; onO
   );
 };
 
-export const TmsClientNewReq: React.FC<{ onSuccess: () => void }> = ({ onSuccess }) => {
+export const TmsClientNewReq: React.FC<{ onSuccess: () => void; mode?: 'freight' | 'material' }> = ({
+  onSuccess,
+  mode,
+}) => {
   const { data, createRequirement, activeRole, serverRole } = useTms();
   const { notify } = useToast();
-  const [reqType, setReqType] = useState<'freight' | 'material'>('freight');
+  const [selectedType, setSelectedType] = useState<'freight' | 'material'>(mode ?? 'freight');
+  const reqType = mode ?? selectedType;
   const [submitting, setSubmitting] = useState(false);
   const [accepted, setAccepted] = useState(false);
   const [showTerms, setShowTerms] = useState(false);
+
+  React.useEffect(() => {
+    setAccepted(false);
+  }, [mode]);
 
   const isStaff = activeRole === 'admin' || activeRole === 'ops' || serverRole === 'admin' || serverRole === 'ops';
   const clientOrgs = data.orgs.filter(o => o.kind === 'client');
@@ -170,32 +181,38 @@ export const TmsClientNewReq: React.FC<{ onSuccess: () => void }> = ({ onSuccess
     <div>
       <div className="tms-head">
         <div>
-          <h1>Book a Truck</h1>
-          <p>Book a truck, or ask for delivered raw material. Chasehorse checks it and invites verified vendors to quote.</p>
+          <h1>{reqType === 'material' ? 'Raw material procurement' : 'Logistics procurement'}</h1>
+          <p>
+            {reqType === 'material'
+              ? 'Request delivered raw material. Chasehorse checks your specification and invites verified suppliers to quote.'
+              : 'Request a truck (freight) movement. Chasehorse checks it and invites verified transporters to quote.'}
+          </p>
         </div>
       </div>
 
       <div className="tms-card" style={{ maxWidth: 860 }}>
-        <div className="tms-chips" style={{ marginBottom: 20 }} role="tablist" aria-label="Requirement type">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={reqType === 'freight'}
-            className={`tms-chip ${reqType === 'freight' ? 'on' : ''}`}
-            onClick={() => { setReqType('freight'); setAccepted(false); }}
-          >
-            Truck (freight)
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={reqType === 'material'}
-            className={`tms-chip ${reqType === 'material' ? 'on' : ''}`}
-            onClick={() => { setReqType('material'); setAccepted(false); }}
-          >
-            Raw material, delivered
-          </button>
-        </div>
+        {!mode && (
+          <div className="tms-chips" style={{ marginBottom: 20 }} role="tablist" aria-label="Requirement type">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={reqType === 'freight'}
+              className={`tms-chip ${reqType === 'freight' ? 'on' : ''}`}
+              onClick={() => { setSelectedType('freight'); setAccepted(false); }}
+            >
+              Truck (freight)
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={reqType === 'material'}
+              className={`tms-chip ${reqType === 'material' ? 'on' : ''}`}
+              onClick={() => { setSelectedType('material'); setAccepted(false); }}
+            >
+              Raw material, delivered
+            </button>
+          </div>
+        )}
 
         <form onSubmit={handleSubmit} className="tms-req-form" key={reqType}>
           <div className="tms-form-grid">

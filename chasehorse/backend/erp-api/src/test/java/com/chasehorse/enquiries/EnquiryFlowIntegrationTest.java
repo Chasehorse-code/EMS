@@ -38,7 +38,12 @@ class EnquiryFlowIntegrationTest {
     /** Captures codes instead of sending them. */
     static class CapturingMailer implements OtpMailer {
         final List<String[]> sent = new ArrayList<>();
-        @Override public void sendCode(String email, String code, int validMinutes) { sent.add(new String[] { email, code }); }
+        /** When set, the next sends fail with this error (an SMTP outage or timeout). */
+        RuntimeException failWith;
+        @Override public void sendCode(String email, String code, int validMinutes) {
+            if (failWith != null) throw failWith;
+            sent.add(new String[] { email, code });
+        }
         String lastCode() { return sent.get(sent.size() - 1)[1]; }
     }
 
@@ -67,6 +72,7 @@ class EnquiryFlowIntegrationTest {
     @BeforeEach
     void seed() {
         mailer.sent.clear();
+        mailer.failWith = null;
         enquiryManager = UUID.randomUUID();
         jdbc.update("INSERT INTO app_profiles (id, display_name, email, account_status) VALUES (?, 'Contact Desk', 'contact@chasehorse.com', 'ACTIVE')", enquiryManager);
         jdbc.update("INSERT INTO app_role_assignments (user_id, role) VALUES (?, 'ENQUIRY_MANAGER')", enquiryManager);
@@ -85,6 +91,21 @@ class EnquiryFlowIntegrationTest {
         assertThat(code).matches("\\d{6}");
         String stored = jdbc.queryForObject("SELECT code_hash FROM enquiry_email_otps WHERE email = ?", String.class, sent.email());
         assertThat(stored).doesNotContain(code).hasSize(64);
+    }
+
+    @Test
+    @DisplayName("If the code e-mail cannot be sent (any error), the visitor gets a clear 503, nothing is kept and they can retry at once")
+    void failedSendIsCleanAndRetryable() {
+        mailer.failWith = new IllegalStateException("Mail server connection timed out");
+        ApiException ex = assertThrows(ApiException.class, () -> verification.requestCode(EMAIL, "client-a"));
+        assertEquals(HttpStatus.SERVICE_UNAVAILABLE, ex.getStatus());
+        assertThat(ex.getMessage()).contains("couldn't send the verification e-mail");
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM enquiry_email_otps", Integer.class)).isZero();
+
+        mailer.failWith = null;
+        var sent = verification.requestCode(EMAIL, "client-a"); // no one-minute cooldown after a failed send
+        assertThat(sent.email()).isEqualTo("priya.sharma@example.com");
+        assertThat(mailer.sent).hasSize(1);
     }
 
     @Test

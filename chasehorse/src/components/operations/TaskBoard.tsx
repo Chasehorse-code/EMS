@@ -14,7 +14,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
-import { formatDate, formatInr } from '@/utils/format';
+import { formatDate, formatInr, formatTaskRef } from '@/utils/format';
 import { priorityLabel } from '@/utils/labels';
 
 interface ColumnDef {
@@ -161,10 +161,10 @@ export function TaskBoard({
                             setSelectedTask(task);
                           }
                         }}
-                        aria-label={`Task ${task.id}: ${task.title}`}
+                        aria-label={`Task ${formatTaskRef(task)}: ${task.title}`}
                       >
                         <div className="task-card__top">
-                          <span className="task-card__id">{task.id}</span>
+                          <span className="task-card__id">{formatTaskRef(task)}</span>
                           <div style={{ display: 'flex', gap: '4px', alignItems: 'center' }}>
                             {overdue && (
                               <span
@@ -196,6 +196,26 @@ export function TaskBoard({
                             {task.location.area}
                           </span>
                         </div>
+
+                        {task.services && task.services.length > 0 && (
+                          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', margin: '6px 0 4px' }}>
+                            {task.services.map((svc) => (
+                              <span
+                                key={svc}
+                                style={{
+                                  fontSize: '10px',
+                                  fontWeight: 600,
+                                  padding: '1px 6px',
+                                  borderRadius: '999px',
+                                  background: 'rgba(232, 84, 30, 0.1)',
+                                  color: '#c2410c',
+                                }}
+                              >
+                                {svc}
+                              </span>
+                            ))}
+                          </div>
+                        )}
 
                         <div className="task-card__footer">
                           <span className="task-card__reward">{formatInr(task.rewardInr)}</span>
@@ -243,7 +263,7 @@ export function TaskBoard({
       <Dialog
         open={Boolean(selectedTask)}
         onClose={() => setSelectedTask(null)}
-        title={selectedTask ? `${selectedTask.id} · Details` : 'Task Details'}
+        title={selectedTask ? `${formatTaskRef(selectedTask)} · Details` : 'Task Details'}
         footer={
           <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end', width: '100%' }}>
             {canAssign &&
@@ -317,6 +337,21 @@ export function TaskBoard({
                 <strong style={{ fontSize: '13px' }}>{formatDate(selectedTask.dueAt)}</strong>
               </div>
             </div>
+
+            {selectedTask.services && selectedTask.services.length > 0 && (
+              <div>
+                <span style={{ fontSize: '12px', fontWeight: 650, color: 'var(--text-muted)', display: 'block', marginBottom: '6px' }}>
+                  Selected Field Services
+                </span>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                  {selectedTask.services.map((svc) => (
+                    <span key={svc} className="chip chip--strong" style={{ fontSize: '11.5px' }}>
+                      {svc}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
 
             <div>
               <span style={{ fontSize: '12px', fontWeight: 650, color: 'var(--text-muted)', display: 'block', marginBottom: '4px' }}>

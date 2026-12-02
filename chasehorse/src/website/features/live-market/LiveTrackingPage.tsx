@@ -1,18 +1,28 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Truck, Compass, Search, ShieldCheck, Clock } from 'lucide-react';
+import { Truck, Compass, Search, ShieldCheck, Clock, AlertTriangle, Info } from 'lucide-react';
+import { useAuth } from '@/context/AuthContext';
+import { TrackingAccessFlow } from './TrackingAccessFlow';
+import { sameVehicleOrRef, vehicleQueryProblem } from './trackingAccess';
 import { LiveTruckRouteMap } from '@/components/tracking/LiveTruckRouteMap';
 import { IndiaOrangeNetworkMap } from '@/components/tracking/IndiaOrangeNetworkMap';
 import { useTms } from '@/context/TmsContext';
 import { type TmsTrip } from '@/api/tmsData';
 
 export const LiveTrackingPage: React.FC = () => {
-  const { data } = useTms();
+  const { data, loading: tmsLoading } = useTms();
+  const { user } = useAuth();
+  const signedIn = Boolean(user);
   const [searchParams, setSearchParams] = useSearchParams();
   const initialMode = searchParams.get('mode') === 'network' ? 'network' : 'corridor';
   const [viewMode, setViewMode] = useState<'corridor' | 'network'>(initialMode);
   const [searchRef, setSearchRef] = useState(searchParams.get('ref') || '');
-  const [searchedTrip, setSearchedTrip] = useState<TmsTrip | null>(null);
+  // The vehicle number / reference last searched (validated), or '' for no search.
+  const [searched, setSearched] = useState(() => {
+    const ref = searchParams.get('ref') || '';
+    return ref && !vehicleQueryProblem(ref) ? ref.toUpperCase() : '';
+  });
+  const [problem, setProblem] = useState<string | null>(null);
 
   useEffect(() => {
     const mode = searchParams.get('mode');
@@ -30,67 +40,34 @@ export const LiveTrackingPage: React.FC = () => {
     });
   };
 
-  // Default demo trip (matching user's screenshot AP 03 2026 / TRP-1058)
-  const defaultTrip: TmsTrip = {
-    id: 1058,
-    ref: 'TRP-1058',
-    trip_type: 'freight',
-    client_id: 'client-1',
-    client_name: 'Chasehorse Enterprise Cargo',
-    vendor_id: 'vendor-1',
-    vendor_name: 'South Logistics Lines',
-    from_city: 'hyd',
-    to_city: 'vjw',
-    from_name: 'Hyderabad Central Hub, Shamshabad',
-    to_name: 'Vijayawada Logistics Corridor, AP',
-    material: 'Industrial Electronics & FMCG',
-    weight_t: 14.5,
-    vehicle_no: 'AP 03 2026',
-    vehicle_type: '32 ft MXL Container',
-    driver_name: 'Ramesh Kumar',
-    driver_phone: '9849012345',
-    driver_token: 'dr-live-1058',
-    status: 'in_transit',
-    live_status: 'on_time',
-    progress_km: 194,
-    distance_km: 274,
-    remaining_km: 80,
-    last_lat: 16.7842,
-    last_lon: 80.1245,
-    last_speed_kmh: 52,
-    last_ping_at: new Date(Date.now() - 3 * 60000).toISOString(),
-    last_source: 'app',
-    pickup_at: new Date(Date.now() - 4 * 3600000).toISOString(),
-    planned_arrival: new Date(Date.now() + 2 * 3600000).toISOString(),
-    eta: new Date(Date.now() + 1.8 * 3600000).toISOString(),
-    started_at: new Date(Date.now() - 4 * 3600000).toISOString(),
-    arrived_at: null,
-    delivered_at: null,
-    freight_amount: 48500,
-    vendor_amount: 42000,
-  };
+  // A search returns ONLY an exact vehicle / reference belonging to this verified, signed-in user.
+  // Until a shipment relationship is verified, no shipment/driver/route details are shown — only the India map.
+  const match: TmsTrip | null = useMemo(
+    () => (searched && signedIn ? data.trips.find((t) => sameVehicleOrRef(searched, t)) ?? null : null),
+    [searched, signedIn, data.trips],
+  );
 
-  const currentTrip = searchedTrip || data.trips.find((t) => t.status === 'in_transit') || defaultTrip;
+  const verifiedTrip = Boolean(searched && signedIn && match);
+
+  const minutesSincePing = match?.last_ping_at
+    ? Math.round((Date.now() - new Date(match.last_ping_at).getTime()) / 60000)
+    : null;
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!searchRef.trim()) return;
-    const q = searchRef.trim().toLowerCase();
-    const found = data.trips.find(
-      (t) =>
-        t.ref.toLowerCase().includes(q) ||
-        (t.vehicle_no && t.vehicle_no.toLowerCase().includes(q))
-    );
-    if (found) {
-      setSearchedTrip(found);
-    } else {
-      // Simulate found trip with query ref
-      setSearchedTrip({
-        ...defaultTrip,
-        ref: q.toUpperCase().startsWith('TRP') ? q.toUpperCase() : `TRP-${q.toUpperCase()}`,
-      });
-    }
+    const issue = vehicleQueryProblem(searchRef);
+    setProblem(issue);
+    if (issue) return;
+    const value = searchRef.trim().toUpperCase();
+    setSearched(value);
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.set('ref', value);
+      return next;
+    });
   };
+
+  const nextPath = `/live-market/tracking?ref=${encodeURIComponent(searched)}`;
 
   return (
     <div className="w-full bg-white py-10 lg:py-16">
@@ -105,11 +82,6 @@ export const LiveTrackingPage: React.FC = () => {
           <h1 className="text-3xl sm:text-5xl font-extrabold text-[#171717] tracking-tight">
             Live Truck & Shipment Tracking
           </h1>
-
-          <p className="text-sm sm:text-base text-[#625E58] max-w-3xl">
-            Track consignments in real time like Swiggy & Zomato between origin and destination hubs.
-            The system synchronizes background GPS coordinates every 5 minutes from the driver's phone.
-          </p>
         </div>
 
         {/* Tracking Search & Mode Switcher Bar */}
@@ -119,9 +91,12 @@ export const LiveTrackingPage: React.FC = () => {
               <Search className="absolute left-3.5 top-3.5 w-4 h-4 text-[#8C887B]" />
               <input
                 type="text"
-                placeholder="Enter Consignment Ref (TRP-1058) or Truck (AP 03 2026)…"
+                id="tracking-query"
+                aria-label="Vehicle number or shipment reference"
+                aria-invalid={Boolean(problem)}
+                placeholder="Enter vehicle number or shipment ref to verify & track…"
                 value={searchRef}
-                onChange={(e) => setSearchRef(e.target.value)}
+                onChange={(e) => { setSearchRef(e.target.value); setProblem(null); }}
                 className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E2DED5] text-sm focus:outline-none focus:border-[#D9531E]"
               />
             </div>
@@ -133,49 +108,98 @@ export const LiveTrackingPage: React.FC = () => {
             </button>
           </form>
 
-          {/* Mode Switcher */}
-          <div className="flex items-center gap-2 bg-[#F4F1EA] p-1.5 rounded-xl w-full md:w-auto justify-center">
-            <button
-              type="button"
-              onClick={() => handleModeChange('corridor')}
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all ${
-                viewMode === 'corridor'
-                  ? 'bg-white text-[#D9531E] shadow-sm'
-                  : 'text-[#625E58] hover:text-[#171717]'
-              }`}
-            >
-              <Compass className="w-3.5 h-3.5" />
-              Live Delivery Route (2 Locations)
-            </button>
+          {/* Show route vs network switcher only after shipment relationship is verified */}
+          {verifiedTrip ? (
+            <div className="flex items-center gap-2 bg-[#F4F1EA] p-1.5 rounded-xl w-full md:w-auto justify-center">
+              <button
+                type="button"
+                onClick={() => handleModeChange('corridor')}
+                className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all ${
+                  viewMode === 'corridor'
+                    ? 'bg-white text-[#D9531E] shadow-sm'
+                    : 'text-[#625E58] hover:text-[#171717]'
+                }`}
+              >
+                <Compass className="w-3.5 h-3.5" />
+                Live Delivery Route (2 Locations)
+              </button>
 
-            <button
-              type="button"
-              onClick={() => handleModeChange('network')}
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all ${
-                viewMode === 'network'
-                  ? 'bg-[#141412] text-[#D9531E] shadow-sm'
-                  : 'text-[#625E58] hover:text-[#171717]'
-              }`}
-            >
-              <Truck className="w-3.5 h-3.5" />
-              Pan-India Orange Map
-            </button>
-          </div>
+              <button
+                type="button"
+                onClick={() => handleModeChange('network')}
+                className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all ${
+                  viewMode === 'network'
+                    ? 'bg-[#141412] text-[#D9531E] shadow-sm'
+                    : 'text-[#625E58] hover:text-[#171717]'
+                }`}
+              >
+                <Truck className="w-3.5 h-3.5" />
+                Pan-India Orange Map
+              </button>
+            </div>
+          ) : (
+            <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#F4F1EA] text-xs font-bold text-[#625E58]">
+              <ShieldCheck className="w-4 h-4 text-[#D9531E]" />
+              <span>Pan-India Network · Verify shipment to view live route</span>
+            </div>
+          )}
         </div>
 
-        {/* Map Display Card */}
+        {problem && (
+          <p role="alert" className="flex items-start gap-2 text-sm text-[#B3261E] bg-[#FBE7E5] rounded-xl px-4 py-3">
+            <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" /> {problem}
+          </p>
+        )}
+
+        {/* Visitors verify their relationship to the shipment before seeing any vehicle's live position */}
+        {searched && !signedIn && <TrackingAccessFlow vehicle={searched} nextPath={nextPath} />}
+
+        {searched && signedIn && tmsLoading && (
+          <p className="text-sm text-[#625E58]">Verifying your shipment access…</p>
+        )}
+
+        {searched && signedIn && !tmsLoading && !match && (
+          <div role="status" className="flex items-start gap-3 bg-[#F4F1EA] rounded-2xl p-5 text-sm text-[#171717]">
+            <Info className="w-5 h-5 text-[#D9531E] shrink-0" />
+            <div className="space-y-1">
+              <p className="font-bold">Shipment access could not be verified for {searched}</p>
+              <p className="text-[#625E58]">
+                This vehicle or shipment reference is not linked to your verified account. Live consignment telemetry is
+                visible only to authorized shippers, transporters, or operations teams associated with the shipment.
+              </p>
+            </div>
+          </div>
+        )}
+
+        {verifiedTrip && match && (
+          !match.last_ping_at ? (
+            <p role="status" className="flex items-start gap-2 text-sm text-[#9A6300] bg-[#FBF1DC] rounded-xl px-4 py-3">
+              <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
+              No GPS update has been received for {searched} yet. The route is shown; the live position appears once the driver starts sharing location.
+            </p>
+          ) : minutesSincePing !== null && minutesSincePing > 30 ? (
+            <p role="status" className="flex items-start gap-2 text-sm text-[#9A6300] bg-[#FBF1DC] rounded-xl px-4 py-3">
+              <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
+              Last GPS update {minutesSincePing >= 120 ? `${Math.round(minutesSincePing / 60)} hours` : `${minutesSincePing} minutes`} ago: the position shown may be out of date.
+            </p>
+          ) : null
+        )}
+
+        {/* Map Display Card:
+            - Before shipment verification: shows ONLY the Pan-India Orange Network Map (no individual truck/shipment data).
+            - After verification (verifiedTrip && match): shows LiveTruckRouteMap or IndiaOrangeNetworkMap with the verified trip. */}
         <div className="rounded-3xl overflow-hidden border border-[#E2DED5] bg-white shadow-xl">
-          {viewMode === 'corridor' ? (
+          {verifiedTrip && match && viewMode === 'corridor' ? (
             <LiveTruckRouteMap
-              trip={currentTrip}
+              trip={match}
               height={560}
               showDetailsCard={true}
             />
           ) : (
             <div className="p-2 bg-[#141412] min-h-[640px]">
               <IndiaOrangeNetworkMap
-                selectedTrip={currentTrip}
-                showCorridors={true}
+                selectedTrip={verifiedTrip ? match : null}
+                showCorridors={verifiedTrip}
                 height={640}
               />
             </div>

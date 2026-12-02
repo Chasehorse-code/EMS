@@ -15,7 +15,7 @@ import { PageHeader, Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Skeleton, EmptyState, ErrorState } from '@/components/ui/States';
-import { formatDate } from '@/utils/format';
+import { formatDate, formatTaskRef } from '@/utils/format';
 import { priorityLabel, taskStatusLabel, taskStatusOrder } from '@/utils/labels';
 import type { TaskStatus } from '@/types';
 
@@ -107,6 +107,8 @@ export function CustomerTasksPage() {
         !q ||
         t.title.toLowerCase().includes(q) ||
         t.id.toLowerCase().includes(q) ||
+        (t.displayId || '').toLowerCase().includes(q) ||
+        (t.services || []).some((s) => s.toLowerCase().includes(q)) ||
         (t.location?.area || '').toLowerCase().includes(q) ||
         (t.category || '').toLowerCase().includes(q);
       return matchesStatus && matchesSearch;
@@ -262,8 +264,17 @@ export function CustomerTasksPage() {
                         >
                           <span className="cell-title" style={{ fontWeight: 600 }}>{task.title}</span>
                           <span className="cell-sub">
-                            {task.id} • {task.category}
+                            {formatTaskRef(task)} • {task.category}
                           </span>
+                          {task.services && task.services.length > 0 && (
+                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', marginTop: '4px' }}>
+                              {task.services.map((svc) => (
+                                <span key={svc} className="chip chip--strong" style={{ fontSize: '10.5px', padding: '1px 7px' }}>
+                                  {svc}
+                                </span>
+                              ))}
+                            </div>
+                          )}
                         </Link>
                       </td>
                       <td data-label="Operational Location">

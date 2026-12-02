@@ -754,7 +754,7 @@ function AuthedShell() {
             {/* Quick Action button for customer / admin */}
             {role === 'customer' ? (
               <Link
-                to="/customer/book-truck"
+                to="/customer/logistics-procurement"
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
@@ -769,11 +769,11 @@ function AuthedShell() {
                   boxShadow: '0 2px 4px rgba(217, 83, 30, 0.25)',
                 }}
               >
-                <span>+ Book a Truck</span>
+                <span>+ Logistics procurement</span>
               </Link>
             ) : (role === 'admin' || role === 'operations_manager') ? (
               <Link
-                to="/tms/book"
+                to="/tms/logistics-procurement"
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',

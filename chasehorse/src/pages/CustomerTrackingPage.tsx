@@ -477,8 +477,8 @@ export function CustomerTrackingPage() {
                 </p>
               </div>
               <div style={{ display: 'flex', gap: '8px' }}>
-                <Link to="/customer/book-truck" className="btn btn--primary btn--sm">
-                  + Book a Truck
+                <Link to="/customer/logistics-procurement" className="btn btn--primary btn--sm">
+                  + Logistics procurement
                 </Link>
                 <Link to="/tms/tracking" className="btn btn--secondary btn--sm">
                   Interactive Live Map →
@@ -600,8 +600,8 @@ export function CustomerTrackingPage() {
                     : 'You currently have no transport consignments booked.'
                 }
                 action={
-                  <Link to="/customer/book-truck" className="btn btn--primary btn--md">
-                    <Truck size={16} /> Book a Truck
+                  <Link to="/customer/logistics-procurement" className="btn btn--primary btn--md">
+                    <Truck size={16} /> Logistics procurement
                   </Link>
                 }
               />

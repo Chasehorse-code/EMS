@@ -149,6 +149,8 @@ export default function App() {
 
                       {/* Customer */}
                       <Route path="customer/dashboard" element={<CustomerDashboardPage />} />
+                      <Route path="customer/logistics-procurement" element={<TmsPage />} />
+                      <Route path="customer/material-procurement" element={<TmsPage />} />
                       <Route path="customer/book-truck" element={<TmsPage />} />
                       <Route path="customer/transport-requests" element={<TmsPage />} />
                       <Route path="customer/shipments" element={<TmsPage />} />

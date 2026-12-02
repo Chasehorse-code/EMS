@@ -52,6 +52,9 @@ export function SetPasswordPage() {
   const navigate = useNavigate();
   const tokenHash = params.get('token_hash');
   const type = params.get('type') === 'recovery' ? 'recovery' : 'invite';
+  // Where to go once the password is saved (e.g. Live Freight Tracking); only paths on this site.
+  const rawNext = params.get('next');
+  const [next] = useState(() => (rawNext && rawNext.startsWith('/') && !rawNext.startsWith('//') ? rawNext : null));
   const [stage, setStage] = useState<'checking' | 'ready' | 'invalid' | 'done'>('checking');
   const [email, setEmail] = useState('');
   const [pw, setPw] = useState('');
@@ -125,7 +128,9 @@ export function SetPasswordPage() {
       <Shell>
         <h1 style={ui.h1}>Password saved</h1>
         <p style={ui.ok}><CheckCircle2 size={18} aria-hidden /> You are signed in as {email}.</p>
-        <button type="button" style={ui.button} onClick={() => navigate('/login', { replace: true })}>Continue</button>
+        <button type="button" style={ui.button} onClick={() => navigate(next ?? '/login', { replace: true })}>
+          {next?.startsWith('/live-market/tracking') ? 'Continue to live tracking' : 'Continue'}
+        </button>
       </Shell>
     );
   }

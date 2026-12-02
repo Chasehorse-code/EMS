@@ -19,7 +19,7 @@ import { PageHeader, Card } from '@/components/ui/Card';
 import { Async, EmptyState } from '@/components/ui/States';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
-import { formatDate, formatInr } from '@/utils/format';
+import { formatDate, formatInr, formatTaskRef } from '@/utils/format';
 import { priorityLabel, taskStatusLabel, taskStatusOrder } from '@/utils/labels';
 import { TaskBoard } from '@/components/operations/TaskBoard';
 import { WorkerTaskExecutionModal } from '@/components/tasks/WorkerTaskExecutionModal';
@@ -52,8 +52,17 @@ export function TasksPage() {
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
     return (state.data ?? [])
-      .filter((t) => (status === 'all' || t.status === status) && (!q || t.title.toLowerCase().includes(q) || t.id.toLowerCase().includes(q) || t.location?.area?.toLowerCase().includes(q)))
-      .sort((a, b) => b.id.localeCompare(a.id));
+      .filter(
+        (t) =>
+          (status === 'all' || t.status === status) &&
+          (!q ||
+            t.title.toLowerCase().includes(q) ||
+            t.id.toLowerCase().includes(q) ||
+            (t.displayId || '').toLowerCase().includes(q) ||
+            (t.services || []).some((s) => s.toLowerCase().includes(q)) ||
+            t.location?.area?.toLowerCase().includes(q))
+      )
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   }, [state.data, status, query]);
 
   // Worker scoped tasks
@@ -398,7 +407,16 @@ export function TasksPage() {
                       <tr key={t.id}>
                         <td data-label="Task">
                           <Link to={`/tasks/${t.id}`} className="cell-title cell-title--link">{t.title}</Link>
-                          <span className="cell-sub">{t.id}</span>
+                          <span className="cell-sub">{formatTaskRef(t)}</span>
+                          {t.services && t.services.length > 0 && (
+                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', marginTop: '4px' }}>
+                              {t.services.map((svc) => (
+                                <span key={svc} className="chip chip--strong" style={{ fontSize: '10.5px', padding: '1px 7px' }}>
+                                  {svc}
+                                </span>
+                              ))}
+                            </div>
+                          )}
                         </td>
                         <td data-label="Category">{t.category}</td>
                         <td data-label="Status">

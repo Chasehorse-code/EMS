@@ -42,9 +42,10 @@ spring:
     properties:
       mail.smtp.auth: true
       mail.smtp.ssl.enable: true
-      mail.smtp.connectiontimeout: 10000
-      mail.smtp.timeout: 15000
-      mail.smtp.writetimeout: 15000
+      # Fail fast: verification codes are sent while the visitor waits on the form.
+      mail.smtp.connectiontimeout: 8000
+      mail.smtp.timeout: 10000
+      mail.smtp.writetimeout: 10000
   security:
     oauth2:
       resourceserver:

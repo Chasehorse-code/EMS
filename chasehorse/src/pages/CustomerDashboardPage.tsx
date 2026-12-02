@@ -126,9 +126,9 @@ export function CustomerDashboardPage() {
               variant="primary"
               size="md"
               icon={<Truck size={16} />}
-              onClick={() => navigate('/customer/book-truck')}
+              onClick={() => navigate('/customer/logistics-procurement')}
             >
-              Book a Truck
+              Logistics procurement
             </Button>
             <Button
               variant="secondary"
@@ -187,9 +187,12 @@ export function CustomerDashboardPage() {
           title="Active Consignments & Dispatches"
           subtitle="Real-time freight movement, vehicle allocations, and transit status"
           actions={
-            <div style={{ display: 'flex', gap: '8px' }}>
-              <Link to="/customer/book-truck" className="btn btn--primary btn--sm">
-                + Book a Truck
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+              <Link to="/customer/logistics-procurement" className="btn btn--primary btn--sm">
+                + Logistics procurement
+              </Link>
+              <Link to="/customer/material-procurement" className="btn btn--secondary btn--sm">
+                + Raw material procurement
               </Link>
               <Link to="/customer/shipments" className="btn btn--secondary btn--sm">
                 View All Shipments →
@@ -275,8 +278,8 @@ export function CustomerDashboardPage() {
             title="No active freight dispatches"
             description="Book your first truck to dispatch cargo, receive competitive transporter bids, and track trucks in real time."
             action={
-              <Link to="/customer/book-truck" className="btn btn--primary btn--md">
-                <Truck size={16} /> Book Your First Truck
+              <Link to="/customer/logistics-procurement" className="btn btn--primary btn--md">
+                <Truck size={16} /> Logistics procurement
               </Link>
             }
           />

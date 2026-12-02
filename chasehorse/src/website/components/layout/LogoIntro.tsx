@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChaseHorseLogo } from '../ui/ChaseHorseLogo';
 
 export const LogoIntro: React.FC = () => {
   const [showIntro, setShowIntro] = useState(false);
@@ -80,23 +79,27 @@ export const LogoIntro: React.FC = () => {
               transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
               className="relative flex flex-col items-center text-center max-w-xl w-full"
             >
-              {/* O-core ripple wave when stage >= 2 */}
-              {stage >= 2 && (
-                <motion.div
-                  initial={{ scale: 0.5, opacity: 0.8 }}
-                  animate={{ scale: 2.2, opacity: 0 }}
-                  transition={{ duration: 0.8, ease: 'easeOut' }}
-                  className="absolute top-10 left-[65%] -translate-x-1/2 w-16 h-16 rounded-full border-2 border-[#C8582F] pointer-events-none"
-                />
-              )}
-
-              {/* Vector Logo Component */}
+              {/* Chasehorse Logiworkx logo (transparent cut-out of the brand artwork) */}
               <div className="p-4 sm:p-6 w-full">
-                <ChaseHorseLogo
-                  variant="dark"
-                  showTagline={stage >= 3}
-                  className="w-full max-w-md mx-auto"
-                />
+                <div className="relative w-full max-w-md mx-auto">
+                  <img
+                    src="/chasehorse-logiworkx-dark.png"
+                    alt="Chasehorse Logiworkx"
+                    width={1496}
+                    height={269}
+                    className="block w-full h-auto"
+                    draggable={false}
+                  />
+                  {/* Ripple from the "O" of HORSE when stage >= 2 */}
+                  {stage >= 2 && (
+                    <motion.div
+                      initial={{ scale: 0.5, opacity: 0.8 }}
+                      animate={{ scale: 2.2, opacity: 0 }}
+                      transition={{ duration: 0.8, ease: 'easeOut' }}
+                      className="absolute top-[32%] left-[64.3%] -translate-x-1/2 -translate-y-1/2 w-12 h-12 rounded-full border-2 border-[#D92B23] pointer-events-none"
+                    />
+                  )}
+                </div>
               </div>
 
               {/* 2.4s Sweeping Orange Line under Logo */}

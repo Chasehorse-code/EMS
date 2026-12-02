@@ -47,6 +47,9 @@ public class SecurityConfig {
                 // "Forgot password": always answers the same, whether or not the address has an account.
                 .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/v1/public/password-reset")
                 .permitAll()
+                // Live Freight Tracking access: requires a verified-e-mail token from the OTP step.
+                .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/v1/public/tracking-access")
+                .permitAll()
                 .anyRequest().authenticated())
             .oauth2ResourceServer(oauth -> oauth.jwt(Customizer.withDefaults()))
             .build();

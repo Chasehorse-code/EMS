@@ -52,6 +52,7 @@ type NavKey =
   | 'terms'
   | 'c-home'
   | 'c-new'
+  | 'c-material'
   | 'c-reqs'
   | 'c-ship'
   | 'c-bills'
@@ -80,7 +81,20 @@ export const TmsLayout: React.FC = () => {
     const fullPath = location.pathname.toLowerCase();
     const p = fullPath.replace(/^\/tms\/?/, '');
 
-    if (fullPath.includes('/book-truck') || fullPath.includes('/tms/book') || p === 'book' || p === 'c-new') {
+    if (
+      fullPath.includes('/material-procurement') ||
+      p === 'material-procurement' ||
+      p === 'c-material'
+    ) {
+      setCurrentView('c-material');
+    } else if (
+      fullPath.includes('/logistics-procurement') ||
+      fullPath.includes('/book-truck') ||
+      fullPath.includes('/tms/book') ||
+      p === 'logistics-procurement' ||
+      p === 'book' ||
+      p === 'c-new'
+    ) {
       setCurrentView('c-new');
     } else if (fullPath.includes('/transport-requests') || (p === 'requests' && activeRole === 'client') || p === 'c-reqs') {
       setCurrentView('c-reqs');
@@ -216,12 +230,33 @@ export const TmsLayout: React.FC = () => {
             {/* Client / Customer Views */}
             {currentView === 'c-home' && (
               <TmsClientDashboard
-                onNavigate={v => navigate(v === 'c-new' ? '/tms/book' : `/tms/${v}`)}
+                onNavigate={v =>
+                  navigate(
+                    v === 'c-material'
+                      ? activeRole === 'client'
+                        ? '/customer/material-procurement'
+                        : '/tms/material-procurement'
+                      : v === 'c-new'
+                      ? activeRole === 'client'
+                        ? '/customer/logistics-procurement'
+                        : '/tms/logistics-procurement'
+                      : `/tms/${v}`
+                  )
+                }
                 onOpenTrip={id => handleOpenTripDetail(id)}
               />
             )}
             {currentView === 'c-new' && (
-              <TmsClientNewReq onSuccess={() => navigate('/tms/requests')} />
+              <TmsClientNewReq
+                mode="freight"
+                onSuccess={() => navigate(activeRole === 'client' ? '/customer/transport-requests' : '/tms/requests')}
+              />
+            )}
+            {currentView === 'c-material' && (
+              <TmsClientNewReq
+                mode="material"
+                onSuccess={() => navigate(activeRole === 'client' ? '/customer/transport-requests' : '/tms/requests')}
+              />
             )}
             {currentView === 'c-reqs' && <TmsClientReqs />}
             {currentView === 'c-ship' && (

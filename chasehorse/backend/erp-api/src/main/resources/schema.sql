@@ -73,6 +73,12 @@ CREATE TABLE IF NOT EXISTS app_profiles (
     updated_at     TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE TABLE IF NOT EXISTS id_counters (
+    prefix          VARCHAR(20) PRIMARY KEY,
+    current_value   BIGINT NOT NULL DEFAULT 0,
+    updated_at      TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
 -- Transactional e-mail outbox (see V10__registration_zones_and_email_outbox.sql)
 CREATE TABLE IF NOT EXISTS email_outbox (
     id              UUID DEFAULT RANDOM_UUID() PRIMARY KEY,
@@ -137,6 +143,7 @@ CREATE TABLE IF NOT EXISTS tasks (
     title                 VARCHAR(255) NOT NULL,
     description           CLOB,
     category              VARCHAR(100),
+    services              CLOB,
     status                VARCHAR(50) NOT NULL DEFAULT 'OPEN',
     priority              VARCHAR(20) NOT NULL DEFAULT 'NORMAL',
     state_code            VARCHAR(10) REFERENCES states(code),
@@ -713,3 +720,19 @@ CREATE TABLE IF NOT EXISTS account_invites (
     last_sent_at  TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
     send_count    INT NOT NULL DEFAULT 1
 );
+
+-- V31: Live Freight Tracking access requests
+CREATE TABLE IF NOT EXISTS tracking_access_requests (
+    id             UUID PRIMARY KEY,
+    user_id        UUID REFERENCES app_profiles(id) ON DELETE SET NULL,
+    email          VARCHAR(320) NOT NULL,
+    name           VARCHAR(160) NOT NULL,
+    company        VARCHAR(200) NOT NULL,
+    phone          VARCHAR(30),
+    gstin          VARCHAR(15) NOT NULL,
+    matched_org_id UUID,
+    outcome        VARCHAR(30) NOT NULL,
+    created_at     TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+ALTER TABLE tms_organizations ADD COLUMN IF NOT EXISTS gstin VARCHAR(20);

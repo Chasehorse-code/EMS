@@ -4,6 +4,7 @@ import com.chasehorse.area.ZoneOwnershipService;
 import com.chasehorse.auth.RoleAuthorization;
 import com.chasehorse.common.ApiException;
 import com.chasehorse.common.AuditService;
+import com.chasehorse.common.IdGeneratorService;
 import com.chasehorse.mail.EmailLayout;
 import com.chasehorse.mail.EmailMessage;
 import com.chasehorse.mail.EmailOutbox;
@@ -44,9 +45,17 @@ public class AccountService {
     private final MailSettings mail;
     private final AuditService audit;
     private final ZoneOwnershipService zones;
+    private final IdGeneratorService idGenerator;
 
     public AccountService(JdbcTemplate jdbc, RoleAuthorization roles, AuthAdmin authAdmin, EmailOutbox outbox,
                           MailSettings mail, AuditService audit) {
+        this(jdbc, roles, authAdmin, outbox, mail, audit, null);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public AccountService(JdbcTemplate jdbc, RoleAuthorization roles, AuthAdmin authAdmin, EmailOutbox outbox,
+                          MailSettings mail, AuditService audit,
+                          @org.springframework.beans.factory.annotation.Autowired(required = false) IdGeneratorService idGenerator) {
         this.jdbc = jdbc;
         this.roles = roles;
         this.authAdmin = authAdmin;
@@ -54,6 +63,7 @@ public class AccountService {
         this.mail = mail;
         this.audit = audit;
         this.zones = new ZoneOwnershipService(jdbc);
+        this.idGenerator = idGenerator != null ? idGenerator : new IdGeneratorService(jdbc);
     }
 
     public record CreateAccountRequest(String accountType, String name, String email, String phone, String company,
@@ -159,7 +169,7 @@ public class AccountService {
             meta.put("zone_lat", String.format(Locale.ROOT, "%.5f", req.zoneLat()));
             meta.put("zone_lng", String.format(Locale.ROOT, "%.5f", req.zoneLng()));
         }
-        if (type == AccountType.CUSTOMER || type == AccountType.DRIVER) meta.put("account_type", type.name());
+        meta.put("account_type", type.name());
         meta.put("created_by_admin", true);
 
         AuthAdmin.Link link = authAdmin.invite(email, meta);
@@ -173,17 +183,19 @@ public class AccountService {
         for (String role : type.roles()) {
             jdbc.update("INSERT INTO app_role_assignments (user_id, role, granted_by) VALUES (?, ?, ?)", userId, role, actor);
         }
+        String displayId = idGenerator.nextAccountId(type.name());
         // Created by an admin or an allowed manager: active straight away, no approval step.
         UUID manager = type == AccountType.FIELD_WORKER && !isAdmin(actor) ? actor : null;
         jdbc.update("""
             UPDATE app_profiles SET account_status = 'ACTIVE', rejection_reason = NULL, rejected_by = NULL,
+                   display_id = ?,
                    display_name = ?, phone = COALESCE(?, phone), company_name = COALESCE(?, company_name),
                    state_code = COALESCE(?, state_code),
                    zone_place = COALESCE(?, zone_place), zone_district = COALESCE(?, zone_district),
                    zone_lat = COALESCE(?, zone_lat), zone_lng = COALESCE(?, zone_lng),
                    manager_id = COALESCE(?, manager_id), updated_at = CURRENT_TIMESTAMP
             WHERE id = ?
-            """, name, phone, company, state,
+            """, displayId, name, phone, company, state,
             hasZone ? req.zonePlace() : null, hasZone ? req.zoneDistrict() : null,
             hasZone ? BigDecimal.valueOf(req.zoneLat()) : null, hasZone ? BigDecimal.valueOf(req.zoneLng()) : null,
             manager, userId);
@@ -239,6 +251,130 @@ public class AccountService {
                 + "If you were not expecting it, you can ignore this e-mail.");
         outbox.enqueue(new EmailMessage("ACCOUNT_INVITE", "account-invite:" + userId + ":" + count,
             List.of(email), List.of(), "Your Chasehorse account is ready: set your password", body.text(), body.html()));
+    }
+
+    // ---------------------------------------------------------------- Live Freight Tracking access (public)
+
+    /** India GSTIN: 2-digit state, 10-character PAN, entity number, Z, check character. */
+    private static final Pattern GSTIN = Pattern.compile("^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$");
+
+    public record TrackingAccessResult(String outcome, String email, boolean companyLinked, String companyName) {}
+
+    /**
+     * The one self-service way to get an account: a visitor of Live Freight Tracking who has verified
+     * their e-mail (OTP) and given a valid GSTIN gets a Customer login. The GSTIN links them to the
+     * customer company with that GSTIN, so they track only that company's shipments. An address that
+     * already has an account is not changed (beyond linking a customer with no company yet).
+     */
+    @Transactional
+    public TrackingAccessResult requestTrackingAccess(String verifiedEmail, String rawName, String rawCompany,
+                                                      String rawPhone, String rawGstin, String nextPath) {
+        String email = verifiedEmail.trim().toLowerCase(Locale.ROOT);
+        String name = text(rawName, "Full name", 2, 160, true);
+        String company = text(rawCompany, "Company name", 2, 200, true);
+        String phone = text(rawPhone, "Mobile number", 6, 30, true);
+        if (!PHONE.matcher(phone).matches()) throw ApiException.badRequest("Enter a valid mobile number.");
+        String gstin = rawGstin == null ? "" : rawGstin.replaceAll("[\\s-]", "").toUpperCase(Locale.ROOT);
+        if (!GSTIN.matcher(gstin).matches()) {
+            throw ApiException.badRequest("Enter a valid 15-character GST number, e.g. 36ABCDE1234F1Z5.");
+        }
+
+        record Org(UUID id, String name) {}
+        List<Org> orgs = jdbc.query("""
+            SELECT id, name FROM tms_organizations
+            WHERE kind = 'client' AND upper(replace(replace(coalesce(gstin, ''), ' ', ''), '-', '')) = ?
+            """, (rs, n) -> new Org(rs.getObject("id", UUID.class), rs.getString("name")), gstin);
+        Org org = orgs.size() == 1 ? orgs.get(0) : null;
+
+        record Existing(UUID id, UUID orgId, boolean customer) {}
+        List<Existing> existing = jdbc.query("""
+            SELECT p.id, p.tms_org_id,
+                   EXISTS (SELECT 1 FROM app_role_assignments r WHERE r.user_id = p.id AND r.role = 'CUSTOMER') AS customer
+            FROM app_profiles p WHERE lower(p.email) = ?
+            """, (rs, n) -> new Existing(rs.getObject("id", UUID.class), rs.getObject("tms_org_id", UUID.class),
+                rs.getBoolean("customer")), email);
+
+        UUID requestId = UUID.randomUUID();
+        if (!existing.isEmpty()) {
+            Existing e = existing.get(0);
+            boolean linked = e.orgId() != null;
+            if (!linked && e.customer() && org != null) {
+                jdbc.update("UPDATE app_profiles SET tms_org_id = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?", org.id(), e.id());
+                linked = true;
+            }
+            recordTrackingRequest(requestId, e.id(), email, name, company, phone, gstin, org != null ? org.id() : null, "EXISTING_ACCOUNT");
+            return new TrackingAccessResult("EXISTING_ACCOUNT", email, linked, org != null ? org.name() : null);
+        }
+
+        Map<String, Object> meta = new LinkedHashMap<>();
+        meta.put("full_name", name);
+        meta.put("phone", phone);
+        meta.put("company_name", company);
+        meta.put("account_type", AccountType.CUSTOMER.name());
+        meta.put("source", "live_tracking");
+        AuthAdmin.Link link = authAdmin.invite(email, meta);
+        UUID userId = link.userId();
+
+        jdbc.update("DELETE FROM app_role_assignments WHERE user_id = ?", userId);
+        jdbc.update("INSERT INTO app_role_assignments (user_id, role) VALUES (?, 'CUSTOMER')", userId);
+        jdbc.update("""
+            UPDATE app_profiles SET account_status = 'ACTIVE', display_id = ?, display_name = ?, phone = ?,
+                   company_name = ?, tms_org_id = ?, updated_at = CURRENT_TIMESTAMP
+            WHERE id = ?
+            """, idGenerator.nextAccountId(AccountType.CUSTOMER.name()), name, phone, company,
+            org != null ? org.id() : null, userId);
+        jdbc.update("""
+            INSERT INTO account_invites (user_id, account_type, invited_by, invited_at, last_sent_at, send_count)
+            VALUES (?, 'CUSTOMER', NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 1)
+            """, userId);
+        recordTrackingRequest(requestId, userId, email, name, company, phone, gstin, org != null ? org.id() : null, "CREATED");
+
+        String next = nextPath != null && nextPath.startsWith("/") && !nextPath.startsWith("//") ? nextPath : "/live-market/tracking";
+        String url = mail.appUrl().replaceAll("/+$", "") + "/set-password?token_hash="
+            + URLEncoder.encode(link.hashedToken(), StandardCharsets.UTF_8) + "&type=" + link.type()
+            + "&next=" + URLEncoder.encode(next, StandardCharsets.UTF_8);
+        Map<String, String> facts = new LinkedHashMap<>();
+        facts.put("Sign-in e-mail", email);
+        facts.put("Company", company);
+        facts.put("GST number", gstin);
+        EmailLayout.Bodies body = EmailLayout.render(
+            "Hello " + name + ",",
+            List.of("Your Chasehorse tracking access is ready. Set your password to sign in and follow your vehicles live.",
+                org != null
+                    ? "Your account is linked to " + org.name() + ", so you will see that company's shipments."
+                    : "We are linking your account to your company's shipments. You can sign in now; your vehicles appear as soon as the link is made.",
+                "The link works once and expires after a while. If it has expired, use “Forgot password” on the sign-in page."),
+            facts, "Set your password", url,
+            "Chasehorse Support · " + mail.fromAddress(),
+            "Sent because this address was verified on the Live Freight Tracking page of chasehorse.com.");
+        outbox.enqueue(new EmailMessage("TRACKING_ACCESS", "tracking-access:" + userId,
+            List.of(email), List.of(), "Your Chasehorse tracking access: set your password", body.text(), body.html()));
+        audit.log(null, "TRACKING_ACCESS_GRANTED", "PROFILE", userId,
+            Map.of("gstin", gstin, "company_linked", String.valueOf(org != null)));
+        return new TrackingAccessResult("CREATED", email, org != null, org != null ? org.name() : null);
+    }
+
+    private void recordTrackingRequest(UUID id, UUID userId, String email, String name, String company, String phone,
+                                       String gstin, UUID orgId, String outcome) {
+        jdbc.update("""
+            INSERT INTO tracking_access_requests (id, user_id, email, name, company, phone, gstin, matched_org_id, outcome)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """, id, userId, email, name, company, phone, gstin, orgId, outcome);
+        if (orgId == null) {
+            // Nobody to track for yet: tell the admins so they can link the account to its company.
+            List<UUID> admins = jdbc.query("""
+                SELECT p.id FROM app_profiles p WHERE p.account_status = 'ACTIVE'
+                  AND EXISTS (SELECT 1 FROM app_role_assignments r WHERE r.user_id = p.id AND r.role = 'ADMIN')
+                """, (rs, n) -> rs.getObject(1, UUID.class));
+            for (UUID admin : admins) {
+                jdbc.update("""
+                    INSERT INTO notifications (id, user_id, title, body, type, entity_type, entity_id)
+                    VALUES (?, ?, ?, ?, 'TRACKING_ACCESS', 'PROFILE', ?)
+                    """, UUID.randomUUID(), admin, "Tracking access: link " + company + " to its company",
+                    name + " (" + email + ", GST " + gstin + ") verified for Live Freight Tracking, but no customer company has this GST number. "
+                        + "Add the GST number to the company in Transport so they can see their shipments.", userId);
+            }
+        }
     }
 
     // ---------------------------------------------------------------- forgot password (public)

@@ -100,11 +100,24 @@ export type TaskStatus =
 
 export type TaskPriority = 'low' | 'normal' | 'high' | 'urgent';
 
+export const FIELD_SERVICE_OPTIONS = [
+  'Warehouse inspection',
+  'Unloading site',
+  'Loading Site',
+  'Audits at 3PL WH / sites / suppliers',
+  'GST offices',
+  'Onfield Truck Track',
+  'Documentation exchange',
+  'POD compliance',
+] as const;
+
 export interface Task {
   id: string;
+  displayId?: string;
   title: string;
   description: string;
   category: TaskCategory;
+  services?: string[];
   status: TaskStatus;
   priority: TaskPriority;
   customerId: string;
@@ -123,6 +136,7 @@ export interface NewTaskInput {
   title: string;
   description: string;
   category: TaskCategory;
+  services?: string[];
   priority: TaskPriority;
   customerId: string;
   areaKey: string;

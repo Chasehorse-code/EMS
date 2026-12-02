@@ -207,6 +207,99 @@ class AccountServiceIntegrationTest {
         assertThat(auth.calls).containsExactly("recovery:ravi@example.com");
     }
 
+    @Test
+    @DisplayName("Each account type receives its own display ID prefix (EMP, PRT, CUS, DRV, OPS, ENQ, ADM)")
+    void distinctDisplayIdPrefixesPerAccountType() {
+        var fw = accounts.create(admin, fieldWorker("fw1@example.com"));
+        var partner = accounts.create(admin, new AccountService.CreateAccountRequest("PARTNER", "P1", "p1@example.com", null, "P1 Co", null, null, null, null, null));
+        var customer = accounts.create(admin, new AccountService.CreateAccountRequest("CUSTOMER", "C1", "c1@example.com", null, "C1 Co", null, null, null, null, null));
+        var driver = accounts.create(admin, new AccountService.CreateAccountRequest("DRIVER", "D1", "d1@example.com", null, null, null, null, null, null, null));
+        var ops = accounts.create(admin, new AccountService.CreateAccountRequest("OPERATIONS", "O1", "o1@example.com", null, null, null, null, null, null, null));
+        var enq = accounts.create(admin, new AccountService.CreateAccountRequest("ENQUIRY_MANAGER", "E1", "e1@example.com", null, null, null, null, null, null, null));
+        var adm = accounts.create(admin, new AccountService.CreateAccountRequest("ADMIN", "A1", "a1@example.com", null, null, null, null, null, null, null));
+
+        assertThat(fw.displayId()).startsWith("EMP");
+        assertThat(partner.displayId()).startsWith("PRT");
+        assertThat(customer.displayId()).startsWith("CUS");
+        assertThat(driver.displayId()).startsWith("DRV");
+        assertThat(ops.displayId()).startsWith("OPS");
+        assertThat(enq.displayId()).startsWith("ENQ");
+        assertThat(adm.displayId()).startsWith("ADM");
+    }
+
+    // ------------------------------------------------------------ Live Freight Tracking access
+
+    private UUID clientCompany(String name, String gstin) {
+        UUID id = UUID.randomUUID();
+        jdbc.update("INSERT INTO tms_organizations (id, kind, name, gstin) VALUES (?, 'client', ?, ?)", id, name, gstin);
+        return id;
+    }
+
+    @Test
+    @DisplayName("Tracking access with a known GSTIN: Customer login created, linked to that company, set-password e-mail opens tracking")
+    void trackingAccessLinksCompany() {
+        UUID apex = clientCompany("Apex Retail", "36ABCDE1234F1Z5");
+
+        var res = accounts.requestTrackingAccess("ops@apex.example.com", "Priya Sharma", "Apex Retail",
+            "+91 98450 12345", "36abcde 1234 f1z5", "/live-market/tracking?ref=AP032026");
+
+        assertThat(res.outcome()).isEqualTo("CREATED");
+        assertThat(res.companyLinked()).isTrue();
+        UUID user = jdbc.queryForObject("SELECT id FROM app_profiles WHERE email = 'ops@apex.example.com'", UUID.class);
+        assertThat(jdbc.queryForObject("SELECT tms_org_id FROM app_profiles WHERE id = ?", UUID.class, user)).isEqualTo(apex);
+        assertThat(jdbc.queryForObject("SELECT account_status FROM app_profiles WHERE id = ?", String.class, user)).isEqualTo("ACTIVE");
+        assertThat(jdbc.queryForList("SELECT role FROM app_role_assignments WHERE user_id = ?", String.class, user)).containsExactly("CUSTOMER");
+        assertThat(jdbc.queryForObject("SELECT body_text FROM email_outbox WHERE template = 'TRACKING_ACCESS'", String.class))
+            .contains("/set-password?token_hash=hashed-1&type=invite&next=%2Flive-market%2Ftracking%3Fref%3DAP032026")
+            .contains("linked to Apex Retail");
+        assertThat(jdbc.queryForObject("SELECT outcome FROM tracking_access_requests WHERE user_id = ?", String.class, user)).isEqualTo("CREATED");
+    }
+
+    @Test
+    @DisplayName("Tracking access with an unknown GSTIN: account created but not linked, and admins are told to link it")
+    void trackingAccessUnknownGstin() {
+        var res = accounts.requestTrackingAccess("new@shipper.example.com", "Ravi Kumar", "New Shipper",
+            "9876543210", "29ABCDE1234F1Z5", null);
+
+        assertThat(res.outcome()).isEqualTo("CREATED");
+        assertThat(res.companyLinked()).isFalse();
+        assertThat(jdbc.queryForObject("SELECT tms_org_id FROM app_profiles WHERE email = 'new@shipper.example.com'", UUID.class)).isNull();
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM notifications WHERE user_id = ? AND type = 'TRACKING_ACCESS'", Integer.class, admin))
+            .isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("An invalid GSTIN or mobile number is refused before any account is created")
+    void trackingAccessValidation() {
+        ApiException gst = assertThrows(ApiException.class, () -> accounts.requestTrackingAccess("a@example.com", "Ravi", "Co",
+            "9876543210", "12345", null));
+        assertEquals(HttpStatus.BAD_REQUEST, gst.getStatus());
+        assertThat(gst.getMessage()).contains("GST number");
+        ApiException phone = assertThrows(ApiException.class, () -> accounts.requestTrackingAccess("a@example.com", "Ravi", "Co",
+            "call me", "29ABCDE1234F1Z5", null));
+        assertEquals(HttpStatus.BAD_REQUEST, phone.getStatus());
+        assertThat(auth.calls).isEmpty();
+    }
+
+    @Test
+    @DisplayName("An address that already has an account gets no new login; a customer without a company is linked")
+    void trackingAccessExistingAccount() {
+        UUID apex = clientCompany("Apex Retail", "36ABCDE1234F1Z5");
+        UUID customer = profile("buyer@apex.example.com", "CUSTOMER");
+
+        var res = accounts.requestTrackingAccess("buyer@apex.example.com", "Buyer", "Apex Retail", "9876543210", "36ABCDE1234F1Z5", null);
+
+        assertThat(res.outcome()).isEqualTo("EXISTING_ACCOUNT");
+        assertThat(res.companyLinked()).isTrue();
+        assertThat(jdbc.queryForObject("SELECT tms_org_id FROM app_profiles WHERE id = ?", UUID.class, customer)).isEqualTo(apex);
+        assertThat(auth.calls).isEmpty();
+
+        // A field worker who happens to verify the same way is never turned into a customer.
+        var worker2 = accounts.requestTrackingAccess("ravi@example.com", "Ravi", "Apex Retail", "9876543210", "36ABCDE1234F1Z5", null);
+        assertThat(worker2.outcome()).isEqualTo("EXISTING_ACCOUNT");
+        assertThat(jdbc.queryForObject("SELECT tms_org_id FROM app_profiles WHERE id = ?", UUID.class, worker)).isNull();
+    }
+
     private UUID profile(String email, String... roles) {
         UUID id = UUID.randomUUID();
         jdbc.update("""

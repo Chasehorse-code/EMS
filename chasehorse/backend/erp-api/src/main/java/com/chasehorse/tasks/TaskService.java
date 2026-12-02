@@ -22,6 +22,8 @@ import java.util.UUID;
 import com.chasehorse.common.IdGeneratorService;
 import com.chasehorse.mail.NotificationEmails;
 import com.chasehorse.notifications.InAppNotifier;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import java.time.Duration;
 import java.time.ZoneOffset;
@@ -37,6 +39,7 @@ public class TaskService {
     private final NotificationEmails notificationEmails;
     private final InAppNotifier notifier;
     private final com.chasehorse.area.ZoneOwnershipService zones;
+    private final ObjectMapper jsonMapper = new ObjectMapper();
 
     /** Reasons for declining or dropping a task: required, so managers know what happened. */
     private static final int MIN_REASON = 5;
@@ -84,12 +87,24 @@ public class TaskService {
     }
 
     public record TaskView(
-        UUID id, String displayId, String title, String description, String category, String status,
+        UUID id, String displayId, String title, String description, String category, List<String> services, String status,
         String priority, UUID createdBy, String createdByName, String createdByRole, UUID assignedTo, UUID customerId,
         UUID checklistTemplateId, BigDecimal locationLat, BigDecimal locationLng,
         String locationArea, String locationAddress, String stateCode, Integer geofenceRadiusMeters, OffsetDateTime dueAt,
         BigDecimal rewardAmount, String currency, OffsetDateTime createdAt, OffsetDateTime updatedAt
     ) {
+        public TaskView(
+            UUID id, String displayId, String title, String description, String category, String status,
+            String priority, UUID createdBy, String createdByName, String createdByRole, UUID assignedTo, UUID customerId,
+            UUID checklistTemplateId, BigDecimal locationLat, BigDecimal locationLng,
+            String locationArea, String locationAddress, String stateCode, Integer geofenceRadiusMeters, OffsetDateTime dueAt,
+            BigDecimal rewardAmount, String currency, OffsetDateTime createdAt, OffsetDateTime updatedAt
+        ) {
+            this(id, displayId, title, description, category, List.of(), status, priority, createdBy, createdByName, createdByRole,
+                assignedTo, customerId, checklistTemplateId, locationLat, locationLng, locationArea, locationAddress, stateCode,
+                geofenceRadiusMeters, dueAt, rewardAmount, currency, createdAt, updatedAt);
+        }
+
         public TaskView(
             UUID id, String title, String description, String category, String status,
             String priority, UUID createdBy, UUID assignedTo, UUID customerId,
@@ -97,7 +112,7 @@ public class TaskService {
             String locationArea, String locationAddress, String stateCode, OffsetDateTime dueAt,
             BigDecimal rewardAmount, String currency, OffsetDateTime createdAt, OffsetDateTime updatedAt
         ) {
-            this(id, null, title, description, category, status, priority, createdBy, null, "ADMIN", assignedTo, customerId, checklistTemplateId, locationLat, locationLng, locationArea, locationAddress, stateCode, 200, dueAt, rewardAmount, currency, createdAt, updatedAt);
+            this(id, null, title, description, category, List.of(), status, priority, createdBy, null, "ADMIN", assignedTo, customerId, checklistTemplateId, locationLat, locationLng, locationArea, locationAddress, stateCode, 200, dueAt, rewardAmount, currency, createdAt, updatedAt);
         }
 
         public TaskView(
@@ -107,7 +122,7 @@ public class TaskService {
             String locationArea, String locationAddress, OffsetDateTime dueAt,
             BigDecimal rewardAmount, String currency, OffsetDateTime createdAt, OffsetDateTime updatedAt
         ) {
-            this(id, null, title, description, category, status, priority, createdBy, null, "ADMIN", assignedTo, customerId, checklistTemplateId, locationLat, locationLng, locationArea, locationAddress, null, 200, dueAt, rewardAmount, currency, createdAt, updatedAt);
+            this(id, null, title, description, category, List.of(), status, priority, createdBy, null, "ADMIN", assignedTo, customerId, checklistTemplateId, locationLat, locationLng, locationArea, locationAddress, null, 200, dueAt, rewardAmount, currency, createdAt, updatedAt);
         }
     }
 
@@ -115,15 +130,25 @@ public class TaskService {
         String title, String description, String category, String priority,
         UUID checklistTemplateId, String locationArea, String locationAddress, String stateCode,
         Integer geofenceRadiusMeters, OffsetDateTime dueAt, BigDecimal rewardAmount, UUID actorId, UUID targetCustomerId,
-        BigDecimal locationLat, BigDecimal locationLng
+        BigDecimal locationLat, BigDecimal locationLng, List<String> services
     ) {
+        public CreateTaskCommand(
+            String title, String description, String category, String priority,
+            UUID checklistTemplateId, String locationArea, String locationAddress, String stateCode,
+            Integer geofenceRadiusMeters, OffsetDateTime dueAt, BigDecimal rewardAmount, UUID actorId, UUID targetCustomerId,
+            BigDecimal locationLat, BigDecimal locationLng
+        ) {
+            this(title, description, category, priority, checklistTemplateId, locationArea, locationAddress, stateCode,
+                 geofenceRadiusMeters, dueAt, rewardAmount, actorId, targetCustomerId, locationLat, locationLng, null);
+        }
+
         public CreateTaskCommand(
             String title, String description, String category, String priority,
             UUID checklistTemplateId, String locationArea, String locationAddress, String stateCode,
             Integer geofenceRadiusMeters, OffsetDateTime dueAt, BigDecimal rewardAmount, UUID actorId, UUID targetCustomerId
         ) {
             this(title, description, category, priority, checklistTemplateId, locationArea, locationAddress, stateCode,
-                 geofenceRadiusMeters, dueAt, rewardAmount, actorId, targetCustomerId, null, null);
+                 geofenceRadiusMeters, dueAt, rewardAmount, actorId, targetCustomerId, null, null, null);
         }
 
         public CreateTaskCommand(
@@ -158,7 +183,7 @@ public class TaskService {
 
     public List<TaskView> listTasks(UUID requestedCustomerId, String stateFilter, String search, Jwt jwt) {
         StringBuilder sql = new StringBuilder("""
-            SELECT t.id, t.display_id, t.title, t.description, t.category, t.status, t.priority, t.created_by,
+            SELECT t.id, t.display_id, t.title, t.description, t.category, t.services, t.status, t.priority, t.created_by,
                    p_creator.display_name AS created_by_name, t.created_by_role,
                    t.assigned_to, t.customer_id, t.checklist_template_id, t.location_lat,
                    t.location_lng, t.location_area, t.location_address, t.state_code, t.geofence_radius_meters, t.due_at,
@@ -255,7 +280,7 @@ public class TaskService {
 
         boolean isUuid = idOrDisplayId.trim().matches("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$");
         String sql = """
-            SELECT t.id, t.display_id, t.title, t.description, t.category, t.status, t.priority, t.created_by,
+            SELECT t.id, t.display_id, t.title, t.description, t.category, t.services, t.status, t.priority, t.created_by,
                    p_creator.display_name AS created_by_name, t.created_by_role,
                    t.assigned_to, t.customer_id, t.checklist_template_id, t.location_lat,
                    t.location_lng, t.location_area, t.location_address, t.state_code, t.geofence_radius_meters, t.due_at,
@@ -372,14 +397,15 @@ public class TaskService {
         UUID owner = zones.ownerForNewTask(cmd.actorId(), creatorIsManager,
             lat != null ? lat.doubleValue() : null, lng != null ? lng.doubleValue() : null, state);
 
+        String servicesJson = serializeServices(cmd.services());
         jdbc.update("""
-            INSERT INTO tasks (id, display_id, title, description, category, status, priority, created_by,
+            INSERT INTO tasks (id, display_id, title, description, category, services, status, priority, created_by,
                                created_by_role, customer_id, checklist_template_id, location_area, location_address,
                                location_lat, location_lng, state_code, geofence_radius_meters, due_at, reward_amount, currency,
                                zone_manager_id)
-            VALUES (?, ?, ?, ?, ?, 'OPEN', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'INR', ?)
+            VALUES (?, ?, ?, ?, ?, ?, 'OPEN', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'INR', ?)
             """,
-            taskId, displayId, cmd.title().trim(), cmd.description(), category, priority, cmd.actorId(),
+            taskId, displayId, cmd.title().trim(), cmd.description(), category, servicesJson, priority, cmd.actorId(),
             creatorRole, customerId, cmd.checklistTemplateId(), cmd.locationArea(), cmd.locationAddress(),
             lat, lng, state, geofenceRadius, cmd.dueAt() != null ? cmd.dueAt() : OffsetDateTime.now().plusDays(1), reward,
             owner);
@@ -996,6 +1022,37 @@ public class TaskService {
         }
     }
 
+    private String serializeServices(List<String> services) {
+        if (services == null || services.isEmpty()) return null;
+        List<String> clean = services.stream()
+            .filter(s -> s != null && !s.isBlank())
+            .map(s -> s.trim().length() > 100 ? s.trim().substring(0, 100) : s.trim())
+            .distinct()
+            .limit(20)
+            .toList();
+        if (clean.isEmpty()) return null;
+        try {
+            return jsonMapper.writeValueAsString(clean);
+        } catch (Exception e) {
+            return String.join(", ", clean);
+        }
+    }
+
+    private List<String> deserializeServices(String raw) {
+        if (raw == null || raw.isBlank()) return List.of();
+        String trimmed = raw.trim();
+        if (trimmed.startsWith("[")) {
+            try {
+                List<String> parsed = jsonMapper.readValue(trimmed, new TypeReference<List<String>>() {});
+                return parsed != null ? parsed.stream().filter(s -> s != null && !s.isBlank()).toList() : List.of();
+            } catch (Exception ignored) { /* fallback to CSV */ }
+        }
+        return java.util.Arrays.stream(trimmed.split(","))
+            .map(String::trim)
+            .filter(s -> !s.isEmpty())
+            .toList();
+    }
+
     private TaskView mapRow(java.sql.ResultSet rs) throws java.sql.SQLException {
         String createdByRole = null;
         try { createdByRole = rs.getString("created_by_role"); } catch (Exception ignored) {}
@@ -1003,6 +1060,8 @@ public class TaskService {
         try { createdByName = rs.getString("created_by_name"); } catch (Exception ignored) {}
         String displayId = null;
         try { displayId = rs.getString("display_id"); } catch (Exception ignored) {}
+        String servicesRaw = null;
+        try { servicesRaw = rs.getString("services"); } catch (Exception ignored) {}
         Integer geofenceRadius = 200;
         try {
             int g = rs.getInt("geofence_radius_meters");
@@ -1015,6 +1074,7 @@ public class TaskService {
             rs.getString("title"),
             rs.getString("description"),
             rs.getString("category"),
+            deserializeServices(servicesRaw),
             rs.getString("status"),
             rs.getString("priority"),
             rs.getObject("created_by", UUID.class),

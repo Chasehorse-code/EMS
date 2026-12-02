@@ -37,7 +37,8 @@ public class TaskController {
         OffsetDateTime dueAt,
         @DecimalMin("0.00") BigDecimal rewardAmount,
         @DecimalMin("-90.0") @jakarta.validation.constraints.DecimalMax("90.0") BigDecimal locationLat,
-        @DecimalMin("-180.0") @jakarta.validation.constraints.DecimalMax("180.0") BigDecimal locationLng
+        @DecimalMin("-180.0") @jakarta.validation.constraints.DecimalMax("180.0") BigDecimal locationLng,
+        List<String> services
     ) {}
 
     public record AssignTaskRequest(
@@ -92,7 +93,8 @@ public class TaskController {
             actorId,
             null,
             request.locationLat(),
-            request.locationLng()
+            request.locationLng(),
+            request.services()
         ), jwt);
     }
 

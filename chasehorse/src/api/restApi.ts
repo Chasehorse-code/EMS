@@ -40,6 +40,33 @@ const EMPTY_DASHBOARD_STATS: DashboardStats = {
   completionTrend: [],
 };
 
+function mapTaskRow(t: any, fallback?: Partial<Task>): Task {
+  return {
+    id: t.id,
+    displayId: t.displayId || fallback?.displayId,
+    title: t.title ?? fallback?.title ?? '',
+    description: t.description ?? fallback?.description ?? '',
+    category: ((t.category || fallback?.category || 'Shelf audit') as any),
+    services: Array.isArray(t.services) ? t.services : (fallback?.services ?? []),
+    status: ((t.status?.toLowerCase() || fallback?.status || 'open') as any),
+    priority: ((t.priority?.toLowerCase() || fallback?.priority || 'normal') as any),
+    customerId: t.customerId || t.createdBy || fallback?.customerId || '',
+    stateCode: t.stateCode ?? fallback?.stateCode,
+    stateName: t.stateName ?? fallback?.stateName,
+    location: {
+      lat: t.locationLat ? Number(t.locationLat) : (fallback?.location?.lat ?? 0),
+      lng: t.locationLng ? Number(t.locationLng) : (fallback?.location?.lng ?? 0),
+      area: t.locationArea || t.areaKey || fallback?.location?.area || 'Operational Area',
+      address: t.locationAddress || t.address || fallback?.location?.address || 'Field Location',
+    },
+    dueAt: t.dueAt || fallback?.dueAt || new Date().toISOString(),
+    createdAt: t.createdAt || fallback?.createdAt || new Date().toISOString(),
+    rewardInr: t.rewardAmount !== undefined && t.rewardAmount !== null ? Number(t.rewardAmount) : (fallback?.rewardInr ?? 0),
+    assigneeId: t.assignedTo ?? fallback?.assigneeId,
+    checklistTemplateId: t.checklistTemplateId || fallback?.checklistTemplateId || 'chk-shelf',
+  };
+}
+
 /**
  * Production REST implementation of ChaseHorseApi.
  * Communicates with the Spring Boot backend (`/api/v1/*`).
@@ -96,28 +123,7 @@ export const restApi: ChaseHorseApi = {
         query: { customerId: scope?.customerId, state: scope?.state },
       });
       if (Array.isArray(data)) {
-        return data.map((t) => ({
-          id: t.id,
-          title: t.title,
-          description: t.description || '',
-          category: (t.category || 'Shelf audit') as any,
-          status: (t.status?.toLowerCase() || 'open') as any,
-          priority: (t.priority?.toLowerCase() || 'normal') as any,
-          customerId: t.customerId || t.createdBy,
-          stateCode: t.stateCode,
-          stateName: t.stateName,
-          location: {
-            lat: t.locationLat ? Number(t.locationLat) : 0,
-            lng: t.locationLng ? Number(t.locationLng) : 0,
-            area: t.locationArea || t.areaKey || 'Operational Area',
-            address: t.locationAddress || t.address || 'Field Location',
-          },
-          dueAt: t.dueAt || new Date().toISOString(),
-          createdAt: t.createdAt || new Date().toISOString(),
-          rewardInr: Number(t.rewardAmount) || 0,
-          assigneeId: t.assignedTo,
-          checklistTemplateId: t.checklistTemplateId || 'chk-shelf',
-        }));
+        return data.map((t) => mapTaskRow(t));
       }
       return [];
     } catch (err) {
@@ -150,6 +156,7 @@ export const restApi: ChaseHorseApi = {
         areaKey: input.areaKey,
         address: input.address,
         category: input.category,
+        services: input.services,
         priority: input.priority,
         dueAt: input.dueAt,
         // Needed for the 100 km worker radius and the on-site geofence.
@@ -158,26 +165,21 @@ export const restApi: ChaseHorseApi = {
       }),
     });
 
-    return {
-      id: res.id,
-      title: res.title,
-      description: res.description,
+    return mapTaskRow(res, {
       category: input.category,
-      status: (res.status?.toLowerCase() || 'open') as any,
+      services: input.services,
       priority: input.priority,
-      customerId: res.customerId || input.customerId,
+      customerId: input.customerId,
       location: {
-        lat: res.locationLat ? Number(res.locationLat) : (input.locationLat || 0),
-        lng: res.locationLng ? Number(res.locationLng) : (input.locationLng || 0),
+        lat: input.locationLat || 0,
+        lng: input.locationLng || 0,
         area: input.areaKey,
         address: input.address,
       },
-      dueAt: res.dueAt || input.dueAt,
-      createdAt: res.createdAt || new Date().toISOString(),
-      rewardInr: Number(res.rewardAmount) || input.rewardInr,
-      assigneeId: res.assignedTo,
+      dueAt: input.dueAt,
+      rewardInr: input.rewardInr,
       checklistTemplateId: input.checklistTemplateId,
-    };
+    });
   },
 
   async assignTask(taskId: string, employeeId: string): Promise<Task> {
@@ -185,52 +187,14 @@ export const restApi: ChaseHorseApi = {
       method: 'POST',
       body: JSON.stringify({ employeeId }),
     });
-    return {
-      id: res.id,
-      title: res.title,
-      description: res.description,
-      category: res.category || 'Shelf audit',
-      status: (res.status?.toLowerCase() || 'assigned') as any,
-      priority: res.priority || 'normal',
-      customerId: res.customerId || res.createdBy,
-      location: {
-        lat: Number(res.locationLat) || 0,
-        lng: Number(res.locationLng) || 0,
-        area: res.locationArea || 'Operational Zone',
-        address: res.locationAddress || 'Field Site',
-      },
-      dueAt: res.dueAt || new Date().toISOString(),
-      createdAt: res.createdAt || new Date().toISOString(),
-      rewardInr: Number(res.rewardAmount) || 0,
-      assigneeId: employeeId,
-      checklistTemplateId: res.checklistTemplateId || 'chk-shelf',
-    };
+    return mapTaskRow(res, { status: 'assigned', assigneeId: employeeId });
   },
 
   async acceptTask(taskId: string): Promise<Task> {
     const res = await http<any>(`/tasks/${taskId}/accept`, {
       method: 'POST',
     });
-    return {
-      id: res.id,
-      title: res.title,
-      description: res.description,
-      category: res.category || 'Shelf audit',
-      status: (res.status?.toLowerCase() || 'assigned') as any,
-      priority: res.priority || 'normal',
-      customerId: res.customerId || res.createdBy,
-      location: {
-        lat: Number(res.locationLat) || 0,
-        lng: Number(res.locationLng) || 0,
-        area: res.locationArea || 'Operational Zone',
-        address: res.locationAddress || 'Field Site',
-      },
-      dueAt: res.dueAt || new Date().toISOString(),
-      createdAt: res.createdAt || new Date().toISOString(),
-      rewardInr: Number(res.rewardAmount) || 0,
-      assigneeId: res.assignedTo,
-      checklistTemplateId: res.checklistTemplateId || 'chk-shelf',
-    };
+    return mapTaskRow(res, { status: 'assigned' });
   },
 
   async rejectTask(taskId: string, _reason?: string): Promise<Task> {
@@ -238,26 +202,7 @@ export const restApi: ChaseHorseApi = {
       method: 'PATCH',
       body: JSON.stringify({ status: 'REJECTED' }),
     });
-    return {
-      id: res.id,
-      title: res.title,
-      description: res.description,
-      category: res.category || 'Shelf audit',
-      status: 'rejected',
-      priority: res.priority || 'normal',
-      customerId: res.customerId || res.createdBy,
-      location: {
-        lat: Number(res.locationLat) || 0,
-        lng: Number(res.locationLng) || 0,
-        area: res.locationArea || 'Operational Zone',
-        address: res.locationAddress || 'Field Site',
-      },
-      dueAt: res.dueAt || new Date().toISOString(),
-      createdAt: res.createdAt || new Date().toISOString(),
-      rewardInr: Number(res.rewardAmount) || 0,
-      assigneeId: res.assignedTo,
-      checklistTemplateId: res.checklistTemplateId || 'chk-shelf',
-    };
+    return mapTaskRow(res, { status: 'rejected' });
   },
 
   async listEmployees(scope?: { state?: string }): Promise<Employee[]> {

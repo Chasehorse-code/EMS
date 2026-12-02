@@ -56,7 +56,10 @@ export function LoginPage() {
       // Spring choreography delay before navigating to staggered dashboard
       setTimeout(() => {
         const active = verifiedProfile?.accountStatus?.toUpperCase() === 'ACTIVE';
-        const from = (location.state as { from?: { pathname: string } })?.from?.pathname;
+        // ?next= from Live Freight Tracking ("sign in to track"); only paths on this site.
+        const nextParam = new URLSearchParams(location.search).get('next');
+        const next = nextParam && nextParam.startsWith('/') && !nextParam.startsWith('//') ? nextParam : null;
+        const from = next ?? (location.state as { from?: { pathname: string } })?.from?.pathname;
         if (active && from && from !== '/login') {
           navigate(from, { replace: true });
           return;

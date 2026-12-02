@@ -28,7 +28,7 @@ import { useTms } from '@/context/TmsContext';
 import { Async, EmptyState } from '@/components/ui/States';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
-import { formatDate, formatInr } from '@/utils/format';
+import { formatDate, formatInr, formatTaskRef } from '@/utils/format';
 import { priorityLabel, taskStatusLabel } from '@/utils/labels';
 import { CustomerDashboardPage } from '@/pages/CustomerDashboardPage';
 import type { Task } from '@/types';
@@ -207,10 +207,11 @@ export function OverviewPage() {
         const q = searchQuery.toLowerCase();
         const customerName = dir.customerName(t.customerId).toLowerCase();
         const titleMatch = t.title.toLowerCase().includes(q);
-        const idMatch = t.id.toLowerCase().includes(q);
+        const idMatch = t.id.toLowerCase().includes(q) || (t.displayId || '').toLowerCase().includes(q);
+        const svcMatch = (t.services || []).some((s) => s.toLowerCase().includes(q));
         const addrMatch = (t.location.address || t.location.area || '').toLowerCase().includes(q);
         const custMatch = customerName.includes(q);
-        if (!titleMatch && !idMatch && !addrMatch && !custMatch) return false;
+        if (!titleMatch && !idMatch && !svcMatch && !addrMatch && !custMatch) return false;
       }
 
       return true;
@@ -219,15 +220,16 @@ export function OverviewPage() {
 
   // Export filtered table data to CSV
   const handleExportCsv = () => {
-    const headers = ['Task ID', 'Title', 'Customer', 'Hub / Area', 'Priority', 'Status', 'SLA Breached', 'Due Date', 'Reward (INR)'];
+    const headers = ['Task ID', 'Title', 'Services', 'Customer', 'Hub / Area', 'Priority', 'Status', 'SLA Breached', 'Due Date', 'Reward (INR)'];
     const rows = filteredTasks.map((t) => {
       const isOverdue =
         t.status !== 'approved' &&
         t.status !== 'cancelled' &&
         new Date(t.dueAt).getTime() < Date.now();
       return [
-        `"${t.id}"`,
+        `"${formatTaskRef(t)}"`,
         `"${t.title.replace(/"/g, '""')}"`,
+        `"${(t.services || []).join('; ').replace(/"/g, '""')}"`,
         `"${dir.customerName(t.customerId)}"`,
         `"${(t.location.address || t.location.area || '').replace(/"/g, '""')}"`,
         `"${t.priority}"`,
@@ -298,9 +300,9 @@ export function OverviewPage() {
             Task Board
           </Link>
 
-          <Link to="/tms/book" className="btn btn--secondary btn--sm">
+          <Link to="/tms/logistics-procurement" className="btn btn--secondary btn--sm">
             <Truck size={14} aria-hidden style={{ marginRight: '6px' }} />
-            Book Truck
+            Logistics Procurement
           </Link>
 
           {can('createTasks') && (
@@ -841,10 +843,30 @@ export function OverviewPage() {
                           <td>
                             <span className="admin-table-title">{t.title}</span>
                             <span className="admin-table-sub">
-                              <code>#{t.id}</code>
+                              <code>{formatTaskRef(t)}</code>
                               <span>•</span>
-                              <span>₹{t.rewardInr || 250} payout</span>
+                              <span>{t.rewardInr > 0 ? `${formatInr(t.rewardInr)} payout` : 'Bounty pending ops'}</span>
                             </span>
+                            {t.services && t.services.length > 0 && (
+                              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', marginTop: '4px' }}>
+                                {t.services.map((svc) => (
+                                  <span
+                                    key={svc}
+                                    style={{
+                                      fontSize: '10.5px',
+                                      fontWeight: 600,
+                                      padding: '1px 7px',
+                                      borderRadius: '999px',
+                                      background: 'rgba(232, 84, 30, 0.1)',
+                                      color: '#c2410c',
+                                      border: '1px solid rgba(232, 84, 30, 0.22)',
+                                    }}
+                                  >
+                                    {svc}
+                                  </span>
+                                ))}
+                              </div>
+                            )}
                           </td>
 
                           {/* Hub & Location */}
@@ -951,7 +973,7 @@ export function OverviewPage() {
                   {drawerTask.title}
                 </h3>
                 <span style={{ fontSize: '12px', color: 'var(--muted)', fontFamily: 'var(--font-mono)' }}>
-                  ID: {drawerTask.id}
+                  Ref: {formatTaskRef(drawerTask)}
                 </span>
               </div>
               <Button
@@ -1011,11 +1033,24 @@ export function OverviewPage() {
 
                 <div className="admin-drawer-field">
                   <span className="admin-drawer-field__label">Reward Allowance</span>
-                  <span className="admin-drawer-field__value" style={{ fontWeight: 700, color: '#16a34a' }}>
-                    {formatInr(drawerTask.rewardInr || 250)}
+                  <span className="admin-drawer-field__value" style={{ fontWeight: 700, color: drawerTask.rewardInr > 0 ? '#16a34a' : 'var(--muted)' }}>
+                    {drawerTask.rewardInr > 0 ? formatInr(drawerTask.rewardInr) : 'Pending Ops Assignment'}
                   </span>
                 </div>
               </div>
+
+              {drawerTask.services && drawerTask.services.length > 0 && (
+                <div className="admin-drawer-field">
+                  <span className="admin-drawer-field__label">Requested Services</span>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '2px' }}>
+                    {drawerTask.services.map((svc) => (
+                      <span key={svc} className="chip chip--strong" style={{ fontSize: '11.5px' }}>
+                        {svc}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               <div className="admin-drawer-field">
                 <span className="admin-drawer-field__label">Description & Instructions</span>

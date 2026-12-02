@@ -3,6 +3,7 @@ import { Link, Navigate, useLocation } from 'react-router-dom';
 import {
   ArrowLeft,
   Camera,
+  Check,
   CheckCircle2,
   Send,
   RotateCcw,
@@ -26,7 +27,7 @@ import { SelectField, TextAreaField, TextField } from '@/components/ui/Fields';
 import { ExcelChecklistImporter } from '@/components/checklists/ExcelChecklistImporter';
 import { OPERATIONAL_HUBS } from '@/config/locations';
 import type { ChecklistDraftItem, ParsedChecklistReport } from '@/utils/checklistExcel';
-import type { Task, TaskCategory, TaskPriority } from '@/types';
+import { FIELD_SERVICE_OPTIONS, type Task, type TaskCategory, type TaskPriority } from '@/types';
 
 const CATEGORIES: TaskCategory[] = [
   'Shelf audit',
@@ -83,6 +84,7 @@ export function CreateTaskPage() {
     return target.toISOString().slice(0, 16);
   });
   const [rewardInr, setRewardInr] = useState('450');
+  const [selectedServices, setSelectedServices] = useState<string[]>([]);
   const [templateOverride, setTemplateOverride] = useState('');
 
   // Checklist mode: 'template' | 'custom' | 'excel'
@@ -251,11 +253,13 @@ export function CreateTaskPage() {
       }
     }
 
-    const rewardNum = Number(rewardInr);
-    if (!rewardInr || rewardInr.trim() === '') {
-      errs.rewardInr = 'Reward amount is required.';
-    } else if (Number.isNaN(rewardNum) || rewardNum < 50) {
-      errs.rewardInr = 'Reward must be a valid amount of at least ₹50.';
+    if (!isCustomerRole) {
+      const rewardNum = Number(rewardInr);
+      if (!rewardInr || rewardInr.trim() === '') {
+        errs.rewardInr = 'Reward amount is required.';
+      } else if (Number.isNaN(rewardNum) || rewardNum < 50) {
+        errs.rewardInr = 'Reward must be a valid amount of at least ₹50.';
+      }
     }
 
     if (checklistMode === 'template' && !templateId) {
@@ -325,12 +329,13 @@ export function CreateTaskPage() {
         title: title.trim(),
         description: description.trim(),
         category,
+        services: selectedServices,
         priority,
         customerId,
         areaKey,
         address: address.trim(),
         dueAt: new Date(dueAt).toISOString(),
-        rewardInr: Number(rewardInr),
+        rewardInr: isCustomerRole ? 0 : Number(rewardInr),
         checklistTemplateId: activeTemplateId,
         locationLat: parsedLat,
         locationLng: parsedLng,
@@ -359,6 +364,7 @@ export function CreateTaskPage() {
     target.setMinutes(target.getMinutes() - target.getTimezoneOffset());
     setDueAt(target.toISOString().slice(0, 16));
     setRewardInr('450');
+    setSelectedServices([]);
     setTemplateOverride('');
     setChecklistMode('template');
     setCustomTemplateName('');
@@ -400,7 +406,7 @@ export function CreateTaskPage() {
               Task Request Published!
             </h2>
             <p style={{ margin: 0, color: 'var(--color-text-muted, #64748b)', maxWidth: '50ch', fontSize: '0.95rem' }}>
-              Reference ID: <strong style={{ color: 'var(--color-text, #111315)' }}>{createdTask.id}</strong> — "{createdTask.title}" has been registered and is now open for field execution and evidence gathering.
+              Reference ID: <strong style={{ color: 'var(--color-text, #111315)' }}>{createdTask.displayId || createdTask.id.slice(0, 8).toUpperCase()}</strong> — "{createdTask.title}" has been registered and is now open for field execution and evidence gathering.
             </p>
 
             <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', justifyContent: 'center', marginTop: '1rem' }}>
@@ -615,8 +621,8 @@ export function CreateTaskPage() {
               </p>
             </div>
 
-            {/* Due Date & Reward */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '1rem' }}>
+            {/* Due Date & Reward (Bounty visible to Admin / Ops Manager only) */}
+            <div style={{ display: 'grid', gridTemplateColumns: isCustomerRole ? '1fr' : '1.2fr 1fr', gap: '1rem' }}>
               <TextField
                 label="Due Date & Time"
                 type="datetime-local"
@@ -630,34 +636,7 @@ export function CreateTaskPage() {
                 error={errors.dueAt}
               />
 
-              {isCustomerRole ? (
-                <div>
-                  <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: 600, marginBottom: '4px', color: 'var(--ink)' }}>
-                    Execution Bounty
-                  </label>
-                  <div
-                    style={{
-                      height: '40px',
-                      padding: '0 12px',
-                      borderRadius: '8px',
-                      backgroundColor: 'rgba(0,0,0,0.04)',
-                      border: '1px solid var(--color-border, rgba(0,0,0,0.08))',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      fontSize: '0.9rem',
-                      fontWeight: 600,
-                      color: 'var(--color-text, #111315)',
-                    }}
-                  >
-                    <span>₹{rewardInr} INR</span>
-                    <span style={{ fontSize: '0.75rem', fontWeight: 500, color: 'var(--muted)' }}>Standard Hub Rate</span>
-                  </div>
-                  <p style={{ margin: '4px 0 0 0', fontSize: '0.75rem', color: 'var(--muted)' }}>
-                    Platform operations sets and escrows bounty.
-                  </p>
-                </div>
-              ) : (
+              {!isCustomerRole && (
                 <TextField
                   label="Worker Bounty (₹ INR)"
                   type="number"
@@ -675,6 +654,55 @@ export function CreateTaskPage() {
                   hint="Minimum ₹50 bounty per verified completion."
                 />
               )}
+            </div>
+
+            {/* Services Multi-Selection */}
+            <div style={{ borderTop: '1px solid var(--color-border, rgba(0,0,0,0.08))', paddingTop: '1.25rem' }}>
+              <div style={{ marginBottom: '0.75rem' }}>
+                <label style={{ display: 'block', fontSize: '0.9rem', fontWeight: 700, color: 'var(--color-text, #111315)' }}>
+                  Services
+                </label>
+                <p style={{ margin: '2px 0 0 0', fontSize: '0.775rem', color: 'var(--muted)' }}>
+                  Select one or more field services required for this task. Selected services appear on the Admin &amp; Ops dashboard.
+                </p>
+              </div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }} role="group" aria-label="Field services">
+                {FIELD_SERVICE_OPTIONS.map((service) => {
+                  const active = selectedServices.includes(service);
+                  return (
+                    <button
+                      key={service}
+                      type="button"
+                      aria-pressed={active}
+                      disabled={isSubmitting}
+                      onClick={() =>
+                        setSelectedServices((prev) =>
+                          prev.includes(service) ? prev.filter((s) => s !== service) : [...prev, service]
+                        )
+                      }
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        padding: '7px 12px',
+                        borderRadius: '999px',
+                        fontSize: '0.8rem',
+                        fontWeight: 600,
+                        cursor: isSubmitting ? 'not-allowed' : 'pointer',
+                        border: active
+                          ? '1.5px solid var(--color-primary, #e8541e)'
+                          : '1px solid var(--color-border, rgba(0,0,0,0.14))',
+                        backgroundColor: active ? 'rgba(232, 84, 30, 0.1)' : 'var(--surface-1, #ffffff)',
+                        color: active ? '#c2410c' : 'var(--color-text, #111315)',
+                        transition: 'all 0.15s ease',
+                      }}
+                    >
+                      {active && <Check size={13} aria-hidden />}
+                      <span>{service}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             {/* Checklist Mode Toggle */}
@@ -885,6 +913,21 @@ export function CreateTaskPage() {
                   : 'Preset template'
               }
             />
+
+            {selectedServices.length > 0 && (
+              <div style={{ marginBottom: '12px', paddingBottom: '10px', borderBottom: '1px solid var(--color-border, rgba(0,0,0,0.06))' }}>
+                <div style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--muted)', marginBottom: '6px' }}>
+                  Selected Services ({selectedServices.length})
+                </div>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '5px' }}>
+                  {selectedServices.map((svc) => (
+                    <span key={svc} className="chip chip--strong" style={{ fontSize: '0.72rem' }}>
+                      {svc}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {(() => {
               if (checklistMode === 'template' && checklistsState.loading) {

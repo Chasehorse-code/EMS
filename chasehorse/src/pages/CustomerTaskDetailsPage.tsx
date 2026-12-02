@@ -27,7 +27,7 @@ import { useRole } from '@/context/RoleContext';
 import { PageHeader, Card, CardHeader } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Skeleton, Notice, ErrorState } from '@/components/ui/States';
-import { formatDate, formatDateTime, formatInr } from '@/utils/format';
+import { formatDate, formatDateTime, formatInr, formatTaskRef } from '@/utils/format';
 import { priorityLabel, taskStatusLabel } from '@/utils/labels';
 import type { TaskStatus, EvidencePhoto } from '@/types';
 
@@ -86,7 +86,8 @@ const STATUS_STAGE_MAP: Record<TaskStatus, number> = {
 export function CustomerTaskDetailsPage() {
   const { taskId } = useParams<{ taskId: string }>();
   const { user, profile, loading: authLoading } = useAuth();
-  const { customerId: contextCustomerId } = useRole();
+  const { role, customerId: contextCustomerId } = useRole();
+  const isCustomerRole = role === 'customer';
   const location = useLocation();
 
   // Active customer identifier
@@ -265,7 +266,7 @@ export function CustomerTaskDetailsPage() {
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', width: '100%', maxWidth: '1200px' }}>
       <PageHeader
         title={task.title}
-        description={`Reference ID: ${task.id} • Registered under ${task.category}`}
+        description={`Reference ID: ${formatTaskRef(task)} • Registered under ${task.category}`}
         actions={
           <div style={{ display: 'flex', gap: '8px' }}>
             <Link to="/customer/history" className="btn btn--ghost btn--md">
@@ -364,7 +365,7 @@ export function CustomerTaskDetailsPage() {
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '1rem', marginBottom: '1.25rem' }}>
               <div>
                 <span style={{ fontSize: '0.75rem', color: 'var(--muted)', display: 'block' }}>Task ID</span>
-                <strong style={{ fontFamily: 'monospace', fontSize: '0.9rem', color: 'var(--color-text, #111315)' }}>{task.id}</strong>
+                <strong style={{ fontFamily: 'monospace', fontSize: '0.9rem', color: 'var(--color-text, #111315)' }}>{formatTaskRef(task)}</strong>
               </div>
               <div>
                 <span style={{ fontSize: '0.75rem', color: 'var(--muted)', display: 'block' }}>Category</span>
@@ -376,13 +377,30 @@ export function CustomerTaskDetailsPage() {
                   <Calendar size={14} /> {formatDate(task.dueAt)}
                 </strong>
               </div>
-              <div>
-                <span style={{ fontSize: '0.75rem', color: 'var(--muted)', display: 'block' }}>Execution Bounty</span>
-                <strong style={{ fontSize: '0.95rem', color: 'var(--color-text, #111315)', display: 'inline-flex', alignItems: 'center', gap: '2px' }}>
-                  <IndianRupee size={14} /> {formatInr(task.rewardInr)}
-                </strong>
-              </div>
+              {!isCustomerRole && (
+                <div>
+                  <span style={{ fontSize: '0.75rem', color: 'var(--muted)', display: 'block' }}>Execution Bounty</span>
+                  <strong style={{ fontSize: '0.95rem', color: 'var(--color-text, #111315)', display: 'inline-flex', alignItems: 'center', gap: '2px' }}>
+                    <IndianRupee size={14} /> {formatInr(task.rewardInr)}
+                  </strong>
+                </div>
+              )}
             </div>
+
+            {task.services && task.services.length > 0 && (
+              <div style={{ borderTop: '1px solid var(--color-border, rgba(0,0,0,0.08))', paddingTop: '0.9rem', marginBottom: '1rem' }}>
+                <strong style={{ fontSize: '0.85rem', display: 'block', marginBottom: '6px', color: 'var(--color-text, #111315)' }}>
+                  Requested Services
+                </strong>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                  {task.services.map((svc) => (
+                    <span key={svc} className="chip chip--strong" style={{ fontSize: '0.78rem' }}>
+                      {svc}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
 
             <div style={{ borderTop: '1px solid var(--color-border, rgba(0,0,0,0.08))', paddingTop: '1rem' }}>
               <strong style={{ fontSize: '0.85rem', display: 'block', marginBottom: '6px', color: 'var(--color-text, #111315)' }}>

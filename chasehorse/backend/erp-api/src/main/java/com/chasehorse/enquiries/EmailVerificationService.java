@@ -1,6 +1,8 @@
 package com.chasehorse.enquiries;
 
 import com.chasehorse.common.ApiException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -37,6 +39,15 @@ import java.util.regex.Pattern;
  */
 @Service
 public class EmailVerificationService {
+    private static final Logger log = LoggerFactory.getLogger(EmailVerificationService.class);
+
+    /** "pr***@example.com": enough to match support requests, without logging the full address. */
+    static String maskEmail(String email) {
+        int at = email.indexOf('@');
+        if (at <= 0) return "***";
+        return email.substring(0, Math.min(2, at)) + "***" + email.substring(at);
+    }
+
     static final int CODE_VALID_MINUTES = 10;
     static final int MAX_ATTEMPTS = 5;
     static final int MAX_CODES_PER_EMAIL_PER_HOUR = 5;
@@ -70,7 +81,13 @@ public class EmailVerificationService {
 
     // ------------------------------------------------------------------ 1. request
 
-    @Transactional
+    /**
+     * Not one transaction on purpose: the SMTP send can take seconds, and holding a database
+     * connection (and an open transaction) for that long starved the small connection pool, slowed
+     * every other request and could end in a failed commit (a 500) after the e-mail had gone out.
+     * The code row is saved first, the e-mail is sent with no connection held, and the row is
+     * deleted again if the send fails, so a failed send never counts against the visitor's limits.
+     */
     public CodeSent requestCode(String rawEmail, String clientHash) {
         String email = normaliseEmail(rawEmail);
         OffsetDateTime now = now();
@@ -97,15 +114,20 @@ public class EmailVerificationService {
         }
 
         String code = String.format(Locale.ROOT, "%06d", RANDOM.nextInt(1_000_000));
+        UUID otpId = UUID.randomUUID();
         jdbc.update("""
             INSERT INTO enquiry_email_otps (id, email, code_hash, expires_at, client_ip_hash, created_at)
             VALUES (?, ?, ?, ?, ?, ?)
-            """, UUID.randomUUID(), email, hashCode(email, code), now.plusMinutes(CODE_VALID_MINUTES), clientHash, now);
+            """, otpId, email, hashCode(email, code), now.plusMinutes(CODE_VALID_MINUTES), clientHash, now);
 
         try {
             mailer.sendCode(email, code, CODE_VALID_MINUTES);
-        } catch (OtpMailer.OtpDeliveryException e) {
-            // Rolls back the insert, so a failed send doesn't count against the visitor's limits.
+        } catch (RuntimeException e) {
+            // Any failure (SMTP down, timeout, bad credentials): drop the unsent code so it doesn't
+            // count against the visitor's limits, and give a clear message instead of a generic 500.
+            jdbc.update("DELETE FROM enquiry_email_otps WHERE id = ?", otpId);
+            log.warn("Verification e-mail to {} not sent: {}", maskEmail(email),
+                e instanceof OtpMailer.OtpDeliveryException && e.getCause() != null ? e.getCause().toString() : e.toString());
             throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "We couldn't send the verification e-mail right now. Please try again shortly.");
         }
         return new CodeSent(email, CODE_VALID_MINUTES, (int) RESEND_COOLDOWN.toSeconds());

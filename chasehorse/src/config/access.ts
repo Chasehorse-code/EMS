@@ -197,7 +197,8 @@ export const navItems: NavItem[] = [
   /* ------------------- Transport (TMS) ------------------- */
   { to: '/tms', section: 'Transport', label: 'Transport Dashboard', icon: Package, roles: STAFF, end: true },
   { to: '/tms/requests', section: 'Transport', label: 'Requests', icon: Inbox, roles: STAFF },
-  { to: '/tms/book', section: 'Transport', label: 'Book a Truck', icon: PlusSquare, roles: [...STAFF, 'customer'] },
+  { to: '/tms/logistics-procurement', section: 'Transport', label: 'Logistics procurement', icon: Truck, roles: [...STAFF, 'customer'] },
+  { to: '/tms/material-procurement', section: 'Transport', label: 'Raw material procurement', icon: Package, roles: [...STAFF, 'customer'] },
   { to: '/tms/procurement', section: 'Transport', label: 'Loads & Bids', icon: Tag, roles: STAFF },
   { to: '/tms/shipments', section: 'Transport', label: 'Shipments', icon: Truck, roles: STAFF },
   { to: '/tms/tracking', section: 'Transport', label: 'Live Tracking', icon: Compass, roles: STAFF },
@@ -224,7 +225,8 @@ export const navItems: NavItem[] = [
 export const customerNavItems: NavItem[] = [
   { to: '/customer/dashboard', section: 'Overview', label: 'Dashboard', icon: Home, roles: ['customer'], end: true },
 
-  { to: '/customer/book-truck', section: 'Transport', label: 'Book a Truck', icon: PlusSquare, roles: ['customer'] },
+  { to: '/customer/logistics-procurement', section: 'Transport', label: 'Logistics procurement', icon: Truck, roles: ['customer'] },
+  { to: '/customer/material-procurement', section: 'Transport', label: 'Raw material procurement', icon: Package, roles: ['customer'] },
   { to: '/customer/transport-requests', section: 'Transport', label: 'My Requests', icon: Inbox, roles: ['customer'] },
   { to: '/customer/shipments', section: 'Transport', label: 'My Shipments', icon: Package, roles: ['customer'] },
   { to: '/customer/tracking', section: 'Transport', label: 'Live Tracking', icon: Compass, roles: ['customer'] },
@@ -291,7 +293,14 @@ export function canAccessPath(role: Role, pathname: string): boolean {
 
   // Customer Portal boundaries
   if (role === 'customer') {
-    if (pathname.startsWith('/customer/') || pathname === '/tms/book') return true;
+    if (
+      pathname.startsWith('/customer/') ||
+      pathname === '/tms/book' ||
+      pathname === '/tms/logistics-procurement' ||
+      pathname === '/tms/material-procurement'
+    ) {
+      return true;
+    }
     // Disallow employee or internal admin routes
     if (
       pathname.startsWith('/admin') ||
