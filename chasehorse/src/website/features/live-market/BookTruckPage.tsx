@@ -3,7 +3,7 @@ import { Radio, ShieldCheck } from 'lucide-react';
 import { BookTruckFlow } from './BookTruckFlow';
 import { BookTruckRouteMap } from './BookTruckRouteMap';
 
-const INCLUDED = ['Verified driver KYC', 'GPS tracking for the whole trip', 'Transit insurance cover', 'FASTag tolls handled'];
+const INCLUDED = ['Verified driver KYC', 'Free GPS tracking for the whole trip', 'Transit insurance cover', 'FASTag tolls handled'];
 
 export const BookTruckPage: React.FC = () => {
   const [route, setRoute] = useState({ pickup: '', delivery: '' });
@@ -12,8 +12,8 @@ export const BookTruckPage: React.FC = () => {
     <div className="w-full bg-white py-8 lg:py-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         {/* Hero */}
-        <section className="rounded-3xl bg-[#0E0E0E] text-white px-6 sm:px-8 py-6 sm:py-7 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-          <div className="space-y-3">
+        <section className="rounded-3xl bg-[#0E0E0E] text-white px-6 sm:px-8 py-6 sm:py-7 grid grid-cols-1 lg:grid-cols-12 lg:items-center gap-6 lg:gap-8">
+          <div className="lg:col-span-7 space-y-3">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center px-3 py-1 rounded-full bg-white/[0.08] border border-white/10 text-[#DB8160] text-[11px] font-mono font-bold uppercase tracking-wider">
                 Spot freight dispatch
@@ -32,7 +32,7 @@ export const BookTruckPage: React.FC = () => {
             </p>
           </div>
 
-          <ul className="shrink-0 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2 lg:pl-6 lg:border-l lg:border-white/10">
+          <ul className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2 lg:pl-6 lg:border-l lg:border-white/10">
             {INCLUDED.map((t) => (
               <li key={t} className="flex items-center gap-2 text-sm text-white/80">
                 <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" /> {t}

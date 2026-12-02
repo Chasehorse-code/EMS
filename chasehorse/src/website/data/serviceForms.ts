@@ -22,7 +22,7 @@ export const INDUSTRIES = [
 
 export const HUB_LOCATIONS = ['Bengaluru', 'New Delhi / NCR', 'Mumbai / Nhava Sheva', 'Chennai', 'Kolkata', 'Hyderabad'];
 
-export const TRUCK_VEHICLES = ['Mini Truck', 'Pickup', '14 Ft', '17 Ft', '20 Ft', '32 Ft', 'Trailer', 'Container', 'Refrigerated Truck'];
+export const TRUCK_VEHICLES = ['Mini Truck', 'Pickup', '14 Ft', '17 Ft', '20 Ft', '32 Ft', 'Trailer', 'Container'];
 
 export const TERMINAL_VEHICLES = [
   'Mini Truck',
@@ -56,31 +56,23 @@ const phone: FieldDef = { key: 'phone', label: 'Phone Number', type: 'tel', requ
 const industry: FieldDef = { key: 'industry', label: 'Industry', type: 'select', required: true, options: INDUSTRIES };
 const gstOptional: FieldDef = { key: 'gst', label: 'GST Number', type: 'text', placeholder: 'e.g. 29ABCDE1234F1Z5' };
 
-/** 4. Book Truck Now — step 1a: Check Freight Rates */
+/** Book Truck, form 1: one truck's trip and load. The pickup date & time is a custom picker in BookTruckFlow. */
 export const BOOK_TRUCK_RATE_FIELDS: FieldDef[] = [
   { key: 'pickup', label: 'Pickup Location', type: 'text', required: true, role: 'city', placeholder: 'Address or city' },
   { key: 'delivery', label: 'Delivery Location', type: 'text', required: true, placeholder: 'Address or city' },
   { key: 'serviceType', label: 'Service Type', type: 'choice', required: true, wide: true, options: ['Full Truck Load (FTL)', 'Part Truck Load (PTL)', 'Express Delivery', 'Dedicated Vehicle'] },
   { key: 'vehicle', label: 'Truck Capacity', type: 'choice', required: true, wide: true, options: TRUCK_VEHICLES },
-  { key: 'trucks', label: 'Number of Trucks', type: 'count', required: true, wide: true },
+  { key: 'trucks', label: 'Number of Trucks', type: 'count', required: true },
+  { key: 'goods', label: 'Type of Goods', type: 'text', required: true, placeholder: 'e.g. Auto parts, FMCG cartons' },
+  { key: 'weight', label: 'Approx. Weight (optional)', type: 'text', wide: true, placeholder: 'e.g. 8 tonnes' },
 ];
 
-/** Step 1b: Share details to be connected (laid out in two rows; the e-mail follows the phone). */
+/** Book Truck, form 2: personal details (the verified e-mail follows the phone). */
 export const BOOK_TRUCK_CONTACT_FIELDS: FieldDef[] = [
   fullName,
   company,
   phone,
   { ...gstOptional, masked: true },
-  { key: 'goods', label: 'Type of Goods', type: 'text', required: true, placeholder: 'e.g. Auto parts, FMCG cartons' },
-];
-
-/** Step 2 (after "Book Now"): load details. */
-export const BOOK_TRUCK_BOOKING_FIELDS: FieldDef[] = [
-  { key: 'deliveryBy', label: 'Expected Delivery Date', type: 'date', required: true },
-  { key: 'weight', label: 'Weight', type: 'text', required: true, placeholder: 'e.g. 8 tonnes' },
-  { key: 'fragile', label: 'Fragile Goods', type: 'yesno', required: true },
-  { key: 'packages', label: 'Number of Packages', type: 'number', required: true },
-  { key: 'dimensions', label: 'Dimensions', type: 'text', required: true, wide: true, placeholder: 'L × W × H per package, e.g. 120 × 80 × 100 cm' },
 ];
 
 /** 5. Book Truck Terminal Space */
