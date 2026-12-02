@@ -74,14 +74,14 @@ export const NAV_DROPDOWNS: Record<string, NavDropdown> = {
     cards: [
       {
         title: 'Sectors',
-        short: 'Manufacturing | Logistics | Retail',
-        description: 'Shippers, 3PLs, retailers and freight operators — built around how each runs.',
+        short: 'Manufacturers | Retailers | Export | Logistics',
+        description: 'Manufacturers, retailers, exporters and logistics companies.',
         path: '/solutions/sectors',
       },
       {
         title: 'Industries',
-        short: 'FMCG | Transportation',
-        description: 'Automotive, FMCG, pharma and heavy machinery playbooks, executed on ground.',
+        short: 'FMCG | Construction | Chemicals | Transportation',
+        description: 'FMCG, construction, chemicals and transportation.',
         path: '/solutions/industries',
       },
       {
@@ -161,7 +161,7 @@ export const NAV_DROPDOWNS: Record<string, NavDropdown> = {
     cards: [
       {
         title: 'Online Store',
-        short: 'PPE | Office Products | General',
+        short: 'PPE-Office Products | General',
         description: 'Certified PPE, lashing gear and safety apparel, delivered to your sites.',
         path: '/hse-shop',
       },

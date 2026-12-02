@@ -163,6 +163,7 @@ export const CONNECT_FORM: FormDef = {
   id: 'connect',
   formType: 'CONTACT',
   title: 'Connect Now',
+  verifyEmail: true,
   fields: [
     fullName,
     phone,

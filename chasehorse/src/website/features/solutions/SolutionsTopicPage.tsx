@@ -1,21 +1,12 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Factory, Truck, Store, Warehouse, Users } from 'lucide-react';
+import { ArrowRight, Factory, Truck, Store, Ship, Warehouse, Users } from 'lucide-react';
 import { SubPageShell, SubSectionHeading, InfoCard } from '../../components/layout/SubPageShell';
 import { SECTORS_AND_INDUSTRIES } from './SolutionsPage';
 
 export type SolutionsTopic = 'sectors' | 'industries' | 'ecosystem';
 
-const primaryBtn =
-  'px-6 py-3.5 bg-[#C8582F] text-white font-bold rounded-xl hover:bg-[#AE4A26] transition-colors text-sm inline-flex items-center gap-2 shadow-lg';
-
 export const SolutionsTopicPage: React.FC<{ topic: SolutionsTopic }> = ({ topic }) => {
-  const designCta = (
-    <Link to="/design-your-solution" className={primaryBtn}>
-      Design Your Solution (DIY) <ArrowRight className="w-4 h-4" />
-    </Link>
-  );
-
   let page: { eyebrow: string; title: string; intro: string; actions?: React.ReactNode; body: React.ReactNode };
 
   switch (topic) {
@@ -23,18 +14,14 @@ export const SolutionsTopicPage: React.FC<{ topic: SolutionsTopic }> = ({ topic 
       page = {
         eyebrow: 'By Market Scope',
         title: 'Sectors',
-        intro: 'Shippers, 3PLs, retailers, and freight operators — each runs on a different operating model, and GELP is configured for each one.',
-        actions: designCta,
+        intro: 'Manufacturers, retailers, exporters and logistics companies — Chasehorse runs the ground work for each.',
         body: (
-          <>
-            <SubSectionHeading eyebrow="WHO WE SERVE" title="Built for Every Side of the Freight Network" />
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <InfoCard icon={Factory} title="Shippers & Manufacturers" text="Get guaranteed truck placement, dock supervisor presence, and zero-defect transit at benchmarked rates." />
-              <InfoCard icon={Warehouse} title="3PL Service Providers" text="Transparent client reporting, audited warehouse operations, and on-ground leads that protect your SLAs." />
-              <InfoCard icon={Store} title="Retailers & Distributors" text="High-velocity cross-docking, rapid secondary replenishment, and inward visibility across every store and depot." />
-              <InfoCard icon={Truck} title="Freight Operators & Transporters" text="Steady return loads, terminal space parking, driver safety gear, and rapid trip finance against digital PODs." />
-            </div>
-          </>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <InfoCard icon={Factory} title="Manufacturers" text="Trucks placed on time at your plant and goods loaded safely. We handle dispatch so your production keeps moving." />
+            <InfoCard icon={Store} title="Retailers" text="Fast stock movement from warehouse to every store. Clear tracking so shelves stay full and deliveries land on time." />
+            <InfoCard icon={Ship} title="Export" text="Cargo moved from factory to port and loaded right the first time. We manage the paperwork, handling and timelines to meet every shipment." />
+            <InfoCard icon={Truck} title="Logistics" text="Trained crews, supervisors and parking support for transporters and 3PLs. More loads handled with fewer delays." />
+          </div>
         ),
       };
       break;
@@ -43,17 +30,13 @@ export const SolutionsTopicPage: React.FC<{ topic: SolutionsTopic }> = ({ topic 
       page = {
         eyebrow: 'By Market Scope',
         title: 'Industries',
-        intro: 'Every vertical faces distinct operational challenges. Chasehorse crafts customized SOPs and staffing for specific cargo profiles.',
-        actions: designCta,
+        intro: 'FMCG, construction, chemicals and transportation — Chasehorse runs the ground work for each.',
         body: (
-          <>
-            <SubSectionHeading eyebrow="INDUSTRY SPECIALIZATION" title="Industries We Serve" />
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {SECTORS_AND_INDUSTRIES.map((ind) => (
-                <InfoCard key={ind.title} icon={ind.icon} title={ind.title} text={ind.desc} footer={`Impact: ${ind.metrics}`} />
-              ))}
-            </div>
-          </>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {SECTORS_AND_INDUSTRIES.map((ind) => (
+              <InfoCard key={ind.title} icon={ind.icon} title={ind.title} text={ind.desc} />
+            ))}
+          </div>
         ),
       };
       break;

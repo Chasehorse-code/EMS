@@ -1,5 +1,6 @@
 import React from 'react';
 import { VerifiedEmailField, type VerifiedEmailFieldProps } from './VerifiedEmailField';
+import { COMPANY_NAME_PATTERN, COMPANY_NAME_ERROR } from '../../lib/enquiries';
 
 export interface EnquiryContact {
   name: string;
@@ -53,7 +54,7 @@ export const EnquiryContactFields: React.FC<Props> = ({ value, onChange, emailFi
         {withCompany && (
           <div className="space-y-1 sm:col-span-2">
             <label className={labelCls} htmlFor={`${idPrefix}-company`}>Company (optional)</label>
-            <input id={`${idPrefix}-company`} autoComplete="organization" value={value.company} onChange={set('company')}
+            <input id={`${idPrefix}-company`} pattern={COMPANY_NAME_PATTERN} title={COMPANY_NAME_ERROR} autoComplete="organization" value={value.company} onChange={set('company')}
               placeholder="e.g. Tata Autocomp" className={inputCls} />
           </div>
         )}

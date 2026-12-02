@@ -6,6 +6,7 @@ import { VerifiedEmailField } from '../enquiries/VerifiedEmailField';
 import { useEnquiry } from '../enquiries/useEnquiry';
 import { EnquiryError, EnquiryReceiptCard } from '../enquiries/EnquiryReceiptCard';
 import { APP_CONFIG } from '../../lib/config';
+import { isValidCompanyName, COMPANY_NAME_ERROR } from '../../lib/enquiries';
 import { useAuth } from '@/context/AuthContext';
 import { MULTI_SEP, type FieldDef, type FieldRole, type FormDef, type FormValues } from './formTypes';
 
@@ -24,7 +25,8 @@ export function validateFields(fields: FieldDef[], values: FormValues): Record<s
       if (f.required) errors[f.key] = f.type === 'select' || f.type === 'choice' || f.type === 'yesno' || f.type === 'multiselect' ? 'Please choose an option.' : 'This field is required.';
       continue;
     }
-    if (f.type === 'tel' && (digits(v).length < 10 || digits(v).length > 13)) errors[f.key] = 'Enter a valid mobile number.';
+    if (f.role === 'company' && !isValidCompanyName(v)) errors[f.key] = COMPANY_NAME_ERROR;
+    if (f.type === 'tel' &&(digits(v).length < 10 || digits(v).length > 13)) errors[f.key] = 'Enter a valid mobile number.';
     if ((f.type === 'number' || f.type === 'count') && !(Number(v) > 0)) errors[f.key] = 'Enter a number greater than 0.';
   }
   return errors;
@@ -293,7 +295,7 @@ export const ServiceForm: React.FC<ServiceFormProps> = ({ def, initialValues, ex
     onValuesChange?.(values);
   }, [values]); // eslint-disable-line react-hooks/exhaustive-deps
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const enquiry = useEnquiry();
+  const enquiry = useEnquiry({ verifyEmail: def.verifyEmail });
   const account = useAccountDetails();
   const whatsappOnly = def.actions.length === 0;
   const [onFollowUp, setOnFollowUp] = useState(false);

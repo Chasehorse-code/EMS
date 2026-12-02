@@ -14,7 +14,7 @@ interface SummaryPanelProps {
   onSubmit: (selected: Service[]) => void;
 }
 
-const shortTierName = (t: TierMeta) => t.title.replace(/^Tier \d+\s*/, '');
+const shortTierName = (t: TierMeta) => t.title.split(' – ')[1] ?? t.title;
 
 /** "Your Solution Blueprint" — dark summary card; picked services grouped by tier and category (no prices). */
 export const SummaryPanel: React.FC<SummaryPanelProps> = ({

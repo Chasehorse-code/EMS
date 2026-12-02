@@ -77,3 +77,9 @@ export function submitEnquiry(payload: EnquiryPayload): Promise<EnquiryReceipt> 
 }
 
 export const isValidEmail = (email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim());
+
+/** A company name must contain letters: "3M" or "24Seven Logistics" pass, "12345" does not. */
+export const isValidCompanyName = (name: string) => /\p{L}/u.test(name) && name.trim().length >= 2;
+/** Same rule for native `pattern` validation (the attribute is matched against the whole value). */
+export const COMPANY_NAME_PATTERN = '.*\\p{L}.*';
+export const COMPANY_NAME_ERROR = 'Enter a valid company name (letters, not just numbers).';

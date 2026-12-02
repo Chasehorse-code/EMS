@@ -1,5 +1,13 @@
 import React from 'react';
-import { Service, TierMeta } from './types';
+import { Service, TierId, TierMeta } from './types';
+
+/** Tier diagrams cut from public/images/dys.png (90°, 180°, 360°, CX bulb). */
+const TIER_DIAGRAMS: Record<TierId, string> = {
+  T1: '/images/dys-t1.png',
+  T2: '/images/dys-t2.png',
+  T3: '/images/dys-t3.png',
+  CX: '/images/dys-cx.png',
+};
 import { GroupCard } from './GroupCard';
 
 interface TierColumnProps {
@@ -22,9 +30,10 @@ export const TierColumn: React.FC<TierColumnProps> = ({ tier, index, groups, sel
   const total = groups.reduce((n, [, list]) => n + list.length, 0);
   const selected = groups.reduce((n, [, list]) => n + list.filter((s) => selectedIds.has(s.id)).length, 0);
   const headingId = `tier-heading-${tier.id}`;
-  // "Tier 1 Core Business" → "Core Business"; CX Centre keeps its name.
-  const shortTitle = tier.title.replace(/^Tier \d+\s*/, '');
-  const kicker = tier.id === 'CX' ? 'Centre of Excellence' : `Tier ${index + 1}`;
+  // "Tier I – 90° AdvantageC+" → kicker "Tier I", heading "90° AdvantageC+"; CX Centre keeps its name.
+  const [kickerPart, namePart] = tier.title.split(' – ');
+  const shortTitle = namePart ?? tier.title;
+  const kicker = namePart ? kickerPart : 'Centre of Excellence';
 
   const pct = total ? (selected / total) * 100 : 0;
 
@@ -48,17 +57,14 @@ export const TierColumn: React.FC<TierColumnProps> = ({ tier, index, groups, sel
             <h2 id={headingId} className="mt-0.5 text-[18px] font-extrabold tracking-tight leading-tight" style={{ color: 'var(--ink)' }}>
               {shortTitle}
             </h2>
-            <p className="mt-0.5 text-[11.5px] truncate" style={{ color: 'var(--mut)' }} title={tier.tagline}>
-              {tier.tagline}
-            </p>
           </div>
-          <span
-            className="text-[36px] leading-[0.8] font-black tracking-tighter tabular-nums transition-colors shrink-0"
-            style={{ color: selected > 0 ? 'var(--acc)' : 'color-mix(in srgb, var(--ink) 12%, transparent)' }}
+          <img
+            src={TIER_DIAGRAMS[tier.id]}
+            alt=""
             aria-hidden="true"
-          >
-            {String(index + 1).padStart(2, '0')}
-          </span>
+            draggable={false}
+            className="h-10 w-auto max-w-[72px] object-contain shrink-0 select-none"
+          />
         </div>
         <div className="mt-3 flex items-center gap-2.5">
           <div className="flex-1 h-[3px] rounded-full overflow-hidden" style={{ background: 'var(--line)' }}>

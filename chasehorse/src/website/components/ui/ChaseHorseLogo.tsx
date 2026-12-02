@@ -8,7 +8,7 @@ interface ChaseHorseLogoProps {
   animated?: boolean;
 }
 
-const LOGO_SRC = '/chasehorse_new_logo_cropped.png';
+const LOGO_SRC = '/images/chasehorse_new_logo_cropped.png';
 
 export const ChaseHorseLogo: React.FC<ChaseHorseLogoProps> = ({
   className = 'h-10 w-auto',
