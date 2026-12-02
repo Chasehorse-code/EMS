@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Factory, Truck, Store, Warehouse, Landmark } from 'lucide-react';
+import { ArrowRight, Factory, Truck, Store, Warehouse, Users } from 'lucide-react';
 import { SubPageShell, SubSectionHeading, InfoCard } from '../../components/layout/SubPageShell';
 import { SECTORS_AND_INDUSTRIES } from './SolutionsPage';
 
@@ -63,28 +63,34 @@ export const SolutionsTopicPage: React.FC<{ topic: SolutionsTopic }> = ({ topic 
       page = {
         eyebrow: 'By Market Scope',
         title: 'Partner Ecosystem',
-        intro: 'Connecting shippers, transporters, terminal yard owners, and financial institutions into a single network with verified SLAs.',
-        actions: (
-          <Link to="/partners/apply" className={primaryBtn}>
-            Apply as a Partner <ArrowRight className="w-4 h-4" />
-          </Link>
-        ),
+        intro: 'Chasehorse brings together trusted partners for services, infrastructure and operations, so your logistics runs as one network.',
         body: (
           <>
-            <SubSectionHeading eyebrow="NATIONWIDE COHESION" title="One Network, Verified SLAs" />
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <InfoCard icon={Factory} title="Shippers & Manufacturers" text="Get guaranteed truck placement, dock supervisor presence, and zero-defect transit at benchmarked rates." />
-              <InfoCard icon={Truck} title="Transporters & Fleet Owners" text="Steady return loads, terminal space parking, driver safety gear, and rapid trip finance against digital PODs." />
-              <InfoCard icon={Landmark} title="Terminal & Yard Owners" text="Monetize secure truck bays, cross-docking berths, and warehouse space across Indian transit corridors." />
-            </div>
-            <div className="bg-white rounded-2xl border border-[#E2DED5] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <span className="text-sm font-semibold text-[#171717]">Are you a logistics professional or transporter? Join our network.</span>
+            <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+              <SubSectionHeading eyebrow="OUR PARTNER NETWORK" title="Services, Infrastructure & Operations" />
               <Link
                 to="/partners/apply"
-                className="px-5 py-2.5 bg-[#C8582F] text-white text-xs font-bold rounded-xl hover:bg-[#AE4A26] transition-colors whitespace-nowrap"
+                className="shrink-0 self-start sm:self-auto inline-flex items-center gap-2 px-5 py-2.5 bg-[#C8582F] text-white text-sm font-bold rounded-xl hover:bg-[#AE4A26] transition-colors"
               >
-                Apply as a Partner →
+                Apply as a Partner <ArrowRight className="w-4 h-4" />
               </Link>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+              {[
+                { icon: Truck, title: 'Services', text: 'Transporters, fleet owners and service providers who move your goods on time across India.' },
+                { icon: Warehouse, title: 'Infrastructure', text: 'Parking terminals, yards and warehouses that give your trucks and cargo a safe place to stop and store.' },
+                { icon: Users, title: 'Operations', text: 'On-field leads, supervisors and trained crews who run the work on ground and keep every task on track.' },
+              ].map(({ icon: Icon, title, text }) => (
+                <div key={title} className="h-full flex flex-col gap-3 bg-white rounded-2xl border border-[#E2DED5] p-6 shadow-sm">
+                  <div className="flex items-center gap-3">
+                    <span className="shrink-0 w-10 h-10 rounded-xl bg-[#F7ECE6] text-[#C8582F] flex items-center justify-center">
+                      <Icon className="w-5 h-5" />
+                    </span>
+                    <h3 className="font-bold text-base text-[#171717]">{title}</h3>
+                  </div>
+                  <p className="text-sm text-[#625E58] leading-relaxed">{text}</p>
+                </div>
+              ))}
             </div>
           </>
         ),

@@ -120,7 +120,7 @@ export const websiteRoutes = (
     <Route path="/partners/apply" element={<PartnerApplyPage />} />
     <Route path="/partners/on-field" element={<PartnersTopicPage topic="on-field" />} />
     <Route path="/partners/network" element={<PartnersTopicPage topic="network" />} />
-    {/* Merged into Logistics Market Partners */}
+    {/* Merged into Market Partners */}
     <Route path="/partners/transportation" element={<Navigate to="/partners/network" replace />} />
     <Route path="/partners/terminal-space" element={<Navigate to="/partners/network" replace />} />
     <Route path="/careers" element={<CareersPage />} />

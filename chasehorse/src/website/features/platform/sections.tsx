@@ -1,7 +1,6 @@
 import React from 'react';
 import {
   Cpu,
-  CheckCircle2,
   Gauge,
   Eye,
   Lightbulb,
@@ -11,8 +10,24 @@ import {
   Rocket,
   Landmark,
   ShieldCheck,
-  Wrench,
-  Timer,
+  TrendingUp,
+  Plug,
+  Brain,
+  CreditCard,
+  Headset,
+  CloudUpload,
+  CircleCheck,
+  Handshake,
+  IndianRupee,
+  Network,
+  Link2,
+  Lock,
+  Layers,
+  MonitorPlay,
+  Workflow,
+  SlidersHorizontal,
+  Zap,
+  RefreshCw,
 } from 'lucide-react';
 
 // Copy on these pages follows the Chasehorse GELP brochure.
@@ -278,26 +293,49 @@ export const HowItWorksSection: React.FC = () => (
 // ---------------------------------------------------------------------------
 // Platform Features  (brochure: Why Chasehorse GELP?)
 // ---------------------------------------------------------------------------
-const WHY_GROUPS = [
+// The 24 brochure features, sorted into four simple groups.
+interface Feature { icon: React.ElementType; label: string }
+const FEATURE_GROUPS: { title: string; features: Feature[] }[] = [
   {
-    icon: Rocket,
-    title: 'Speed & scale',
-    items: ['Rapid business scalability', 'Plug & play resources', 'Highly flexible resource models', 'Future prepared', 'Continuous improvement'],
+    title: 'Grow faster',
+    features: [
+      { icon: TrendingUp, label: 'Rapid Business Scalability' },
+      { icon: Plug, label: 'Plug & Play Resources' },
+      { icon: SlidersHorizontal, label: 'Highly Flexible Resource Models' },
+      { icon: Network, label: 'Design & Customizable Network Platform' },
+      { icon: Rocket, label: 'Future Prepared' },
+      { icon: RefreshCw, label: 'Continuous Improvement' },
+    ],
   },
   {
-    icon: Landmark,
-    title: 'Market & money',
-    items: ['Market intelligence', 'Finance options', 'Feasible cost models', 'Ecosystem partners', 'Government & policy integration'],
+    title: 'Spend smarter',
+    features: [
+      { icon: IndianRupee, label: 'Feasible Cost Models' },
+      { icon: CreditCard, label: 'Finance Options' },
+      { icon: Brain, label: 'Market Intelligence' },
+      { icon: Handshake, label: 'Ecosystem Partner' },
+      { icon: Landmark, label: 'Government & Policy Integration' },
+    ],
   },
   {
-    icon: ShieldCheck,
-    title: 'Control & trust',
-    items: ['Transparent workflow', 'Audit & compliance', 'Security of data', 'Efficiency & KPIs', 'CH CX and critical support'],
+    title: 'Stay in control',
+    features: [
+      { icon: Workflow, label: 'Transparent Workflow' },
+      { icon: Gauge, label: 'Efficiency & KPIs' },
+      { icon: CircleCheck, label: 'Audit & Compliance' },
+      { icon: Lock, label: 'Security of Data' },
+      { icon: ShieldCheck, label: 'Critical Support' },
+      { icon: Headset, label: 'CH CX' },
+    ],
   },
   {
-    icon: Wrench,
-    title: 'Technology & people',
-    items: ['Technology upgrades', 'Ease of SCM', 'On-job tech training', 'Design & customizable network', 'Manpower + technology + sustainable process + market'],
+    title: 'People & technology',
+    features: [
+      { icon: Layers, label: 'Manpower+ Technology+ Sustainable Process+ Market' },
+      { icon: CloudUpload, label: 'Technology Upgrades' },
+      { icon: Link2, label: 'Ease of SCM' },
+      { icon: MonitorPlay, label: 'On-Job Tech Training' },
+    ],
   },
 ];
 
@@ -310,42 +348,32 @@ export const FeaturesSection: React.FC = () => (
         text="Value creation. Futuristic. Practical. One transparent platform."
       />
 
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-4 rounded-2xl bg-[#171717] text-white">
+        <span className="flex items-center gap-2 font-bold">
+          <Zap className="w-5 h-5 text-[#DB8160]" />
+          Thunder-speed Onboarding
+        </span>
+        <span className="text-sm text-white/80">
+          <span className="font-bold text-[#DB8160]">24 hours</span> Tier I
+          <span className="mx-2 text-white/30">|</span>
+          <span className="font-bold text-[#DB8160]">48 hours</span> Tier II
+        </span>
+      </div>
+
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        {WHY_GROUPS.map(({ icon: Icon, title, items }) => (
-          <div key={title} className="p-5 rounded-2xl bg-[#FAF8F5] border border-[#E2DED5]">
-            <div className="flex items-center gap-2.5 mb-3">
-              <span className="w-8 h-8 rounded-lg bg-[#F7ECE6] text-[#C8582F] flex items-center justify-center">
-                <Icon className="w-4 h-4" />
-              </span>
-              <h3 className="font-bold text-base text-[#171717]">{title}</h3>
-            </div>
-            <ul className="space-y-1.5">
-              {items.map((it) => (
-                <li key={it} className="flex items-start gap-2 text-[13px] text-[#3A3833]">
-                  <CheckCircle2 className="w-4 h-4 mt-px shrink-0 text-[#C8582F]" />
-                  {it}
+        {FEATURE_GROUPS.map((g) => (
+          <section key={g.title} className="rounded-2xl border border-[#E2DED5] bg-[#FAF8F5] p-5">
+            <h3 className="mb-3 text-base font-extrabold text-[#171717]">{g.title}</h3>
+            <ul className="space-y-2.5">
+              {g.features.map(({ icon: Icon, label }) => (
+                <li key={label} className="flex items-center gap-3 text-sm text-[#3A3833]">
+                  <Icon className="w-4 h-4 shrink-0 text-[#C8582F]" />
+                  {label}
                 </li>
               ))}
             </ul>
-          </div>
+          </section>
         ))}
-      </div>
-
-      <div className="flex flex-col sm:flex-row sm:items-center gap-4 p-5 rounded-2xl bg-[#171717] text-white">
-        <span className="flex items-center gap-2 shrink-0">
-          <Timer className="w-5 h-5 text-[#DB8160]" />
-          <span className="text-sm font-bold">Thunder-speed onboarding</span>
-        </span>
-        <div className="flex gap-3">
-          {[
-            { v: '24 hours', l: 'Tier I' },
-            { v: '48 hours', l: 'Tier II' },
-          ].map((o) => (
-            <span key={o.l} className="px-3 py-1.5 rounded-xl bg-white/[0.08] border border-white/10">
-              <span className="font-black text-[#DB8160]">{o.v}</span> <span className="text-xs text-white/60">· {o.l}</span>
-            </span>
-          ))}
-        </div>
       </div>
     </div>
   </Container>
@@ -389,7 +417,7 @@ export const CapabilitiesSection: React.FC = () => (
     <div className="bg-white rounded-3xl border border-[#E2DED5] p-6 sm:p-10 shadow-sm space-y-8">
       <Heading
         eyebrow="TRANSFORMATION IN PHASES"
-        title="Capabilities"
+        title="Capability Building"
         text="In line with global standards, GELP transforms your operations in four phases, each one building on the last."
       />
 
@@ -460,7 +488,7 @@ export const ScalabilitySection: React.FC = () => (
       <Heading
         eyebrow="COST : VALUE PROPOSITION"
         title="Business Scalability"
-        text="Scale your operations for less than it costs to run them yourself, and get more value than general outsourcing."
+        text="Through Chasehorse's plug-and-play platform, offered through its Logistics-as-a-Service (LaaS) network, business scalability can be achieved rapidly, creating more value than other models."
       />
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

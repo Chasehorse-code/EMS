@@ -55,7 +55,7 @@ export const MAIN_NAVIGATION: MainNavItem[] = [
             { title: 'What is GELP?', description: 'Logistics-as-a-Service, plug & play', path: '/platform/what-is-gelp' },
             { title: 'How it works?', description: 'Tiers you mix & match to suit your needs', path: '/platform/how-it-works' },
             { title: 'Platform Features', description: 'Why Chasehorse GELP', path: '/platform/features' },
-            { title: 'Capabilities', description: 'Transformation in four phases', path: '/platform/capabilities' },
+            { title: 'Capability Building', description: 'Transformation in four phases', path: '/platform/capabilities' },
           ],
         },
         {

@@ -165,7 +165,7 @@ export const SolutionBuilder: React.FC<SolutionBuilderProps> = ({ initialSelecte
               </div>
             ))}
             <ol className="col-span-3 lg:col-span-1 px-4 sm:px-7 py-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 border-t lg:border-t-0" style={{ borderColor: 'var(--line)' }}>
-              {['Tick services', 'Review blueprint', 'Send to our team'].map((step, i) => (
+              {['Select', 'Review', 'Customize', 'Implement'].map((step, i) => (
                 <li key={step} className="flex items-center gap-2 text-[13px] font-semibold" style={{ color: 'var(--ink)' }}>
                   <span className="w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold text-white sb-accent-bg">
                     {i + 1}

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowRight, ChevronRight, MessageSquare, LayoutGrid } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ChevronRight, MessageSquare, LayoutGrid } from 'lucide-react';
 import { EnquiryModal } from '../../components/ui/EnquiryModal';
 import { PLATFORM_TOPICS, getPlatformTopic } from './platformTopics';
 
@@ -21,11 +21,33 @@ export const PlatformTopicPage: React.FC = () => {
   if (!topic) return <Navigate to="/platform" replace />;
 
   const index = PLATFORM_TOPICS.indexOf(topic);
+  const prev = PLATFORM_TOPICS[index - 1];
   const next = PLATFORM_TOPICS[index + 1];
   const Section = topic.Section;
   const whatsapp = `https://wa.me/917337369111?text=${encodeURIComponent(
     `Hi Chasehorse, I want to know more about GELP — ${topic.title}`
   )}`;
+  const ctas = (
+    <div className="grid grid-cols-2 lg:grid-cols-1 gap-2">
+      <button
+        type="button"
+        onClick={() => setEnquiryOpen(true)}
+        className="px-4 py-2.5 bg-[#C8582F] text-white font-bold rounded-xl hover:bg-[#AE4A26] transition-all text-sm flex items-center justify-center gap-2 shadow-md"
+      >
+        <span>Book a Demo</span>
+        <ArrowRight className="w-4 h-4" />
+      </button>
+      <a
+        href={whatsapp}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="px-4 py-2.5 bg-white hover:bg-[#171717] hover:text-white border border-[#E2DED5] text-[#171717] font-bold rounded-xl transition-all text-sm flex items-center justify-center gap-2"
+      >
+        <MessageSquare className="w-4 h-4" />
+        <span>Let&apos;s Connect</span>
+      </a>
+    </div>
+  );
 
   return (
     <div className="w-full bg-white pt-8 pb-20">
@@ -34,7 +56,7 @@ export const PlatformTopicPage: React.FC = () => {
         <nav className="mb-6 flex items-center space-x-2 text-xs text-[#625E58] overflow-x-auto whitespace-nowrap">
           <Link to="/" className="hover:text-[#C8582F]">Home</Link>
           <ChevronRight className="w-3.5 h-3.5 text-[#8C877D]" />
-          <Link to="/platform" className="hover:text-[#C8582F]">Platform</Link>
+          <Link to="/platform" className="hover:text-[#C8582F]">GELP overview</Link>
           <ChevronRight className="w-3.5 h-3.5 text-[#8C877D]" />
           <span className="font-bold text-[#171717]">{topic.title}</span>
         </nav>
@@ -56,26 +78,18 @@ export const PlatformTopicPage: React.FC = () => {
           }}
         >
           <div className="relative px-6 py-6 sm:px-8 sm:py-7 space-y-3 max-w-3xl">
+            <div className="flex items-center gap-3">
+              <span className="text-[11px] font-mono font-bold uppercase tracking-widest text-[#C8582F]">
+                Step {index + 1} of {PLATFORM_TOPICS.length}
+              </span>
+              <span className="flex gap-1" aria-hidden>
+                {PLATFORM_TOPICS.map((t, i) => (
+                  <span key={t.slug} className={`h-1.5 rounded-full ${i <= index ? 'w-6 bg-[#C8582F]' : 'w-3 bg-white/20'}`} />
+                ))}
+              </span>
+            </div>
             <h1 className="font-hero text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] leading-[1.05]">{topic.title}</h1>
             <p className="text-sm sm:text-[15px] text-[#E2DED5]/80 leading-relaxed max-w-2xl">{topic.intro}</p>
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <button
-                onClick={() => setEnquiryOpen(true)}
-                className="px-5 py-2.5 bg-[#C8582F] text-white font-bold rounded-xl hover:bg-[#AE4A26] transition-all text-sm flex items-center space-x-2 shadow-lg"
-              >
-                <span>Book a Demo</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-              <a
-                href={whatsapp}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-4 py-2.5 bg-white/10 hover:bg-white hover:text-[#171717] border border-white/20 text-white font-bold rounded-xl transition-all text-sm flex items-center space-x-2"
-              >
-                <MessageSquare className="w-4 h-4" />
-                <span>Let&apos;s Connect</span>
-              </a>
-            </div>
           </div>
 
         </motion.section>
@@ -101,6 +115,7 @@ export const PlatformTopicPage: React.FC = () => {
             );
           })}
         </div>
+        <div className="lg:hidden -mt-4 mb-8">{ctas}</div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
           {/* ================= DESKTOP SIDEBAR ================= */}
@@ -111,8 +126,8 @@ export const PlatformTopicPage: React.FC = () => {
                   to="/platform"
                   className="flex items-center gap-2 px-3 py-2.5 text-[11px] font-mono font-bold uppercase tracking-widest text-[#8C877D] hover:text-[#171717]"
                 >
-                  <LayoutGrid className="w-3.5 h-3.5" />
-                  Platform overview
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  GELP overview
                 </Link>
                 <div className="h-px bg-[#E2DED5] mx-2 mb-1" />
                 {PLATFORM_TOPICS.map((t, i) => {
@@ -140,6 +155,7 @@ export const PlatformTopicPage: React.FC = () => {
                   );
                 })}
               </nav>
+              {ctas}
             </div>
           </aside>
 
@@ -154,44 +170,64 @@ export const PlatformTopicPage: React.FC = () => {
               <Section />
             </motion.div>
 
-            {/* Up next */}
-            {next ? (
-              <Link
-                to={`/platform/${next.slug}`}
-                className="group relative block overflow-hidden rounded-3xl bg-white border border-[#E2DED5] hover:border-[#171717] p-7 sm:p-9 transition-all hover:shadow-xl"
-              >
-                <div className="flex items-center justify-between gap-6">
-                  <div className="space-y-2">
-                    <span className="text-[11px] font-mono font-bold uppercase tracking-[0.2em] text-[#C8582F]">
-                      Up next · {pad(index + 2)}
-                    </span>
-                    <div className="font-hero text-2xl sm:text-4xl font-extrabold tracking-tight text-[#171717]">{next.title}</div>
-                    <p className="text-sm text-[#625E58]">{next.summary}</p>
-                  </div>
-                  <span className="shrink-0 w-14 h-14 rounded-full bg-[#171717] group-hover:bg-[#C8582F] text-white flex items-center justify-center transition-colors">
-                    <ArrowRight className="w-6 h-6 transition-transform group-hover:translate-x-0.5" />
+            {/* Previous / Next */}
+            <nav aria-label="GELP guide" className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {prev ? (
+                <Link
+                  to={`/platform/${prev.slug}`}
+                  className="group flex items-center gap-4 rounded-2xl border border-[#E2DED5] hover:border-[#171717] bg-white p-5 transition-all hover:shadow-lg"
+                >
+                  <span className="shrink-0 w-11 h-11 rounded-full bg-[#FAF8F5] group-hover:bg-[#171717] text-[#171717] group-hover:text-white flex items-center justify-center transition-colors">
+                    <ArrowLeft className="w-5 h-5" />
                   </span>
-                </div>
-              </Link>
-            ) : (
-              <Link
-                to="/platform"
-                className="group block rounded-3xl bg-white border border-[#E2DED5] hover:border-[#171717] p-7 sm:p-9 transition-all hover:shadow-xl"
-              >
-                <div className="flex items-center justify-between gap-6">
-                  <div className="space-y-2">
-                    <span className="text-[11px] font-mono font-bold uppercase tracking-[0.2em] text-[#C8582F]">
-                      You&apos;ve seen it all
-                    </span>
-                    <div className="font-hero text-2xl sm:text-4xl font-extrabold tracking-tight text-[#171717]">Back to platform overview</div>
-                    <p className="text-sm text-[#625E58]">Revisit any topic, or book a demo to see GELP live.</p>
-                  </div>
-                  <span className="shrink-0 w-14 h-14 rounded-full bg-[#171717] group-hover:bg-[#C8582F] text-white flex items-center justify-center transition-colors">
-                    <LayoutGrid className="w-6 h-6" />
+                  <span className="min-w-0">
+                    <span className="block text-[11px] font-mono font-bold uppercase tracking-widest text-[#8C877D]">Previous · Step {index}</span>
+                    <span className="block font-bold text-[#171717] truncate">{prev.title}</span>
                   </span>
-                </div>
-              </Link>
-            )}
+                </Link>
+              ) : (
+                <Link
+                  to="/platform"
+                  className="group flex items-center gap-4 rounded-2xl border border-[#E2DED5] hover:border-[#171717] bg-white p-5 transition-all hover:shadow-lg"
+                >
+                  <span className="shrink-0 w-11 h-11 rounded-full bg-[#FAF8F5] group-hover:bg-[#171717] text-[#171717] group-hover:text-white flex items-center justify-center transition-colors">
+                    <LayoutGrid className="w-5 h-5" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-[11px] font-mono font-bold uppercase tracking-widest text-[#8C877D]">Back</span>
+                    <span className="block font-bold text-[#171717]">GELP overview</span>
+                  </span>
+                </Link>
+              )}
+              {next ? (
+                <Link
+                  to={`/platform/${next.slug}`}
+                  className="group flex items-center justify-end gap-4 text-right rounded-2xl bg-[#171717] hover:bg-[#C8582F] text-white p-5 transition-all hover:shadow-lg"
+                >
+                  <span className="min-w-0">
+                    <span className="block text-[11px] font-mono font-bold uppercase tracking-widest text-white/60">Next · Step {index + 2}</span>
+                    <span className="block font-bold truncate">{next.title}</span>
+                  </span>
+                  <span className="shrink-0 w-11 h-11 rounded-full bg-white/10 flex items-center justify-center">
+                    <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-0.5" />
+                  </span>
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setEnquiryOpen(true)}
+                  className="group flex items-center justify-end gap-4 text-right rounded-2xl bg-[#C8582F] hover:bg-[#AE4A26] text-white p-5 transition-all hover:shadow-lg"
+                >
+                  <span className="min-w-0">
+                    <span className="block text-[11px] font-mono font-bold uppercase tracking-widest text-white/70">You&apos;ve finished the guide</span>
+                    <span className="block font-bold">Book a demo to see GELP live</span>
+                  </span>
+                  <span className="shrink-0 w-11 h-11 rounded-full bg-white/15 flex items-center justify-center">
+                    <ArrowRight className="w-5 h-5" />
+                  </span>
+                </button>
+              )}
+            </nav>
           </main>
         </div>
       </div>

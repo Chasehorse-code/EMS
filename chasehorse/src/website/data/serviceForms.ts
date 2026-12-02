@@ -179,7 +179,7 @@ export const CONNECT_FORM: FormDef = {
   actions: [{ label: 'Connect Now' }],
 };
 
-/* ---------- Partners: combined "Logistics Market Partners" form (sheet items 10–14) ---------- */
+/* ---------- Partners: combined "Market Partners" form (sheet items 10–14) ---------- */
 
 /** Step 1 — asked once, whatever the role. */
 export const PARTNER_COMMON_FIELDS: FieldDef[] = [

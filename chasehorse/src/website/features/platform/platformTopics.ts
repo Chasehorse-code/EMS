@@ -60,7 +60,7 @@ export const PLATFORM_TOPICS: PlatformTopic[] = [
   },
   {
     slug: 'capabilities',
-    title: 'Capabilities',
+    title: 'Capability Building',
     eyebrow: 'Transformation in Phases',
     summary: 'Transformation in four phases',
     intro: 'In line with global standards, GELP moves your operations from cost advantage to process excellence, value creation and innovation.',

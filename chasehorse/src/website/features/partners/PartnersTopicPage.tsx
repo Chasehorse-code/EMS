@@ -12,12 +12,12 @@ const PAGES: Record<PartnersTopic, { title: string; intro: string }> = {
     intro: 'Join our vetted network of warehouse supervisors, dock inspection leads, packaging auditors, and GST liaison specialists.',
   },
   network: {
-    title: 'Logistics Market Partners',
+    title: 'Market Partners',
     intro: 'Steady loads, verified clients and fast payments. Fill in one short form and pick your role.',
   },
 };
 
-/** Who can apply as a Logistics Market Partner — one short line each. */
+/** Who can apply as a Market Partner — one short line each. */
 const NETWORK_ROLES: { icon: React.ElementType; title: string; text: string }[] = [
   { icon: Truck, title: 'Transporters', text: 'Daily spot and contract loads, with no broker cut.' },
   { icon: Users, title: 'Fleet Owners', text: 'Return loads, verified shippers and quick settlements.' },
@@ -73,7 +73,7 @@ export const PartnersTopicPage: React.FC<{ topic: PartnersTopic }> = ({ topic })
               to="/partners/apply#apply"
               className="shrink-0 px-6 py-3.5 bg-[#C8582F] text-white font-bold rounded-xl hover:bg-[#AE4A26] transition-colors text-sm inline-flex items-center justify-center gap-2 shadow-lg"
             >
-              Apply as Logistics Market Partner <ArrowRight className="w-4 h-4" />
+              Apply as Market Partner <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
         </section>

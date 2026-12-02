@@ -48,13 +48,14 @@ export const NAV_DROPDOWNS: Record<string, NavDropdown> = {
     cards: [
       {
         title: 'What is GELP',
-        short: 'Talent, tech & finance | one system',
+        short: 'Talent | Technology | ESG | Market',
         description: 'Growth Enabling Logiworkx Platform: vetted talent, tech and finance as one system.',
-        path: '/platform/what-is-gelp',
+        path: '/platform',
+        cta: 'See the overview',
       },
       {
         title: 'Design Your Solution',
-        short: 'Pick services | get your blueprint',
+        short: 'Select | Review | Customize | Implement',
         description: 'Pick Tier 1–3 services, build your blueprint and get a tailored plan.',
         path: '/design-your-solution',
       },
@@ -71,19 +72,19 @@ export const NAV_DROPDOWNS: Record<string, NavDropdown> = {
     cards: [
       {
         title: 'Sectors',
-        short: 'Shippers & 3PLs | retail & freight',
+        short: 'Manufacturing | Logistics | Retail',
         description: 'Shippers, 3PLs, retailers and freight operators — built around how each runs.',
         path: '/solutions/sectors',
       },
       {
         title: 'Industries',
-        short: 'Auto & FMCG | pharma & machinery',
+        short: 'FMCG | Transportation',
         description: 'Automotive, FMCG, pharma and heavy machinery playbooks, executed on ground.',
         path: '/solutions/industries',
       },
       {
         title: 'Partner Ecosystem',
-        short: 'Carriers | integrations & partners',
+        short: 'Services | Infrastructure | Operations',
         description: 'Integrations, carriers and service partners that plug into your operations.',
         path: '/solutions/ecosystem',
       },
@@ -94,13 +95,13 @@ export const NAV_DROPDOWNS: Record<string, NavDropdown> = {
     cards: [
       {
         title: 'Book Truck Now',
-        short: 'FTL & part-load | terminal space',
+        short: 'FTL | PTL | Pan India | Deploy Manpower',
         description: 'Instant FTL and part-load trucks, plus secure terminal space for your fleet.',
         path: '/live-market/book-truck',
       },
       {
         title: 'Deploy On-Field Lead',
-        short: 'Vetted leads | at your site',
+        short: 'Assign Task | SOP | Deploy | Delivered',
         description: 'Vetted operational leads and supervisors dispatched to your dock or site.',
         path: '/live-market/on-field-lead',
       },
@@ -112,7 +113,7 @@ export const NAV_DROPDOWNS: Record<string, NavDropdown> = {
       },
       {
         title: 'Live Fleet Tracking',
-        short: 'Real-time GPS | 5-min updates',
+        short: 'Tracking | POD | Support',
         description: 'Real-time GPS truck tracking between origin and destination with 5-minute automated updates.',
         path: '/live-market/tracking',
       },
@@ -181,7 +182,7 @@ export const NAV_DROPDOWNS: Record<string, NavDropdown> = {
         cta: 'Register',
       },
       {
-        title: 'Logistics Market Partners',
+        title: 'Market Partners',
         short: 'Transport, fleet & finance | one form',
         description: 'Transporters, fleet owners, drivers, freight traders, freight financials and terminal space owners — one application.',
         path: '/partners/network',
