@@ -4,6 +4,13 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/images/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Stop mobile browsers (Chrome Android, Samsung Internet) from auto-darkening the site -->
+    <meta name="color-scheme" content="light only" />
+    <meta name="theme-color" content="#ffffff" />
+    <script>
+      // No dark mode: always light, set before first paint so phones in dark mode don't flash black.
+      document.documentElement.setAttribute('data-theme', 'light');
+    </script>
     <meta name="description" content="Chasehorse is India’s enterprise logistics, commercial transportation orchestration, and verified field workforce management platform." />
     <title>Chasehorse — Enterprise Logistics & Workforce Orchestration</title>
     <!-- Google Fonts: Orbitron, Chakra Petch, Plus Jakarta Sans, Bricolage Grotesque, Figtree, JetBrains Mono -->
