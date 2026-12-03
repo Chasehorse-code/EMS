@@ -34,6 +34,7 @@ import { resolveAuthenticatedRole, useRole } from '@/context/RoleContext';
 import { useAuth } from '@/context/AuthContext';
 import { useTms } from '@/context/TmsContext';
 import { Avatar } from '@/components/ui/Avatar';
+import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { ChaseHorseLogo } from '@/components/ui/ChaseHorseLogo';
 import { AccessDenied } from '@/pages/AccessDenied';
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
@@ -797,6 +798,9 @@ function AuthedShell() {
                 <span>+ New Load</span>
               </Link>
             ) : null}
+
+            {/* Theme Toggle */}
+            <ThemeToggle />
 
             {/* Notifications Menu */}
             <div style={{ position: 'relative' }}>

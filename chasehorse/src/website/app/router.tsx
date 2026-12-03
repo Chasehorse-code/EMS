@@ -14,6 +14,7 @@ function page<K extends string>(load: () => Promise<Record<K, React.ComponentTyp
 }
 
 const HomePage = page(() => import('../features/home/HomePage'), 'HomePage');
+const PlatformPage = page(() => import('../features/platform/PlatformPage'), 'PlatformPage');
 const PlatformTopicPage = page(() => import('../features/platform/PlatformTopicPage'), 'PlatformTopicPage');
 const SolutionsPage = page(() => import('../features/solutions/SolutionsPage'), 'SolutionsPage');
 const TierDetailPage = page(() => import('../features/solutions/TierDetailPage'), 'TierDetailPage');
@@ -67,7 +68,7 @@ export const websiteRoutes = (
     <Route path="/" element={<HomePage />} />
 
     {/* Platform (GELP) */}
-    <Route path="/platform" element={<Navigate to="/platform/what-is-gelp" replace />} />
+    <Route path="/platform" element={<PlatformPage />} />
     {/* Removed topics: send old links to What is GELP */}
     <Route path="/platform/technology" element={<Navigate to="/platform/what-is-gelp" replace />} />
     <Route path="/platform/finance" element={<Navigate to="/platform/what-is-gelp" replace />} />

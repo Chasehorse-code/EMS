@@ -431,7 +431,14 @@ export const HeroTrackEnquiry: React.FC = () => {
             {result === null && (
               <div className="rounded-xl border border-[#C8582F]/25 bg-[#F7ECE6] p-2.5 flex gap-2 text-[11px] leading-snug">
                 <AlertCircle className="w-4 h-4 text-[#C8582F] shrink-0" />
-                <div className="text-[#625E58]">You entered a wrong ID.</div>
+                <div className="text-[#625E58]">
+                  No request matches <strong className="text-[#171717]">{trackId.trim()}</strong> with that mobile number. Check
+                  both, or{' '}
+                  <button type="button" onClick={() => setTab('live')} className="font-bold text-[#C8582F] hover:underline">
+                    raise a new request
+                  </button>
+                  .
+                </div>
               </div>
             )}
 

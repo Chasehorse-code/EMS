@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowRight, ChevronRight, MessageSquare } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ChevronRight, MessageSquare } from 'lucide-react';
 import { EnquiryModal } from '../../components/ui/EnquiryModal';
 import { PLATFORM_TOPICS, getPlatformTopic } from './platformTopics';
 
@@ -62,7 +62,7 @@ export const PlatformTopicPage: React.FC = () => {
     return () => io.disconnect();
   }, []);
 
-  if (!urlTopic) return <Navigate to="/platform/what-is-gelp" replace />;
+  if (!urlTopic) return <Navigate to="/platform" replace />;
 
   const topic = getPlatformTopic(activeSlug) ?? urlTopic;
   const whatsapp = `https://wa.me/917337369111?text=${encodeURIComponent(
@@ -96,6 +96,8 @@ export const PlatformTopicPage: React.FC = () => {
         {/* Breadcrumb */}
         <nav className="mb-6 flex items-center space-x-2 text-xs text-[#625E58] overflow-x-auto whitespace-nowrap">
           <Link to="/" className="hover:text-[#C8582F]">Home</Link>
+          <ChevronRight className="w-3.5 h-3.5 text-[#8C877D]" />
+          <Link to="/platform" className="hover:text-[#C8582F]">GELP overview</Link>
           <ChevronRight className="w-3.5 h-3.5 text-[#8C877D]" />
           <span className="font-bold text-[#171717]">{topic.title}</span>
         </nav>
@@ -157,6 +159,14 @@ export const PlatformTopicPage: React.FC = () => {
           <aside className="hidden lg:block lg:col-span-3 self-start sticky top-24">
             <div className="space-y-5">
               <nav className="bg-white rounded-2xl border border-[#E2DED5] p-2">
+                <Link
+                  to="/platform"
+                  className="flex items-center gap-2 px-3 py-2.5 text-[11px] font-mono font-bold uppercase tracking-widest text-[#8C877D] hover:text-[#171717]"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  GELP overview
+                </Link>
+                <div className="h-px bg-[#E2DED5] mx-2 mb-1" />
                 {PLATFORM_TOPICS.map((t, i) => {
                   const active = t.slug === topic.slug;
                   return (
