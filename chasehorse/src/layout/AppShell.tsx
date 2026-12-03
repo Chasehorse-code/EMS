@@ -653,7 +653,7 @@ function AuthedShell() {
             {user && (
               <button
                 type="button"
-                onClick={() => signOut()}
+                onClick={async () => { await signOut(); navigate('/login', { replace: true }); }}
                 className="icon-btn"
                 title="Sign Out"
                 aria-label="Sign out"
@@ -1165,7 +1165,7 @@ function AuthedShell() {
                   >
                     <button
                       type="button"
-                      onClick={() => signOut()}
+                      onClick={async () => { await signOut(); navigate('/login', { replace: true }); }}
                       style={{
                         width: '100%',
                         display: 'flex',
