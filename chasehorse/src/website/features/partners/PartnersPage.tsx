@@ -1,8 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { 
-  Users, 
-  Truck, 
   MessageSquare, 
   ArrowRight,
 } from 'lucide-react';
@@ -81,21 +79,10 @@ export const PartnersPage: React.FC = () => {
 };
 
 /** Partners › Logistics Professionals */
-/**
- * `compact` is used on the On-field page itself: its banner already carries the title,
- * description and Apply button, so only the benefits are shown here.
- */
-export const OnFieldPartnerSection: React.FC<{ onEnquire: (title: string) => void; compact?: boolean }> = ({ compact = false }) => (
+export const OnFieldPartnerSection: React.FC<{ onEnquire: (title: string) => void }> = () => (
     <div id="on-field" className="bg-white rounded-3xl border border-[#E2DED5] p-8 sm:p-12 shadow-sm space-y-6 scroll-mt-24">
-      {compact ? (
-        <h2 className="text-xl sm:text-2xl font-extrabold text-[#171717]">Why join as a logistics professional</h2>
-      ) : (
       <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
         <div className="space-y-3 max-w-2xl">
-          <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-[#F7ECE6] text-[#C8582F] text-xs font-bold">
-            <Users className="w-3.5 h-3.5" />
-            <span>CATEGORY 1: ON-GROUND WORKFORCE</span>
-          </div>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-[#171717]">
             Logistics Professionals
           </h2>
@@ -119,42 +106,14 @@ export const OnFieldPartnerSection: React.FC<{ onEnquire: (title: string) => voi
           </Link>
         </div>
       </div>
-      )}
-
-      <div className={`grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs ${compact ? '' : 'pt-4 border-t border-[#E2DED5]/60'}`}>
-        <div className="space-y-1">
-          <strong className="text-[#171717] block">Statutory Insurance</strong>
-          <p className="text-[#625E58]">All deployed leads receive PF, ESIC, and comprehensive accidental coverage.</p>
-        </div>
-        <div className="space-y-1">
-          <strong className="text-[#171717] block">Bi-Weekly Pay Schedule</strong>
-          <p className="text-[#625E58]">Guaranteed on-time direct bank transfers for all verified shift hours.</p>
-        </div>
-        <div className="space-y-1">
-          <strong className="text-[#171717] block">Certification Upgrades</strong>
-          <p className="text-[#625E58]">Free access to Chasehorse CFLS and 8D quality training certifications.</p>
-        </div>
-      </div>
     </div>
 );
 
-/** Partners › Transportation Professionals (same layout as Category 1) */
-const TRANSPORT_ROLES = [
-  { title: 'Transporters', text: 'Access daily FTL spot and annual contract loads across all major industrial lanes with zero broker deduction.' },
-  { title: 'Fleet Owners', text: 'Scale your asset utilization with guaranteed return-load commitments, verified shippers, and fast settlements.' },
-  { title: 'Drivers', text: 'Dignified working conditions, terminal rest lounges, free medical checks, and performance safety bonuses.' },
-  { title: 'Freight Traders', text: 'Collaborate on verified load placements, regional routing, and transparent real-time benchmark pricing.' },
-  { title: 'Freight Financials', text: 'Participate in verified trip invoice discounting programs with institutional risk underwriting and fast liquidity.' },
-];
-
+/** Partners › Transportation Professionals (same layout as Logistics Professionals) */
 export const TransportPartnerSection: React.FC<{ onEnquire: (title: string) => void }> = () => (
     <div id="transportation" className="bg-white rounded-3xl border border-[#E2DED5] p-8 sm:p-12 shadow-sm space-y-6 scroll-mt-24">
       <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
         <div className="space-y-3 max-w-2xl">
-          <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-[#F7ECE6] text-[#C8582F] text-xs font-bold">
-            <Truck className="w-3.5 h-3.5" />
-            <span>CATEGORY 2: CARRIER ECOSYSTEM</span>
-          </div>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-[#171717]">
             Transportation Professionals
           </h2>
@@ -179,15 +138,6 @@ export const TransportPartnerSection: React.FC<{ onEnquire: (title: string) => v
             <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs pt-4 border-t border-[#E2DED5]/60">
-        {TRANSPORT_ROLES.map((r) => (
-          <div key={r.title} className="space-y-1">
-            <strong className="text-[#171717] block">{r.title}</strong>
-            <p className="text-[#625E58]">{r.text}</p>
-          </div>
-        ))}
       </div>
     </div>
 );
