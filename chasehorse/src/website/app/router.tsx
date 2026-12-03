@@ -1,5 +1,6 @@
 import React, { lazy, useEffect } from 'react';
 import { Navigate, Route, useLocation } from 'react-router-dom';
+import { retryImport } from '@/utils/staleDeploy';
 
 /*
  * Public website routes. They are mounted inside the main app's <Routes>
@@ -10,7 +11,7 @@ import { Navigate, Route, useLocation } from 'react-router-dom';
 
 // Lazy-load a named page export so the website ships as its own bundle.
 function page<K extends string>(load: () => Promise<Record<K, React.ComponentType<any>>>, name: K) {
-  return lazy(() => load().then((m) => ({ default: m[name] })));
+  return lazy(retryImport(() => load().then((m) => ({ default: m[name] }))));
 }
 
 const HomePage = page(() => import('../features/home/HomePage'), 'HomePage');

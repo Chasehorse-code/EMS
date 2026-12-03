@@ -8,6 +8,7 @@ import { ToastProvider } from '@/context/ToastContext';
 import { ThemeProvider } from '@/context/ThemeContext';
 import { AppShell } from '@/layout/AppShell';
 import { PageLoader } from '@/components/ui/PageLoader';
+import { retryImport } from '@/utils/staleDeploy';
 
 /*
  * Every page is loaded on demand, so a user only downloads the screens they
@@ -18,11 +19,11 @@ function page<K extends string>(
   load: () => Promise<Record<K, ComponentType>>,
   name: K,
 ) {
-  return lazy(() => load().then((m) => ({ default: m[name] })));
+  return lazy(retryImport(() => load().then((m) => ({ default: m[name] }))));
 }
 
 // Public website (its own bundle)
-const WebsiteLayout = lazy(() => import('@/website/WebsiteLayout'));
+const WebsiteLayout = lazy(retryImport(() => import('@/website/WebsiteLayout')));
 
 // Sign-in, registration & public utility pages
 const LoginPage = page(() => import('@/pages/LoginPage'), 'LoginPage');
