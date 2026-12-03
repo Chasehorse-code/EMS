@@ -28,7 +28,7 @@ export function WorkerTaskExecutionModal({ task, onClose, onTaskUpdated }: Worke
   const { notify } = useToast();
 
   const [currentStatus, setCurrentStatus] = useState(task.status);
-  const [checklist, setChecklist] = useState<Array<{ id: string; label: string; required: boolean; requiresPhoto: boolean; done: boolean; photoUrl?: string }>>([]);
+  const [checklist, setChecklist] = useState<Array<{ id: string; label: string; required: boolean; requiresPhoto: boolean; requiresText: boolean; done: boolean; photoUrl?: string; textNote?: string }>>([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [reasonMode, setReasonMode] = useState<'decline' | 'drop' | null>(null);
@@ -97,22 +97,24 @@ export function WorkerTaskExecutionModal({ task, onClose, onTaskUpdated }: Worke
               label: item.label,
               required: item.required,
               requiresPhoto: item.requiresPhoto,
+              requiresText: Boolean(item.requiresText),
               done: false,
+              textNote: '',
             }))
           );
         } else {
           // Default standard retail / site checklist
           setChecklist([
-            { id: '1', label: 'Arrive at designated GPS site location', required: true, requiresPhoto: false, done: false },
-            { id: '2', label: 'Capture wide-angle site front signage photo', required: true, requiresPhoto: true, done: false },
-            { id: '3', label: 'Inspect shelf planogram and compliance items', required: true, requiresPhoto: true, done: false },
-            { id: '4', label: 'Verify absence of damage, hazards, or stock-out', required: true, requiresPhoto: false, done: false },
+            { id: '1', label: 'Arrive at designated GPS site location', required: true, requiresPhoto: false, requiresText: false, done: false, textNote: '' },
+            { id: '2', label: 'Capture wide-angle site front signage photo', required: true, requiresPhoto: true, requiresText: false, done: false, textNote: '' },
+            { id: '3', label: 'Inspect shelf planogram and compliance items', required: true, requiresPhoto: true, requiresText: true, done: false, textNote: '' },
+            { id: '4', label: 'Verify absence of damage, hazards, or stock-out', required: true, requiresPhoto: false, requiresText: true, done: false, textNote: '' },
           ]);
         }
       } catch {
         setChecklist([
-          { id: '1', label: 'Arrive at verified field location', required: true, requiresPhoto: false, done: false },
-          { id: '2', label: 'Capture photo proof of completed audit', required: true, requiresPhoto: true, done: false },
+          { id: '1', label: 'Arrive at verified field location', required: true, requiresPhoto: false, requiresText: false, done: false, textNote: '' },
+          { id: '2', label: 'Capture photo proof of completed audit', required: true, requiresPhoto: true, requiresText: false, done: false, textNote: '' },
         ]);
       } finally {
         setLoading(false);
@@ -254,10 +256,12 @@ export function WorkerTaskExecutionModal({ task, onClose, onTaskUpdated }: Worke
 
   // Submit Evidence & Complete Checklist
   const handleSubmitTask = async () => {
-    // Validate all required items and required photos
-    const missingItems = checklist.filter((i) => i.required && (!i.done || (i.requiresPhoto && !i.photoUrl)));
+    // Validate all required items, required photos, and required text notes
+    const missingItems = checklist.filter(
+      (i) => i.required && (!i.done || (i.requiresPhoto && !i.photoUrl) || (i.requiresText && !i.textNote?.trim())),
+    );
     if (missingItems.length > 0) {
-      notify(`Missing ${missingItems.length} required item(s). Complete all items and required photos before submitting.`, 'danger');
+      notify(`Missing ${missingItems.length} required item(s). Complete all steps, photos, and text remarks before submitting.`, 'danger');
       return;
     }
 
@@ -279,7 +283,12 @@ export function WorkerTaskExecutionModal({ task, onClose, onTaskUpdated }: Worke
 
       await api.submitEvidence(task.id, {
         photos: photosPayload,
-        checklist: checklist.map((i) => ({ itemId: i.id, label: i.label, done: i.done })),
+        checklist: checklist.map((i) => ({
+          itemId: i.id,
+          label: i.label,
+          done: i.done,
+          ...(i.textNote?.trim() ? { textNote: i.textNote.trim() } : {}),
+        })),
         aiResult: { status: 'advisory_only', provider: 'server_side' },
       });
 
@@ -298,7 +307,9 @@ export function WorkerTaskExecutionModal({ task, onClose, onTaskUpdated }: Worke
     ? `https://www.google.com/maps/dir/?api=1&destination=${task.location.lat},${task.location.lng}`
     : '#';
 
-  const allCompleted = checklist.length > 0 && checklist.every((i) => !i.required || (i.done && (!i.requiresPhoto || i.photoUrl)));
+  const allCompleted = checklist.length > 0 && checklist.every(
+    (i) => !i.required || (i.done && (!i.requiresPhoto || i.photoUrl) && (!i.requiresText || Boolean(i.textNote?.trim()))),
+  );
 
   return (
     <div
@@ -512,65 +523,94 @@ export function WorkerTaskExecutionModal({ task, onClose, onTaskUpdated }: Worke
                     background: item.done ? 'rgba(16, 185, 129, 0.04)' : 'rgba(15, 23, 42, 0.02)',
                     border: `1px solid ${item.done ? 'rgba(16, 185, 129, 0.2)' : 'var(--color-border, #e2e8f0)'}`,
                     display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    gap: '12px',
+                    flexDirection: 'column',
+                    gap: '8px',
                   }}
                 >
-                  <label style={{ display: 'flex', alignItems: 'center', gap: '10px', flex: 1, cursor: 'pointer', fontSize: '0.85rem', fontWeight: 600, color: 'var(--color-text, #0f172a)' }}>
-                    <input
-                      type="checkbox"
-                      checked={item.done}
-                      onChange={(e) => {
-                        const checked = e.target.checked;
-                        setChecklist((prev) =>
-                          prev.map((i) => (i.id === item.id ? { ...i, done: checked } : i))
-                        );
-                      }}
-                      disabled={currentStatus !== 'in_progress'}
-                      style={{ width: '16px', height: '16px', accentColor: 'var(--accent-orange)', cursor: 'pointer' }}
-                    />
-                    <span>
-                      {item.label} {item.required && <span style={{ color: '#ef4444' }}>*</span>}
-                    </span>
-                  </label>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
+                    <label style={{ display: 'flex', alignItems: 'center', gap: '10px', flex: 1, cursor: 'pointer', fontSize: '0.85rem', fontWeight: 600, color: 'var(--color-text, #0f172a)' }}>
+                      <input
+                        type="checkbox"
+                        checked={item.done}
+                        onChange={(e) => {
+                          const checked = e.target.checked;
+                          setChecklist((prev) =>
+                            prev.map((i) => (i.id === item.id ? { ...i, done: checked } : i))
+                          );
+                        }}
+                        disabled={currentStatus !== 'in_progress'}
+                        style={{ width: '16px', height: '16px', accentColor: 'var(--accent-orange)', cursor: 'pointer' }}
+                      />
+                      <span>
+                        {item.label} {item.required && <span style={{ color: '#ef4444' }}>*</span>}
+                      </span>
+                    </label>
 
-                  {/* Photo action if item requires photo */}
-                  {item.requiresPhoto && (
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      {item.photoUrl ? (
-                        <div style={{ position: 'relative' }}>
-                          <img
-                            src={item.photoUrl}
-                            alt="Captured proof"
-                            style={{ width: '42px', height: '42px', borderRadius: '6px', objectFit: 'cover', border: '1px solid #10b981' }}
-                          />
-                          <span style={{ position: 'absolute', top: '-4px', right: '-4px', width: '14px', height: '14px', borderRadius: '50%', background: '#10b981', color: '#fff', fontSize: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                            ✓
-                          </span>
-                        </div>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => startCamera(item.id)}
-                          disabled={currentStatus !== 'in_progress'}
-                          style={{
-                            padding: '6px 12px',
-                            borderRadius: '6px',
-                            background: '#111315',
-                            color: '#ffffff',
-                            border: 'none',
-                            fontSize: '0.75rem',
-                            fontWeight: 700,
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: '4px',
-                            cursor: 'pointer',
-                          }}
-                        >
-                          <Camera size={13} /> Take Photo
-                        </button>
-                      )}
+                    {/* Photo action if item requires photo */}
+                    {item.requiresPhoto && (
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        {item.photoUrl ? (
+                          <div style={{ position: 'relative' }}>
+                            <img
+                              src={item.photoUrl}
+                              alt="Captured proof"
+                              style={{ width: '42px', height: '42px', borderRadius: '6px', objectFit: 'cover', border: '1px solid #10b981' }}
+                            />
+                            <span style={{ position: 'absolute', top: '-4px', right: '-4px', width: '14px', height: '14px', borderRadius: '50%', background: '#10b981', color: '#fff', fontSize: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                              ✓
+                            </span>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => startCamera(item.id)}
+                            disabled={currentStatus !== 'in_progress'}
+                            style={{
+                              padding: '6px 12px',
+                              borderRadius: '6px',
+                              background: '#111315',
+                              color: '#ffffff',
+                              border: 'none',
+                              fontSize: '0.75rem',
+                              fontWeight: 700,
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '4px',
+                              cursor: 'pointer',
+                            }}
+                          >
+                            <Camera size={13} /> Take Photo
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </div>
+
+                  {item.requiresText && (
+                    <div style={{ paddingLeft: '26px' }}>
+                      <input
+                        type="text"
+                        value={item.textNote ?? ''}
+                        disabled={currentStatus !== 'in_progress'}
+                        maxLength={500}
+                        placeholder={item.required ? 'Enter required remarks / details to mention...' : 'Anything to mention (optional remarks)...'}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setChecklist((prev) =>
+                            prev.map((i) => (i.id === item.id ? { ...i, textNote: val } : i)),
+                          );
+                        }}
+                        style={{
+                          width: '100%',
+                          padding: '7px 10px',
+                          borderRadius: '7px',
+                          border: '1px solid var(--color-border, #d6d3cd)',
+                          background: '#ffffff',
+                          color: 'var(--color-text, #0f172a)',
+                          fontSize: '0.78rem',
+                          boxSizing: 'border-box',
+                        }}
+                      />
                     </div>
                   )}
                 </div>

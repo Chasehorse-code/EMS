@@ -582,13 +582,20 @@ export function ApprovalsPage() {
                 </h4>
                 <ul className="check-results" style={{ margin: 0, padding: 0 }}>
                   {inspectingEvidence.checklist.map((item) => (
-                    <li key={item.itemId} style={{ background: item.done ? 'var(--good-soft)' : 'var(--danger-bg)' }}>
-                      {item.done ? <Check size={14} className="ico-ok" /> : <X size={14} className="ico-bad" />}
-                      <span style={{ fontSize: '12.5px', flex: 1 }}>{item.label}</span>
-                      {item.requiresPhoto && (
-                        <span style={{ fontSize: '11px', color: item.photoAttached ? 'var(--good)' : 'var(--bad)', fontWeight: 600 }}>
-                          {item.photoAttached ? 'Photo attached' : 'Photo missing'}
-                        </span>
+                    <li key={item.itemId} style={{ background: item.done ? 'var(--good-soft)' : 'var(--danger-bg)', flexDirection: 'column', alignItems: 'stretch', gap: '4px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        {item.done ? <Check size={14} className="ico-ok" /> : <X size={14} className="ico-bad" />}
+                        <span style={{ fontSize: '12.5px', flex: 1 }}>{item.label}</span>
+                        {item.requiresPhoto && (
+                          <span style={{ fontSize: '11px', color: item.photoAttached ? 'var(--good)' : 'var(--bad)', fontWeight: 600 }}>
+                            {item.photoAttached ? 'Photo attached' : 'Photo missing'}
+                          </span>
+                        )}
+                      </div>
+                      {item.textNote && (
+                        <div style={{ fontSize: '12px', color: 'var(--text-muted)', paddingLeft: '22px' }}>
+                          Note: {item.textNote}
+                        </div>
                       )}
                     </li>
                   ))}

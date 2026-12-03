@@ -3,6 +3,7 @@ import {
   Camera,
   Check,
   FileSpreadsheet,
+  FileText,
   Layers,
   ListPlus,
   MessageCircle,
@@ -141,9 +142,9 @@ export const DeployLeadForm: React.FC<{
   const [presetId, setPresetId] = useState<string>(PRESET_CHECKLISTS[0].id);
   const [customTemplateName, setCustomTemplateName] = useState('');
   const [customItems, setCustomItems] = useState<ChecklistDraftItem[]>([
-    { id: 'c1', label: 'Capture storefront / site entrance photo', required: true, requiresPhoto: true },
-    { id: 'c2', label: 'Verify inventory / cargo condition & count', required: true, requiresPhoto: true },
-    { id: 'c3', label: 'Record supervisor sign-off & remarks', required: false, requiresPhoto: false },
+    { id: 'c1', label: 'Capture storefront / site entrance photo', required: true, requiresPhoto: true, requiresText: false },
+    { id: 'c2', label: 'Verify inventory / cargo condition & count', required: true, requiresPhoto: true, requiresText: true },
+    { id: 'c3', label: 'Record supervisor sign-off & remarks', required: false, requiresPhoto: false, requiresText: true },
   ]);
 
   const [excelTemplateName, setExcelTemplateName] = useState('');
@@ -206,6 +207,7 @@ export const DeployLeadForm: React.FC<{
         label: i.label,
         required: i.required,
         requiresPhoto: i.requiresPhoto,
+        requiresText: Boolean(i.requiresText),
       })),
     };
   };
@@ -252,7 +254,7 @@ export const DeployLeadForm: React.FC<{
   const formattedChecklist = () => {
     const { name, items } = activeChecklistItems();
     const lines = items.slice(0, 35).map(
-      (it, i) => `${i + 1}. ${it.label.trim()} (${it.required ? 'Required' : 'Optional'}${it.requiresPhoto ? ', Photo' : ''})`,
+      (it, i) => `${i + 1}. ${it.label.trim()} (${it.required ? 'Required' : 'Optional'}${it.requiresPhoto ? ', Photo' : ''}${it.requiresText ? ', Text' : ''})`,
     );
     return { name, summary: lines.join('\n').slice(0, 3800), lines };
   };
@@ -590,6 +592,11 @@ export const DeployLeadForm: React.FC<{
                           <Camera className="w-3 h-3" /> Photo
                         </span>
                       )}
+                      {item.requiresText && (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white border border-[#E2DED5] text-[#171717] text-[10px] font-bold">
+                          <FileText className="w-3 h-3" /> Text
+                        </span>
+                      )}
                     </span>
                   </li>
                 ))}
@@ -635,7 +642,7 @@ export const DeployLeadForm: React.FC<{
                         </button>
                       )}
                     </div>
-                    <div className="flex items-center gap-4 pl-5 text-xs text-[#625E58]">
+                    <div className="flex flex-wrap items-center gap-4 pl-5 text-xs text-[#625E58]">
                       <label className="inline-flex items-center gap-1.5 cursor-pointer">
                         <input
                           type="checkbox"
@@ -662,6 +669,19 @@ export const DeployLeadForm: React.FC<{
                         />
                         Photo proof
                       </label>
+                      <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={Boolean(item.requiresText)}
+                          onChange={(e) =>
+                            setCustomItems((prev) =>
+                              prev.map((it) => (it.id === item.id ? { ...it, requiresText: e.target.checked } : it)),
+                            )
+                          }
+                          className="accent-[#C8582F]"
+                        />
+                        Text note
+                      </label>
                     </div>
                   </div>
                 ))}
@@ -670,7 +690,7 @@ export const DeployLeadForm: React.FC<{
                   onClick={() =>
                     setCustomItems((prev) => [
                       ...prev,
-                      { id: `c-${Date.now()}`, label: '', required: true, requiresPhoto: true },
+                      { id: `c-${Date.now()}`, label: '', required: true, requiresPhoto: true, requiresText: false },
                     ])
                   }
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-dashed border-[#C8582F] text-xs font-bold text-[#C8582F] hover:bg-[#F7ECE6]"

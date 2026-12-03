@@ -131,6 +131,7 @@ CREATE TABLE IF NOT EXISTS checklist_items (
     label          VARCHAR(500) NOT NULL,
     required       BOOLEAN NOT NULL DEFAULT false,
     requires_photo BOOLEAN NOT NULL DEFAULT false,
+    requires_text  BOOLEAN NOT NULL DEFAULT false,
     sort_order     INT NOT NULL DEFAULT 0,
     created_at     TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
@@ -181,6 +182,7 @@ CREATE TABLE IF NOT EXISTS task_checklist_results (
     checklist_item_id UUID NOT NULL REFERENCES checklist_items(id),
     completed         BOOLEAN NOT NULL DEFAULT false,
     photo_attached    BOOLEAN NOT NULL DEFAULT false,
+    text_note         CLOB,
     completed_at      TIMESTAMP WITH TIME ZONE,
     UNIQUE(task_id, checklist_item_id)
 );
@@ -737,10 +739,10 @@ CREATE TABLE IF NOT EXISTS tracking_access_requests (
 
 ALTER TABLE tms_organizations ADD COLUMN IF NOT EXISTS gstin VARCHAR(20);
 ALTER TABLE tms_organizations ADD COLUMN IF NOT EXISTS email VARCHAR(255);
-
--- V33: Mobile SMS one-time verification codes (for registration, forms, and login OTP)
 ALTER TABLE tms_organizations ADD COLUMN IF NOT EXISTS contact_name VARCHAR(255);
 ALTER TABLE tms_organizations ADD COLUMN IF NOT EXISTS phone VARCHAR(30);
+
+-- V33: Mobile SMS one-time verification codes (for registration, forms, and login OTP)
 CREATE TABLE IF NOT EXISTS mobile_otps (
     id             UUID PRIMARY KEY,
     phone          VARCHAR(320) NOT NULL,

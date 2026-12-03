@@ -14,6 +14,7 @@ export interface ChecklistDraftItem {
   label: string;
   required: boolean;
   requiresPhoto: boolean;
+  requiresText?: boolean;
 }
 
 export interface ParsedChecklistReport {
@@ -57,6 +58,17 @@ const PHOTO_HEADER_ALIASES = [
   'image',
   'camera',
   'evidence photo',
+];
+const TEXT_HEADER_ALIASES = [
+  'text',
+  'text note',
+  'requires text',
+  'requires_text',
+  'text required',
+  'notes',
+  'note',
+  'remarks',
+  'comment',
 ];
 const NAME_HEADER_ALIASES = ['template name', 'template', 'checklist name'];
 const CATEGORY_HEADER_ALIASES = ['category', 'task category', 'type'];
@@ -135,11 +147,12 @@ export async function parseChecklistSpreadsheet(file: File): Promise<ParsedCheck
   let labelIdx = findColumnIndex(firstRowHeaders, LABEL_HEADER_ALIASES);
   let requiredIdx = findColumnIndex(firstRowHeaders, REQUIRED_HEADER_ALIASES);
   let photoIdx = findColumnIndex(firstRowHeaders, PHOTO_HEADER_ALIASES);
+  let textIdx = findColumnIndex(firstRowHeaders, TEXT_HEADER_ALIASES);
   const nameIdx = findColumnIndex(firstRowHeaders, NAME_HEADER_ALIASES);
   const categoryIdx = findColumnIndex(firstRowHeaders, CATEGORY_HEADER_ALIASES);
 
   const hasHeader =
-    labelIdx !== -1 || requiredIdx !== -1 || photoIdx !== -1 || nameIdx !== -1 || categoryIdx !== -1;
+    labelIdx !== -1 || requiredIdx !== -1 || photoIdx !== -1 || textIdx !== -1 || nameIdx !== -1 || categoryIdx !== -1;
 
   if (labelIdx === -1) {
     // Fallback: pick first column with text values
@@ -150,6 +163,9 @@ export async function parseChecklistSpreadsheet(file: File): Promise<ParsedCheck
   }
   if (!hasHeader && nonEmptyRows[0].length >= 3 && photoIdx === -1) {
     photoIdx = 2;
+  }
+  if (!hasHeader && nonEmptyRows[0].length >= 4 && textIdx === -1) {
+    textIdx = 3;
   }
 
   const dataRows = hasHeader ? rawRows.slice(rawRows.indexOf(nonEmptyRows[0]) + 1) : rawRows;
@@ -197,12 +213,14 @@ export async function parseChecklistSpreadsheet(file: File): Promise<ParsedCheck
 
     const required = requiredIdx !== -1 ? parseBooleanCell(row[requiredIdx], true) : true;
     const requiresPhoto = photoIdx !== -1 ? parseBooleanCell(row[photoIdx], false) : false;
+    const requiresText = textIdx !== -1 ? parseBooleanCell(row[textIdx], false) : false;
 
     items.push({
       id: `xl-${Date.now()}-${idx}`,
       label,
       required,
       requiresPhoto,
+      requiresText,
     });
   });
 
@@ -244,21 +262,25 @@ export function downloadSampleChecklistExcel(): void {
       'Step Description': 'Capture front entrance & signage photo',
       'Required (Yes/No)': 'Yes',
       'Photo Proof (Yes/No)': 'Yes',
+      'Text Note (Yes/No)': 'No',
     },
     {
       'Step Description': 'Verify shelf placement and stock count',
       'Required (Yes/No)': 'Yes',
       'Photo Proof (Yes/No)': 'Yes',
+      'Text Note (Yes/No)': 'Yes',
     },
     {
       'Step Description': 'Record temperature gauge reading',
       'Required (Yes/No)': 'Yes',
       'Photo Proof (Yes/No)': 'No',
+      'Text Note (Yes/No)': 'Yes',
     },
     {
       'Step Description': 'Confirm competitor display notes (optional)',
       'Required (Yes/No)': 'No',
       'Photo Proof (Yes/No)': 'No',
+      'Text Note (Yes/No)': 'Yes',
     },
   ];
 
@@ -266,11 +288,12 @@ export function downloadSampleChecklistExcel(): void {
     { Column: 'Step Description', Accepted: 'Any text up to 500 characters', Notes: 'Required for every checklist step' },
     { Column: 'Required (Yes/No)', Accepted: 'Yes / No / True / False / 1 / 0', Notes: 'Defaults to Yes if blank' },
     { Column: 'Photo Proof (Yes/No)', Accepted: 'Yes / No / True / False / 1 / 0', Notes: 'Defaults to No if blank' },
+    { Column: 'Text Note (Yes/No)', Accepted: 'Yes / No / True / False / 1 / 0', Notes: 'Allows field worker to enter remarks/details; defaults to No' },
   ];
 
   const wb = XLSX.utils.book_new();
   const ws = XLSX.utils.json_to_sheet(sampleRows);
-  ws['!cols'] = [{ wch: 48 }, { wch: 20 }, { wch: 22 }];
+  ws['!cols'] = [{ wch: 48 }, { wch: 20 }, { wch: 22 }, { wch: 20 }];
   XLSX.utils.book_append_sheet(wb, ws, 'Checklist');
 
   const wsGuide = XLSX.utils.json_to_sheet(guideRows);

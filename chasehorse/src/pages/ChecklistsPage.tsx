@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowDown, ArrowUp, Camera, FileSpreadsheet, Plus, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Camera, FileSpreadsheet, FileText, Plus, Trash2 } from 'lucide-react';
 import { api } from '@/api';
 import { useAsync } from '@/hooks/useAsync';
 import { useRole } from '@/context/RoleContext';
@@ -77,7 +77,7 @@ export function ChecklistsPage() {
   function startNew() {
     const id = `cl-new-${Date.now()}`;
     setActiveId(id);
-    setDraft({ id, name: 'New checklist', category: 'Shelf audit', items: [{ id: newItemId(), label: '', required: true, requiresPhoto: false }], updatedAt: new Date().toISOString() });
+    setDraft({ id, name: 'New checklist', category: 'Shelf audit', items: [{ id: newItemId(), label: '', required: true, requiresPhoto: false, requiresText: false }], updatedAt: new Date().toISOString() });
     setDirty(true);
   }
 
@@ -107,6 +107,7 @@ export function ChecklistsPage() {
           label: item.label.trim(),
           required: item.required,
           requiresPhoto: item.requiresPhoto,
+          requiresText: Boolean(item.requiresText),
           sortOrder: idx + 1,
         })),
       });
@@ -139,6 +140,7 @@ export function ChecklistsPage() {
               label: it.label.trim(),
               required: it.required,
               requiresPhoto: it.requiresPhoto,
+              requiresText: Boolean(it.requiresText),
               sortOrder: idx + 1,
             })),
           })
@@ -220,6 +222,10 @@ export function ChecklistsPage() {
                           <input type="checkbox" checked={it.requiresPhoto} onChange={(e) => updateItem(it.id, { requiresPhoto: e.target.checked })} />
                           <span><Camera size={13} aria-hidden /> Photo</span>
                         </label>
+                        <label className="check check--compact">
+                          <input type="checkbox" checked={Boolean(it.requiresText)} onChange={(e) => updateItem(it.id, { requiresText: e.target.checked })} />
+                          <span><FileText size={13} aria-hidden /> Text</span>
+                        </label>
                         <div className="item-row__btns">
                           <button type="button" className="icon-btn" onClick={() => move(idx, -1)} disabled={idx === 0} aria-label={`Move item ${idx + 1} up`}><ArrowUp size={16} aria-hidden /></button>
                           <button type="button" className="icon-btn" onClick={() => move(idx, 1)} disabled={idx === draft.items.length - 1} aria-label={`Move item ${idx + 1} down`}><ArrowDown size={16} aria-hidden /></button>
@@ -227,7 +233,7 @@ export function ChecklistsPage() {
                         </div>
                       </div>
                     ))}
-                    <Button size="sm" icon={<Plus size={14} />} onClick={() => update({ items: [...draft.items, { id: newItemId(), label: '', required: true, requiresPhoto: false }] })}>Add item</Button>
+                    <Button size="sm" icon={<Plus size={14} />} onClick={() => update({ items: [...draft.items, { id: newItemId(), label: '', required: true, requiresPhoto: false, requiresText: false }] })}>Add item</Button>
                   </fieldset>
 
                   <div className="form__actions">

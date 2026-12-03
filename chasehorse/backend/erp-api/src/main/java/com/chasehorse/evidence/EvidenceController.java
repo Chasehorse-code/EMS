@@ -46,9 +46,13 @@ public class EvidenceController {
         String status, String decidedBy, OffsetDateTime decidedAt, String note
     ) {}
 
+    public record ChecklistResultView(
+        UUID itemId, String label, boolean done, boolean required, boolean requiresPhoto, boolean photoAttached, boolean requiresText, String textNote
+    ) {}
+
     public record EvidenceView(
         UUID id, UUID taskId, UUID submittedBy, OffsetDateTime submittedAt,
-        List<EvidencePhotoView> photos, AiVerificationView ai, ManagerDecisionView managerDecision
+        List<EvidencePhotoView> photos, List<ChecklistResultView> checklist, AiVerificationView ai, ManagerDecisionView managerDecision
     ) {}
 
     public record EvidencePhotoPayload(
@@ -67,7 +71,8 @@ public class EvidenceController {
     public record ChecklistResultPayload(
         String itemId,
         String label,
-        boolean done
+        boolean done,
+        String textNote
     ) {}
 
     public record SubmitEvidenceRequest(
@@ -205,7 +210,24 @@ public class EvidenceController {
                 vNotes
             );
 
-            return new EvidenceView(id, tId, subBy, created, photos, ai, manager);
+            var checklistRows = jdbc.query("""
+                SELECT r.checklist_item_id, ci.label, r.completed, ci.required, ci.requires_photo, r.photo_attached, ci.requires_text, r.text_note
+                FROM task_checklist_results r
+                JOIN checklist_items ci ON r.checklist_item_id = ci.id
+                WHERE r.task_id = ?
+                ORDER BY ci.sort_order ASC
+                """, (crs, cn) -> new ChecklistResultView(
+                    crs.getObject("checklist_item_id", UUID.class),
+                    crs.getString("label"),
+                    crs.getBoolean("completed"),
+                    crs.getBoolean("required"),
+                    crs.getBoolean("requires_photo"),
+                    crs.getBoolean("photo_attached"),
+                    crs.getBoolean("requires_text"),
+                    crs.getString("text_note")
+                ), tId);
+
+            return new EvidenceView(id, tId, subBy, created, photos, checklistRows, ai, manager);
         }, params.toArray()); // varargs: a List would be bound as one (invalid) parameter
     }
 
@@ -283,25 +305,29 @@ public class EvidenceController {
             }
         }
 
-        // 4. Required photo validation for checklist items
+        // 4. Required photo and text validation for checklist items
         if (templateId != null) {
             var items = jdbc.query("""
-                SELECT id, item_order, label, requires_photo
+                SELECT id, sort_order, label, required, requires_photo, requires_text
                 FROM checklist_items
                 WHERE template_id = ?
-                ORDER BY item_order
+                ORDER BY sort_order
                 """, (rs, n) -> Map.of(
                     "id", rs.getObject("id", UUID.class).toString(),
-                    "order", rs.getInt("item_order"),
+                    "order", rs.getInt("sort_order") + 1,
                     "label", rs.getString("label"),
-                    "requiresPhoto", rs.getBoolean("requires_photo")
+                    "required", rs.getBoolean("required"),
+                    "requiresPhoto", rs.getBoolean("requires_photo"),
+                    "requiresText", rs.getBoolean("requires_text")
                 ), templateId);
 
             for (var item : items) {
+                String itemId = (String) item.get("id");
+                int order = (Integer) item.get("order");
+                boolean required = Boolean.TRUE.equals(item.get("required"));
                 boolean reqPhoto = Boolean.TRUE.equals(item.get("requiresPhoto"));
+                boolean reqText = Boolean.TRUE.equals(item.get("requiresText"));
                 if (reqPhoto) {
-                    String itemId = (String) item.get("id");
-                    int order = (Integer) item.get("order");
                     boolean hasPhoto = false;
 
                     if (request.photos() != null) {
@@ -322,6 +348,16 @@ public class EvidenceController {
 
                     if (!hasPhoto) {
                         validationErrors.add("Photo required for item " + order);
+                    }
+                }
+                if (required && reqText && request.checklist() != null && !request.checklist().isEmpty()) {
+                    boolean hasNote = request.checklist().stream().anyMatch(c ->
+                        (itemId.equalsIgnoreCase(c.itemId()) ||
+                         (c.label() != null && c.label().equalsIgnoreCase(item.get("label").toString())))
+                        && c.textNote() != null && !c.textNote().isBlank()
+                    );
+                    if (!hasNote) {
+                        validationErrors.add("Text note required for item " + order);
                     }
                 }
             }
@@ -365,6 +401,34 @@ public class EvidenceController {
             contentType, sizeBytes, caption, subLat, subLng, request.locationAccuracy(),
             request.rawStoragePath(), request.stampedStoragePath(), request.stampMetadata());
 
+        // Persist per-item checklist completion & text notes when linked to DB checklist items
+        if (request.checklist() != null && !request.checklist().isEmpty() && templateId != null) {
+            jdbc.update("DELETE FROM task_checklist_results WHERE task_id = ?", request.taskId());
+            for (var c : request.checklist()) {
+                if (c.itemId() == null) continue;
+                UUID itemUuid;
+                try {
+                    itemUuid = UUID.fromString(c.itemId().trim());
+                } catch (IllegalArgumentException ignored) {
+                    continue;
+                }
+                Integer exists = jdbc.queryForObject(
+                    "SELECT COUNT(*) FROM checklist_items WHERE id = ? AND template_id = ?",
+                    Integer.class, itemUuid, templateId);
+                if (exists == null || exists == 0) continue;
+                boolean photoAttached = request.photos() != null && request.photos().stream().anyMatch(p ->
+                    c.itemId().equalsIgnoreCase(p.checklistItemId())
+                    && ((p.url() != null && !p.url().isBlank())
+                        || (p.storagePath() != null && !p.storagePath().isBlank())
+                        || (p.stampedStoragePath() != null && !p.stampedStoragePath().isBlank())));
+                String note = c.textNote() != null && !c.textNote().isBlank() ? c.textNote().trim() : null;
+                jdbc.update("""
+                    INSERT INTO task_checklist_results (id, task_id, checklist_item_id, completed, photo_attached, text_note, completed_at)
+                    VALUES (?, ?, ?, ?, ?, ?, CASE WHEN ? THEN now() ELSE NULL END)
+                    """, UUID.randomUUID(), request.taskId(), itemUuid, c.done(), photoAttached, note, c.done());
+            }
+        }
+
         // Update task status to SUBMITTED
         jdbc.update("UPDATE tasks SET status = 'SUBMITTED', updated_at = now() WHERE id = ?", request.taskId());
 
@@ -389,7 +453,7 @@ public class EvidenceController {
         return listEvidence(request.taskId(), null, jwt).stream()
             .filter(e -> e.id().equals(evidenceId))
             .findFirst()
-            .orElse(new EvidenceView(evidenceId, request.taskId(), actorId, OffsetDateTime.now(), List.of(),
+            .orElse(new EvidenceView(evidenceId, request.taskId(), actorId, OffsetDateTime.now(), List.of(), List.of(),
                 new AiVerificationView("PENDING", null, "Advisory check pending"),
                 new ManagerDecisionView("PENDING", "Operations Reviewer", OffsetDateTime.now(), null)));
     }

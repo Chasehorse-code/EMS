@@ -23,14 +23,14 @@ public class ChecklistController {
         this.jdbc = jdbc;
     }
 
-    public record ChecklistItemView(UUID id, String label, boolean required, boolean requiresPhoto, int sortOrder) {}
+    public record ChecklistItemView(UUID id, String label, boolean required, boolean requiresPhoto, boolean requiresText, int sortOrder) {}
 
     public record ChecklistTemplateView(
         UUID id, String name, String category, List<ChecklistItemView> items,
         OffsetDateTime createdAt, OffsetDateTime updatedAt
     ) {}
 
-    public record CreateItemRequest(String label, boolean required, boolean requiresPhoto, int sortOrder) {}
+    public record CreateItemRequest(String label, boolean required, boolean requiresPhoto, boolean requiresText, int sortOrder) {}
 
     public record SaveTemplateRequest(
         @NotBlank String name,
@@ -129,7 +129,7 @@ public class ChecklistController {
 
     private List<ChecklistItemView> loadItems(UUID templateId) {
         return jdbc.query("""
-            SELECT id, label, required, requires_photo, sort_order
+            SELECT id, label, required, requires_photo, requires_text, sort_order
             FROM checklist_items WHERE template_id = ? ORDER BY sort_order ASC
             """,
             (rs, n) -> new ChecklistItemView(
@@ -137,6 +137,7 @@ public class ChecklistController {
                 rs.getString("label"),
                 rs.getBoolean("required"),
                 rs.getBoolean("requires_photo"),
+                rs.getBoolean("requires_text"),
                 rs.getInt("sort_order")
             ), templateId
         );
@@ -150,9 +151,9 @@ public class ChecklistController {
             String label = it.label().trim();
             if (label.length() > 500) label = label.substring(0, 500);
             jdbc.update("""
-                INSERT INTO checklist_items (id, template_id, label, required, requires_photo, sort_order)
-                VALUES (?, ?, ?, ?, ?, ?)
-                """, UUID.randomUUID(), templateId, label, it.required(), it.requiresPhoto(), order++);
+                INSERT INTO checklist_items (id, template_id, label, required, requires_photo, requires_text, sort_order)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+                """, UUID.randomUUID(), templateId, label, it.required(), it.requiresPhoto(), it.requiresText(), order++);
         }
     }
 
@@ -162,11 +163,11 @@ public class ChecklistController {
                 UUID.fromString("11111111-1111-1111-1111-111111111111"),
                 "Shelf audit", "Shelf audit",
                 List.of(
-                    new ChecklistItemView(UUID.randomUUID(), "Exterior & store entrance photo", true, true, 0),
-                    new ChecklistItemView(UUID.randomUUID(), "Verify shelf placement & SKU facing count", true, true, 1),
-                    new ChecklistItemView(UUID.randomUUID(), "Inspect promotional standee and discount signage", true, true, 2),
-                    new ChecklistItemView(UUID.randomUUID(), "Record product expiry date on top rack", true, false, 3),
-                    new ChecklistItemView(UUID.randomUUID(), "Confirm competitor pricing tag", false, false, 4)
+                    new ChecklistItemView(UUID.randomUUID(), "Exterior & store entrance photo", true, true, false, 0),
+                    new ChecklistItemView(UUID.randomUUID(), "Verify shelf placement & SKU facing count", true, true, true, 1),
+                    new ChecklistItemView(UUID.randomUUID(), "Inspect promotional standee and discount signage", true, true, false, 2),
+                    new ChecklistItemView(UUID.randomUUID(), "Record product expiry date on top rack", true, false, true, 3),
+                    new ChecklistItemView(UUID.randomUUID(), "Confirm competitor pricing tag", false, false, true, 4)
                 ),
                 OffsetDateTime.now(), OffsetDateTime.now()
             ),
@@ -174,10 +175,10 @@ public class ChecklistController {
                 UUID.fromString("22222222-2222-2222-2222-222222222222"),
                 "Site survey", "Site survey",
                 List.of(
-                    new ChecklistItemView(UUID.randomUUID(), "Capture GPS geotagged perimeter photo", true, true, 0),
-                    new ChecklistItemView(UUID.randomUUID(), "Verify property boundary and access road width", true, false, 1),
-                    new ChecklistItemView(UUID.randomUUID(), "Inspect utility line proximity (power/water)", true, false, 2),
-                    new ChecklistItemView(UUID.randomUUID(), "Record store manager contact & signature", true, false, 3)
+                    new ChecklistItemView(UUID.randomUUID(), "Capture GPS geotagged perimeter photo", true, true, false, 0),
+                    new ChecklistItemView(UUID.randomUUID(), "Verify property boundary and access road width", true, false, true, 1),
+                    new ChecklistItemView(UUID.randomUUID(), "Inspect utility line proximity (power/water)", true, false, true, 2),
+                    new ChecklistItemView(UUID.randomUUID(), "Record store manager contact & signature", true, false, true, 3)
                 ),
                 OffsetDateTime.now(), OffsetDateTime.now()
             ),
@@ -185,9 +186,9 @@ public class ChecklistController {
                 UUID.fromString("33333333-3333-3333-3333-333333333333"),
                 "Signage check", "Signage check",
                 List.of(
-                    new ChecklistItemView(UUID.randomUUID(), "Photograph primary billboard / storefront sign", true, true, 0),
-                    new ChecklistItemView(UUID.randomUUID(), "Verify illumination & electrical cabling", true, true, 1),
-                    new ChecklistItemView(UUID.randomUUID(), "Report physical damage or vinyl peeling", false, false, 2)
+                    new ChecklistItemView(UUID.randomUUID(), "Photograph primary billboard / storefront sign", true, true, false, 0),
+                    new ChecklistItemView(UUID.randomUUID(), "Verify illumination & electrical cabling", true, true, false, 1),
+                    new ChecklistItemView(UUID.randomUUID(), "Report physical damage or vinyl peeling", false, false, true, 2)
                 ),
                 OffsetDateTime.now(), OffsetDateTime.now()
             ),
@@ -195,10 +196,10 @@ public class ChecklistController {
                 UUID.fromString("44444444-4444-4444-4444-444444444444"),
                 "Equipment inspection", "Equipment inspection",
                 List.of(
-                    new ChecklistItemView(UUID.randomUUID(), "Scan asset barcode / serial number", true, true, 0),
-                    new ChecklistItemView(UUID.randomUUID(), "Inspect casing, lock & seal integrity", true, true, 1),
-                    new ChecklistItemView(UUID.randomUUID(), "Record operating gauge / temperature reading", true, false, 2),
-                    new ChecklistItemView(UUID.randomUUID(), "Confirm safety shutoff switch functionality", true, false, 3)
+                    new ChecklistItemView(UUID.randomUUID(), "Scan asset barcode / serial number", true, true, true, 0),
+                    new ChecklistItemView(UUID.randomUUID(), "Inspect casing, lock & seal integrity", true, true, false, 1),
+                    new ChecklistItemView(UUID.randomUUID(), "Record operating gauge / temperature reading", true, false, true, 2),
+                    new ChecklistItemView(UUID.randomUUID(), "Confirm safety shutoff switch functionality", true, false, false, 3)
                 ),
                 OffsetDateTime.now(), OffsetDateTime.now()
             ),
@@ -206,9 +207,9 @@ public class ChecklistController {
                 UUID.fromString("55555555-5555-5555-5555-555555555555"),
                 "Delivery proof", "Delivery proof",
                 List.of(
-                    new ChecklistItemView(UUID.randomUUID(), "Photograph package at delivery doorstep / loading bay", true, true, 0),
-                    new ChecklistItemView(UUID.randomUUID(), "Verify recipient identity and signature", true, false, 1),
-                    new ChecklistItemView(UUID.randomUUID(), "Confirm tamper-evident seal is intact", true, false, 2)
+                    new ChecklistItemView(UUID.randomUUID(), "Photograph package at delivery doorstep / loading bay", true, true, false, 0),
+                    new ChecklistItemView(UUID.randomUUID(), "Verify recipient identity and signature", true, false, true, 1),
+                    new ChecklistItemView(UUID.randomUUID(), "Confirm tamper-evident seal is intact", true, false, false, 2)
                 ),
                 OffsetDateTime.now(), OffsetDateTime.now()
             )

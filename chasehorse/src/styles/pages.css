@@ -53,7 +53,7 @@
 
 .items { border: 0; padding: 0; margin: 0; display: grid; gap: 10px; min-width: 0; }
 .items legend { padding: 0; margin-bottom: 4px; }
-.item-row { display: grid; grid-template-columns: 24px minmax(160px, 1fr) auto auto auto; gap: 10px; align-items: center; padding: 8px 10px; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius); }
+.item-row { display: grid; grid-template-columns: 24px minmax(160px, 1fr) auto auto auto auto; gap: 10px; align-items: center; padding: 8px 10px; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius); }
 .item-row__n { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--brand-100); color: var(--brand-700); font-size: 12px; font-weight: 700; }
 .item-row__btns { display: flex; }
 

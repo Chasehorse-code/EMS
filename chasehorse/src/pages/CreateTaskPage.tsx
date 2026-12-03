@@ -14,6 +14,7 @@ import {
   MapPin,
   ShieldCheck,
   FileSpreadsheet,
+  FileText,
 } from 'lucide-react';
 import { api } from '@/api';
 import { useAsync } from '@/hooks/useAsync';
@@ -36,6 +37,7 @@ interface CustomItem {
   label: string;
   required: boolean;
   requiresPhoto: boolean;
+  requiresText?: boolean;
 }
 
 interface FormErrors {
@@ -83,9 +85,9 @@ export function CreateTaskPage() {
   const [checklistMode, setChecklistMode] = useState<'template' | 'custom' | 'excel'>('template');
   const [customTemplateName, setCustomTemplateName] = useState('');
   const [customItems, setCustomItems] = useState<CustomItem[]>([
-    { id: '1', label: 'Capture storefront entrance & signage', required: true, requiresPhoto: true },
-    { id: '2', label: 'Verify shelf facing and count available SKU facings', required: true, requiresPhoto: true },
-    { id: '3', label: 'Record store manager name & notes', required: false, requiresPhoto: false },
+    { id: '1', label: 'Capture storefront entrance & signage', required: true, requiresPhoto: true, requiresText: false },
+    { id: '2', label: 'Verify shelf facing and count available SKU facings', required: true, requiresPhoto: true, requiresText: true },
+    { id: '3', label: 'Record store manager name & notes', required: false, requiresPhoto: false, requiresText: true },
   ]);
 
   // Excel upload checklist state
@@ -151,6 +153,7 @@ export function CreateTaskPage() {
         label: '',
         required: true,
         requiresPhoto: true,
+        requiresText: false,
       },
     ]);
   };
@@ -186,6 +189,7 @@ export function CreateTaskPage() {
           label: item.label.trim(),
           required: item.required,
           requiresPhoto: item.requiresPhoto,
+          requiresText: Boolean(item.requiresText),
           sortOrder: idx + 1,
         })),
       });
@@ -306,6 +310,7 @@ export function CreateTaskPage() {
             label: item.label.trim(),
             required: item.required,
             requiresPhoto: item.requiresPhoto,
+            requiresText: Boolean(item.requiresText),
             sortOrder: idx + 1,
           })),
         });
@@ -847,7 +852,7 @@ export function CreateTaskPage() {
                         )}
                       </div>
 
-                      <div style={{ display: 'flex', gap: '16px', paddingLeft: '28px', fontSize: '0.775rem' }}>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px', paddingLeft: '28px', fontSize: '0.775rem' }}>
                         <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}>
                           <input
                             type="checkbox"
@@ -864,6 +869,15 @@ export function CreateTaskPage() {
                             onChange={(e) => updateCustomItem(item.id, { requiresPhoto: e.target.checked })}
                           />
                           <span>Requires Photo Proof</span>
+                        </label>
+
+                        <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}>
+                          <input
+                            type="checkbox"
+                            checked={Boolean(item.requiresText)}
+                            onChange={(e) => updateCustomItem(item.id, { requiresText: e.target.checked })}
+                          />
+                          <span>Text Note</span>
                         </label>
                       </div>
                     </div>
@@ -968,7 +982,7 @@ export function CreateTaskPage() {
                       <span style={{ fontWeight: 500, color: 'var(--color-text, #111315)' }}>
                         {item.label.trim() || `Step ${idx + 1}`}
                       </span>
-                      <span style={{ display: 'flex', gap: '4px' }}>
+                      <span style={{ display: 'flex', gap: '4px', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
                         {item.required ? (
                           <span className="chip chip--strong">Required</span>
                         ) : (
@@ -977,6 +991,11 @@ export function CreateTaskPage() {
                         {item.requiresPhoto && (
                           <span className="chip chip--photo" style={{ display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
                             <Camera size={11} aria-hidden /> Photo
+                          </span>
+                        )}
+                        {item.requiresText && (
+                          <span className="chip" style={{ display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
+                            <FileText size={11} aria-hidden /> Text
                           </span>
                         )}
                       </span>

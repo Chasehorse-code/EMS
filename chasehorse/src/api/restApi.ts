@@ -341,7 +341,7 @@ export const restApi: ChaseHorseApi = {
   async createChecklist(template: {
     name: string;
     category: string;
-    items: Array<{ label: string; required: boolean; requiresPhoto: boolean; sortOrder: number }>;
+    items: Array<{ label: string; required: boolean; requiresPhoto: boolean; requiresText?: boolean; sortOrder: number }>;
   }): Promise<ChecklistTemplate> {
     return await http<ChecklistTemplate>('/checklist-templates', {
       method: 'POST',
@@ -389,7 +389,7 @@ export const restApi: ChaseHorseApi = {
         checklistItemId?: string;
         geotag?: any;
       }>;
-      checklist: Array<{ itemId: string; label: string; done: boolean }>;
+      checklist: Array<{ itemId: string; label: string; done: boolean; textNote?: string }>;
       aiResult?: any;
     },
   ): Promise<Evidence> {

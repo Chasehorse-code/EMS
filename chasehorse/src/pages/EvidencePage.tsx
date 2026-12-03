@@ -268,10 +268,10 @@ function CaptureEvidenceSection({
   const [acquiringGps, setAcquiringGps] = useState(false);
 
   // Evidence state
-  const [checklist, setChecklist] = useState<Array<{ id: string; label: string; done: boolean }>>([
-    { id: 'c1', label: 'Arrive at assigned location and verify store/site exterior', done: false },
-    { id: 'c2', label: 'Inspect task focus area and execute required checklist items', done: false },
-    { id: 'c3', label: 'Capture clear photographic evidence with GPS geotag banner', done: false },
+  const [checklist, setChecklist] = useState<Array<{ id: string; label: string; done: boolean; textNote?: string }>>([
+    { id: 'c1', label: 'Arrive at assigned location and verify store/site exterior', done: false, textNote: '' },
+    { id: 'c2', label: 'Inspect task focus area and execute required checklist items', done: false, textNote: '' },
+    { id: 'c3', label: 'Capture clear photographic evidence with GPS geotag banner', done: false, textNote: '' },
   ]);
 
   const [capturedPhotoUrl, setCapturedPhotoUrl] = useState<string | null>(null);
@@ -593,7 +593,12 @@ function CaptureEvidenceSection({
             },
           },
         ],
-        checklist: checklist.map((c) => ({ itemId: c.id, label: c.label, done: c.done })),
+        checklist: checklist.map((c) => ({
+          itemId: c.id,
+          label: c.label,
+          done: c.done,
+          ...(c.textNote?.trim() ? { textNote: c.textNote.trim() } : {}),
+        })),
         aiResult: aiResult || undefined,
       });
 
@@ -698,29 +703,53 @@ function CaptureEvidenceSection({
             {checklist.map((item) => (
               <li
                 key={item.id}
-                onClick={() => handleToggleCheck(item.id)}
                 style={{
                   display: 'flex',
-                  alignItems: 'flex-start',
-                  gap: '10px',
+                  flexDirection: 'column',
+                  gap: '6px',
                   padding: '8px 10px',
                   borderRadius: '8px',
                   background: item.done ? 'rgba(34, 197, 94, 0.08)' : 'var(--color-surface-sunken, #0f172a)',
                   border: item.done ? '1px solid rgba(34, 197, 94, 0.25)' : '1px solid var(--color-border, #334155)',
-                  cursor: 'pointer',
                   transition: 'all 0.15s ease',
                 }}
               >
-                <div style={{ marginTop: '2px', color: item.done ? '#22c55e' : 'var(--muted)' }}>
-                  {item.done ? <CheckCircle2 size={18} /> : <Circle size={18} />}
+                <div
+                  onClick={() => handleToggleCheck(item.id)}
+                  style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', cursor: 'pointer' }}
+                >
+                  <div style={{ marginTop: '2px', color: item.done ? '#22c55e' : 'var(--muted)' }}>
+                    {item.done ? <CheckCircle2 size={18} /> : <Circle size={18} />}
+                  </div>
+                  <span style={{
+                    fontSize: '0.8125rem',
+                    color: item.done ? 'var(--muted)' : 'var(--muted)',
+                    textDecoration: item.done ? 'line-through' : 'none',
+                  }}>
+                    {item.label}
+                  </span>
                 </div>
-                <span style={{
-                  fontSize: '0.8125rem',
-                  color: item.done ? 'var(--muted)' : 'var(--muted)',
-                  textDecoration: item.done ? 'line-through' : 'none',
-                }}>
-                  {item.label}
-                </span>
+                <input
+                  type="text"
+                  value={item.textNote ?? ''}
+                  maxLength={500}
+                  onClick={(e) => e.stopPropagation()}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setChecklist((prev) => prev.map((c) => (c.id === item.id ? { ...c, textNote: val } : c)));
+                  }}
+                  placeholder="Optional remarks / details to mention..."
+                  style={{
+                    width: '100%',
+                    padding: '6px 9px',
+                    borderRadius: '6px',
+                    border: '1px solid var(--color-border, #334155)',
+                    background: 'var(--surface, #ffffff)',
+                    color: 'var(--ink, #0f172a)',
+                    fontSize: '0.75rem',
+                    boxSizing: 'border-box',
+                  }}
+                />
               </li>
             ))}
           </ul>

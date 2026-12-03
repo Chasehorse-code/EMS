@@ -71,6 +71,7 @@ export interface ChecklistItem {
   label: string;
   required: boolean;
   requiresPhoto: boolean;
+  requiresText?: boolean;
 }
 
 export interface ChecklistTemplate {
@@ -182,6 +183,8 @@ export interface ChecklistResult {
   required: boolean;
   requiresPhoto: boolean;
   photoAttached: boolean;
+  requiresText?: boolean;
+  textNote?: string;
 }
 
 export type AiVerificationStatus = 'not_run' | 'passed' | 'flagged' | 'failed';

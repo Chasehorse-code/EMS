@@ -107,6 +107,7 @@ export function ExcelChecklistImporter({
         label: '',
         required: true,
         requiresPhoto: true,
+        requiresText: false,
       },
     ]);
   };
@@ -381,7 +382,7 @@ export function ExcelChecklistImporter({
                   )}
                 </div>
 
-                <div style={{ display: 'flex', gap: '16px', paddingLeft: '30px', fontSize: '0.775rem' }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px', paddingLeft: '30px', fontSize: '0.775rem' }}>
                   <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}>
                     <input
                       type="checkbox"
@@ -399,6 +400,15 @@ export function ExcelChecklistImporter({
                       onChange={(e) => updateItem(item.id, { requiresPhoto: e.target.checked })}
                     />
                     <span>Requires Photo Proof</span>
+                  </label>
+                  <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}>
+                    <input
+                      type="checkbox"
+                      checked={Boolean(item.requiresText)}
+                      disabled={disabled}
+                      onChange={(e) => updateItem(item.id, { requiresText: e.target.checked })}
+                    />
+                    <span>Text Note</span>
                   </label>
                 </div>
               </div>

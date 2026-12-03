@@ -46,7 +46,7 @@ export interface ChaseHorseApi {
   createChecklist(template: {
     name: string;
     category: string;
-    items: Array<{ label: string; required: boolean; requiresPhoto: boolean; sortOrder: number }>;
+    items: Array<{ label: string; required: boolean; requiresPhoto: boolean; requiresText?: boolean; sortOrder: number }>;
   }): Promise<ChecklistTemplate>;
   saveChecklist(template: ChecklistTemplate): Promise<ChecklistTemplate>;
 
@@ -67,7 +67,7 @@ export interface ChaseHorseApi {
         checklistItemId?: string;
         geotag?: any;
       }>;
-      checklist: Array<{ itemId: string; label: string; done: boolean }>;
+      checklist: Array<{ itemId: string; label: string; done: boolean; textNote?: string }>;
       aiResult?: any;
     },
   ): Promise<Evidence>;
