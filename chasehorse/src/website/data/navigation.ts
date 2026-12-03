@@ -153,7 +153,7 @@ export const MAIN_NAVIGATION: MainNavItem[] = [
             { title: 'CH India Network', description: 'Explore logistics locations and potential paths across India', path: '/discover/network' },
             { title: 'Events & Webinars', description: 'Industry roundtables and supply chain summits', path: '/discover/events' },
             { title: 'Find Us', description: 'Our hubs on the India operations map', path: '/locations' },
-            { title: 'About Us', description: 'The Chasehorse story, mission, and leadership', path: '/discover/about' },
+            { title: 'About Us', description: 'Who we are and what drives us', path: '/discover/about' },
           ],
         },
         {

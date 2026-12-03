@@ -282,37 +282,30 @@ export const DiscoverPage: React.FC = () => {
           </div>
         )}
 
-        {/* ABOUT US: Our Story, then Our Mission with two photos */}
+        {/* ABOUT US */}
         {activeTab === 'about' && (
-          <div className="space-y-8">
-            <div className="rounded-3xl bg-[#171717] text-white p-8 sm:p-12 relative overflow-hidden border border-white/10"
+          <div className="space-y-6 sm:space-y-8">
+            <div className="rounded-3xl bg-[#171717] text-white p-6 sm:p-12 relative overflow-hidden border border-white/10"
               style={{ backgroundImage: 'radial-gradient(90% 120% at 100% 0%, rgba(200,88,47,0.25) 0%, rgba(200,88,47,0) 55%)' }}>
-              <div className="relative max-w-3xl space-y-3">
+              <div className="relative max-w-3xl space-y-4">
                 <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight">About Us</h1>
-                <p className="text-sm sm:text-base text-[#E2DED5]/90 leading-relaxed">
-                  Chasehorse is a growth-enabling logistics partner for businesses across India.
-                  <br className="hidden sm:block" /> We bring people, technology and know-how together so your goods move safely and on time.
+                <p className="text-base sm:text-lg text-[#E2DED5]/90 leading-relaxed">
+                  At Chasehorse, we are a passionate team of innovators disrupting the SCM &amp; Logistics landscape with
+                  Xperience embedded services, that are beyond market buzz words digitalisation, AI, etc.
                 </p>
               </div>
             </div>
 
-            <div className="bg-white rounded-3xl border border-[#E2DED5] p-8 sm:p-12 shadow-sm">
-              <section className="max-w-3xl space-y-3">
-                <span className="text-xs font-mono uppercase tracking-widest text-[#C8582F] font-bold">● Our Story</span>
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-[#171717]">Growth Enabling Logiworkx Partner</h2>
-                <p className="text-sm text-[#625E58] leading-relaxed">
-                  Founded to bridge the critical execution gap between digital supply chain software and physical reality on Indian docks and highways, Chasehorse provides enterprise clients with guaranteed operational reliability.
-                </p>
-              </section>
-
-              <hr className="my-10 border-[#E2DED5]" />
-
+            <div className="bg-white rounded-3xl border border-[#E2DED5] p-5 sm:p-12 shadow-sm">
               <section className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
-                <div className="space-y-3">
-                  <span className="text-xs font-mono uppercase tracking-widest text-[#C8582F] font-bold">● Our Mission</span>
-                  <h2 className="text-2xl sm:text-3xl font-extrabold text-[#171717]">Our Mission</h2>
-                  <p className="text-sm text-[#625E58] leading-relaxed">
-                    To eliminate friction, losses, and uncertainty in Indian logistics by combining vetted human intelligence on the ground with cutting-edge software and rapid capital access.
+                <div className="space-y-5">
+                  <p className="text-base sm:text-xl font-semibold text-[#171717] leading-relaxed">
+                    Traditional supply chains rely on fragmented operations, vendors and technologies, but today’s modern
+                    businesses need real muscle.
+                  </p>
+                  <p className="text-sm sm:text-base text-[#625E58] leading-relaxed border-l-2 border-[#C8582F] pl-4">
+                    Our commitment to continuous innovation and customer-centric approach keeps empowering the businesses,
+                    making life easier &amp; World a better place.
                   </p>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
@@ -320,38 +313,14 @@ export const DiscoverPage: React.FC = () => {
                     src="https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?auto=format&fit=crop&w=600&q=80"
                     alt="Trucks on an Indian highway"
                     loading="lazy"
-                    className="w-full h-48 sm:h-60 object-cover rounded-2xl"
+                    className="w-full h-40 sm:h-60 object-cover rounded-2xl"
                   />
                   <img
                     src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=600&q=80"
                     alt="Warehouse operations"
                     loading="lazy"
-                    className="w-full h-48 sm:h-60 object-cover rounded-2xl mt-6"
+                    className="w-full h-40 sm:h-60 object-cover rounded-2xl mt-6"
                   />
-                </div>
-              </section>
-
-              <hr className="my-10 border-[#E2DED5]" />
-
-              <section className="space-y-6">
-                <div className="max-w-3xl space-y-3">
-                  <span className="text-xs font-mono uppercase tracking-widest text-[#C8582F] font-bold">● Our Team</span>
-                  <h2 className="text-2xl sm:text-3xl font-extrabold text-[#171717]">Our Team</h2>
-                  <p className="text-sm text-[#625E58] leading-relaxed">
-                    The people who plan, run and improve your logistics every day.
-                  </p>
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  {[
-                    { title: 'Leadership', text: 'Logistics and supply chain experts who set the direction and stand behind every promise.' },
-                    { title: 'On-field Leads', text: 'Supervisors, auditors and dock leads who make things happen on the ground across India.' },
-                    { title: 'Technology', text: 'The team that builds GELP, so you can see and control every task in one place.' },
-                  ].map((t) => (
-                    <div key={t.title} className="h-full rounded-2xl border border-[#E2DED5] bg-[#FAF8F5] p-5 space-y-2">
-                      <h3 className="font-bold text-base text-[#171717]">{t.title}</h3>
-                      <p className="text-sm text-[#625E58] leading-relaxed">{t.text}</p>
-                    </div>
-                  ))}
                 </div>
               </section>
             </div>

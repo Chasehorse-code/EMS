@@ -126,8 +126,8 @@ export const NAV_DROPDOWNS: Record<string, NavDropdown> = {
     cards: [
       {
         title: 'About Us',
-        short: 'Our Story | Our Team',
-        description: 'Our story, mission and the people behind it.',
+        short: 'Who We Are',
+        description: 'Who we are and what drives us.',
         path: '/discover/about',
       },
       {
