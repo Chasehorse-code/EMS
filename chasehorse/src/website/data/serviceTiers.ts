@@ -310,7 +310,7 @@ const BASE_TIER_GROUPS: TierGroup[] = [
       },
       {
         id: 'adv-sustainability-monitoring',
-        slug: 'adv-sustainability-monitoring',
+        slug: 'sustainability-monitoring',
         title: 'Sustainability & Monitoring',
         tier: 3,
         tierName: 'Tier 3 — Advanced Operations',

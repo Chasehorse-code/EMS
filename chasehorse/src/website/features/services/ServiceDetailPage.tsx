@@ -1,11 +1,10 @@
 import React, { useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import { ALL_SERVICES } from '../../data/services';
 import { 
   ArrowLeft, 
   ArrowRight, 
   CheckCircle2, 
-  ChevronRight, 
   Users, 
   AlertTriangle, 
   Layers, 
@@ -18,6 +17,10 @@ import { ServiceSpotlight, AccentTitle, HighlightMetrics } from '../../component
 export const ServiceDetailPage: React.FC = () => {
   const { serviceSlug } = useParams<{ serviceSlug: string }>();
   const [enquiryOpen, setEnquiryOpen] = useState(false);
+  const navigate = useNavigate();
+
+  // Back: to the service list on the home page (where these pages are opened from)
+  const goBack = () => navigate('/#service-categories');
 
   const service = ALL_SERVICES.find((s) => s.slug === serviceSlug);
 
@@ -27,11 +30,11 @@ export const ServiceDetailPage: React.FC = () => {
         <h2 className="text-2xl font-bold text-[#171717]">Service Not Found</h2>
         <p className="text-sm text-[#625E58]">The requested service could not be located in our catalogue.</p>
         <Link
-          to="/solutions"
+          to="/#service-categories"
           className="inline-flex items-center space-x-2 px-5 py-2.5 bg-[#C8582F] text-white rounded-xl text-sm font-semibold"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span>Back to Solutions</span>
+          <span>Back to Services</span>
         </Link>
       </div>
     );
@@ -39,7 +42,7 @@ export const ServiceDetailPage: React.FC = () => {
 
   const offerings = service.offerings && service.offerings.length > 0 ? service.offerings : null;
   const section3Intro = offerings
-    ? service.offeringsIntro
+    ? undefined
     : service.workflowIntro ??
       'From initial dock assessment to ongoing quality governance, here is how our team executes this service.';
 
@@ -55,18 +58,15 @@ export const ServiceDetailPage: React.FC = () => {
     <div className="w-full bg-white py-8 lg:py-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-12">
         
-        {/* Breadcrumb Hierarchy (Home → Solutions → Tier → Service) */}
-        <nav className="flex items-center space-x-2 text-xs text-[#625E58] overflow-x-auto whitespace-nowrap">
-          <Link to="/" className="hover:text-[#C8582F]">Home</Link>
-          <ChevronRight className="w-3.5 h-3.5 text-[#8C877D]" />
-          <Link to="/solutions" className="hover:text-[#C8582F]">Solutions</Link>
-          <ChevronRight className="w-3.5 h-3.5 text-[#8C877D]" />
-          <Link to={`/solutions/tier-${service.tier}`} className="hover:text-[#C8582F]">
-            Tier {service.tier}
-          </Link>
-          <ChevronRight className="w-3.5 h-3.5 text-[#8C877D]" />
-          <span className="font-bold text-[#171717]">{service.title}</span>
-        </nav>
+        {/* Back */}
+        <button
+          type="button"
+          onClick={goBack}
+          className="inline-flex items-center gap-2 text-sm font-semibold text-[#625E58] hover:text-[#C8582F] transition-colors"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          <span>Back</span>
+        </button>
 
         {/* Hero Banner with Background Image */}
         <div className="relative rounded-3xl overflow-hidden bg-[#171717] text-white border border-[#E2DED5] shadow-2xl">
@@ -249,9 +249,6 @@ export const ServiceDetailPage: React.FC = () => {
                   </div>
                 ))}
               </div>
-              {service.offeringsNote && (
-                <p className="text-center text-xs sm:text-sm font-semibold text-[#625E58]">{service.offeringsNote}</p>
-              )}
             </div>
           ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 relative">
@@ -315,12 +312,6 @@ export const ServiceDetailPage: React.FC = () => {
           </div>
 
         </div>
-
-        {service.closingLine && (
-          <p className="rounded-3xl bg-[#171717] text-white px-5 py-5 sm:px-10 sm:py-8 text-center text-base sm:text-2xl font-extrabold tracking-tight">
-            {service.closingLine}
-          </p>
-        )}
 
         {/* Related Services Navigation */}
         {relatedServices.length > 0 && (

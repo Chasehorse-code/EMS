@@ -16,8 +16,6 @@ function page<K extends string>(load: () => Promise<Record<K, React.ComponentTyp
 
 const HomePage = page(() => import('../features/home/HomePage'), 'HomePage');
 const PlatformTopicPage = page(() => import('../features/platform/PlatformTopicPage'), 'PlatformTopicPage');
-const SolutionsPage = page(() => import('../features/solutions/SolutionsPage'), 'SolutionsPage');
-const TierDetailPage = page(() => import('../features/solutions/TierDetailPage'), 'TierDetailPage');
 const SolutionsTopicPage = page(() => import('../features/solutions/SolutionsTopicPage'), 'SolutionsTopicPage');
 const ServiceDetailPage = page(() => import('../features/services/ServiceDetailPage'), 'ServiceDetailPage');
 const DesignSolutionPage = page(() => import('../features/design-solution/DesignSolutionPage'), 'DesignSolutionPage');
@@ -76,11 +74,12 @@ export const websiteRoutes = (
     <Route path="/platform/:topicSlug" element={<PlatformTopicPage />} />
 
     {/* Solutions & Tiers */}
-    <Route path="/solutions" element={<SolutionsPage />} />
+    {/* Solutions overview and tier pages are hidden: open the home page's Service Categories instead */}
+    <Route path="/solutions" element={<Navigate to="/#service-categories" replace />} />
     <Route path="/solutions/sectors" element={<SolutionsTopicPage topic="sectors" />} />
     <Route path="/solutions/industries" element={<SolutionsTopicPage topic="industries" />} />
     <Route path="/solutions/ecosystem" element={<SolutionsTopicPage topic="ecosystem" />} />
-    <Route path="/solutions/:tierId" element={<TierDetailPage />} />
+    <Route path="/solutions/:tierId" element={<Navigate to="/#service-categories" replace />} />
 
     {/* Dedicated Individual Service Detail Pages & Sub-services */}
     <Route path="/services/:serviceSlug" element={<ServiceDetailPage />} />

@@ -61,7 +61,10 @@ export const ThreeTierSection: React.FC = () => {
     // By default pop to the right
     let side: 'right' | 'left' = 'right';
     let left = anchorX + lineWidth + offset;
-    let top = anchorY - 140; // vertically align toward upper half of card
+    // Keep the card level with the top of the tier column, so it does not jump
+    // up and down while moving between rows (only its arrow follows the row).
+    const column = targetEl.closest('[data-tier-column]');
+    let top = column ? column.getBoundingClientRect().top - containerRect.top : anchorY - 140;
 
     // Flip to left if card overflows container right edge
     if (left + cardWidth > containerRect.width - pad) {
@@ -69,11 +72,8 @@ export const ThreeTierSection: React.FC = () => {
       left = anchorX - cardWidth - offset;
     }
 
-    // Clamp top & bottom so card never clips or overflows
+    // Only keep it off the very top; never push it up for a tall card (that made it jump)
     if (top < pad) top = pad;
-    if (top + cardHeight > containerRect.height - pad) {
-      top = containerRect.height - cardHeight - pad;
-    }
 
     // Calculate arrow Y relative to card top
     const arrowY = Math.max(20, Math.min(cardHeight - 20, anchorY - top));
@@ -135,6 +135,13 @@ export const ThreeTierSection: React.FC = () => {
     }
   };
 
+  // Opened from a link to /#service-categories: scroll here once the section exists
+  useEffect(() => {
+    if (window.location.hash === '#service-categories') {
+      sectionContainerRef.current?.scrollIntoView({ behavior: 'instant' as ScrollBehavior });
+    }
+  }, []);
+
   // Close card on Escape key
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -152,7 +159,7 @@ export const ThreeTierSection: React.FC = () => {
     <section 
       id="service-categories" 
       ref={sectionContainerRef}
-      className="relative w-full py-16 lg:py-24 bg-white border-b border-[#E2DED5]"
+      className="relative w-full py-16 lg:py-24 bg-white border-b border-[#E2DED5] scroll-mt-16"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
@@ -182,8 +189,7 @@ export const ThreeTierSection: React.FC = () => {
                 onMouseLeave={() => {
                   if (!activeService) setActiveTierId(null);
                 }}
-                whileHover={{ y: -6 }}
-                transition={{ duration: 0.22, ease: 'easeOut' }}
+                data-tier-column
                 className={`bg-white rounded-2xl border transition-all duration-300 flex flex-col justify-between overflow-hidden shadow-md relative ${
                   isTierActive
                     ? 'border-[#C8582F] shadow-[0_16px_36px_rgba(200, 88, 47,0.12)] ring-1 ring-[#C8582F]'
@@ -250,17 +256,6 @@ export const ThreeTierSection: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Bottom Action Bar: "Explore More →" */}
-                <div className="p-4 border-t border-[#E2DED5] bg-white text-[#171717]">
-                  <Link
-                    to={group.exploreLink}
-                    className="inline-flex items-center justify-between w-full text-xs sm:text-sm font-bold group text-[#171717] hover:text-[#C8582F]"
-                  >
-                    <span>Explore More</span>
-                    <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1.5" />
-                  </Link>
-                </div>
-
               </motion.div>
             );
           })}
@@ -271,15 +266,11 @@ export const ThreeTierSection: React.FC = () => {
           {activeService && floatingPlacement && (
             <motion.div
               ref={cardRef}
-              key={activeService.id}
-              initial={{ 
-                opacity: 0, 
-                scale: 0.92,
-                x: floatingPlacement.side === 'right' ? 12 : -12
-              }}
-              animate={{ opacity: 1, scale: 1, x: 0 }}
-              exit={{ opacity: 0, scale: 0.92 }}
-              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              key={`tier-${activeService.tier}`}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.15, ease: 'easeOut' }}
               style={{
                 position: 'absolute',
                 left: `${floatingPlacement.left}px`,
@@ -333,17 +324,17 @@ export const ThreeTierSection: React.FC = () => {
                   <span className="text-[10px] font-bold text-[#171717] uppercase tracking-wider block">
                     INCLUDED MODULES:
                   </span>
-                  <div className="flex flex-wrap gap-1.5">
+                  <ul className="grid grid-cols-2 gap-1.5 items-stretch">
                     {activeService.modules.map((mod, mIdx) => (
-                      <span
+                      <li
                         key={mIdx}
-                        className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-[#FAF8F5] border border-[#E2DED5] text-[10px] leading-none font-semibold text-[#171717] whitespace-nowrap"
+                        className="h-full flex items-start gap-1.5 px-2 py-1.5 rounded-lg bg-[#FAF8F5] border border-[#E2DED5] text-[11px] leading-snug font-semibold text-[#171717]"
                       >
-                        <span className="w-1 h-1 shrink-0 rounded-full bg-[#C8582F]" />
-                        {mod}
-                      </span>
+                        <span className="mt-[5px] w-1.5 h-1.5 shrink-0 rounded-full bg-[#C8582F]" />
+                        <span className="min-w-0">{mod}</span>
+                      </li>
                     ))}
-                  </div>
+                  </ul>
                 </div>
 
                 {/* Action Buttons */}
@@ -425,16 +416,17 @@ export const ThreeTierSection: React.FC = () => {
                   <span className="text-[10px] font-bold text-[#171717] uppercase tracking-wider block">
                     INCLUDED MODULES:
                   </span>
-                  <div className="flex flex-wrap gap-1.5">
+                  <ul className="grid grid-cols-2 gap-2 items-stretch">
                     {mobileModalService.modules.map((m, idx) => (
-                      <span
+                      <li
                         key={idx}
-                        className="px-2.5 py-1 rounded-md bg-[#FAF8F5] border border-[#E2DED5] text-xs font-medium text-[#171717]"
+                        className="h-full flex items-start gap-1.5 px-2.5 py-2 rounded-lg bg-[#FAF8F5] border border-[#E2DED5] text-xs leading-snug font-semibold text-[#171717]"
                       >
-                        {m}
-                      </span>
+                        <span className="mt-[5px] w-1.5 h-1.5 shrink-0 rounded-full bg-[#C8582F]" />
+                        <span className="min-w-0">{m}</span>
+                      </li>
                     ))}
-                  </div>
+                  </ul>
                 </div>
 
                 <div className="pt-2 flex items-center space-x-2">

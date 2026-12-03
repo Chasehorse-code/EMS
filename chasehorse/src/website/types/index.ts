@@ -35,12 +35,9 @@ export interface ServiceItem {
   /** Section 3: either the phased `workflow` (with `workflowIntro`) or a list of `offerings`. */
   section3Title?: string;
   workflowIntro?: string;
-  offeringsIntro?: string;
   offerings?: { title: string; description: string }[];
-  offeringsNote?: string;
   deliverablesTitle?: string;
   outcomesTitle?: string;
-  closingLine?: string;
 }
 
 export interface CityLocation {

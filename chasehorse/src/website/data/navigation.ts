@@ -76,7 +76,7 @@ export const MAIN_NAVIGATION: MainNavItem[] = [
   {
     id: 'solutions',
     label: 'Solutions',
-    path: '/solutions',
+    path: '/solutions/sectors',
     hasMegaMenu: true,
     megaMenu: {
       featuredTitle: 'Custom Logistics Architecture',
