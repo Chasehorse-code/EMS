@@ -29,6 +29,13 @@ services:
         sync: false
       - key: MAIL_ENABLED
         sync: false
+      # E-mail over HTTPS (Render's free instances block SMTP ports): zeptomail | brevo | resend
+      - key: EMAIL_API_PROVIDER
+        sync: false
+      - key: EMAIL_API_KEY
+        sync: false
+      - key: EMAIL_API_URL
+        sync: false
       - key: MAIL_HOST
         sync: false
       - key: MAIL_PORT

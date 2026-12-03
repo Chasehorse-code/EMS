@@ -1,6 +1,7 @@
 package com.chasehorse.enquiries;
 
 import com.chasehorse.mail.EmailLayout;
+import com.chasehorse.mail.HttpEmailApi;
 import com.chasehorse.mail.MailSettings;
 import jakarta.mail.internet.InternetAddress;
 import jakarta.mail.internet.MimeMessage;
@@ -33,9 +34,15 @@ public class SmtpOtpMailer implements OtpMailer {
     private final JavaMailSender primarySender;
     private final boolean noreplyConfigured;
     private final boolean primaryConfigured;
+    /** HTTPS e-mail service (ZeptoMail / Brevo / Resend), tried first when set up: SMTP ports are blocked on some hosts. */
+    private final HttpEmailApi httpApi;
 
     public SmtpOtpMailer(EnquirySettings settings, MailProperties mail, MailSettings mailSettings) {
-        this(settings, mail, mailSettings, null);
+        this(settings, mail, mailSettings, null, null);
+    }
+
+    public SmtpOtpMailer(EnquirySettings settings, MailProperties mail, MailSettings mailSettings, JavaMailSender primarySender) {
+        this(settings, mail, mailSettings, primarySender, null);
     }
 
     @Autowired
@@ -43,8 +50,10 @@ public class SmtpOtpMailer implements OtpMailer {
         EnquirySettings settings,
         MailProperties mail,
         MailSettings mailSettings,
-        @Autowired(required = false) JavaMailSender primarySender
+        @Autowired(required = false) JavaMailSender primarySender,
+        @Autowired(required = false) HttpEmailApi httpApi
     ) {
+        this.httpApi = httpApi;
         this.settings = settings;
         this.mailSettings = mailSettings;
         this.primarySender = primarySender;
@@ -84,7 +93,27 @@ public class SmtpOtpMailer implements OtpMailer {
 
     @Override
     public void sendCode(String email, String code, int validMinutes) {
+        boolean apiConfigured = httpApi != null && httpApi.configured();
+        Exception apiError = null;
+        if (apiConfigured) {
+            EmailLayout.Bodies apiBody = EmailLayout.render(
+                "Hello,",
+                List.of("Use this code to verify your e-mail address on chasehorse.com:"),
+                Map.of("Verification code", code, "Valid for", validMinutes + " minutes"),
+                null, null,
+                "Chasehorse · " + settings.noreplyAddress(),
+                "If you didn't request this code, you can ignore this e-mail. Never share it with anyone.");
+            try {
+                httpApi.send(new HttpEmailApi.Mail(settings.noreplyAddress(), settings.noreplyName(), null,
+                    List.of(email), List.of(), code + " is your Chasehorse verification code", apiBody.text(), apiBody.html()));
+                return;
+            } catch (HttpEmailApi.EmailApiException e) {
+                apiError = e;
+                log.warn("E-mail API send of a verification code failed ({}); trying SMTP if configured.", e.getMessage());
+            }
+        }
         if (!noreplyConfigured && !primaryConfigured) {
+            if (apiError != null) throw new OtpDeliveryException("Could not send the verification e-mail", apiError);
             if (settings.logCodesForDevelopment()) {
                 log.warn("[DEV ONLY] Verification code for {}: {}", email, code);
                 return;

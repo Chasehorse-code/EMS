@@ -39,11 +39,20 @@ public class EmailDispatcher {
     private final JdbcTemplate jdbc;
     private final JavaMailSender mailSender;
     private final MailSettings settings;
+    /** HTTPS e-mail service; used instead of SMTP when set up (SMTP ports are blocked on some hosts). */
+    private final HttpEmailApi httpApi;
 
     public EmailDispatcher(JdbcTemplate jdbc, JavaMailSender mailSender, MailSettings settings) {
+        this(jdbc, mailSender, settings, null);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public EmailDispatcher(JdbcTemplate jdbc, JavaMailSender mailSender, MailSettings settings,
+                           @org.springframework.beans.factory.annotation.Autowired(required = false) HttpEmailApi httpApi) {
         this.jdbc = jdbc;
         this.mailSender = mailSender;
         this.settings = settings;
+        this.httpApi = httpApi;
         log.info("E-mail dispatcher enabled; sending as {}", settings.fromAddress());
     }
 
@@ -83,6 +92,15 @@ public class EmailDispatcher {
 
     private void send(Pending message, int attempt) {
         try {
+            if (httpApi != null && httpApi.configured()) {
+                httpApi.send(new HttpEmailApi.Mail(settings.fromAddress(), settings.fromName(), null,
+                    List.of(message.to().split(",")),
+                    message.cc() == null || message.cc().isBlank() ? List.of() : List.of(message.cc().split(",")),
+                    message.subject(), message.text(), message.html()));
+                jdbc.update("UPDATE email_outbox SET status = 'SENT', sent_at = ?, last_error = NULL WHERE id = ?",
+                    OffsetDateTime.now(ZoneOffset.UTC), message.id());
+                return;
+            }
             MimeMessage mime = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(mime, true, "UTF-8");
             helper.setFrom(new InternetAddress(settings.fromAddress(), settings.fromName(), "UTF-8"));
@@ -94,7 +112,7 @@ public class EmailDispatcher {
 
             jdbc.update("UPDATE email_outbox SET status = 'SENT', sent_at = ?, last_error = NULL WHERE id = ?",
                 OffsetDateTime.now(ZoneOffset.UTC), message.id());
-        } catch (MailException | MessagingException | UnsupportedEncodingException e) {
+        } catch (MailException | MessagingException | UnsupportedEncodingException | HttpEmailApi.EmailApiException e) {
             String error = e.getClass().getSimpleName() + ": " + String.valueOf(e.getMessage());
             if (attempt >= MAX_ATTEMPTS) {
                 markFailed(message.id(), error);
