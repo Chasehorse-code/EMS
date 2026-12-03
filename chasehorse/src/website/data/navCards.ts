@@ -80,7 +80,7 @@ export const NAV_DROPDOWNS: Record<string, NavDropdown> = {
       },
       {
         title: 'Industries',
-        short: 'FMCG | Construction & Chemicals | Transportation',
+        short: 'FMCG | Construction | Chemicals | Transportation',
         description: 'FMCG, construction & chemicals and transportation.',
         path: '/solutions/industries',
       },
