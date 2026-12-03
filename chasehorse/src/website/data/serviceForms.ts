@@ -1,4 +1,5 @@
 import type { FieldDef, FormDef } from '../components/forms/formTypes';
+import { GOODS_VEHICLE_NAMES } from './goodsVehicles';
 
 /**
  * Website service forms, field for field from the "Form Requirements for Website Services" sheet.
@@ -61,7 +62,8 @@ export const BOOK_TRUCK_RATE_FIELDS: FieldDef[] = [
   { key: 'pickup', label: 'Pickup Location', type: 'text', required: true, role: 'city', placeholder: 'Address or city' },
   { key: 'delivery', label: 'Delivery Location', type: 'text', required: true, placeholder: 'Address or city' },
   { key: 'serviceType', label: 'Service Type', type: 'choice', required: true, wide: true, options: ['Full Truck Load (FTL)', 'Part Truck Load (PTL)', 'Express Delivery', 'Dedicated Vehicle'] },
-  { key: 'vehicle', label: 'Truck Capacity', type: 'choice', required: true, wide: true, options: TRUCK_VEHICLES },
+  // Vehicle types from public/India_Goods_Vehicle_Types_Guide.xlsx (data/goodsVehicles.ts)
+  { key: 'vehicle', label: 'Vehicle Type', type: 'vehicle', required: true, wide: true, options: GOODS_VEHICLE_NAMES },
   { key: 'trucks', label: 'Number of Trucks', type: 'count', required: true },
   { key: 'goods', label: 'Type of Goods', type: 'text', required: true, placeholder: 'e.g. Auto parts, FMCG cartons' },
   { key: 'weight', label: 'Approx. Weight (optional)', type: 'text', wide: true, placeholder: 'e.g. 8 tonnes' },

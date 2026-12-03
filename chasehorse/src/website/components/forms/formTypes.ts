@@ -1,7 +1,7 @@
 import type { EnquiryFormType } from '../../lib/enquiries';
 
 /** `choice`: pick one option from buttons (instead of a dropdown). `count`: a whole number with − / + buttons. */
-export type FieldType = 'text' | 'tel' | 'number' | 'date' | 'datetime' | 'select' | 'choice' | 'count' | 'textarea' | 'yesno' | 'multiselect';
+export type FieldType = 'text' | 'tel' | 'number' | 'date' | 'datetime' | 'select' | 'choice' | 'count' | 'textarea' | 'yesno' | 'multiselect' | 'vehicle';
 
 /** Separator used to store a multiselect field's choices in its string value. */
 export const MULTI_SEP = ', ';

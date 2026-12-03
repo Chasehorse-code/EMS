@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { ArrowRight, MessageCircle, X } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { VerifiedEmailField } from '../enquiries/VerifiedEmailField';
+import { VehiclePicker } from './VehiclePicker';
 import { useEnquiry } from '../enquiries/useEnquiry';
 import { EnquiryError, EnquiryReceiptCard } from '../enquiries/EnquiryReceiptCard';
 import { APP_CONFIG } from '../../lib/config';
@@ -22,7 +23,7 @@ export function validateFields(fields: FieldDef[], values: FormValues): Record<s
   for (const f of fields) {
     const v = (values[f.key] ?? '').trim();
     if (!v) {
-      if (f.required) errors[f.key] = f.type === 'select' || f.type === 'choice' || f.type === 'yesno' || f.type === 'multiselect' ? 'Please choose an option.' : 'This field is required.';
+      if (f.required) errors[f.key] = f.type === 'select' || f.type === 'choice' || f.type === 'yesno' || f.type === 'multiselect' || f.type === 'vehicle' ? 'Please choose an option.' : 'This field is required.';
       continue;
     }
     if (f.role === 'company' && !isValidCompanyName(v)) errors[f.key] = COMPANY_NAME_ERROR;
@@ -74,6 +75,9 @@ const FieldInput: React.FC<{
           {field.options?.map((o) => <option key={o} value={o}>{o}</option>)}
         </select>
       );
+      break;
+    case 'vehicle':
+      control = <VehiclePicker id={id} value={value} error={error} onChange={onChange} />;
       break;
     case 'choice': {
       const count = field.options?.length ?? 0;
