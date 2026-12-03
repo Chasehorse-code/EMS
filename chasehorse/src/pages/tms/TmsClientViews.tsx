@@ -562,11 +562,11 @@ export const TmsClientReqs: React.FC = () => {
   const { notify } = useToast();
 
   const handleAcceptQuote = async (quoteId: number, clientPrice: number) => {
-    if (!window.confirm(`Accept this quote at ${inr(clientPrice)}? The shipment order will be confirmed immediately.`)) return;
+    if (!window.confirm(`Select this transporter at ${inr(clientPrice)}? The shipment is confirmed immediately and the transporter is told to assign a truck and driver.`)) return;
     try {
       const { tmsRpc } = await import('@/api/tmsData');
       const tripId = await tmsRpc('accept_quote', { p_bid: quoteId });
-      notify(`Order confirmed! Shipment TRP-${tripId} created.`, 'success');
+      notify(`Transporter selected. Shipment TRP-${tripId} created; you can follow it under My Shipments.`, 'success');
       await refresh();
     } catch (err: any) {
       notify(err.message || 'Failed to accept quote', 'danger');
@@ -629,14 +629,18 @@ export const TmsClientReqs: React.FC = () => {
                           <td style={{ textAlign: 'right' }}>{q.on_time_pct ? `${q.on_time_pct}%` : '—'}</td>
                           <td style={{ textAlign: 'right' }}>
                             {q.accepted ? (
-                              <span className="tms-pill tms-p-ok">Accepted</span>
+                              <span className="tms-pill tms-p-ok">Selected</span>
+                            ) : load?.status !== 'bidding' || quotes.some(o => o.accepted) ? (
+                              <span style={{ fontSize: 12, color: 'var(--tms-mute)' }}>Not selected</span>
+                            ) : q.valid_until && new Date(q.valid_until).getTime() < Date.now() ? (
+                              <span style={{ fontSize: 12, color: 'var(--tms-mute)' }}>Quote expired</span>
                             ) : (
                               <button
                                 className="tms-btn"
                                 style={{ minHeight: 28, fontSize: 12, padding: '3px 12px' }}
                                 onClick={() => handleAcceptQuote(q.id, q.client_price)}
                               >
-                                Accept Quote
+                                Select transporter
                               </button>
                             )}
                           </td>

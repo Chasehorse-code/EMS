@@ -5,7 +5,8 @@ import { useToast } from '@/context/ToastContext';
 import { CheckCircle } from 'lucide-react';
 
 export const TmsPODs: React.FC = () => {
-  const { data, verifyPod } = useTms();
+  const { data, verifyPod, activeRole } = useTms();
+  const isStaff = activeRole === 'admin' || activeRole === 'ops';
   const { notify } = useToast();
   const [verifying, setVerifying] = useState<number | null>(null);
 
@@ -26,6 +27,43 @@ export const TmsPODs: React.FC = () => {
       setVerifying(null);
     }
   };
+
+  // Customers and transporters: read-only list of PODs on their own shipments (verification is Chasehorse's job).
+  if (!isStaff) {
+    const pods = data.docs.filter(d => d.kind === 'pod');
+    return (
+      <div>
+        <div className="tms-head">
+          <div>
+            <h1>Documents &amp; PODs</h1>
+            <p>Proof of delivery photos for your shipments. Chasehorse verifies each POD, then closes the trip.</p>
+          </div>
+        </div>
+        <div className="tms-card">
+          {pods.length ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              {pods.map(d => {
+                const t = data.trips.find(x => x.id === d.trip_id);
+                return (
+                  <div key={`mypod-${d.id}`} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 16px', border: '1px solid var(--tms-line2)', borderRadius: 8 }}>
+                    <div>
+                      <strong>{t?.ref ?? `Trip ${d.trip_id}`}</strong>{t ? ` · ${t.from_name} → ${t.to_name}` : ''}
+                      <div style={{ fontSize: 12, color: 'var(--tms-mute)', marginTop: 4 }}>
+                        {t?.status === 'delivered' ? 'Verified · trip closed' : 'Waiting for Chasehorse verification'}
+                      </div>
+                    </div>
+                    <TmsFileButton path={d.storage_path} label="View POD" />
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="tms-empty">No PODs yet. They appear here once the truck reaches the destination and the POD photo is uploaded.</div>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div>

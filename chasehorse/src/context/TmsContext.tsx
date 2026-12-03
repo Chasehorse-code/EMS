@@ -169,8 +169,10 @@ export const TmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         nextData.docs = (nextData.docs || []).filter((d: any) => tripIds.has(d.trip_id));
         nextData.invoices = (nextData.invoices || []).filter((i: any) => myOrg && i.client_id === myOrg);
 
-        // Never leak confidential bids, transporter payables, or platform contracts to customers
-        nextData.quotes = [];
+        // Customers see the quotes on their own requirements so they can pick a transporter. The quotes
+        // view only gives them the client price (vendor price and fee stay hidden). Raw bids, transporter
+        // payables and platform contracts never reach a customer.
+        nextData.quotes = (nextData.quotes || []).filter((q: any) => myOrg && q.client_id === myOrg);
         nextData.bids = [];
         nextData.payables = [];
         nextData.contracts = [];

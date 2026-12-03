@@ -275,7 +275,12 @@ export const TmsLayout: React.FC = () => {
             {/* Vendor / Transporter Views */}
             {currentView === 'v-loads' && <TmsVendorLoads />}
             {currentView === 'v-trips' && (
-              <TmsVendorTrips onOpenTrip={id => handleOpenTripDetail(id)} />
+              selectedTripId ? (
+                // Trip detail: assign truck & driver, driver tracking link, mark arrived, upload POD.
+                <TmsTrips selectedTripId={selectedTripId} onSelectTrip={id => setSelectedTripId(id)} />
+              ) : (
+                <TmsVendorTrips onOpenTrip={id => handleOpenTripDetail(id)} />
+              )
             )}
             {currentView === 'v-pay' && <TmsVendorPayments />}
 

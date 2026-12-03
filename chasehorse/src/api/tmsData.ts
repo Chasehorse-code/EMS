@@ -116,6 +116,8 @@ export interface TmsQuote {
   id: number;
   load_id: number;
   quote_no: number;
+  client_id?: string;
+  load_status?: string;
   vendor_id: string;
   vendor_name: string;
   vendor_amount: number;
