@@ -76,7 +76,7 @@ export const MAIN_NAVIGATION: MainNavItem[] = [
   {
     id: 'solutions',
     label: 'Solutions',
-    path: '/solutions',
+    path: '/solutions/sectors',
     hasMegaMenu: true,
     megaMenu: {
       featuredTitle: 'Custom Logistics Architecture',
@@ -153,7 +153,7 @@ export const MAIN_NAVIGATION: MainNavItem[] = [
             { title: 'CH India Network', description: 'Explore logistics locations and potential paths across India', path: '/discover/network' },
             { title: 'Events & Webinars', description: 'Industry roundtables and supply chain summits', path: '/discover/events' },
             { title: 'Find Us', description: 'Our hubs on the India operations map', path: '/locations' },
-            { title: 'About Us', description: 'The Chasehorse story, mission, and leadership', path: '/discover/about' },
+            { title: 'About Us', description: 'Our vision, our mission and the team behind Chasehorse', path: '/discover/about' },
           ],
         },
         {
@@ -191,7 +191,7 @@ export const MAIN_NAVIGATION: MainNavItem[] = [
         {
           title: 'Offline Store',
           items: [
-            { title: 'Find Offline Store', description: 'Locate physical HSE depots near your hubs', path: '/hse-shop/offline-stores' },
+            { title: 'Offline Store', description: 'Locate physical HSE depots near your hubs', path: '/hse-shop/offline-stores' },
             { title: 'Request On-site Store', description: 'We deploy and manage a compliant HSE store inside your facility', path: '/hse-shop/request-onsite-store', badge: 'Turnkey' },
             { title: 'Request a Callback', description: 'Our HSE store team will call you back', path: '/hse-shop/request-callback' },
           ],

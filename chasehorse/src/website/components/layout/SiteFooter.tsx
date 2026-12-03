@@ -13,7 +13,9 @@ export const SiteFooter: React.FC = () => {
   const [demoOpen, setDemoOpen] = useState(false);
 
   return (
-    <footer className="bg-[#171717] text-white pt-16 pb-12 border-t border-[#333333]">
+    <footer className="bg-[#171717] text-white relative pt-16 pb-12">
+      {/* Soft accent line along the top edge */}
+      <div aria-hidden className="pointer-events-none absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-[#C8582F]/50 to-transparent" />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Top Pre-footer Banner: CTA */}

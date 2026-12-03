@@ -114,7 +114,7 @@ export const SolutionsPage: React.FC = () => {
                       to={`/solutions/tier-${tier.tier}`}
                       className="w-full py-2.5 bg-[#FAF8F5] border border-[#E2DED5] text-[#171717] hover:border-[#171717] rounded-xl text-xs font-bold text-center flex items-center justify-center space-x-1 transition-colors"
                     >
-                      <span>Explore Tier {tier.tier} Dossier</span>
+                      <span>Explore</span>
                       <ChevronRight className="w-3.5 h-3.5" />
                     </Link>
                   </div>

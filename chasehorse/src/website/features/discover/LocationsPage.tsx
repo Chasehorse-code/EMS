@@ -5,7 +5,7 @@ import { ArrowRight, MapPin, Phone, Warehouse } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 
 export const LocationsPage: React.FC = () => {
-  // Also served as HSE Shop → Find Offline Store; that entry leads with the store options.
+  // Also served as HSE Shop → Offline Store; that entry leads with the store options.
   const isHseStores = useLocation().pathname.startsWith('/hse-shop');
 
   return (

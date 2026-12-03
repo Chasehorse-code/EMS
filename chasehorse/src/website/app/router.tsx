@@ -1,5 +1,6 @@
 import React, { lazy, useEffect } from 'react';
 import { Navigate, Route, useLocation } from 'react-router-dom';
+import { retryImport } from '@/utils/staleDeploy';
 
 /*
  * Public website routes. They are mounted inside the main app's <Routes>
@@ -10,14 +11,11 @@ import { Navigate, Route, useLocation } from 'react-router-dom';
 
 // Lazy-load a named page export so the website ships as its own bundle.
 function page<K extends string>(load: () => Promise<Record<K, React.ComponentType<any>>>, name: K) {
-  return lazy(() => load().then((m) => ({ default: m[name] })));
+  return lazy(retryImport(() => load().then((m) => ({ default: m[name] }))));
 }
 
 const HomePage = page(() => import('../features/home/HomePage'), 'HomePage');
-const PlatformPage = page(() => import('../features/platform/PlatformPage'), 'PlatformPage');
 const PlatformTopicPage = page(() => import('../features/platform/PlatformTopicPage'), 'PlatformTopicPage');
-const SolutionsPage = page(() => import('../features/solutions/SolutionsPage'), 'SolutionsPage');
-const TierDetailPage = page(() => import('../features/solutions/TierDetailPage'), 'TierDetailPage');
 const SolutionsTopicPage = page(() => import('../features/solutions/SolutionsTopicPage'), 'SolutionsTopicPage');
 const ServiceDetailPage = page(() => import('../features/services/ServiceDetailPage'), 'ServiceDetailPage');
 const DesignSolutionPage = page(() => import('../features/design-solution/DesignSolutionPage'), 'DesignSolutionPage');
@@ -68,7 +66,7 @@ export const websiteRoutes = (
     <Route path="/" element={<HomePage />} />
 
     {/* Platform (GELP) */}
-    <Route path="/platform" element={<PlatformPage />} />
+    <Route path="/platform" element={<Navigate to="/platform/what-is-gelp" replace />} />
     {/* Removed topics: send old links to What is GELP */}
     <Route path="/platform/technology" element={<Navigate to="/platform/what-is-gelp" replace />} />
     <Route path="/platform/finance" element={<Navigate to="/platform/what-is-gelp" replace />} />
@@ -76,11 +74,12 @@ export const websiteRoutes = (
     <Route path="/platform/:topicSlug" element={<PlatformTopicPage />} />
 
     {/* Solutions & Tiers */}
-    <Route path="/solutions" element={<SolutionsPage />} />
+    {/* Solutions overview and tier pages are hidden: open the home page's Service Categories instead */}
+    <Route path="/solutions" element={<Navigate to="/#service-categories" replace />} />
     <Route path="/solutions/sectors" element={<SolutionsTopicPage topic="sectors" />} />
     <Route path="/solutions/industries" element={<SolutionsTopicPage topic="industries" />} />
     <Route path="/solutions/ecosystem" element={<SolutionsTopicPage topic="ecosystem" />} />
-    <Route path="/solutions/:tierId" element={<TierDetailPage />} />
+    <Route path="/solutions/:tierId" element={<Navigate to="/#service-categories" replace />} />
 
     {/* Dedicated Individual Service Detail Pages & Sub-services */}
     <Route path="/services/:serviceSlug" element={<ServiceDetailPage />} />

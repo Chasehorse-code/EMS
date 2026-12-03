@@ -80,7 +80,7 @@ export const NAV_DROPDOWNS: Record<string, NavDropdown> = {
       },
       {
         title: 'Industries',
-        short: 'FMCG | Construction & Chemicals | Transportation',
+        short: 'FMCG | Construction | Chemicals | Transportation',
         description: 'FMCG, construction & chemicals and transportation.',
         path: '/solutions/industries',
       },
@@ -97,7 +97,7 @@ export const NAV_DROPDOWNS: Record<string, NavDropdown> = {
     cards: [
       {
         title: 'Book Truck Now',
-        short: 'FTL | PTL | Pan India | Deploy Manpower',
+        short: 'FTL | PTL | Gig Clerks | E2E',
         description: 'Instant FTL and part-load trucks, plus secure terminal space for your fleet.',
         path: '/live-market/book-truck',
       },
@@ -126,13 +126,13 @@ export const NAV_DROPDOWNS: Record<string, NavDropdown> = {
     cards: [
       {
         title: 'About Us',
-        short: 'Our Story | Our Team',
-        description: 'Our story, mission and the people behind it.',
+        short: 'Vision | Mission | Team',
+        description: 'Our vision, our mission and the team behind Chasehorse.',
         path: '/discover/about',
       },
       {
         title: 'CH India Network',
-        short: 'Finders | Hubs | Support',
+        short: 'Plug and Play | Scale Up',
         description: 'Hubs, locations and routes across India.',
         path: '/discover/network',
       },
@@ -161,13 +161,13 @@ export const NAV_DROPDOWNS: Record<string, NavDropdown> = {
     cards: [
       {
         title: 'Online Store',
-        short: 'PPE-Office Products | General',
+        short: 'PPEs | Merchandise',
         description: 'Certified PPE, lashing gear and safety apparel, delivered to your sites.',
         path: '/hse-shop',
       },
       {
-        title: 'Find Offline Store',
-        short: 'Setup | Premises | Near You',
+        title: 'Offline Store',
+        short: 'Setup | Supplies | Operate',
         description: 'HSE depots near your hubs — or a managed store run inside your own facility.',
         path: '/hse-shop/offline-stores',
       },

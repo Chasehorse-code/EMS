@@ -28,7 +28,7 @@ export const NotFoundPage: React.FC = () => {
           </Link>
 
           <Link
-            to="/solutions"
+            to="/#service-categories"
             className="w-full py-2.5 bg-[#FAF8F5] border border-[#E2DED5] text-[#171717] rounded-xl text-xs font-bold hover:border-[#171717] transition-colors flex items-center justify-center space-x-2"
           >
             <Compass className="w-4 h-4 text-[#C8582F]" />

@@ -113,16 +113,6 @@ export const LogoIntro: React.FC = () => {
                   />
                 )}
               </div>
-
-              {/* Sub-label */}
-              <motion.span
-                initial={{ opacity: 0 }}
-                animate={{ opacity: stage >= 3 ? 1 : 0 }}
-                transition={{ duration: 0.4 }}
-                className="text-[11px] font-mono uppercase tracking-[0.25em] text-[#625E58] mt-4"
-              >
-                India&apos;s Field Operations Platform
-              </motion.span>
             </motion.div>
           )}
 

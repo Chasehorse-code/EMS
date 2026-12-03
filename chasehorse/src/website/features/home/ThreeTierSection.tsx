@@ -13,8 +13,9 @@ import {
 import { ServiceSpotlight } from '../../components/ui/ServiceSpotlight';
 import { ALL_SERVICES } from '../../data/services';
 
-const outcomeFor = (slug: string) =>
-  ALL_SERVICES.find((s) => s.slug === slug)?.expectedOutcomes[0];
+// Card text under the header: the service's tagline (falls back to the short description)
+const taglineFor = (slug: string, fallback: string) =>
+  ALL_SERVICES.find((s) => s.slug === slug)?.tagline ?? fallback;
 
 // Re-export types & data so existing imports remain backwards-compatible
 export { TIER_GROUPS, type ServiceCategoryItem, type TierGroup };
@@ -52,7 +53,7 @@ export const ThreeTierSection: React.FC = () => {
     const anchorY = lineRect.top - containerRect.top + lineRect.height / 2;
     const lineWidth = lineRect.width;
 
-    const cardWidth = cardRef.current ? cardRef.current.offsetWidth : 320;
+    const cardWidth = cardRef.current ? cardRef.current.offsetWidth : 340;
     const cardHeight = cardRef.current ? cardRef.current.offsetHeight : 360;
     const offset = 16; // offset from line edge
     const pad = 16; // boundary margin
@@ -60,7 +61,10 @@ export const ThreeTierSection: React.FC = () => {
     // By default pop to the right
     let side: 'right' | 'left' = 'right';
     let left = anchorX + lineWidth + offset;
-    let top = anchorY - 140; // vertically align toward upper half of card
+    // Keep the card level with the top of the tier column, so it does not jump
+    // up and down while moving between rows (only its arrow follows the row).
+    const column = targetEl.closest('[data-tier-column]');
+    let top = column ? column.getBoundingClientRect().top - containerRect.top : anchorY - 140;
 
     // Flip to left if card overflows container right edge
     if (left + cardWidth > containerRect.width - pad) {
@@ -68,11 +72,8 @@ export const ThreeTierSection: React.FC = () => {
       left = anchorX - cardWidth - offset;
     }
 
-    // Clamp top & bottom so card never clips or overflows
+    // Only keep it off the very top; never push it up for a tall card (that made it jump)
     if (top < pad) top = pad;
-    if (top + cardHeight > containerRect.height - pad) {
-      top = containerRect.height - cardHeight - pad;
-    }
 
     // Calculate arrow Y relative to card top
     const arrowY = Math.max(20, Math.min(cardHeight - 20, anchorY - top));
@@ -134,6 +135,13 @@ export const ThreeTierSection: React.FC = () => {
     }
   };
 
+  // Opened from a link to /#service-categories: scroll here once the section exists
+  useEffect(() => {
+    if (window.location.hash === '#service-categories') {
+      sectionContainerRef.current?.scrollIntoView({ behavior: 'instant' as ScrollBehavior });
+    }
+  }, []);
+
   // Close card on Escape key
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -151,12 +159,14 @@ export const ThreeTierSection: React.FC = () => {
     <section 
       id="service-categories" 
       ref={sectionContainerRef}
-      className="relative w-full py-16 lg:py-24 bg-white border-b border-[#E2DED5]"
+      className="relative w-full py-20 lg:py-32 bg-white scroll-mt-16"
     >
+      {/* Soft divider from the network map above: fades out at both ends */}
+      <div aria-hidden className="pointer-events-none absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-[#C8582F]/40 to-transparent" />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* ================= SECTION HEADER ================= */}
-        <div className="text-center max-w-3xl mx-auto mb-14 space-y-3">
+        <div className="text-center max-w-3xl mx-auto mb-16 lg:mb-20 space-y-4">
           <div className="inline-flex items-center space-x-2 text-xs font-mono font-bold tracking-wider text-[#C8582F] uppercase">
             <span className="w-2.5 h-2.5 border-2 border-[#C8582F] rounded-sm bg-[#C8582F]/20 inline-block" />
             <span>MODULAR SERVICE ARCHITECTURE</span>
@@ -170,7 +180,7 @@ export const ThreeTierSection: React.FC = () => {
         </div>
 
         {/* ================= 3 TIER CARDS GRID ================= */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8 items-stretch relative">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-12 items-stretch relative">
           {TIER_GROUPS.map((group) => {
             const isTierActive = activeTierId === group.tier;
 
@@ -181,8 +191,7 @@ export const ThreeTierSection: React.FC = () => {
                 onMouseLeave={() => {
                   if (!activeService) setActiveTierId(null);
                 }}
-                whileHover={{ y: -6 }}
-                transition={{ duration: 0.22, ease: 'easeOut' }}
+                data-tier-column
                 className={`bg-white rounded-2xl border transition-all duration-300 flex flex-col justify-between overflow-hidden shadow-md relative ${
                   isTierActive
                     ? 'border-[#C8582F] shadow-[0_16px_36px_rgba(200, 88, 47,0.12)] ring-1 ring-[#C8582F]'
@@ -218,9 +227,9 @@ export const ThreeTierSection: React.FC = () => {
                           onFocus={(e) => handleLineMouseEnter(e, service)}
                           onBlur={handleLineMouseLeave}
                           onClick={() => handleLineClick(service)}
-                          className={`py-3.5 px-5 flex items-center justify-between text-xs sm:text-sm font-semibold transition-all duration-150 cursor-pointer outline-none relative group select-none ${
+                          className={`py-4 px-6 flex items-center justify-between text-xs sm:text-sm font-semibold transition-all duration-150 cursor-pointer outline-none relative group select-none ${
                             isHovered
-                              ? 'bg-[#FAF8F5] text-[#C8582F] font-bold pl-7'
+                              ? 'bg-[#FAF8F5] text-[#C8582F] font-bold pl-8'
                               : 'text-[#171717] hover:text-[#C8582F] hover:bg-[#FAF8F5]'
                           }`}
                         >
@@ -249,17 +258,6 @@ export const ThreeTierSection: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Bottom Action Bar: "Explore More →" */}
-                <div className="p-4 border-t border-[#E2DED5] bg-white text-[#171717]">
-                  <Link
-                    to={group.exploreLink}
-                    className="inline-flex items-center justify-between w-full text-xs sm:text-sm font-bold group text-[#171717] hover:text-[#C8582F]"
-                  >
-                    <span>Explore More</span>
-                    <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1.5" />
-                  </Link>
-                </div>
-
               </motion.div>
             );
           })}
@@ -270,20 +268,16 @@ export const ThreeTierSection: React.FC = () => {
           {activeService && floatingPlacement && (
             <motion.div
               ref={cardRef}
-              key={activeService.id}
-              initial={{ 
-                opacity: 0, 
-                scale: 0.92,
-                x: floatingPlacement.side === 'right' ? 12 : -12
-              }}
-              animate={{ opacity: 1, scale: 1, x: 0 }}
-              exit={{ opacity: 0, scale: 0.92 }}
-              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              key={`tier-${activeService.tier}`}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.15, ease: 'easeOut' }}
               style={{
                 position: 'absolute',
                 left: `${floatingPlacement.left}px`,
                 top: `${floatingPlacement.top}px`,
-                width: '320px',
+                width: '340px',
                 zIndex: 60,
                 transformOrigin: floatingPlacement.side === 'right' ? '0% 40%' : '100% 40%'
               }}
@@ -311,7 +305,6 @@ export const ThreeTierSection: React.FC = () => {
                 title={activeService.title}
                 category={activeService.category}
                 tierLabel={`Tier ${activeService.tier}`}
-                headline={outcomeFor(activeService.slug)}
                 stats={[
                   { value: activeService.modules.length, label: 'Capabilities' },
                   { value: 6, label: 'Active hubs' },
@@ -323,42 +316,42 @@ export const ThreeTierSection: React.FC = () => {
               <div className="p-4 space-y-3">
 
                 <div className="space-y-1">
-                  <p className="text-xs text-[#625E58] leading-relaxed line-clamp-3">
-                    {activeService.shortDesc}
+                  <p className="text-sm font-semibold text-[#171717] leading-snug">
+                    {taglineFor(activeService.slug, activeService.shortDesc)}
                   </p>
                 </div>
 
                 {/* Included Modules Pill Chips */}
-                <div className="space-y-1.5 pt-1 border-t border-[#E2DED5]/80">
+                <div className="space-y-2 pt-3 border-t border-[#E2DED5]/80">
                   <span className="text-[10px] font-bold text-[#171717] uppercase tracking-wider block">
                     INCLUDED MODULES:
                   </span>
-                  <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto">
+                  <ul className="grid grid-cols-2 gap-1.5 items-stretch">
                     {activeService.modules.map((mod, mIdx) => (
-                      <span
+                      <li
                         key={mIdx}
-                        className="px-2 py-0.5 rounded-md bg-[#FAF8F5] border border-[#E2DED5] text-[10px] font-semibold text-[#171717] flex items-center space-x-1"
+                        className="h-full flex items-start gap-1.5 px-2 py-1.5 rounded-lg bg-[#FAF8F5] border border-[#E2DED5] text-[11px] leading-snug font-semibold text-[#171717]"
                       >
-                        <span className="w-1 h-1 rounded-full bg-[#C8582F]" />
-                        <span>{mod}</span>
-                      </span>
+                        <span className="mt-[5px] w-1.5 h-1.5 shrink-0 rounded-full bg-[#C8582F]" />
+                        <span className="min-w-0">{mod}</span>
+                      </li>
                     ))}
-                  </div>
+                  </ul>
                 </div>
 
                 {/* Action Buttons */}
-                <div className="pt-2 flex items-center space-x-2">
+                <div className="pt-1 grid grid-cols-2 gap-2">
                   <Link
                     to={`/services/${activeService.slug}`}
-                    className="flex-1 py-2 px-3 bg-[#C8582F] hover:bg-[#AE4A26] text-white text-xs font-bold rounded-xl transition-all flex items-center justify-center space-x-1 shadow-sm"
+                    className="py-2.5 px-3 bg-[#C8582F] hover:bg-[#AE4A26] text-white text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1 shadow-sm"
                   >
-                    <span>Explore Full Dossier</span>
+                    <span>Explore</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
 
                   <Link
                     to="/design-your-solution"
-                    className="py-2 px-3 bg-[#FAF8F5] hover:bg-white border border-[#E2DED5] text-[#171717] text-xs font-bold rounded-xl transition-colors text-center"
+                    className="py-2.5 px-3 bg-[#FAF8F5] hover:bg-white border border-[#E2DED5] text-[#171717] text-xs font-bold rounded-xl transition-colors flex items-center justify-center"
                   >
                     Add to Builder
                   </Link>
@@ -407,7 +400,6 @@ export const ThreeTierSection: React.FC = () => {
                   title={mobileModalService.title}
                   category={mobileModalService.category}
                   tierLabel={`Tier ${mobileModalService.tier}`}
-                  headline={outcomeFor(mobileModalService.slug)}
                   stats={[
                     { value: mobileModalService.modules.length, label: 'Capabilities' },
                     { value: 6, label: 'Active hubs' },
@@ -417,8 +409,8 @@ export const ThreeTierSection: React.FC = () => {
                 />
 
                 <div className="space-y-1">
-                  <p className="text-xs text-[#625E58] leading-relaxed">
-                    {mobileModalService.shortDesc}
+                  <p className="text-sm font-semibold text-[#171717] leading-snug">
+                    {taglineFor(mobileModalService.slug, mobileModalService.shortDesc)}
                   </p>
                 </div>
 
@@ -426,16 +418,17 @@ export const ThreeTierSection: React.FC = () => {
                   <span className="text-[10px] font-bold text-[#171717] uppercase tracking-wider block">
                     INCLUDED MODULES:
                   </span>
-                  <div className="flex flex-wrap gap-1.5">
+                  <ul className="grid grid-cols-2 gap-2 items-stretch">
                     {mobileModalService.modules.map((m, idx) => (
-                      <span
+                      <li
                         key={idx}
-                        className="px-2.5 py-1 rounded-md bg-[#FAF8F5] border border-[#E2DED5] text-xs font-medium text-[#171717]"
+                        className="h-full flex items-start gap-1.5 px-2.5 py-2 rounded-lg bg-[#FAF8F5] border border-[#E2DED5] text-xs leading-snug font-semibold text-[#171717]"
                       >
-                        {m}
-                      </span>
+                        <span className="mt-[5px] w-1.5 h-1.5 shrink-0 rounded-full bg-[#C8582F]" />
+                        <span className="min-w-0">{m}</span>
+                      </li>
                     ))}
-                  </div>
+                  </ul>
                 </div>
 
                 <div className="pt-2 flex items-center space-x-2">
@@ -443,7 +436,7 @@ export const ThreeTierSection: React.FC = () => {
                     to={`/services/${mobileModalService.slug}`}
                     className="flex-1 py-3 bg-[#C8582F] text-white text-xs font-bold rounded-xl text-center shadow-md"
                   >
-                    Explore Full Dossier →
+                    Explore →
                   </Link>
                   <Link
                     to="/design-your-solution"

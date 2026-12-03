@@ -43,7 +43,7 @@ export const RequestCallbackPage: React.FC = () => {
           <h4 className="font-bold text-base text-[#171717]">Visit an offline store</h4>
           <p className="text-sm text-[#625E58]">See certified gear in person at a store near your hub.</p>
           <Link to="/hse-shop/offline-stores" className="inline-block text-sm font-bold text-[#171717] hover:text-[#C8582F]">
-            Find Offline Store →
+            Offline Store →
           </Link>
         </div>
       </div>

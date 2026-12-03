@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { ArrowRight, Building2, CheckCircle2, Phone, ShieldCheck, User } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { ArrowLeft, ArrowRight, Building2, CheckCircle2, Phone, ShieldCheck, User } from 'lucide-react';
 import '../../components/solution-builder/themes.css';
 import { SolutionBuilder } from '../../components/solution-builder/SolutionBuilder';
 import type { InitialBlueprintContact } from '../../components/solution-builder/BlueprintRequestModal';
@@ -14,6 +15,12 @@ import {
 } from '../../lib/enquiries';
 
 export const DesignSolutionPage: React.FC = () => {
+  const navigate = useNavigate();
+  // Leave without filling the form: back to the previous page, or home if opened directly
+  const goBack = () => {
+    if (window.history.state && window.history.state.idx > 0) navigate(-1);
+    else navigate('/');
+  };
   const [name, setName] = useState('');
   const [company, setCompany] = useState('');
   const [phone, setPhone] = useState('');
@@ -93,6 +100,15 @@ export const DesignSolutionPage: React.FC = () => {
               boxShadow: '0 24px 60px rgba(0, 0, 0, 0.22)',
             }}
           >
+            <button
+              type="button"
+              onClick={goBack}
+              className="inline-flex items-center gap-1.5 -mt-1 text-sm font-semibold opacity-70 hover:opacity-100 hover:text-[#C8582F] transition"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              Back
+            </button>
+
             <div className="text-center space-y-2">
               <div
                 className="inline-flex items-center gap-2 pl-2.5 pr-3.5 py-1 rounded-full text-[11px] font-mono font-bold tracking-[0.14em] uppercase"
