@@ -2,7 +2,6 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Banknote, IdCard, Repeat, Truck, Users, Warehouse } from 'lucide-react';
 import { SubPageShell } from '../../components/layout/SubPageShell';
-import { OnFieldPartnerSection } from './PartnersPage';
 
 export type PartnersTopic = 'on-field' | 'network';
 
@@ -49,8 +48,6 @@ export const PartnersTopicPage: React.FC<{ topic: PartnersTopic }> = ({ topic })
         ) : undefined
       }
     >
-      {topic === 'on-field' && <OnFieldPartnerSection onEnquire={() => {}} compact />}
-
       {topic === 'network' && (
         <section className="bg-white rounded-3xl border border-[#E2DED5] p-6 sm:p-10 shadow-sm space-y-6">
           <h2 className="text-xl sm:text-2xl font-extrabold text-[#171717]">Who can join</h2>
