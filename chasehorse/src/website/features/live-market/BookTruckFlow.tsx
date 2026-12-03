@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, CalendarDays, Check, ChevronLeft, ChevronRight, Clock, Plus, Trash2, Truck } from 'lucide-react';
 import confetti from 'canvas-confetti';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   FieldGrid,
   scrollToFirstError,
@@ -279,6 +279,8 @@ export const BookTruckFlow: React.FC<{
 }> = ({ onRouteChange }) => {
   // ?from=&to= (sent from the India Logistics Network map) pre-fill pickup and delivery
   const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const [redirectCountdown, setRedirectCountdown] = useState<number | null>(null);
   const [truck, setTruck] = useState<FormValues>(() => {
     const from = searchParams.get('from');
     const to = searchParams.get('to');
@@ -378,6 +380,7 @@ export const BookTruckFlow: React.FC<{
       },
     });
     if (!receipt) return;
+    setRedirectCountdown(5);
     try {
       confetti({ particleCount: 70, spread: 60, origin: { y: 0.7 } });
     } catch {
@@ -385,7 +388,18 @@ export const BookTruckFlow: React.FC<{
     }
   };
 
+  useEffect(() => {
+    if (redirectCountdown === null) return;
+    if (redirectCountdown <= 0) {
+      navigate('/live-market');
+      return;
+    }
+    const t = window.setTimeout(() => setRedirectCountdown((c) => (c !== null ? c - 1 : null)), 1000);
+    return () => window.clearTimeout(t);
+  }, [redirectCountdown, navigate]);
+
   const reset = () => {
+    setRedirectCountdown(null);
     setStep('trucks');
     setTrucks([]);
     setTruck({ ...NEW_TRUCK });
@@ -419,7 +433,22 @@ export const BookTruckFlow: React.FC<{
             confirm your {trucks.length > 1 ? `${trucks.length} trucks` : 'truck'}, the price and the pickup.
           </p>
           <p className="font-mono text-sm font-bold text-[#171717]">Reference: {enquiry.receipt.reference}</p>
+          {redirectCountdown !== null && (
+            <p className="text-xs text-[#625E58]">
+              Redirecting to Live Market in {redirectCountdown}s…{' '}
+              <button type="button" onClick={() => setRedirectCountdown(null)} className="underline font-semibold text-[#171717]">
+                Stay here
+              </button>
+            </p>
+          )}
           <div className="flex flex-wrap justify-center gap-2 pt-1">
+            <button
+              type="button"
+              onClick={() => navigate('/live-market')}
+              className="px-5 py-2.5 rounded-xl bg-[#C8582F] hover:bg-[#AE4A26] text-white text-sm font-bold inline-flex items-center gap-1.5 transition-colors"
+            >
+              Go to Live Market <ArrowRight className="w-4 h-4" />
+            </button>
             <a
               href={whatsappUrl(`Hi Chasehorse, following up on my truck booking — reference ${enquiry.receipt.reference}`)}
               target="_blank"

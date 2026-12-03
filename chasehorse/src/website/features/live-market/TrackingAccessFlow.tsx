@@ -1,7 +1,9 @@
-import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Building2, CheckCircle2, Mail, ShieldCheck, User } from 'lucide-react';
 import { VerifiedEmailField } from '../../components/enquiries/VerifiedEmailField';
+import { VerifiedMobileField } from '../../components/enquiries/VerifiedMobileField';
+import { fetchOtpConfig, formatMobile10Input, isValidEmail, isValidMobile10, MOBILE_10_ERROR } from '../../lib/enquiries';
 import { gstinProblem, normaliseGstin, requestTrackingAccess, type TrackingAccessResult } from './trackingAccess';
 
 type Step = 'details' | 'verify' | 'gst' | 'done';
@@ -25,16 +27,36 @@ const backBtn = 'inline-flex items-center gap-2 px-5 py-3 rounded-xl border bord
  * The login e-mail's "Set your password" link brings them back to tracking (`next`).
  */
 export const TrackingAccessFlow: React.FC<{ vehicle: string; nextPath: string }> = ({ vehicle, nextPath }) => {
+  const navigate = useNavigate();
   const [step, setStep] = useState<Step>('details');
   const [name, setName] = useState('');
   const [company, setCompany] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [token, setToken] = useState<string | null>(null);
+  const [mobileToken, setMobileToken] = useState<string | null>(null);
+  const [smsRequired, setSmsRequired] = useState(false);
   const [gstin, setGstin] = useState('');
   const [error, setError] = useState('');
   const [sending, setSending] = useState(false);
   const [result, setResult] = useState<TrackingAccessResult | null>(null);
+  const [redirectCountdown, setRedirectCountdown] = useState<number | null>(null);
+
+  useEffect(() => {
+    fetchOtpConfig()
+      .then((c) => setSmsRequired(c.smsEnabled))
+      .catch(() => setSmsRequired(false));
+  }, []);
+
+  useEffect(() => {
+    if (redirectCountdown === null) return;
+    if (redirectCountdown <= 0) {
+      navigate(`/login?next=${encodeURIComponent(nextPath)}`);
+      return;
+    }
+    const t = window.setTimeout(() => setRedirectCountdown((c) => (c !== null ? c - 1 : null)), 1000);
+    return () => window.clearTimeout(t);
+  }, [redirectCountdown, navigate, nextPath]);
 
   const stepIndex = STEPS.findIndex((s) => s.id === step);
 
@@ -42,8 +64,8 @@ export const TrackingAccessFlow: React.FC<{ vehicle: string; nextPath: string }>
     e.preventDefault();
     if (name.trim().length < 2) return setError('Enter your full name.');
     if (company.trim().length < 2) return setError('Enter your company name.');
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email.trim())) return setError('Enter a valid e-mail address.');
-    if (!/^[+0-9 ()-]{10,16}$/.test(phone.trim())) return setError('Enter a valid mobile number, e.g. +91 98765 43210.');
+    if (!isValidEmail(email)) return setError('Enter a valid e-mail address.');
+    if (!isValidMobile10(phone)) return setError(MOBILE_10_ERROR);
     setError('');
     setStep('verify');
   };
@@ -54,16 +76,21 @@ export const TrackingAccessFlow: React.FC<{ vehicle: string; nextPath: string }>
     if (problem) return setError(problem);
     if (!token) {
       setStep('verify');
-      return setError('Verify your e-mail first.');
+      return setError('Verify your e-mail OTP first.');
+    }
+    if (smsRequired && !mobileToken) {
+      setStep('verify');
+      return setError('Verify your 10-digit mobile OTP first.');
     }
     setError('');
     setSending(true);
     try {
       setResult(await requestTrackingAccess({
         name: name.trim(), company: company.trim(), email: email.trim(), phone: phone.trim(),
-        gstin: normaliseGstin(gstin), verificationToken: token, next: nextPath,
+        gstin: normaliseGstin(gstin), verificationToken: token, mobileVerificationToken: mobileToken, next: nextPath,
       }));
       setStep('done');
+      setRedirectCountdown(5);
     } catch (err: any) {
       setError(err?.message || 'Could not set up your tracking access. Try again in a minute.');
     } finally {
@@ -125,8 +152,17 @@ export const TrackingAccessFlow: React.FC<{ vehicle: string; nextPath: string }>
             </div>
           </label>
           <label className="space-y-1.5">
-            <span className={labelCls}>Mobile number *</span>
-            <input id="ta-phone" type="tel" className={inputCls} value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+91 98765 43210" />
+            <span className={labelCls}>Mobile number (10 digits) *</span>
+            <input
+              id="ta-phone"
+              type="tel"
+              maxLength={10}
+              inputMode="numeric"
+              className={inputCls}
+              value={phone}
+              onChange={(e) => { setPhone(formatMobile10Input(e.target.value)); setMobileToken(null); }}
+              placeholder="9876543210"
+            />
           </label>
           {error && <p className="sm:col-span-2 text-sm text-[#B3261E]" role="alert">{error}</p>}
           <div className="sm:col-span-2">
@@ -137,7 +173,11 @@ export const TrackingAccessFlow: React.FC<{ vehicle: string; nextPath: string }>
 
       {step === 'verify' && (
         <div className="space-y-4 max-w-2xl">
-          <p className="text-sm text-[#625E58]">We send a 6-digit code to your e-mail. Enter it to confirm the address is yours.</p>
+          <p className="text-sm text-[#625E58]">
+            {smsRequired
+              ? 'Verify both your e-mail and 10-digit mobile number via OTP to unlock tracking registration.'
+              : 'We send a 6-digit code to your e-mail. Enter it to confirm the address is yours.'}
+          </p>
           <VerifiedEmailField
             id="ta-verify-email"
             value={email}
@@ -146,12 +186,28 @@ export const TrackingAccessFlow: React.FC<{ vehicle: string; nextPath: string }>
             onVerified={setToken}
             label="E-mail to verify *"
           />
+          {smsRequired && (
+            <VerifiedMobileField
+              id="ta-verify-mobile"
+              value={phone}
+              onChange={(v) => { setPhone(v); setMobileToken(null); }}
+              token={mobileToken}
+              onVerified={setMobileToken}
+              smsRequired={smsRequired}
+              label="Mobile number to verify *"
+            />
+          )}
           {error && <p className="text-sm text-[#B3261E]" role="alert">{error}</p>}
           <div className="flex flex-wrap gap-3">
             <button type="button" className={backBtn} onClick={() => { setError(''); setStep('details'); }}>
               <ArrowLeft className="w-4 h-4" /> Back
             </button>
-            <button type="button" className={primaryBtn} disabled={!token} onClick={() => { setError(''); setStep('gst'); }}>
+            <button
+              type="button"
+              className={primaryBtn}
+              disabled={!token || (smsRequired && !mobileToken)}
+              onClick={() => { setError(''); setStep('gst'); }}
+            >
               Continue <ArrowRight className="w-4 h-4" />
             </button>
           </div>
@@ -206,9 +262,19 @@ export const TrackingAccessFlow: React.FC<{ vehicle: string; nextPath: string }>
               </span>
             </p>
           )}
-          <Link to={`/login?next=${encodeURIComponent(nextPath)}`} className={primaryBtn}>
-            Sign in to the customer portal <ArrowRight className="w-4 h-4" />
-          </Link>
+          <div className="flex flex-wrap items-center gap-3">
+            <Link to={`/login?next=${encodeURIComponent(nextPath)}`} className={primaryBtn}>
+              Sign in to view live tracking <ArrowRight className="w-4 h-4" />
+            </Link>
+            {redirectCountdown !== null && (
+              <span className="text-xs text-[#625E58]">
+                Redirecting to sign in in {redirectCountdown}s…{' '}
+                <button type="button" onClick={() => setRedirectCountdown(null)} className="underline font-semibold text-[#171717]">
+                  Stay here
+                </button>
+              </span>
+            )}
+          </div>
         </div>
       )}
     </div>

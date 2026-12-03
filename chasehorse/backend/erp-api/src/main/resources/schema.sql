@@ -736,3 +736,18 @@ CREATE TABLE IF NOT EXISTS tracking_access_requests (
 );
 
 ALTER TABLE tms_organizations ADD COLUMN IF NOT EXISTS gstin VARCHAR(20);
+ALTER TABLE tms_organizations ADD COLUMN IF NOT EXISTS email VARCHAR(255);
+
+-- V33: Mobile SMS one-time verification codes (for registration, forms, and login OTP)
+CREATE TABLE IF NOT EXISTS mobile_otps (
+    id             UUID PRIMARY KEY,
+    phone          VARCHAR(320) NOT NULL,
+    purpose        VARCHAR(32) NOT NULL DEFAULT 'VERIFY',
+    code_hash      VARCHAR(128) NOT NULL,
+    expires_at     TIMESTAMP WITH TIME ZONE NOT NULL,
+    attempts       INT NOT NULL DEFAULT 0,
+    consumed_at    TIMESTAMP WITH TIME ZONE,
+    client_ip_hash VARCHAR(64),
+    created_at     TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_mobile_otps_lookup ON mobile_otps(phone, purpose, created_at DESC);

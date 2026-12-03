@@ -85,8 +85,8 @@ export const LiveTrackingPage: React.FC = () => {
         </div>
 
         {/* Tracking Search & Mode Switcher Bar */}
-        <div className="bg-white rounded-2xl p-4 sm:p-5 border border-[#E2DED5] shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
-          <form onSubmit={handleSearch} className="flex-1 w-full flex items-center gap-2 max-w-xl">
+        <div className="bg-white rounded-2xl p-4 sm:p-5 border border-[#E2DED5] shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <form onSubmit={handleSearch} className="flex-1 w-full flex flex-col sm:flex-row items-stretch sm:items-center gap-2 max-w-xl">
             <div className="relative flex-1">
               <Search className="absolute left-3.5 top-3.5 w-4 h-4 text-[#8C887B]" />
               <input
@@ -102,7 +102,7 @@ export const LiveTrackingPage: React.FC = () => {
             </div>
             <button
               type="submit"
-              className="px-5 py-2.5 rounded-xl bg-[#D9531E] text-white text-sm font-bold hover:bg-[#C24514] transition-colors"
+              className="px-5 py-2.5 rounded-xl bg-[#D9531E] text-white text-sm font-bold hover:bg-[#C24514] transition-colors shrink-0"
             >
               Track
             </button>
@@ -110,7 +110,7 @@ export const LiveTrackingPage: React.FC = () => {
 
           {/* Show route vs network switcher only after shipment relationship is verified */}
           {verifiedTrip ? (
-            <div className="flex items-center gap-2 bg-[#F4F1EA] p-1.5 rounded-xl w-full md:w-auto justify-center">
+            <div className="flex flex-wrap items-center gap-2 bg-[#F4F1EA] p-1.5 rounded-xl w-full md:w-auto justify-center">
               <button
                 type="button"
                 onClick={() => handleModeChange('corridor')}
@@ -149,6 +149,41 @@ export const LiveTrackingPage: React.FC = () => {
           <p role="alert" className="flex items-start gap-2 text-sm text-[#B3261E] bg-[#FBE7E5] rounded-xl px-4 py-3">
             <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" /> {problem}
           </p>
+        )}
+
+        {/* Quick selector for signed-in users with linked shipments */}
+        {signedIn && !tmsLoading && data.trips.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span className="font-bold text-[#625E58]">Your verified shipments:</span>
+            {data.trips.slice(0, 6).map((t) => {
+              const target = t.vehicle_no || t.ref;
+              const isSelected = searched && sameVehicleOrRef(searched, t);
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => {
+                    const upper = target.toUpperCase();
+                    setSearchRef(upper);
+                    setSearched(upper);
+                    setProblem(null);
+                    setSearchParams((prev) => {
+                      const next = new URLSearchParams(prev);
+                      next.set('ref', upper);
+                      return next;
+                    });
+                  }}
+                  className={`px-3 py-1.5 rounded-full font-semibold border transition-colors ${
+                    isSelected
+                      ? 'bg-[#D9531E] text-white border-[#D9531E]'
+                      : 'bg-[#FAF8F5] text-[#171717] border-[#E2DED5] hover:border-[#D9531E]'
+                  }`}
+                >
+                  {target} ({t.from_city.toUpperCase()} → {t.to_city.toUpperCase()})
+                </button>
+              );
+            })}
+          </div>
         )}
 
         {/* Visitors verify their relationship to the shipment before seeing any vehicle's live position */}
@@ -192,15 +227,14 @@ export const LiveTrackingPage: React.FC = () => {
           {verifiedTrip && match && viewMode === 'corridor' ? (
             <LiveTruckRouteMap
               trip={match}
-              height={560}
               showDetailsCard={true}
             />
           ) : (
-            <div className="p-2 bg-[#141412] min-h-[640px]">
+            <div className="p-2 bg-[#141412] h-[400px] sm:h-[520px] lg:h-[640px]">
               <IndiaOrangeNetworkMap
                 selectedTrip={verifiedTrip ? match : null}
                 showCorridors={verifiedTrip}
-                height={640}
+                height="100%"
               />
             </div>
           )}

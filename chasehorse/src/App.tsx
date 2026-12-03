@@ -32,6 +32,7 @@ const LocLinkPage = page(() => import('@/pages/LocLinkPage'), 'LocLinkPage');
 const SetPasswordPage = page(() => import('@/pages/PasswordPages'), 'SetPasswordPage');
 const ForgotPasswordPage = page(() => import('@/pages/PasswordPages'), 'ForgotPasswordPage');
 const RegistrationClosedPage = page(() => import('@/pages/PasswordPages'), 'RegistrationClosedPage');
+const NoPortalPage = page(() => import('@/pages/PasswordPages'), 'NoPortalPage');
 const AccountsPage = page(() => import('@/pages/AccountsPage'), 'AccountsPage');
 
 // Shared portal pages
@@ -63,6 +64,9 @@ const DriverHandoversPage = page(() => import('@/pages/DriverHandoversPage'), 'D
 // Field worker
 const EmployeeDashboardPage = page(() => import('@/pages/EmployeeDashboardPage'), 'EmployeeDashboardPage');
 const NearbyPage = page(() => import('@/pages/NearbyPage'), 'NearbyPage');
+
+// Driver
+const DriverDashboardPage = page(() => import('@/pages/DriverDashboardPage'), 'DriverDashboardPage');
 
 // Customer
 const CustomerDashboardPage = page(() => import('@/pages/CustomerDashboardPage'), 'CustomerDashboardPage');
@@ -101,6 +105,7 @@ export default function App() {
                     <Route path="reset-password" element={<SetPasswordPage />} />
                     <Route path="forgot-password" element={<ForgotPasswordPage />} />
                     <Route path="pending-approval" element={<PendingApprovalPage />} />
+                    <Route path="no-portal" element={<NoPortalPage />} />
                     <Route path="partners/register" element={<Navigate to="/partners" replace />} />
                     <Route path="partners/register/:partnerType" element={<RegistrationClosedPage />} />
                     {/* Driver phone page: no login, needs a valid active-trip link */}
@@ -146,6 +151,9 @@ export default function App() {
                       <Route path="nearby" element={<NearbyPage />} />
                       <Route path="employee/transport" element={<TmsPage />} />
                       <Route path="employee/profile" element={<EmployeeProfilePage />} />
+
+                      {/* Driver (own trips and the driver app only) */}
+                      <Route path="driver/dashboard" element={<DriverDashboardPage />} />
 
                       {/* Customer */}
                       <Route path="customer/dashboard" element={<CustomerDashboardPage />} />

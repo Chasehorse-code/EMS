@@ -231,7 +231,8 @@ class AccountServiceIntegrationTest {
 
     private UUID clientCompany(String name, String gstin) {
         UUID id = UUID.randomUUID();
-        jdbc.update("INSERT INTO tms_organizations (id, kind, name, gstin) VALUES (?, 'client', ?, ?)", id, name, gstin);
+        jdbc.update("INSERT INTO tms_organizations (id, kind, name, gstin, email) VALUES (?, 'client', ?, ?, 'accounts@apex.example.com')",
+            id, name, gstin);
         return id;
     }
 
@@ -253,6 +254,26 @@ class AccountServiceIntegrationTest {
             .contains("/set-password?token_hash=hashed-1&type=invite&next=%2Flive-market%2Ftracking%3Fref%3DAP032026")
             .contains("linked to Apex Retail");
         assertThat(jdbc.queryForObject("SELECT outcome FROM tracking_access_requests WHERE user_id = ?", String.class, user)).isEqualTo("CREATED");
+    }
+
+    @Test
+    @DisplayName("Security: a stranger who knows a company's public GSTIN is NOT linked to its shipments; admins review it")
+    void trackingAccessGstinAloneDoesNotLink() {
+        clientCompany("Apex Retail", "36ABCDE1234F1Z5");
+
+        var res = accounts.requestTrackingAccess("someone@gmail.com", "Not Apex", "Apex Retail",
+            "9876543210", "36ABCDE1234F1Z5", null);
+
+        assertThat(res.outcome()).isEqualTo("CREATED");
+        assertThat(res.companyLinked()).isFalse();
+        assertThat(res.companyName()).isNull();
+        assertThat(jdbc.queryForObject("SELECT tms_org_id FROM app_profiles WHERE email = 'someone@gmail.com'", UUID.class)).isNull();
+        assertThat(jdbc.queryForObject("SELECT outcome FROM tracking_access_requests WHERE email = 'someone@gmail.com'", String.class))
+            .isEqualTo("CREATED_REVIEW");
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM notifications WHERE user_id = ? AND type = 'TRACKING_ACCESS'", Integer.class, admin))
+            .isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT body_text FROM email_outbox WHERE template = 'TRACKING_ACCESS'", String.class))
+            .doesNotContain("Apex Retail, so");
     }
 
     @Test

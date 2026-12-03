@@ -40,6 +40,8 @@ export const PartnerApplyPage: React.FC = () => {
               onDone={() => setSent(null)}
               doneLabel="Submit another application"
               offline={APP_CONFIG.PARTNER_FORMS_OFFLINE}
+              redirectTo="/partners"
+              redirectLabel="Partners"
             />
           ) : (
             <OnFieldOnboardingForm onSent={(receipt, email, whatsappText) => setSent({ receipt, email, whatsappText })} />

@@ -10,6 +10,7 @@ import {
   Shield,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import { homePathForRoles } from '@/config/access';
 import { ChaseHorseLogo } from '@/components/ui/ChaseHorseLogo';
 
 type BlockedStatus = 'PENDING' | 'REJECTED' | 'SUSPENDED' | 'BLOCKED';
@@ -42,13 +43,7 @@ const STATUS_COPY: Record<BlockedStatus, { title: string; summary: string; badge
 };
 
 /** The signed-in home for an active account, by role. */
-function activeHome(roles: string[] | undefined): string {
-  const upper = (roles ?? []).map((r) => r.toUpperCase());
-  if (upper.some((r) => ['ADMIN', 'MANAGER', 'OPERATIONS', 'PARTNER'].includes(r))) return '/overview';
-  if (upper.includes('ENQUIRY_MANAGER')) return '/enquiries';
-  if (upper.includes('CUSTOMER')) return '/customer/dashboard';
-  return '/employee/dashboard';
-}
+const activeHome = homePathForRoles;
 
 export function PendingApprovalPage() {
   const { user, profile, refreshProfile, signOut } = useAuth();

@@ -6,6 +6,7 @@ import confetti from 'canvas-confetti';
 import { VerifiedEmailField } from '../../components/enquiries/VerifiedEmailField';
 import { useEnquiry } from '../../components/enquiries/useEnquiry';
 import { EnquiryError } from '../../components/enquiries/EnquiryReceiptCard';
+import { formatMobile10Input, isValidMobile10, MOBILE_10_ERROR } from '../../lib/enquiries';
 
 /** Searchable, filterable list of open roles with the details & apply modal. */
 export const JobsBoard: React.FC<{ initialDept?: string }> = ({ initialDept = 'All' }) => {
@@ -16,6 +17,7 @@ export const JobsBoard: React.FC<{ initialDept?: string }> = ({ initialDept = 'A
   // Application form state
   const [applicantName, setApplicantName] = useState('');
   const [applicantPhone, setApplicantPhone] = useState('');
+  const [formErrors, setFormErrors] = useState<{ name?: string; phone?: string }>({});
   const enquiry = useEnquiry();
   const [applied, setApplied] = useState(false);
   const [appId, setAppId] = useState('');
@@ -32,10 +34,15 @@ export const JobsBoard: React.FC<{ initialDept?: string }> = ({ initialDept = 'A
   const handleApply = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedJob) return;
+    const errs: { name?: string; phone?: string } = {};
+    if (applicantName.trim().length < 2) errs.name = 'Enter your full name.';
+    if (!isValidMobile10(applicantPhone)) errs.phone = MOBILE_10_ERROR;
+    setFormErrors(errs);
+    if (errs.name || errs.phone) return;
     const receipt = await enquiry.submit({
       formType: 'CAREERS',
-      name: applicantName,
-      phone: applicantPhone,
+      name: applicantName.trim(),
+      phone: applicantPhone.trim(),
       city: selectedJob.location,
       details: { Role: selectedJob.title, Department: selectedJob.department, Location: selectedJob.location },
     });
@@ -195,7 +202,7 @@ export const JobsBoard: React.FC<{ initialDept?: string }> = ({ initialDept = 'A
                   </div>
 
                   {/* Application Form */}
-                  <form onSubmit={handleApply} className="p-5 bg-[#FAF8F5] rounded-2xl border border-[#E2DED5] space-y-4">
+                  <form onSubmit={handleApply} noValidate className="p-5 bg-[#FAF8F5] rounded-2xl border border-[#E2DED5] space-y-4">
                     <h4 className="font-bold text-xs uppercase tracking-wider text-[#171717]">
                       Submit Your Application
                     </h4>
@@ -207,22 +214,26 @@ export const JobsBoard: React.FC<{ initialDept?: string }> = ({ initialDept = 'A
                           type="text"
                           required
                           value={applicantName}
-                          onChange={(e) => setApplicantName(e.target.value)}
+                          onChange={(e) => { setApplicantName(e.target.value); setFormErrors((p) => ({ ...p, name: undefined })); }}
                           placeholder="e.g. Priya Sharma"
                           className="w-full px-3 py-2 bg-white border border-[#E2DED5] rounded-xl focus:outline-none"
                         />
+                        {formErrors.name && <p className="text-[11px] font-semibold text-red-600">{formErrors.name}</p>}
                       </div>
 
                       <div className="space-y-1">
-                        <label className="font-bold text-[#171717]">Phone / WhatsApp *</label>
+                        <label className="font-bold text-[#171717]">Mobile Number (10 digits) *</label>
                         <input
                           type="tel"
+                          maxLength={10}
+                          inputMode="numeric"
                           required
                           value={applicantPhone}
-                          onChange={(e) => setApplicantPhone(e.target.value)}
-                          placeholder="+91 98765 43210"
+                          onChange={(e) => { setApplicantPhone(formatMobile10Input(e.target.value)); setFormErrors((p) => ({ ...p, phone: undefined })); }}
+                          placeholder="9876543210"
                           className="w-full px-3 py-2 bg-white border border-[#E2DED5] rounded-xl focus:outline-none"
                         />
+                        {formErrors.phone && <p className="text-[11px] font-semibold text-red-600">{formErrors.phone}</p>}
                       </div>
                     </div>
 

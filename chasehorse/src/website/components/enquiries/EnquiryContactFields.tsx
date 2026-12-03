@@ -1,6 +1,12 @@
 import React from 'react';
 import { VerifiedEmailField, type VerifiedEmailFieldProps } from './VerifiedEmailField';
-import { COMPANY_NAME_PATTERN, COMPANY_NAME_ERROR } from '../../lib/enquiries';
+import {
+  COMPANY_NAME_PATTERN,
+  COMPANY_NAME_ERROR,
+  formatMobile10Input,
+  isValidMobile10,
+  MOBILE_10_ERROR,
+} from '../../lib/enquiries';
 
 export interface EnquiryContact {
   name: string;
@@ -11,7 +17,7 @@ export interface EnquiryContact {
 export const EMPTY_CONTACT: EnquiryContact = { name: '', phone: '', company: '' };
 
 export const isContactComplete = (c: EnquiryContact) =>
-  c.name.trim().length >= 2 && c.phone.replace(/\D/g, '').length >= 10;
+  c.name.trim().length >= 2 && isValidMobile10(c.phone);
 
 interface Props {
   value: EnquiryContact;
@@ -33,7 +39,9 @@ export const EnquiryContactFields: React.FC<Props> = ({ value, onChange, emailFi
     ? 'w-full px-3 py-2.5 bg-[#222] border border-[#333] text-white rounded-xl focus:outline-none focus:border-[#C8582F] placeholder:text-[#777]'
     : 'w-full px-3 py-2.5 bg-[#FAF8F5] border border-[#E2DED5] text-[#171717] rounded-xl focus:outline-none focus:border-[#C8582F]';
   const labelCls = dark ? 'font-bold text-white' : 'font-bold text-[#171717]';
-  const set = (key: keyof EnquiryContact) => (e: React.ChangeEvent<HTMLInputElement>) => onChange({ ...value, [key]: e.target.value });
+  const set = (key: keyof EnquiryContact) => (e: React.ChangeEvent<HTMLInputElement>) =>
+    onChange({ ...value, [key]: key === 'phone' ? formatMobile10Input(e.target.value) : e.target.value });
+  const phoneInvalid = value.phone.length > 0 && !isValidMobile10(value.phone);
 
   return (
     <fieldset className="space-y-3 text-xs">
@@ -47,9 +55,10 @@ export const EnquiryContactFields: React.FC<Props> = ({ value, onChange, emailFi
             placeholder="e.g. Anand Verma" className={inputCls} />
         </div>
         <div className="space-y-1">
-          <label className={labelCls} htmlFor={`${idPrefix}-phone`}>Mobile number *</label>
-          <input id={`${idPrefix}-phone`} required type="tel" autoComplete="tel" inputMode="tel" value={value.phone}
-            onChange={set('phone')} placeholder="+91 98765 43210" className={inputCls} />
+          <label className={labelCls} htmlFor={`${idPrefix}-phone`}>Mobile number (10 digits) *</label>
+          <input id={`${idPrefix}-phone`} required type="tel" maxLength={10} autoComplete="tel-national" inputMode="numeric" value={value.phone}
+            onChange={set('phone')} placeholder="9876543210" aria-invalid={phoneInvalid} className={inputCls} />
+          {phoneInvalid && <p role="alert" className="text-[11px] font-semibold text-red-600">{MOBILE_10_ERROR}</p>}
         </div>
         {withCompany && (
           <div className="space-y-1 sm:col-span-2">

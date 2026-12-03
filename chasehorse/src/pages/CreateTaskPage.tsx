@@ -29,14 +29,6 @@ import { OPERATIONAL_HUBS } from '@/config/locations';
 import type { ChecklistDraftItem, ParsedChecklistReport } from '@/utils/checklistExcel';
 import { FIELD_SERVICE_OPTIONS, type Task, type TaskCategory, type TaskPriority } from '@/types';
 
-const CATEGORIES: TaskCategory[] = [
-  'Shelf audit',
-  'Site survey',
-  'Signage check',
-  'Equipment inspection',
-  'Delivery proof',
-];
-
 const PRIORITIES: TaskPriority[] = ['low', 'normal', 'high', 'urgent'];
 
 interface CustomItem {
@@ -48,7 +40,7 @@ interface CustomItem {
 
 interface FormErrors {
   title?: string;
-  category?: string;
+  services?: string;
   priority?: string;
   description?: string;
   areaKey?: string;
@@ -73,7 +65,7 @@ export function CreateTaskPage() {
   // Form State
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [category, setCategory] = useState<TaskCategory>('Shelf audit');
+  const [excelCategory, setExcelCategory] = useState<TaskCategory>('Shelf audit');
   const [priority, setPriority] = useState<TaskPriority>('normal');
   const [areaKey, setAreaKey] = useState('central');
   const [address, setAddress] = useState('');
@@ -114,9 +106,10 @@ export function CreateTaskPage() {
   const [networkError, setNetworkError] = useState<string | null>(null);
   const [createdTask, setCreatedTask] = useState<Task | null>(null);
 
-  // Derive template selection for template mode
+  // Derive template selection and effective category from chosen services
+  const effectiveCategory = (selectedServices[0] || 'Field Operation') as TaskCategory;
   const templateId =
-    templateOverride || templates.find((t) => t.category === category)?.id || templates[0]?.id || '';
+    templateOverride || templates.find((t) => t.category === effectiveCategory)?.id || templates[0]?.id || '';
   const selectedTemplate = templates.find((t) => t.id === templateId);
 
   // Customer identity
@@ -188,7 +181,7 @@ export function CreateTaskPage() {
     try {
       const created = await api.createChecklist({
         name: cleanName,
-        category,
+        category: excelCategory,
         items: validItems.map((item, idx) => ({
           label: item.label.trim(),
           required: item.required,
@@ -220,8 +213,8 @@ export function CreateTaskPage() {
       errs.title = 'Title must be at least 5 characters.';
     }
 
-    if (!category) {
-      errs.category = 'Task category is required.';
+    if (selectedServices.length === 0) {
+      errs.services = 'Select at least one service.';
     }
 
     if (!priority) {
@@ -308,7 +301,7 @@ export function CreateTaskPage() {
       if (checklistMode === 'custom') {
         const createdTpl = await api.createChecklist({
           name: customTemplateName.trim() || `${title.trim()} Checklist`,
-          category,
+          category: effectiveCategory,
           items: customItems.map((item, idx) => ({
             label: item.label.trim(),
             required: item.required,
@@ -328,7 +321,7 @@ export function CreateTaskPage() {
       const task = await api.createTask({
         title: title.trim(),
         description: description.trim(),
-        category,
+        category: effectiveCategory,
         services: selectedServices,
         priority,
         customerId,
@@ -356,7 +349,6 @@ export function CreateTaskPage() {
   function handleReset() {
     setTitle('');
     setDescription('');
-    setCategory('Shelf audit');
     setPriority('normal');
     setAreaKey('central');
     setAddress('');
@@ -486,45 +478,103 @@ export function CreateTaskPage() {
               hint="Concise title summarizing what needs to be verified."
             />
 
-            {/* Category & Priority */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-              <SelectField
-                label="Category"
-                required
-                value={category}
-                disabled={isSubmitting}
-                onChange={(e) => {
-                  const newCategory = e.target.value as TaskCategory;
-                  setCategory(newCategory);
-                  setTemplateOverride('');
-                  if (errors.category) setErrors((prev) => ({ ...prev, category: undefined }));
-                }}
-                error={errors.category}
-              >
-                {CATEGORIES.map((cat) => (
-                  <option key={cat} value={cat}>
-                    {cat}
-                  </option>
-                ))}
-              </SelectField>
+            {/* Services (multi-select) & Priority (single-choice buttons) */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+              <div>
+                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, color: 'var(--color-text, #111315)', marginBottom: '0.45rem' }}>
+                  Services <span style={{ color: 'var(--color-primary, #e8541e)' }}>*</span>
+                </label>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }} role="group" aria-label="Field services">
+                  {FIELD_SERVICE_OPTIONS.map((service) => {
+                    const active = selectedServices.includes(service);
+                    return (
+                      <button
+                        key={service}
+                        type="button"
+                        aria-pressed={active}
+                        disabled={isSubmitting}
+                        onClick={() => {
+                          setSelectedServices((prev) =>
+                            prev.includes(service) ? prev.filter((s) => s !== service) : [...prev, service]
+                          );
+                          if (errors.services) setErrors((prev) => ({ ...prev, services: undefined }));
+                        }}
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '6px',
+                          padding: '7px 12px',
+                          borderRadius: '999px',
+                          fontSize: '0.8rem',
+                          fontWeight: 600,
+                          cursor: isSubmitting ? 'not-allowed' : 'pointer',
+                          border: active
+                            ? '1.5px solid var(--color-primary, #e8541e)'
+                            : '1px solid var(--color-border, rgba(0,0,0,0.14))',
+                          backgroundColor: active ? 'rgba(232, 84, 30, 0.1)' : 'var(--surface-1, #ffffff)',
+                          color: active ? '#c2410c' : 'var(--color-text, #111315)',
+                          transition: 'all 0.15s ease',
+                        }}
+                      >
+                        {active && <Check size={13} aria-hidden />}
+                        <span>{service}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+                {errors.services && (
+                  <p style={{ margin: '6px 0 0 0', fontSize: '0.775rem', fontWeight: 600, color: '#dc2626' }}>
+                    {errors.services}
+                  </p>
+                )}
+              </div>
 
-              <SelectField
-                label="Priority"
-                required
-                value={priority}
-                disabled={isSubmitting}
-                onChange={(e) => {
-                  setPriority(e.target.value as TaskPriority);
-                  if (errors.priority) setErrors((prev) => ({ ...prev, priority: undefined }));
-                }}
-                error={errors.priority}
-              >
-                {PRIORITIES.map((p) => (
-                  <option key={p} value={p}>
-                    {p.charAt(0).toUpperCase() + p.slice(1)}
-                  </option>
-                ))}
-              </SelectField>
+              <div>
+                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, color: 'var(--color-text, #111315)', marginBottom: '0.45rem' }}>
+                  Priority <span style={{ color: 'var(--color-primary, #e8541e)' }}>*</span>
+                </label>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }} role="radiogroup" aria-label="Task priority">
+                  {PRIORITIES.map((p) => {
+                    const active = priority === p;
+                    return (
+                      <button
+                        key={p}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        disabled={isSubmitting}
+                        onClick={() => {
+                          setPriority(p);
+                          if (errors.priority) setErrors((prev) => ({ ...prev, priority: undefined }));
+                        }}
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '6px',
+                          padding: '7px 14px',
+                          borderRadius: '10px',
+                          fontSize: '0.82rem',
+                          fontWeight: 700,
+                          cursor: isSubmitting ? 'not-allowed' : 'pointer',
+                          border: active
+                            ? '1.5px solid var(--color-primary, #e8541e)'
+                            : '1px solid var(--color-border, rgba(0,0,0,0.14))',
+                          backgroundColor: active ? 'rgba(232, 84, 30, 0.12)' : 'var(--surface-1, #ffffff)',
+                          color: active ? '#c2410c' : 'var(--color-text, #111315)',
+                          transition: 'all 0.15s ease',
+                        }}
+                      >
+                        {p.charAt(0).toUpperCase() + p.slice(1)}
+                      </button>
+                    );
+                  })}
+                </div>
+                {errors.priority && (
+                  <p style={{ margin: '6px 0 0 0', fontSize: '0.775rem', fontWeight: 600, color: '#dc2626' }}>
+                    {errors.priority}
+                  </p>
+                )}
+              </div>
             </div>
 
             {/* Instructions */}
@@ -656,55 +706,6 @@ export function CreateTaskPage() {
               )}
             </div>
 
-            {/* Services Multi-Selection */}
-            <div style={{ borderTop: '1px solid var(--color-border, rgba(0,0,0,0.08))', paddingTop: '1.25rem' }}>
-              <div style={{ marginBottom: '0.75rem' }}>
-                <label style={{ display: 'block', fontSize: '0.9rem', fontWeight: 700, color: 'var(--color-text, #111315)' }}>
-                  Services
-                </label>
-                <p style={{ margin: '2px 0 0 0', fontSize: '0.775rem', color: 'var(--muted)' }}>
-                  Select one or more field services required for this task. Selected services appear on the Admin &amp; Ops dashboard.
-                </p>
-              </div>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }} role="group" aria-label="Field services">
-                {FIELD_SERVICE_OPTIONS.map((service) => {
-                  const active = selectedServices.includes(service);
-                  return (
-                    <button
-                      key={service}
-                      type="button"
-                      aria-pressed={active}
-                      disabled={isSubmitting}
-                      onClick={() =>
-                        setSelectedServices((prev) =>
-                          prev.includes(service) ? prev.filter((s) => s !== service) : [...prev, service]
-                        )
-                      }
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '6px',
-                        padding: '7px 12px',
-                        borderRadius: '999px',
-                        fontSize: '0.8rem',
-                        fontWeight: 600,
-                        cursor: isSubmitting ? 'not-allowed' : 'pointer',
-                        border: active
-                          ? '1.5px solid var(--color-primary, #e8541e)'
-                          : '1px solid var(--color-border, rgba(0,0,0,0.14))',
-                        backgroundColor: active ? 'rgba(232, 84, 30, 0.1)' : 'var(--surface-1, #ffffff)',
-                        color: active ? '#c2410c' : 'var(--color-text, #111315)',
-                        transition: 'all 0.15s ease',
-                      }}
-                    >
-                      {active && <Check size={13} aria-hidden />}
-                      <span>{service}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
             {/* Checklist Mode Toggle */}
             <div style={{ borderTop: '1px solid var(--color-border, rgba(0,0,0,0.08))', paddingTop: '1.25rem' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '1rem' }}>
@@ -772,8 +773,8 @@ export function CreateTaskPage() {
                     setSavedExcelTemplateId(null);
                     if (errors.excelTemplateName) setErrors((prev) => ({ ...prev, excelTemplateName: undefined }));
                   }}
-                  category={category}
-                  onCategoryChange={(cat) => setCategory(cat)}
+                  category={excelCategory}
+                  onCategoryChange={(cat) => setExcelCategory(cat)}
                   items={excelItems}
                   onItemsChange={(nextItems) => {
                     setExcelItems(nextItems);

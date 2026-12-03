@@ -4,6 +4,7 @@ import { ArrowLeft, CheckCircle2, Eye, EyeOff, Lock, Mail } from 'lucide-react';
 import { supabase } from '@/config/supabase';
 import { http } from '@/api/httpClient';
 import { ChaseHorseLogo } from '@/components/ui/ChaseHorseLogo';
+import { useAuth } from '@/context/AuthContext';
 
 /*
  * Password pages that every account uses:
@@ -62,6 +63,17 @@ export function SetPasswordPage() {
   const [show, setShow] = useState(false);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+  const [redirectIn, setRedirectIn] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (redirectIn === null) return;
+    if (redirectIn <= 0) {
+      navigate(next ?? '/login', { replace: true });
+      return;
+    }
+    const t = window.setTimeout(() => setRedirectIn((c) => (c !== null ? c - 1 : null)), 1000);
+    return () => window.clearTimeout(t);
+  }, [redirectIn, navigate, next]);
 
   useEffect(() => {
     let cancelled = false;
@@ -99,6 +111,7 @@ export function SetPasswordPage() {
       const { error: err } = await supabase.auth.updateUser({ password: pw });
       if (err) throw err;
       setStage('done');
+      setRedirectIn(4);
     } catch (err: any) {
       setError(err?.message || 'Could not save the password. Try again.');
     } finally {
@@ -131,6 +144,11 @@ export function SetPasswordPage() {
         <button type="button" style={ui.button} onClick={() => navigate(next ?? '/login', { replace: true })}>
           {next?.startsWith('/live-market/tracking') ? 'Continue to live tracking' : 'Continue'}
         </button>
+        {redirectIn !== null && (
+          <p style={{ ...ui.sub, textAlign: 'center', fontSize: '.8rem' }}>
+            Redirecting in {redirectIn}s…
+          </p>
+        )}
       </Shell>
     );
   }
@@ -236,6 +254,28 @@ export function RegistrationClosedPage() {
         or <Link to="/contact">contact us</Link>.
       </p>
       <Link to="/login" style={{ ...ui.button, textAlign: 'center', textDecoration: 'none' }}>I have an account: sign in</Link>
+    </Shell>
+  );
+}
+
+/** A signed-in, active account that has no portal (no recognised role). Never falls back to another portal. */
+export function NoPortalPage() {
+  const { signOut } = useAuth();
+  const navigate = useNavigate();
+  return (
+    <Shell>
+      <h1 style={ui.h1}>No portal for this account yet</h1>
+      <p style={ui.sub}>
+        Your account is active but has no account type, so there is no dashboard to open. Ask your Chasehorse admin to set
+        your account type in Accounts.
+      </p>
+      <button
+        type="button"
+        style={ui.button}
+        onClick={async () => { await signOut(); navigate('/login', { replace: true }); }}
+      >
+        Sign out
+      </button>
     </Shell>
   );
 }

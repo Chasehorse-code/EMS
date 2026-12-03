@@ -14,7 +14,9 @@ export type Role =
   | 'operations'
   | 'field_worker'
   // Enquiry Management System desk (contact@ account): website enquiries only.
-  | 'enquiry_manager';
+  | 'enquiry_manager'
+  // Truck driver: own trips and the driver app only.
+  | 'driver';
 
 export type EmployeeSubRole = 'manager' | 'field_worker';
 
@@ -86,7 +88,8 @@ export type TaskCategory =
   | 'Site survey'
   | 'Signage check'
   | 'Equipment inspection'
-  | 'Delivery proof';
+  | 'Delivery proof'
+  | (string & {});
 
 export type TaskStatus =
   | 'open'

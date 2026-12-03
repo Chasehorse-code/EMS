@@ -279,12 +279,16 @@ public class AccountService {
             throw ApiException.badRequest("Enter a valid 15-character GST number, e.g. 36ABCDE1234F1Z5.");
         }
 
-        record Org(UUID id, String name) {}
+        record Org(UUID id, String name, String email) {}
         List<Org> orgs = jdbc.query("""
-            SELECT id, name FROM tms_organizations
+            SELECT id, name, email FROM tms_organizations
             WHERE kind = 'client' AND upper(replace(replace(coalesce(gstin, ''), ' ', ''), '-', '')) = ?
-            """, (rs, n) -> new Org(rs.getObject("id", UUID.class), rs.getString("name")), gstin);
-        Org org = orgs.size() == 1 ? orgs.get(0) : null;
+            """, (rs, n) -> new Org(rs.getObject("id", UUID.class), rs.getString("name"), rs.getString("email")), gstin);
+        Org matched = orgs.size() == 1 ? orgs.get(0) : null;
+        // A GST number is public (it is printed on every invoice), so it alone never proves someone works for
+        // the company. Link automatically only when the verified e-mail is on the company's own registered
+        // e-mail domain; otherwise staff review the request (tracking_access_requests keeps the matched company).
+        Org org = matched != null && sameCompanyDomain(email, matched.email()) ? matched : null;
 
         record Existing(UUID id, UUID orgId, boolean customer) {}
         List<Existing> existing = jdbc.query("""
@@ -302,7 +306,8 @@ public class AccountService {
                 jdbc.update("UPDATE app_profiles SET tms_org_id = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?", org.id(), e.id());
                 linked = true;
             }
-            recordTrackingRequest(requestId, e.id(), email, name, company, phone, gstin, org != null ? org.id() : null, "EXISTING_ACCOUNT");
+            recordTrackingRequest(requestId, e.id(), email, name, company, phone, gstin, matched != null ? matched.id() : null,
+                linked ? "EXISTING_ACCOUNT" : "EXISTING_ACCOUNT_REVIEW");
             return new TrackingAccessResult("EXISTING_ACCOUNT", email, linked, org != null ? org.name() : null);
         }
 
@@ -327,7 +332,8 @@ public class AccountService {
             INSERT INTO account_invites (user_id, account_type, invited_by, invited_at, last_sent_at, send_count)
             VALUES (?, 'CUSTOMER', NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 1)
             """, userId);
-        recordTrackingRequest(requestId, userId, email, name, company, phone, gstin, org != null ? org.id() : null, "CREATED");
+        recordTrackingRequest(requestId, userId, email, name, company, phone, gstin, matched != null ? matched.id() : null,
+            org != null ? "CREATED" : "CREATED_REVIEW");
 
         String next = nextPath != null && nextPath.startsWith("/") && !nextPath.startsWith("//") ? nextPath : "/live-market/tracking";
         String url = mail.appUrl().replaceAll("/+$", "") + "/set-password?token_hash="
@@ -360,8 +366,9 @@ public class AccountService {
             INSERT INTO tracking_access_requests (id, user_id, email, name, company, phone, gstin, matched_org_id, outcome)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
             """, id, userId, email, name, company, phone, gstin, orgId, outcome);
-        if (orgId == null) {
-            // Nobody to track for yet: tell the admins so they can link the account to its company.
+        boolean review = outcome.endsWith("_REVIEW");
+        if (orgId == null || review) {
+            // Not linked yet: tell the admins so they can check the person and link the account to its company.
             List<UUID> admins = jdbc.query("""
                 SELECT p.id FROM app_profiles p WHERE p.account_status = 'ACTIVE'
                   AND EXISTS (SELECT 1 FROM app_role_assignments r WHERE r.user_id = p.id AND r.role = 'ADMIN')
@@ -371,8 +378,12 @@ public class AccountService {
                     INSERT INTO notifications (id, user_id, title, body, type, entity_type, entity_id)
                     VALUES (?, ?, ?, ?, 'TRACKING_ACCESS', 'PROFILE', ?)
                     """, UUID.randomUUID(), admin, "Tracking access: link " + company + " to its company",
-                    name + " (" + email + ", GST " + gstin + ") verified for Live Freight Tracking, but no customer company has this GST number. "
-                        + "Add the GST number to the company in Transport so they can see their shipments.", userId);
+                    orgId == null
+                        ? name + " (" + email + ", GST " + gstin + ") verified for Live Freight Tracking, but no customer company has this GST number. "
+                            + "Add the GST number to the company in Transport so they can see their shipments."
+                        : name + " (" + email + ", GST " + gstin + ") asked for Live Freight Tracking with a GST number that matches a customer company, "
+                            + "but the e-mail is not on that company's registered e-mail domain. Confirm the person works there before linking the account.",
+                    userId);
             }
         }
     }
@@ -500,4 +511,24 @@ public class AccountService {
         if (v.length() > max) throw ApiException.badRequest(field + " is too long.");
         return v;
     }
+
+    /** Free mail providers: an address there says nothing about which company someone works for. */
+    private static final java.util.Set<String> PUBLIC_MAIL_DOMAINS = java.util.Set.of(
+        "gmail.com", "googlemail.com", "yahoo.com", "yahoo.co.in", "yahoo.in", "outlook.com", "hotmail.com",
+        "live.com", "msn.com", "icloud.com", "me.com", "aol.com", "proton.me", "protonmail.com", "rediffmail.com",
+        "zoho.com", "zohomail.in", "gmx.com", "mail.com", "yandex.com");
+
+    /** True when both addresses are on the same company domain (not a free mail provider). */
+    static boolean sameCompanyDomain(String email, String companyEmail) {
+        String a = domainOf(email);
+        String b = domainOf(companyEmail);
+        return !a.isEmpty() && a.equals(b) && !PUBLIC_MAIL_DOMAINS.contains(a);
+    }
+
+    private static String domainOf(String address) {
+        if (address == null) return "";
+        int at = address.trim().lastIndexOf('@');
+        return at < 0 ? "" : address.trim().substring(at + 1).toLowerCase(Locale.ROOT);
+    }
+
 }

@@ -5,7 +5,15 @@ import confetti from 'canvas-confetti';
 import { VerifiedEmailField } from '../enquiries/VerifiedEmailField';
 import { useEnquiry } from '../enquiries/useEnquiry';
 import { EnquiryError, EnquiryReceiptCard } from '../enquiries/EnquiryReceiptCard';
-import { COMPANY_NAME_PATTERN, COMPANY_NAME_ERROR, type EnquiryFormType } from '../../lib/enquiries';
+import {
+  COMPANY_NAME_PATTERN,
+  COMPANY_NAME_ERROR,
+  formatMobile10Input,
+  isValidCompanyName,
+  isValidMobile10,
+  MOBILE_10_ERROR,
+  type EnquiryFormType,
+} from '../../lib/enquiries';
 
 interface EnquiryModalProps {
   isOpen: boolean;
@@ -33,18 +41,26 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({
     serviceNeeded: defaultService || 'General GELP Consultation',
     message: '',
   });
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const enquiry = useEnquiry();
 
   if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const errs: Record<string, string> = {};
+    if (formData.name.trim().length < 2) errs.name = 'Enter your full name.';
+    if (!isValidCompanyName(formData.company)) errs.company = COMPANY_NAME_ERROR;
+    if (!isValidMobile10(formData.phone)) errs.phone = MOBILE_10_ERROR;
+    setFieldErrors(errs);
+    if (Object.keys(errs).length > 0) return;
+
     const receipt = await enquiry.submit({
       formType,
-      name: formData.name,
-      company: formData.company,
-      phone: formData.phone,
-      message: formData.message,
+      name: formData.name.trim(),
+      company: formData.company.trim(),
+      phone: formData.phone.trim(),
+      message: formData.message.trim(),
       details: {
         'Primary service area': formData.serviceNeeded,
         'Requested via': title,
@@ -108,7 +124,7 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({
               />
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="p-6 space-y-4">
+            <form onSubmit={handleSubmit} noValidate className="p-6 space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1">
                   <label className="text-xs font-bold text-[#171717]">Full Name *</label>
@@ -116,10 +132,11 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({
                     type="text"
                     required
                     value={formData.name}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    onChange={(e) => { setFormData({ ...formData, name: e.target.value }); setFieldErrors((p) => ({ ...p, name: '' })); }}
                     placeholder="e.g. Anand Verma"
                     className="w-full px-3 py-2 text-xs bg-white border border-[#E2DED5] rounded-xl focus:outline-none focus:border-[#C8582F]"
                   />
+                  {fieldErrors.name && <p className="text-[11px] font-semibold text-red-600">{fieldErrors.name}</p>}
                 </div>
 
                 <div className="space-y-1">
@@ -130,10 +147,11 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({
                     pattern={COMPANY_NAME_PATTERN}
                     title={COMPANY_NAME_ERROR}
                     value={formData.company}
-                    onChange={(e) => setFormData({ ...formData, company: e.target.value })}
+                    onChange={(e) => { setFormData({ ...formData, company: e.target.value }); setFieldErrors((p) => ({ ...p, company: '' })); }}
                     placeholder="e.g. Tata Autocomp"
                     className="w-full px-3 py-2 text-xs bg-white border border-[#E2DED5] rounded-xl focus:outline-none focus:border-[#C8582F]"
                   />
+                  {fieldErrors.company && <p className="text-[11px] font-semibold text-red-600">{fieldErrors.company}</p>}
                 </div>
               </div>
 
@@ -143,15 +161,18 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-xs font-bold text-[#171717]">Mobile Number *</label>
+                  <label className="text-xs font-bold text-[#171717]">Mobile Number (10 digits) *</label>
                   <input
                     type="tel"
+                    maxLength={10}
+                    inputMode="numeric"
                     required
                     value={formData.phone}
-                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                    placeholder="+91 98765 43210"
+                    onChange={(e) => { setFormData({ ...formData, phone: formatMobile10Input(e.target.value) }); setFieldErrors((p) => ({ ...p, phone: '' })); }}
+                    placeholder="9876543210"
                     className="w-full px-3 py-2 text-xs bg-white border border-[#E2DED5] rounded-xl focus:outline-none focus:border-[#C8582F]"
                   />
+                  {fieldErrors.phone && <p className="text-[11px] font-semibold text-red-600">{fieldErrors.phone}</p>}
                 </div>
               </div>
 

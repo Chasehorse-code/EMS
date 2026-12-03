@@ -1,5 +1,6 @@
-import React from 'react';
-import { CheckCircle2, MessageCircle } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { ArrowRight, CheckCircle2, MessageCircle } from 'lucide-react';
 import type { EnquiryReceipt } from '../../lib/enquiries';
 
 interface Props {
@@ -12,10 +13,36 @@ interface Props {
   tone?: 'light' | 'dark';
   /** Sent through WhatsApp rather than stored by the backend. */
   offline?: boolean;
+  /** Optional page to redirect to after confirmation. */
+  redirectTo?: string;
+  redirectLabel?: string;
 }
 
 /** Confirmation shown after a website form is stored in the Enquiry Management System. */
-export const EnquiryReceiptCard: React.FC<Props> = ({ receipt, email, whatsappUrl, onDone, doneLabel = 'Submit another', tone = 'light', offline = false }) => {
+export const EnquiryReceiptCard: React.FC<Props> = ({
+  receipt,
+  email,
+  whatsappUrl,
+  onDone,
+  doneLabel = 'Submit another',
+  tone = 'light',
+  offline = false,
+  redirectTo,
+  redirectLabel = 'Continue',
+}) => {
+  const navigate = useNavigate();
+  const [countdown, setCountdown] = useState<number | null>(() => (redirectTo ? 5 : null));
+
+  useEffect(() => {
+    if (!redirectTo || countdown === null) return;
+    if (countdown <= 0) {
+      navigate(redirectTo);
+      return;
+    }
+    const t = window.setTimeout(() => setCountdown((c) => (c !== null ? c - 1 : null)), 1000);
+    return () => window.clearTimeout(t);
+  }, [redirectTo, countdown, navigate]);
+
   const dark = tone === 'dark';
   const isTest = receipt.reference.startsWith('TEST-');
   return (
@@ -39,7 +66,24 @@ export const EnquiryReceiptCard: React.FC<Props> = ({ receipt, email, whatsappUr
       <div className={`inline-block px-4 py-2 rounded-xl font-mono text-sm font-bold ${dark ? 'bg-[#222]' : 'bg-[#FAF8F5] border border-[#E2DED5]'}`}>
         Reference: {receipt.reference}
       </div>
+      {redirectTo && countdown !== null && (
+        <p className={`text-xs ${dark ? 'text-[#AAA]' : 'text-[#625E58]'}`}>
+          Redirecting to {redirectLabel} in {countdown}s…{' '}
+          <button type="button" onClick={() => setCountdown(null)} className="underline font-semibold">
+            Stay here
+          </button>
+        </p>
+      )}
       <div className="flex flex-wrap justify-center gap-2 pt-1">
+        {redirectTo && (
+          <button
+            type="button"
+            onClick={() => navigate(redirectTo)}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-[#C8582F] text-white hover:bg-[#AE4A26]"
+          >
+            Go to {redirectLabel} <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        )}
         {whatsappUrl && (
           <a href={whatsappUrl} target="_blank" rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-[#25D366] text-white hover:opacity-90">
@@ -47,7 +91,7 @@ export const EnquiryReceiptCard: React.FC<Props> = ({ receipt, email, whatsappUr
           </a>
         )}
         {onDone && (
-          <button type="button" onClick={onDone}
+          <button type="button" onClick={() => { setCountdown(null); onDone(); }}
             className={`px-4 py-2 rounded-xl text-xs font-bold border ${dark ? 'border-[#444] hover:bg-[#222]' : 'border-[#E2DED5] hover:bg-[#FAF8F5]'}`}>
             {doneLabel}
           </button>

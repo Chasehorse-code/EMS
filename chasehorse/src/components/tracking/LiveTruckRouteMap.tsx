@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useTms } from '@/context/TmsContext';
 import { pct, ago, fmtT, fetchTmsLocations, type TmsTrip, type TmsLocation } from '@/api/tmsData';
+import { matchLocation } from '@/website/features/live-market/BookTruckRouteMap';
 
 // Fix Leaflet standard icon missing URL issues in Vite builds
 delete (L.Icon.Default.prototype as any)._getIconUrl;
@@ -117,7 +118,7 @@ export const LiveTruckRouteMap: React.FC<LiveTruckRouteMapProps> = ({
     return map;
   }, [data.cities]);
 
-  // Load GPS locations trail for the trip
+  // Load GPS locations trail for the trip (use real recorded waypoints or live ping without fabricating fake positions)
   useEffect(() => {
     let cancelled = false;
     if (activeTrip?.id) {
@@ -125,21 +126,20 @@ export const LiveTruckRouteMap: React.FC<LiveTruckRouteMapProps> = ({
         if (!cancelled) {
           if (locs && locs.length > 0) {
             setTrail(locs);
+          } else if (activeTrip.last_lat != null && activeTrip.last_lon != null) {
+            const fromLoc = matchLocation(activeTrip.from_name || activeTrip.from_city);
+            const from = cityCoords[activeTrip.from_city] || (fromLoc ? [fromLoc.lat, fromLoc.lng] : [17.385, 78.4867]);
+            setTrail([
+              { lat: from[0], lon: from[1], recorded_at: activeTrip.started_at || activeTrip.pickup_at, speed_kmh: 0 },
+              {
+                lat: +activeTrip.last_lat,
+                lon: +activeTrip.last_lon,
+                recorded_at: activeTrip.last_ping_at || new Date().toISOString(),
+                speed_kmh: activeTrip.last_speed_kmh ?? 0,
+              },
+            ]);
           } else {
-            // Generate simulated 5-minute historical waypoints if none exist
-            const from = cityCoords[activeTrip.from_city] || [17.385, 78.4867];
-            const to = cityCoords[activeTrip.to_city] || [16.5062, 80.648];
-            const currLat = activeTrip.last_lat ?? (from[0] + (to[0] - from[0]) * 0.7);
-            const currLon = activeTrip.last_lon ?? (from[1] + (to[1] - from[1]) * 0.7);
-
-            const simTrail: TmsLocation[] = [
-              { lat: from[0], lon: from[1], recorded_at: new Date(Date.now() - 30 * 60000).toISOString(), speed_kmh: 45 },
-              { lat: from[0] * 0.75 + currLat * 0.25, lon: from[1] * 0.75 + currLon * 0.25, recorded_at: new Date(Date.now() - 25 * 60000).toISOString(), speed_kmh: 55 },
-              { lat: from[0] * 0.5 + currLat * 0.5, lon: from[1] * 0.5 + currLon * 0.5, recorded_at: new Date(Date.now() - 15 * 60000).toISOString(), speed_kmh: 58 },
-              { lat: from[0] * 0.25 + currLat * 0.75, lon: from[1] * 0.25 + currLon * 0.75, recorded_at: new Date(Date.now() - 10 * 60000).toISOString(), speed_kmh: 50 },
-              { lat: currLat, lon: currLon, recorded_at: activeTrip.last_ping_at || new Date().toISOString(), speed_kmh: activeTrip.last_speed_kmh ?? 52 },
-            ];
-            setTrail(simTrail);
+            setTrail([]);
           }
         }
       });
@@ -147,7 +147,7 @@ export const LiveTruckRouteMap: React.FC<LiveTruckRouteMapProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [activeTrip?.id, activeTrip?.last_ping_at, cityCoords]);
+  }, [activeTrip?.id, activeTrip?.last_ping_at, activeTrip?.last_lat, activeTrip?.last_lon, cityCoords]);
 
   // Periodic 5-minute auto-refresh & second-by-second countdown ticker
   useEffect(() => {
@@ -207,8 +207,12 @@ export const LiveTruckRouteMap: React.FC<LiveTruckRouteMapProps> = ({
     if (!activeTrip) return;
 
     const bounds: [number, number][] = [];
-    const fromCoord = cityCoords[activeTrip.from_city] || [17.385, 78.4867];
-    const toCoord = cityCoords[activeTrip.to_city] || [16.5062, 80.648];
+    const fromMatched = matchLocation(activeTrip.from_name || activeTrip.from_city);
+    const toMatched = matchLocation(activeTrip.to_name || activeTrip.to_city);
+    const fromCoord: [number, number] =
+      cityCoords[activeTrip.from_city] || (fromMatched ? [fromMatched.lat, fromMatched.lng] : [17.385, 78.4867]);
+    const toCoord: [number, number] =
+      cityCoords[activeTrip.to_city] || (toMatched ? [toMatched.lat, toMatched.lng] : [16.5062, 80.648]);
 
     // 1. Origin Point (Green circle badge - Reference Image 2)
     const originIcon = L.divIcon({
@@ -281,43 +285,42 @@ export const LiveTruckRouteMap: React.FC<LiveTruckRouteMapProps> = ({
       bounds.push(...trailPts);
     }
 
-    // 5. Live Orange Truck Marker (Exact Replica of Reference Image 2)
-    const truckLat = activeTrip.last_lat != null ? +activeTrip.last_lat : fromCoord[0] * 0.35 + toCoord[0] * 0.65;
-    const truckLon = activeTrip.last_lon != null ? +activeTrip.last_lon : fromCoord[1] * 0.35 + toCoord[1] * 0.65;
-    const truckPos: [number, number] = [truckLat, truckLon];
-
-    const truckIcon = L.divIcon({
-      className: 'ch-map-truck-icon',
-      html: `
-        <div style="position:relative;width:44px;height:44px;">
-          <div style="position:absolute;inset:0;border-radius:50%;background:rgba(217,83,30,0.25);animation:ping 2s cubic-bezier(0,0,0.2,1) infinite;"></div>
-          <div style="position:absolute;inset:2px;background:#D9531E;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(217,83,30,0.5);border:2.5px solid #FFFFFF;">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/>
-              <path d="M15 18H9"/>
-              <path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/>
-              <circle cx="17" cy="18" r="2"/>
-              <circle cx="7" cy="18" r="2"/>
-            </svg>
+    // 5. Live Orange Truck Marker (shown only when a real GPS coordinate exists)
+    if (activeTrip.last_lat != null && activeTrip.last_lon != null) {
+      const truckPos: [number, number] = [+activeTrip.last_lat, +activeTrip.last_lon];
+      const truckIcon = L.divIcon({
+        className: 'ch-map-truck-icon',
+        html: `
+          <div style="position:relative;width:44px;height:44px;">
+            <div style="position:absolute;inset:0;border-radius:50%;background:rgba(217,83,30,0.25);animation:ping 2s cubic-bezier(0,0,0.2,1) infinite;"></div>
+            <div style="position:absolute;inset:2px;background:#D9531E;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(217,83,30,0.5);border:2.5px solid #FFFFFF;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/>
+                <path d="M15 18H9"/>
+                <path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/>
+                <circle cx="17" cy="18" r="2"/>
+                <circle cx="7" cy="18" r="2"/>
+              </svg>
+            </div>
           </div>
-        </div>
-      `,
-      iconSize: [44, 44],
-      iconAnchor: [22, 22],
-    });
+        `,
+        iconSize: [44, 44],
+        iconAnchor: [22, 22],
+      });
 
-    L.marker(truckPos, { icon: truckIcon })
-      .addTo(layer)
-      .bindPopup(
-        `<div style="font-family:Inter,sans-serif;padding:2px;">
-          <strong style="font-size:14px;color:#151515;">${activeTrip.vehicle_no || activeTrip.ref}</strong><br/>
-          <span style="font-size:12px;color:#D9531E;font-weight:600;">● Live in transit (${activeTrip.last_speed_kmh != null ? Math.round(activeTrip.last_speed_kmh) : 52} km/h)</span><br/>
-          <span style="font-size:11px;color:#666;">Last GPS ping: ${ago(activeTrip.last_ping_at)}</span>
-        </div>`
-      );
-    bounds.push(truckPos);
+      L.marker(truckPos, { icon: truckIcon })
+        .addTo(layer)
+        .bindPopup(
+          `<div style="font-family:Inter,sans-serif;padding:2px;">
+            <strong style="font-size:14px;color:#151515;">${activeTrip.vehicle_no || activeTrip.ref}</strong><br/>
+            <span style="font-size:12px;color:#D9531E;font-weight:600;">● Live in transit (${activeTrip.last_speed_kmh != null ? Math.round(activeTrip.last_speed_kmh) : 0} km/h)</span><br/>
+            <span style="font-size:11px;color:#666;">Last GPS ping: ${ago(activeTrip.last_ping_at)}</span>
+          </div>`
+        );
+      bounds.push(truckPos);
+    }
 
-    // Smoothly fit bounds
+    // Smoothly fit bounds and handle deferred tile layout on mobile/tabs
     const fit = () => {
       map.invalidateSize();
       if (bounds.length > 1) {
@@ -327,7 +330,11 @@ export const LiveTruckRouteMap: React.FC<LiveTruckRouteMapProps> = ({
       }
     };
     const raf = requestAnimationFrame(fit);
-    return () => cancelAnimationFrame(raf);
+    const settleTimer = window.setTimeout(() => map.invalidateSize(), 200);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.clearTimeout(settleTimer);
+    };
   }, [activeTrip, trail, cityCoords]);
 
   // Handle map resizing on container changes
@@ -345,10 +352,13 @@ export const LiveTruckRouteMap: React.FC<LiveTruckRouteMapProps> = ({
     : 999;
   const isGpsFresh = minutesSincePing <= FRESH_MINUTES;
 
+  const trackingShareLink = window.location.pathname.startsWith('/live-market')
+    ? `${window.location.origin}/live-market/tracking?ref=${encodeURIComponent(activeTrip.vehicle_no || activeTrip.ref)}`
+    : `${window.location.origin}/tms/tracking?trip=${encodeURIComponent(activeTrip.ref)}`;
+
   const copyTrackingLink = async () => {
-    const link = `${window.location.origin}/tms/tracking?trip=${activeTrip.ref}`;
     try {
-      await navigator.clipboard.writeText(link);
+      await navigator.clipboard.writeText(trackingShareLink);
       setCopiedLink(true);
       setTimeout(() => setCopiedLink(false), 2500);
     } catch {
@@ -357,8 +367,8 @@ export const LiveTruckRouteMap: React.FC<LiveTruckRouteMapProps> = ({
   };
 
   const whatsappHref = activeTrip.driver_phone
-    ? `https://wa.me/91${activeTrip.driver_phone.replace(/\D/g, '')}?text=${encodeURIComponent(
-        `Chasehorse Trip ${activeTrip.ref}: ${activeTrip.from_name} → ${activeTrip.to_name}. Track live: ${window.location.origin}/tms/tracking?trip=${activeTrip.ref}`
+    ? `https://wa.me/91${activeTrip.driver_phone.replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent(
+        `Chasehorse Trip ${activeTrip.ref}: ${activeTrip.from_name} → ${activeTrip.to_name}. Track live: ${trackingShareLink}`
       )}`
     : '';
 
@@ -487,10 +497,11 @@ export const LiveTruckRouteMap: React.FC<LiveTruckRouteMapProps> = ({
       {/* Map Canvas Container */}
       <div
         ref={mapContainerRef}
+        className="w-full"
         style={{
           width: '100%',
-          height: height || 460,
-          minHeight: 380,
+          height: height === '100%' ? '100%' : 'clamp(340px, 55vh, 560px)',
+          minHeight: 340,
           backgroundColor: '#E5E3DF',
           zIndex: 1,
         }}
@@ -553,7 +564,7 @@ export const LiveTruckRouteMap: React.FC<LiveTruckRouteMapProps> = ({
                 <Gauge size={13} color="#D9531E" /> Live Speed
               </div>
               <div style={{ fontSize: '1.05rem', fontWeight: 800, color: '#151515', marginTop: 2 }}>
-                {activeTrip.last_speed_kmh != null ? `${Math.round(+activeTrip.last_speed_kmh)} km/h` : '52 km/h'}
+                {activeTrip.last_speed_kmh != null ? `${Math.round(+activeTrip.last_speed_kmh)} km/h` : activeTrip.last_ping_at ? '0 km/h' : 'Awaiting GPS'}
               </div>
             </div>
 

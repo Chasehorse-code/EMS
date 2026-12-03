@@ -53,7 +53,7 @@ export const ONFIELD_SERVICES = [
 const fullName: FieldDef = { key: 'name', label: 'Full Name', type: 'text', required: true, role: 'name', placeholder: 'e.g. Anand Verma' };
 const contactPerson: FieldDef = { key: 'name', label: 'Contact Person', type: 'text', required: true, role: 'name', placeholder: 'e.g. Anand Verma' };
 const company: FieldDef = { key: 'company', label: 'Company Name', type: 'text', required: true, role: 'company', placeholder: 'e.g. Tata Autocomp' };
-const phone: FieldDef = { key: 'phone', label: 'Phone Number', type: 'tel', required: true, role: 'phone', placeholder: '+91 98765 43210' };
+const phone: FieldDef = { key: 'phone', label: 'Mobile Number (10 digits)', type: 'tel', required: true, role: 'phone', placeholder: '9876543210' };
 const industry: FieldDef = { key: 'industry', label: 'Industry', type: 'select', required: true, options: INDUSTRIES };
 const gstOptional: FieldDef = { key: 'gst', label: 'GST Number', type: 'text', placeholder: 'e.g. 29ABCDE1234F1Z5' };
 

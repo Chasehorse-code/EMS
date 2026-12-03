@@ -183,3 +183,35 @@ export const freshnessLabel: Record<Freshness, string> = {
   OFFLINE: 'Offline',
   UNKNOWN: 'Waiting for location',
 };
+
+/* ------------------------------------------------------------------ driver self-service */
+
+export interface DriverTrip {
+  id: number;
+  ref: string;
+  status: string;
+  fromCity: string | null;
+  fromName: string | null;
+  toCity: string | null;
+  toName: string | null;
+  material: string | null;
+  vehicleNo: string | null;
+  clientName: string | null;
+  vendorName: string | null;
+  pickupAt: string | null;
+  plannedArrival: string | null;
+  lastPingAt: string | null;
+  podToken: string | null;
+  current: boolean;
+}
+
+export interface DriverMe {
+  driver: { id: string; vendorId: string; name: string; phone: string; userId: string; active: boolean } | null;
+  vendorName: string | null;
+  pendingRequest: { id: string; vendorName: string | null; status: string; createdAt: string } | null;
+}
+
+export const driverApi = {
+  me: () => http<DriverMe>('/tms/driver/me'),
+  trips: () => http<DriverTrip[]>('/tms/driver/trips'),
+};

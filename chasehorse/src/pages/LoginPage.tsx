@@ -1,23 +1,29 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { Mail, Lock, Eye, EyeOff, ArrowRight, AlertCircle, ArrowLeft } from 'lucide-react';
+import { Mail, Lock, Eye, EyeOff, ArrowRight, AlertCircle, ArrowLeft, Smartphone, ShieldCheck, Loader2 } from 'lucide-react';
 import { useAuth, type UserProfile } from '@/context/AuthContext';
-import { ChaseHorseLogo } from '@/components/ui/ChaseHorseLogo';
+import { supabase } from '@/config/supabase';
 import { EmailOtpStep } from '@/components/auth/EmailOtpStep';
+import { homePathForRoles } from '@/config/access';
+import {
+  fetchOtpConfig,
+  isValidEmail,
+  isValidMobile10,
+  prefillMobile10,
+  requestLoginOtp,
+  verifyLoginOtp,
+  type OtpConfig,
+} from '@/website/lib/enquiries';
 
 /** Where a signed-in user lands. Accounts that aren't ACTIVE go to the status page. */
 function homeFor(profile: UserProfile | null): string {
   const status = profile?.accountStatus?.toUpperCase();
   if (status && status !== 'ACTIVE') return '/pending-approval';
-  const roles = (profile?.roles || []).map((r) => r.toUpperCase());
-  if (roles.some((r) => ['ADMIN', 'OPERATIONS', 'OPERATIONS_MANAGER', 'MANAGER', 'PARTNER'].includes(r))) return '/overview';
-  if (roles.includes('ENQUIRY_MANAGER')) return '/enquiries';
-  if (roles.includes('CUSTOMER')) return '/customer/dashboard';
-  return '/employee/dashboard';
+  return homePathForRoles(profile?.roles);
 }
 
 export function LoginPage() {
-  const { signIn, refreshProfile, resendSignupOtp } = useAuth();
+  const { signIn, refreshProfile, resendSignupOtp, session, profile } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -32,40 +38,213 @@ export function LoginPage() {
   const [loginSuccess, setLoginSuccess] = useState(false);
   /** Set when the account exists but its e-mail was never verified: show the OTP step. */
   const [verifyEmail, setVerifyEmail] = useState(false);
+  /** Password vs Passwordless OTP sign-in (registered mobile or email). */
+  const [authMode, setAuthMode] = useState<'password' | 'otp'>('password');
+  const [otpIdentifier, setOtpIdentifier] = useState('');
+  const [otpStage, setOtpStage] = useState<'enter' | 'sent' | 'verifying'>('enter');
+  const [otpCode, setOtpCode] = useState('');
+  const [otpChannelMsg, setOtpChannelMsg] = useState<string | null>(null);
+  const [otpCooldown, setOtpCooldown] = useState(0);
+  const [otpConfig, setOtpConfig] = useState<OtpConfig | null>(null);
+  const [otpDeliveryMode, setOtpDeliveryMode] = useState<'backend' | 'supabase-email'>('backend');
+
+  useEffect(() => {
+    fetchOtpConfig().then(setOtpConfig).catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    if (otpCooldown <= 0) return;
+    const t = window.setTimeout(() => setOtpCooldown((c) => c - 1), 1000);
+    return () => window.clearTimeout(t);
+  }, [otpCooldown]);
+
+  const finishNavigation = (verifiedProfile: UserProfile | null) => {
+    setLoginSuccess(true);
+    setTimeout(() => {
+      const active = verifiedProfile?.accountStatus?.toUpperCase() === 'ACTIVE';
+      const nextParam = new URLSearchParams(location.search).get('next');
+      const next = nextParam && nextParam.startsWith('/') && !nextParam.startsWith('//') ? nextParam : null;
+      const from = next ?? (location.state as { from?: { pathname: string } })?.from?.pathname;
+      if (active && from && from !== '/login') {
+        navigate(from, { replace: true });
+        return;
+      }
+      navigate(homeFor(verifiedProfile), { replace: true });
+    }, 400);
+  };
+
+  useEffect(() => {
+    if (session && profile && !loginSuccess && !loading) {
+      finishNavigation(profile);
+    }
+  }, [session, profile, loginSuccess, loading]);
+
+  const triggerShake = () => {
+    setShake(true);
+    setTimeout(() => setShake(false), 400);
+  };
+
+  const sendSupabaseEmailOtp = async (normalizedEmail: string, cooldownSeconds = 60, customMessage?: string) => {
+    const { error: otpSendErr } = await supabase.auth.signInWithOtp({
+      email: normalizedEmail,
+      options: {
+        shouldCreateUser: false,
+        emailRedirectTo: `${window.location.origin}/login`,
+      },
+    });
+    if (otpSendErr) {
+      const msg = otpSendErr.message || 'Could not send OTP right now.';
+      if (/signups not allowed/i.test(msg)) {
+        throw new Error('No active account found for that email address.');
+      }
+      throw new Error(msg);
+    }
+    setOtpDeliveryMode('supabase-email');
+    setOtpStage('sent');
+    setOtpCode('');
+    setOtpCooldown(cooldownSeconds);
+    setOtpChannelMsg(
+      customMessage
+      ?? `We sent a sign-in OTP email to ${normalizedEmail}. Enter the 6-digit code from the email (or click its sign-in link).`,
+    );
+  };
+
+  const handleSendLoginOtp = async (e?: FormEvent) => {
+    e?.preventDefault();
+    setError(null);
+    const id = otpIdentifier.trim();
+    if (!id) {
+      setError('Enter your registered 10-digit mobile number or email address.');
+      triggerShake();
+      return;
+    }
+    const isEmailId = id.includes('@');
+    if (isEmailId) {
+      if (!isValidEmail(id)) {
+        setError('Enter a valid email address.');
+        triggerShake();
+        return;
+      }
+    } else if (!isValidMobile10(id.replace(/\D/g, ''))) {
+      setError('Mobile number must be exactly 10 digits.');
+      triggerShake();
+      return;
+    }
+    setLoading(true);
+    try {
+      const normalized = isEmailId ? id.toLowerCase() : id.replace(/\D/g, '');
+      const cfg = otpConfig ?? (await fetchOtpConfig().catch(() => null));
+      if (cfg && !otpConfig) setOtpConfig(cfg);
+
+      // When the API server has no SUPABASE_SECRET_KEY (e.g. local dev), fall back to Supabase native Email OTP.
+      if (cfg && cfg.adminMagicLinkEnabled === false) {
+        if (!isEmailId) {
+          throw new Error('Mobile number OTP login requires SUPABASE_SECRET_KEY on the API server. Enter your registered email address to sign in with OTP locally.');
+        }
+        await sendSupabaseEmailOtp(normalized, cfg.resendAfterSeconds ?? 60);
+        return;
+      }
+
+      const res = await requestLoginOtp(normalized, 'auto');
+      setOtpDeliveryMode('backend');
+      setOtpStage('sent');
+      setOtpCode('');
+      setOtpCooldown(res.resendAfterSeconds);
+      setOtpChannelMsg(
+        res.channel === 'sms'
+          ? `We sent a 6-digit SMS OTP to your registered mobile (${res.maskedTarget}).`
+          : `We sent a 6-digit OTP to your registered email (${res.maskedTarget}).`,
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not send OTP right now.');
+      triggerShake();
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleVerifyLoginOtp = async (e: FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    if (!/^\d{6}$/.test(otpCode)) {
+      setError('Enter the 6-digit OTP.');
+      triggerShake();
+      return;
+    }
+    const isEmailId = otpIdentifier.includes('@');
+    const normalized = isEmailId ? otpIdentifier.trim().toLowerCase() : otpIdentifier.replace(/\D/g, '');
+    setOtpStage('verifying');
+    setLoading(true);
+    try {
+      if (otpDeliveryMode === 'supabase-email') {
+        const { error: verifyErr } = await supabase.auth.verifyOtp({
+          email: normalized,
+          token: otpCode,
+          type: 'email',
+        });
+        if (verifyErr) throw verifyErr;
+        const verifiedProfile = await refreshProfile();
+        finishNavigation(verifiedProfile);
+        return;
+      }
+
+      const res = await verifyLoginOtp(normalized, otpCode);
+      const { error: otpErr } = await supabase.auth.verifyOtp({
+        token_hash: res.hashedToken,
+        type: 'magiclink',
+      });
+      if (otpErr) throw otpErr;
+      const verifiedProfile = await refreshProfile();
+      finishNavigation(verifiedProfile);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Invalid or expired OTP. Please try again.';
+      // Seamless fallback if an un-restarted local backend reports missing SUPABASE_SECRET_KEY on verify.
+      if (isEmailId && /SUPABASE_SECRET_KEY/i.test(msg)) {
+        try {
+          await sendSupabaseEmailOtp(
+            normalized,
+            60,
+            `Local API server lacks SUPABASE_SECRET_KEY for direct token issuance, so we sent a Supabase login code/link to ${normalized}. Enter the 6-digit code or click the link in that email.`,
+          );
+          return;
+        } catch (fallbackErr) {
+          setOtpStage('sent');
+          setOtpCode('');
+          setError(fallbackErr instanceof Error ? fallbackErr.message : msg);
+          triggerShake();
+          return;
+        }
+      }
+      setOtpStage('sent');
+      setOtpCode('');
+      setError(msg);
+      triggerShake();
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
     setShake(false);
 
-    if (!email.trim() || !password) {
-      setError('Please provide both email and password.');
-      setShake(true);
-      setTimeout(() => setShake(false), 400);
+    if (!isValidEmail(email)) {
+      setError('Please enter a valid email address.');
+      triggerShake();
+      return;
+    }
+    if (!password) {
+      setError('Please enter your password.');
+      triggerShake();
       return;
     }
 
     setLoading(true);
     try {
       await signIn(email, password);
-      // Fetch verified profile from Supabase & backend
       const verifiedProfile = await refreshProfile();
-
-      setLoginSuccess(true);
-
-      // Spring choreography delay before navigating to staggered dashboard
-      setTimeout(() => {
-        const active = verifiedProfile?.accountStatus?.toUpperCase() === 'ACTIVE';
-        // ?next= from Live Freight Tracking ("sign in to track"); only paths on this site.
-        const nextParam = new URLSearchParams(location.search).get('next');
-        const next = nextParam && nextParam.startsWith('/') && !nextParam.startsWith('//') ? nextParam : null;
-        const from = next ?? (location.state as { from?: { pathname: string } })?.from?.pathname;
-        if (active && from && from !== '/login') {
-          navigate(from, { replace: true });
-          return;
-        }
-        navigate(homeFor(verifiedProfile), { replace: true });
-      }, 400);
+      finishNavigation(verifiedProfile);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Invalid credentials. Please verify your email and password.';
       if (/email not confirmed/i.test(msg)) {
@@ -76,8 +255,7 @@ export function LoginPage() {
         return;
       }
       setError(/invalid login credentials/i.test(msg) ? 'Incorrect e-mail or password.' : msg);
-      setShake(true);
-      setTimeout(() => setShake(false), 400);
+      triggerShake();
     } finally {
       setLoading(false);
     }
@@ -167,11 +345,14 @@ export function LoginPage() {
             pointerEvents: 'none',
           }}
         >
-          <ChaseHorseLogo
-            size="md"
-            theme="light"
-            withSubtitle={true}
-            pulseInnerSquare={!formFocused}
+          {/* Same Chasehorse Logiworkx logo as the website's opening animation */}
+          <img
+            src="/chasehorse-logiworkx-dark.png"
+            alt="Chasehorse Logiworkx"
+            width={1496}
+            height={269}
+            draggable={false}
+            style={{ display: 'block', width: 'min(190px, 52vw)', height: 'auto' }}
           />
         </div>
 
@@ -236,16 +417,234 @@ export function LoginPage() {
             </div>
           )}
 
+          {!verifyEmail && (
+            <div
+              role="tablist"
+              aria-label="Sign-in method"
+              style={{
+                display: 'grid',
+                gridTemplateColumns: '1fr 1fr',
+                gap: '4px',
+                padding: '4px',
+                borderRadius: '10px',
+                background: '#F3F1EB',
+                marginBottom: '1.1rem',
+              }}
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={authMode === 'password'}
+                onClick={() => { setAuthMode('password'); setError(null); }}
+                style={{
+                  padding: '8px 10px',
+                  borderRadius: '8px',
+                  border: 'none',
+                  fontSize: '0.78rem',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  background: authMode === 'password' ? '#ffffff' : 'transparent',
+                  color: authMode === 'password' ? '#151515' : '#5E5B53',
+                  boxShadow: authMode === 'password' ? '0 1px 4px rgba(0,0,0,0.08)' : 'none',
+                }}
+              >
+                Password
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={authMode === 'otp'}
+                onClick={() => { setAuthMode('otp'); setError(null); }}
+                style={{
+                  padding: '8px 10px',
+                  borderRadius: '8px',
+                  border: 'none',
+                  fontSize: '0.78rem',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  background: authMode === 'otp' ? '#ffffff' : 'transparent',
+                  color: authMode === 'otp' ? '#D9531E' : '#5E5B53',
+                  boxShadow: authMode === 'otp' ? '0 1px 4px rgba(0,0,0,0.08)' : 'none',
+                }}
+              >
+                OTP Verification
+              </button>
+            </div>
+          )}
+
           {verifyEmail && (
             <EmailOtpStep
               email={email.trim().toLowerCase()}
-              onVerified={(p) => navigate(homeFor(p), { replace: true })}
+              onVerified={(p) => finishNavigation(p)}
               onChangeEmail={() => setVerifyEmail(false)}
             />
           )}
 
+          {!verifyEmail && authMode === 'otp' && (
+            otpStage === 'enter' ? (
+              <form onSubmit={handleSendLoginOtp} noValidate style={{ display: 'flex', flexDirection: 'column', gap: '1.1rem' }}>
+                <div>
+                  <label
+                    htmlFor="otp-identifier-input"
+                    style={{
+                      display: 'block',
+                      fontSize: '0.75rem',
+                      fontWeight: 600,
+                      color: '#151515',
+                      marginBottom: '0.375rem',
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.04em',
+                      fontFamily: "'JetBrains Mono', 'SF Mono', Consolas, monospace",
+                    }}
+                  >
+                    Registered Mobile (10 digits) or Email
+                  </label>
+                  <div style={{ position: 'relative' }}>
+                    <Smartphone size={16} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#8E8B82' }} />
+                    <input
+                      id="otp-identifier-input"
+                      type="text"
+                      value={otpIdentifier}
+                      onChange={(e) => {
+                        const raw = e.target.value;
+                        setOtpIdentifier(raw.includes('@') || /[a-zA-Z]/.test(raw) ? raw : prefillMobile10(raw));
+                        setError(null);
+                      }}
+                      placeholder="9876543210 or name@company.com"
+                      style={{
+                        width: '100%',
+                        padding: '10px 12px 10px 38px',
+                        borderRadius: '8px',
+                        border: '1px solid #DDD8CC',
+                        background: '#FBFAF7',
+                        color: '#151515',
+                        fontSize: '0.875rem',
+                        outline: 'none',
+                        boxSizing: 'border-box',
+                      }}
+                    />
+                  </div>
+                </div>
+                <button
+                  type="submit"
+                  disabled={loading}
+                  style={{
+                    width: '100%',
+                    padding: '11px 16px',
+                    borderRadius: '8px',
+                    border: 'none',
+                    background: '#D9531E',
+                    color: '#ffffff',
+                    fontSize: '0.875rem',
+                    fontWeight: 700,
+                    cursor: loading ? 'not-allowed' : 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '8px',
+                  }}
+                >
+                  {loading ? <Loader2 size={16} className="animate-spin" /> : <ShieldCheck size={16} />}
+                  <span>{loading ? 'Sending OTP...' : 'Send OTP'}</span>
+                </button>
+              </form>
+            ) : (
+              <form onSubmit={handleVerifyLoginOtp} noValidate style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                {otpChannelMsg && (
+                  <p style={{ margin: 0, fontSize: '0.8rem', color: '#217A4B', background: '#E5F3EA', padding: '10px 12px', borderRadius: '8px' }} role="status">
+                    {otpChannelMsg}
+                  </p>
+                )}
+                <div>
+                  <label
+                    htmlFor="login-otp-code"
+                    style={{
+                      display: 'block',
+                      fontSize: '0.75rem',
+                      fontWeight: 600,
+                      color: '#151515',
+                      marginBottom: '0.375rem',
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.04em',
+                    }}
+                  >
+                    Enter 6-digit OTP
+                  </label>
+                  <input
+                    id="login-otp-code"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    maxLength={6}
+                    value={otpCode}
+                    onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                    placeholder="••••••"
+                    style={{
+                      width: '100%',
+                      padding: '11px 12px',
+                      borderRadius: '8px',
+                      border: '1px solid #DDD8CC',
+                      background: '#FBFAF7',
+                      color: '#151515',
+                      fontSize: '1.1rem',
+                      fontFamily: "'JetBrains Mono', monospace",
+                      letterSpacing: '0.45em',
+                      textAlign: 'center',
+                      boxSizing: 'border-box',
+                    }}
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={loading || otpCode.length !== 6}
+                  style={{
+                    width: '100%',
+                    padding: '11px 16px',
+                    borderRadius: '8px',
+                    border: 'none',
+                    background: '#D9531E',
+                    color: '#ffffff',
+                    fontSize: '0.875rem',
+                    fontWeight: 700,
+                    cursor: loading || otpCode.length !== 6 ? 'not-allowed' : 'pointer',
+                    opacity: loading || otpCode.length !== 6 ? 0.6 : 1,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '8px',
+                  }}
+                >
+                  <span>{otpStage === 'verifying' ? 'Verifying OTP...' : 'Verify OTP & Sign in'}</span>
+                  <ArrowRight size={16} />
+                </button>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.78rem' }}>
+                  <button
+                    type="button"
+                    onClick={() => { setOtpStage('enter'); setOtpCode(''); setError(null); }}
+                    style={{ background: 'none', border: 0, color: '#5E5B53', cursor: 'pointer', fontWeight: 600 }}
+                  >
+                    Change number / email
+                  </button>
+                  <button
+                    type="button"
+                    disabled={otpCooldown > 0 || loading}
+                    onClick={() => void handleSendLoginOtp()}
+                    style={{
+                      background: 'none',
+                      border: 0,
+                      color: otpCooldown > 0 ? '#8E8B82' : '#D9531E',
+                      cursor: otpCooldown > 0 ? 'default' : 'pointer',
+                      fontWeight: 700,
+                    }}
+                  >
+                    {otpCooldown > 0 ? `Resend OTP in ${otpCooldown}s` : 'Resend OTP'}
+                  </button>
+                </div>
+              </form>
+            )
+          )}
+
           {/* Sign In Form */}
-          <form onSubmit={handleSubmit} hidden={verifyEmail} style={{ display: verifyEmail ? 'none' : 'flex', flexDirection: 'column', gap: '1.1rem' }}>
+          <form onSubmit={handleSubmit} noValidate hidden={verifyEmail || authMode !== 'password'} style={{ display: verifyEmail || authMode !== 'password' ? 'none' : 'flex', flexDirection: 'column', gap: '1.1rem' }}>
             <div>
               <label
                 style={{

@@ -159,7 +159,7 @@ export function CustomerTrackingPage() {
       {/* Mode Switcher & Search Bar */}
       <Card>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-          <div style={{ display: 'flex', gap: '8px', borderBottom: '1px solid var(--color-border, rgba(0,0,0,0.06))', paddingBottom: '0.75rem' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', borderBottom: '1px solid var(--color-border, rgba(0,0,0,0.06))', paddingBottom: '0.75rem' }}>
             <button
               type="button"
               className={`btn btn--sm ${trackingMode === 'task' ? 'btn--primary' : 'btn--ghost'}`}

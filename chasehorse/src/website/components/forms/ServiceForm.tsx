@@ -7,15 +7,22 @@ import { VehiclePicker } from './VehiclePicker';
 import { useEnquiry } from '../enquiries/useEnquiry';
 import { EnquiryError, EnquiryReceiptCard } from '../enquiries/EnquiryReceiptCard';
 import { APP_CONFIG } from '../../lib/config';
-import { isValidCompanyName, COMPANY_NAME_ERROR } from '../../lib/enquiries';
+import {
+  isValidCompanyName,
+  COMPANY_NAME_ERROR,
+  formatMobile10Input,
+  isValidEmail,
+  isValidMobile10,
+  MOBILE_10_ERROR,
+  prefillMobile10,
+} from '../../lib/enquiries';
+import { gstinProblem } from '../../features/live-market/trackingRules';
 import { useAuth } from '@/context/AuthContext';
 import { MULTI_SEP, type FieldDef, type FieldRole, type FormDef, type FormValues } from './formTypes';
 
 const inputCls =
   'w-full px-3 py-2.5 text-sm bg-[#FAF8F5] border border-[#E2DED5] text-[#171717] rounded-xl placeholder:text-[#A8A29A] focus:outline-none focus:border-[#C8582F] focus:ring-2 focus:ring-[#C8582F]/15 transition';
 const labelCls = 'block text-xs font-bold text-[#171717] mb-1.5';
-
-const digits = (s: string) => s.replace(/\D/g, '');
 
 /** Checks required fields and formats; returns one message per invalid field key. */
 export function validateFields(fields: FieldDef[], values: FormValues): Record<string, string> {
@@ -26,8 +33,13 @@ export function validateFields(fields: FieldDef[], values: FormValues): Record<s
       if (f.required) errors[f.key] = f.type === 'select' || f.type === 'choice' || f.type === 'yesno' || f.type === 'multiselect' || f.type === 'vehicle' ? 'Please choose an option.' : 'This field is required.';
       continue;
     }
+    if (f.role === 'name' && v.length < 2) errors[f.key] = 'Enter a valid full name.';
     if (f.role === 'company' && !isValidCompanyName(v)) errors[f.key] = COMPANY_NAME_ERROR;
-    if (f.type === 'tel' &&(digits(v).length < 10 || digits(v).length > 13)) errors[f.key] = 'Enter a valid mobile number.';
+    if (f.type === 'tel' && !isValidMobile10(v)) errors[f.key] = MOBILE_10_ERROR;
+    if (f.key === 'gst') {
+      const gstErr = gstinProblem(v);
+      if (gstErr) errors[f.key] = gstErr;
+    }
     if ((f.type === 'number' || f.type === 'count') && !(Number(v) > 0)) errors[f.key] = 'Enter a number greater than 0.';
   }
   return errors;
@@ -212,14 +224,15 @@ const FieldInput: React.FC<{
         <input
           {...common}
           type={type}
-          inputMode={field.type === 'tel' ? 'tel' : field.type === 'number' ? 'numeric' : undefined}
+          inputMode={field.type === 'tel' ? 'numeric' : field.type === 'number' ? 'numeric' : undefined}
+          maxLength={field.type === 'tel' ? 10 : undefined}
           min={field.type === 'number' ? 1 : undefined}
-          autoComplete={field.role === 'name' ? 'name' : field.role === 'phone' ? 'tel' : field.role === 'company' ? 'organization' : undefined}
+          autoComplete={field.role === 'name' ? 'name' : field.role === 'phone' ? 'tel-national' : field.role === 'company' ? 'organization' : undefined}
           value={value}
           placeholder={field.placeholder}
           autoFocus={field.masked && editing}
           onBlur={field.masked ? () => setEditing(false) : undefined}
-          onChange={(e) => onChange(e.target.value)}
+          onChange={(e) => onChange(field.type === 'tel' ? formatMobile10Input(e.target.value) : e.target.value)}
         />
       );
     }
@@ -284,10 +297,11 @@ export function useAccountDetails() {
   // Customer accounts store their display name as "Company (Contact person)".
   const display = profile?.displayName ?? meta.full_name ?? '';
   const m = display.match(/^(.+?)\s*\((.+)\)$/);
+  const rawPhone = (profile?.phone ?? meta.phone ?? user.phone ?? '').trim();
   const byRole: Partial<Record<FieldRole, string>> = {
     name: (m ? m[2] : display).trim() || undefined,
     company: (meta.company_name ?? (m ? m[1] : '')).trim() || undefined,
-    phone: (profile?.phone ?? meta.phone ?? user.phone ?? '').trim() || undefined,
+    phone: rawPhone ? prefillMobile10(rawPhone) || undefined : undefined,
   };
   return { byRole, email: (profile?.email ?? user.email ?? '').trim() };
 }
@@ -377,7 +391,7 @@ export const ServiceForm: React.FC<ServiceFormProps> = ({ def, initialValues, ex
   /** WhatsApp as the only call to action: check the form first, then open the pre-filled chat. */
   const openWhatsapp = () => {
     const next = validateFields(onFollowUp && def.followUp ? def.followUp.fields : def.fields, values);
-    if (!enquiry.email.trim()) next.__email = 'required';
+    if (!isValidEmail(enquiry.email)) next.__email = 'Enter a valid e-mail address.';
     setErrors(next);
     if (Object.keys(next).length > 0) {
       scrollToFirstError();
@@ -387,6 +401,14 @@ export const ServiceForm: React.FC<ServiceFormProps> = ({ def, initialValues, ex
   };
 
   if (enquiry.receipt) {
+    const redirectMap: Partial<Record<FormDef['formType'], { to: string; label: string }>> = {
+      TERMINAL_SPACE: { to: '/live-market', label: 'Live Market' },
+      TRIP_FINANCE: { to: '/live-market', label: 'Live Market' },
+      ONFIELD_LEAD: { to: '/live-market', label: 'Live Market' },
+      HSE_ONSITE_STORE: { to: '/hse-shop', label: 'HSE Shop' },
+      CONTACT: { to: '/', label: 'Home' },
+    };
+    const dest = redirectMap[def.formType];
     return (
       <EnquiryReceiptCard
         receipt={enquiry.receipt}
@@ -394,6 +416,8 @@ export const ServiceForm: React.FC<ServiceFormProps> = ({ def, initialValues, ex
         whatsappUrl={whatsappUrl(`Hi Chasehorse, following up on ${def.title} — reference ${enquiry.receipt.reference}`)}
         onDone={reset}
         doneLabel={onDone ? 'Done' : 'Submit another'}
+        redirectTo={onDone ? undefined : dest?.to}
+        redirectLabel={dest?.label}
       />
     );
   }
@@ -411,7 +435,7 @@ export const ServiceForm: React.FC<ServiceFormProps> = ({ def, initialValues, ex
   /** Two-step form: check the first step, then open the follow-up questions. */
   const continueToFollowUp = () => {
     const next = validateFields(def.fields, values);
-    if (!enquiry.email.trim()) next.__email = 'required';
+    if (!isValidEmail(enquiry.email)) next.__email = 'Enter a valid e-mail address.';
     setErrors(next);
     if (Object.keys(next).length > 0) {
       scrollToFirstError();
@@ -496,7 +520,7 @@ export const ServiceForm: React.FC<ServiceFormProps> = ({ def, initialValues, ex
         )}
       </div>
       {whatsappOnly && errors.__email && (
-        <p className="text-xs font-semibold text-red-600 text-center">Please enter your e-mail address.</p>
+        <p className="text-xs font-semibold text-red-600 text-center">{errors.__email === 'required' ? 'Please enter a valid e-mail address.' : errors.__email}</p>
       )}
       {!whatsappOnly && !enquiry.token && (
         <p className="text-xs text-[#8C877D] text-center">Verify your e-mail above to enable submission.</p>

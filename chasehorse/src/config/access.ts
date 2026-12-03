@@ -70,6 +70,10 @@ export const roleMeta: Record<Role, { label: string; blurb: string }> = {
     label: 'Enquiry Desk',
     blurb: 'Website enquiries: verified contact requests, partner applications, bookings and follow-up',
   },
+  driver: {
+    label: 'Driver',
+    blurb: 'Your trips, the Chasehorse driver app and support',
+  },
 };
 
 export const ROLES: Role[] = [
@@ -155,6 +159,7 @@ export const roleCapabilities: Record<Role, Capability[]> = {
     'manageShipments',
   ],
   enquiry_manager: [],
+  driver: [],
 };
 
 export interface NavItem {
@@ -183,16 +188,16 @@ export const navItems: NavItem[] = [
   { to: '/tms/analytics', section: 'Overview', label: 'Reports', icon: BarChart3, roles: MANAGERS },
   { to: '/enquiries', section: 'Overview', label: 'Enquiries', icon: Inbox, roles: ['admin', 'enquiry_manager'] },
 
-  /* ------------------- Workforce (EMS) ------------------- */
-  { to: '/tasks', section: 'Workforce', label: 'Tasks', icon: ClipboardList, roles: STAFF },
-  { to: '/approvals', section: 'Workforce', label: 'Approvals', icon: ShieldCheck, roles: STAFF },
+  /* ------------------- Deploy (EMS) ------------------- */
+  { to: '/tasks', section: 'Deploy', label: 'Tasks', icon: ClipboardList, roles: STAFF },
+  { to: '/approvals', section: 'Deploy', label: 'Approvals', icon: ShieldCheck, roles: STAFF },
   { to: '/employees', section: 'Administration', label: 'Employees', icon: Users, roles: MANAGERS },
   { to: '/accounts', section: 'Administration', label: 'Accounts', icon: UserPlus, roles: MANAGERS },
-  { to: '/checklists', section: 'Workforce', label: 'Checklist Templates', icon: ListChecks, roles: ['admin'] },
-  { to: '/wallet', section: 'Workforce', label: 'Rewards & Wallets', icon: Wallet, roles: STAFF },
+  { to: '/checklists', section: 'Deploy', label: 'Checklist Templates', icon: ListChecks, roles: ['admin'] },
+  { to: '/wallet', section: 'Deploy', label: 'Rewards & Wallets', icon: Wallet, roles: STAFF },
   { to: '/admin/areas', section: 'Administration', label: 'Zone Manager', icon: MapPin, roles: ['admin'] },
-  { to: '/live-locations', section: 'Workforce', label: 'Live Locations', icon: Radio, roles: STAFF },
-  { to: '/devices', section: 'Workforce', label: 'Devices', icon: Smartphone, roles: STAFF },
+  { to: '/live-locations', section: 'Deploy', label: 'Live Locations', icon: Radio, roles: STAFF },
+  { to: '/devices', section: 'Deploy', label: 'Devices', icon: Smartphone, roles: STAFF },
 
   /* ------------------- Transport (TMS) ------------------- */
   { to: '/tms', section: 'Transport', label: 'Transport Dashboard', icon: Package, roles: STAFF, end: true },
@@ -269,6 +274,27 @@ export const partnerNavItems: NavItem[] = [
   { to: '/support', section: 'Account', label: 'Support', icon: HelpCircle, roles: ['partner'] },
 ];
 
+/** Driver portal: their own trips and the driver app. Nothing else. */
+export const driverNavItems: NavItem[] = [
+  { to: '/driver/dashboard', section: 'My Trips', label: 'Dashboard', icon: Truck, roles: ['driver'], end: true },
+  { to: '/support', section: 'Account', label: 'Support', icon: HelpCircle, roles: ['driver'] },
+];
+
+/**
+ * The signed-in home for an account, from its server roles. Each account type has exactly one
+ * portal; the order matches resolveAuthenticatedRole in RoleContext.
+ */
+export function homePathForRoles(roles: string[] | undefined): string {
+  const upper = new Set((roles ?? []).map((r) => r.toUpperCase()));
+  if (upper.has('ADMIN') || upper.has('MANAGER') || upper.has('OPERATIONS') || upper.has('OPERATIONS_MANAGER')) return '/overview';
+  if (upper.has('ENQUIRY_MANAGER')) return '/enquiries';
+  if (upper.has('PARTNER') || upper.has('VENDOR')) return '/partner/dashboard';
+  if (upper.has('CUSTOMER')) return '/customer/dashboard';
+  if (upper.has('FIELD_WORKER') || upper.has('EMPLOYEE')) return '/employee/dashboard';
+  if (upper.has('DRIVER')) return '/driver/dashboard';
+  return '/no-portal';
+}
+
 /**
  * Access Control Gateway: Verifies whether a role can access a given path.
  * Enforces strict tenant boundaries and role authorization.
@@ -282,8 +308,29 @@ export function canAccessPath(role: Role, pathname: string): boolean {
   }
 
   // Staff-only platform pages (the API enforces the same rule).
-  if (['/live-locations', '/devices', '/tms/drivers-app'].some((p) => pathname === p || pathname.startsWith(p + '/'))) {
+  if ([
+    '/live-locations', '/devices', '/tms/drivers-app', '/overview', '/admin', '/manager', '/accounts', '/employees',
+    '/approvals', '/notifications',
+  ].some((p) => pathname === p || pathname.startsWith(p + '/'))) {
     return false;
+  }
+
+  // Each portal's own pages belong to that account type only.
+  const portalOwners: Array<[string, Role[]]> = [
+    ['/customer', ['customer']],
+    ['/partner', ['partner']],
+    ['/employee', ['employee', 'field_worker']],
+    ['/nearby', ['employee', 'field_worker']],
+    ['/driver/dashboard', ['driver']],
+    ['/enquiries', ['enquiry_manager']],
+  ];
+  for (const [prefix, owners] of portalOwners) {
+    if ((pathname === prefix || pathname.startsWith(prefix + '/')) && !owners.includes(role)) return false;
+  }
+
+  // Driver: own portal and support only.
+  if (role === 'driver') {
+    return pathname === '/driver/dashboard' || pathname === '/support';
   }
 
   // Enquiry manager is strictly restricted to enquiries and support
@@ -358,7 +405,7 @@ export function canAccessPath(role: Role, pathname: string): boolean {
     return true;
   }
 
-  const allItems = [...navItems, ...customerNavItems, ...employeeNavItems, ...partnerNavItems];
+  const allItems = [...navItems, ...customerNavItems, ...employeeNavItems, ...partnerNavItems, ...driverNavItems];
   const matches = allItems
     .filter((n) => (n.end ? pathname === n.to : pathname === n.to || pathname.startsWith(n.to + '/')))
     .sort((a, b) => b.to.length - a.to.length);

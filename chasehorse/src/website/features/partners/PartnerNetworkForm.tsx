@@ -145,6 +145,8 @@ export const PartnerNetworkForm: React.FC = () => {
         onDone={reset}
         doneLabel="Submit another application"
         offline={enquiry.offline}
+        redirectTo="/partners"
+        redirectLabel="Partners"
       />
     );
   }

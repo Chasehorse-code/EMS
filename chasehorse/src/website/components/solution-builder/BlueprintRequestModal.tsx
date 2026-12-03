@@ -5,7 +5,14 @@ import { X, Send, Sparkles, CheckCircle2, MessageSquare } from 'lucide-react';
 import { Service, ThemeId, TierMeta } from './types';
 
 import { APP_CONFIG } from '../../lib/config';
-import { COMPANY_NAME_PATTERN, COMPANY_NAME_ERROR } from '../../lib/enquiries';
+import {
+  COMPANY_NAME_PATTERN,
+  COMPANY_NAME_ERROR,
+  formatMobile10Input,
+  isValidCompanyName,
+  isValidMobile10,
+  MOBILE_10_ERROR,
+} from '../../lib/enquiries';
 import { VerifiedEmailField } from '../enquiries/VerifiedEmailField';
 import { useEnquiry } from '../enquiries/useEnquiry';
 import { EnquiryError } from '../enquiries/EnquiryReceiptCard';
@@ -64,7 +71,7 @@ export const BlueprintRequestModal: React.FC<BlueprintRequestModalProps> = ({ is
   const sent = enquiry.receipt !== null;
 
   const set = (key: keyof ContactDetails) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
-    setDetails((d) => ({ ...d, [key]: e.target.value }));
+    setDetails((d) => ({ ...d, [key]: key === 'phone' ? formatMobile10Input(e.target.value) : e.target.value }));
 
   const close = () => {
     onClose();
@@ -77,9 +84,16 @@ export const BlueprintRequestModal: React.FC<BlueprintRequestModalProps> = ({ is
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const digits = details.phone.replace(/\D/g, '');
-    if (digits.length < 10) {
-      setPhoneError('Please enter a valid mobile number (at least 10 digits).');
+    if (details.name.trim().length < 2) {
+      setPhoneError('Please enter your full name.');
+      return;
+    }
+    if (details.company.trim() && !isValidCompanyName(details.company)) {
+      setPhoneError(COMPANY_NAME_ERROR);
+      return;
+    }
+    if (!isValidMobile10(details.phone)) {
+      setPhoneError(MOBILE_10_ERROR);
       return;
     }
     setPhoneError('');
@@ -141,7 +155,7 @@ export const BlueprintRequestModal: React.FC<BlueprintRequestModalProps> = ({ is
             </button>
 
             {!sent ? (
-              <form onSubmit={handleSubmit} className="p-6 sm:p-8 space-y-5">
+              <form onSubmit={handleSubmit} noValidate className="p-6 sm:p-8 space-y-5">
                 {/* Appreciation message */}
                 <div className="space-y-3 pr-8">
                   <div
@@ -171,16 +185,18 @@ export const BlueprintRequestModal: React.FC<BlueprintRequestModalProps> = ({ is
                     <input pattern={COMPANY_NAME_PATTERN} title={COMPANY_NAME_ERROR} value={details.company} onChange={set('company')} placeholder="e.g. Tata Autocomp" className={inputCls} style={inputStyle} autoComplete="organization" />
                   </label>
                   <label className="space-y-1 text-xs font-bold">
-                    <span>Mobile Number *</span>
+                    <span>Mobile Number (10 digits) *</span>
                     <input
                       required
                       type="tel"
+                      maxLength={10}
+                      inputMode="numeric"
                       value={details.phone}
                       onChange={set('phone')}
-                      placeholder="+91 98765 43210"
+                      placeholder="9876543210"
                       className={inputCls}
                       style={{ ...inputStyle, borderColor: phoneError ? '#DC2626' : inputStyle.borderColor }}
-                      autoComplete="tel"
+                      autoComplete="tel-national"
                     />
                   </label>
                   <div className="text-xs sm:col-span-2">

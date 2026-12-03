@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Search,
   PackageSearch,
@@ -27,7 +28,14 @@ import { APP_CONFIG } from '../../lib/config';
 import { VerifiedEmailField } from '../../components/enquiries/VerifiedEmailField';
 import { useEnquiry } from '../../components/enquiries/useEnquiry';
 import { EnquiryError } from '../../components/enquiries/EnquiryReceiptCard';
-import { isValidCompanyName, COMPANY_NAME_ERROR } from '../../lib/enquiries';
+import {
+  formatMobile10Input,
+  isValidCompanyName,
+  isValidMobile10,
+  MOBILE_10_ERROR,
+  COMPANY_NAME_ERROR,
+} from '../../lib/enquiries';
+import { vehicleQueryProblem } from '../live-market/trackingRules';
 import {
   enquiryService,
   REQUEST_STATUSES,
@@ -47,19 +55,36 @@ const LIVE_SERVICES: { id: string; label: string; icon: LucideIcon }[] = [
   { id: 'portal-demo', label: 'Portal Demo', icon: MonitorPlay },
 ];
 
-const EMPTY_FORM = { name: '', phone: '', email: '', company: '', message: '' };
+const EMPTY_FORM = {
+  name: '',
+  phone: '',
+  email: '',
+  company: '',
+  deployCity: '',
+  returnCity: '',
+  complaintRef: '',
+  trackVehicleRef: '',
+  procurementType: 'Logistics procurement (Truck)',
+  procurementRoute: '',
+  demoModule: 'Full GELP Platform',
+  message: '',
+};
 type FormState = typeof EMPTY_FORM;
 type Errors = Partial<Record<keyof FormState | 'service', string>>;
 
 function validate(f: FormState, services: string[]): Errors {
   const e: Errors = {};
-  if (!f.name.trim()) e.name = 'Enter your full name.';
-  const digits = f.phone.replace(/\D/g, '');
-  if (digits.length < 10 || digits.length > 13) e.phone = 'Enter a valid mobile number.';
+  if (f.name.trim().length < 2) e.name = 'Enter your full name.';
+  if (!isValidMobile10(f.phone)) e.phone = MOBILE_10_ERROR;
   // E-mail is checked (and verified by code) in <VerifiedEmailField />.
   if (!f.company.trim()) e.company = 'Enter your company name.';
   else if (!isValidCompanyName(f.company)) e.company = COMPANY_NAME_ERROR;
   if (services.length === 0) e.service = 'Choose at least one service.';
+  if (services.includes('Deploy') && !f.deployCity.trim()) e.deployCity = 'Enter deployment city / hub.';
+  if (services.includes('Track Your Vehicle')) {
+    const vp = vehicleQueryProblem(f.trackVehicleRef);
+    if (vp) e.trackVehicleRef = vp;
+  }
   return e;
 }
 
@@ -89,8 +114,11 @@ function demoOrderAsRecord(query: string): ServiceRequestRecord | null {
   };
 }
 
-function buildMessage(r: { referenceId: string; service: string } & FormState) {
-  return [
+function buildMessage(
+  r: { referenceId: string; service: string; name: string; phone: string; email: string; company: string; message?: string },
+  extra?: Partial<FormState>,
+) {
+  const lines = [
     `New service request: ${r.referenceId}`,
     '',
     `Name: ${r.name}`,
@@ -98,18 +126,27 @@ function buildMessage(r: { referenceId: string; service: string } & FormState) {
     `Email: ${r.email}`,
     `Company: ${r.company}`,
     `Services: ${r.service}`,
-    ...(r.message.trim() ? ['', `Requirement: ${r.message.trim()}`] : []),
-  ].join('\n');
+  ];
+  if (extra?.deployCity) lines.push(`Deployment city: ${extra.deployCity}`);
+  if (extra?.trackVehicleRef) lines.push(`Vehicle / shipment ref: ${extra.trackVehicleRef}`);
+  if (extra?.returnCity) lines.push(`Return pickup city: ${extra.returnCity}`);
+  if (extra?.complaintRef) lines.push(`Order / shipment ref: ${extra.complaintRef}`);
+  if (extra?.procurementRoute) lines.push(`Procurement (${extra.procurementType}): ${extra.procurementRoute}`);
+  if (extra?.demoModule && r.service.includes('Portal Demo')) lines.push(`Demo module: ${extra.demoModule}`);
+  if (r.message?.trim()) lines.push('', `Requirement: ${r.message.trim()}`);
+  return lines.join('\n');
 }
 
 /** Hero right-hand card: select services, raise a live service request, or track an existing one. */
 export const HeroTrackEnquiry: React.FC = () => {
+  const navigate = useNavigate();
   const [tab, setTab] = useState<Tab>('live');
   /** Collapsed: only the Live and Track buttons show; clicking one opens its panel. */
   const [open, setOpen] = useState(false);
   const [stage, setStage] = useState<LiveStage>('services');
   const [selectedServices, setSelectedServices] = useState<string[]>([]);
   const [serviceError, setServiceError] = useState<string>('');
+  const [redirectInfo, setRedirectInfo] = useState<{ to: string; label: string; seconds: number | null } | null>(null);
 
   // ---- Live Form ----
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
@@ -119,8 +156,21 @@ export const HeroTrackEnquiry: React.FC = () => {
   const [copied, setCopied] = useState(false);
   const enquiry = useEnquiry();
 
+  useEffect(() => {
+    if (!redirectInfo || redirectInfo.seconds === null) return;
+    if (redirectInfo.seconds <= 0) {
+      navigate(redirectInfo.to);
+      return;
+    }
+    const t = window.setTimeout(() => {
+      setRedirectInfo((r) => (r && r.seconds !== null ? { ...r, seconds: r.seconds - 1 } : null));
+    }, 1000);
+    return () => window.clearTimeout(t);
+  }, [redirectInfo, navigate]);
+
   const set = (key: keyof FormState, value: string) => {
-    setForm((f) => ({ ...f, [key]: value }));
+    const nextVal = key === 'phone' ? formatMobile10Input(value) : value;
+    setForm((f) => ({ ...f, [key]: nextVal }));
     if (errors[key]) setErrors((e) => ({ ...e, [key]: undefined }));
   };
 
@@ -154,6 +204,16 @@ export const HeroTrackEnquiry: React.FC = () => {
     }
 
     const servicesText = selectedServices.join(', ');
+    const serviceDetails: Record<string, string> = {
+      Services: servicesText,
+      Count: String(selectedServices.length),
+      ...(selectedServices.includes('Deploy') && form.deployCity.trim() ? { 'Deployment City': form.deployCity.trim() } : {}),
+      ...(selectedServices.includes('Return Management') && form.returnCity.trim() ? { 'Return Pickup City': form.returnCity.trim() } : {}),
+      ...(selectedServices.includes('Customer Complaints CX') && form.complaintRef.trim() ? { 'Order / Shipment Ref': form.complaintRef.trim() } : {}),
+      ...(selectedServices.includes('Track Your Vehicle') && form.trackVehicleRef.trim() ? { 'Vehicle / Shipment Ref': form.trackVehicleRef.trim().toUpperCase() } : {}),
+      ...(selectedServices.includes('Procurement') ? { 'Procurement Type': form.procurementType, ...(form.procurementRoute.trim() ? { 'Procurement Route': form.procurementRoute.trim() } : {}) } : {}),
+      ...(selectedServices.includes('Portal Demo') ? { 'Demo Module': form.demoModule } : {}),
+    };
 
     // Stored in the Enquiry Management System (team alerted, visitor e-mailed a copy).
     setSubmitting(true);
@@ -162,11 +222,9 @@ export const HeroTrackEnquiry: React.FC = () => {
       name: form.name.trim(),
       phone: form.phone.trim(),
       company: form.company.trim(),
+      city: form.deployCity.trim() || form.returnCity.trim() || undefined,
       message: form.message.trim() || undefined,
-      details: {
-        Services: servicesText,
-        Count: String(selectedServices.length),
-      },
+      details: serviceDetails,
     });
     if (!receipt) {
       setSubmitting(false);
@@ -184,7 +242,22 @@ export const HeroTrackEnquiry: React.FC = () => {
       message: form.message.trim() || undefined,
     });
     setSubmitting(false);
-    if (res.data) setSubmitted(res.data);
+    if (res.data) {
+      setSubmitted(res.data);
+      if (selectedServices.includes('Track Your Vehicle') && form.trackVehicleRef.trim()) {
+        setRedirectInfo({
+          to: `/live-market/tracking?ref=${encodeURIComponent(form.trackVehicleRef.trim().toUpperCase())}`,
+          label: 'Live Tracking',
+          seconds: 5,
+        });
+      } else if (selectedServices.includes('Deploy')) {
+        setRedirectInfo({ to: '/live-market/on-field-lead', label: 'Deploy On-Field Lead', seconds: 5 });
+      } else if (selectedServices.includes('Procurement')) {
+        setRedirectInfo({ to: '/live-market/book-truck', label: 'Logistics Procurement', seconds: 5 });
+      } else if (selectedServices.includes('Portal Demo')) {
+        setRedirectInfo({ to: '/platform', label: 'Platform Overview', seconds: 5 });
+      }
+    }
   };
 
   const copyRef = async () => {
@@ -329,14 +402,16 @@ export const HeroTrackEnquiry: React.FC = () => {
                 />
                 <input
                   type="tel"
+                  maxLength={10}
+                  inputMode="numeric"
                   value={trackPhone}
                   onChange={(e) => {
-                    setTrackPhone(e.target.value);
+                    setTrackPhone(formatMobile10Input(e.target.value));
                     setResult(undefined);
                   }}
-                  placeholder="Mobile number"
+                  placeholder="10-digit mobile"
                   aria-label="Registered mobile number"
-                  autoComplete="tel"
+                  autoComplete="tel-national"
                   className={trackInputCls}
                   required={!/^(ord-|ch-trk-)/i.test(trackId.trim())}
                 />
@@ -402,10 +477,34 @@ export const HeroTrackEnquiry: React.FC = () => {
               We opened WhatsApp with your request details. Tap <strong>Send</strong> to reach our team.
             </p>
 
+            {redirectInfo && (
+              <div className="rounded-xl bg-[#FAF8F5] border border-[#E2DED5] p-3 text-xs space-y-2">
+                {redirectInfo.seconds !== null && (
+                  <p className="text-[#625E58]">
+                    Redirecting to <strong>{redirectInfo.label}</strong> in {redirectInfo.seconds}s…{' '}
+                    <button
+                      type="button"
+                      onClick={() => setRedirectInfo((r) => (r ? { ...r, seconds: null } : null))}
+                      className="underline font-semibold text-[#171717]"
+                    >
+                      Stay here
+                    </button>
+                  </p>
+                )}
+                <button
+                  type="button"
+                  onClick={() => navigate(redirectInfo.to)}
+                  className="w-full py-2 rounded-lg bg-[#C8582F] text-white font-bold inline-flex items-center justify-center gap-1.5 hover:bg-[#AE4A26]"
+                >
+                  Continue to {redirectInfo.label} <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            )}
+
             <div className="grid grid-cols-2 gap-2">
               <a
                 href={`https://wa.me/${APP_CONFIG.ENQUIRY_WHATSAPP_NUMBER}?text=${encodeURIComponent(
-                  buildMessage({ ...submitted, message: submitted.message ?? '' })
+                  buildMessage({ ...submitted, message: submitted.message ?? '' }, form)
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -416,7 +515,7 @@ export const HeroTrackEnquiry: React.FC = () => {
               <a
                 href={`mailto:${APP_CONFIG.SUPPORT_EMAIL}?cc=${encodeURIComponent(submitted.email)}&subject=${encodeURIComponent(
                   `Service request ${submitted.referenceId}`
-                )}&body=${encodeURIComponent(buildMessage({ ...submitted, message: submitted.message ?? '' }))}`}
+                )}&body=${encodeURIComponent(buildMessage({ ...submitted, message: submitted.message ?? '' }, form))}`}
                 className="py-2.5 rounded-xl border border-[#E2DED5] hover:border-[#171717] text-xs font-bold text-[#171717] flex items-center justify-center gap-1.5 transition"
               >
                 <Mail className="w-4 h-4" /> Email a copy
@@ -560,11 +659,45 @@ export const HeroTrackEnquiry: React.FC = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {field('name', 'Full name *', { autoComplete: 'name' })}
-                {field('phone', 'Mobile number *', { type: 'tel', autoComplete: 'tel', inputMode: 'tel' })}
+                {field('phone', '10-digit mobile *', { type: 'tel', maxLength: 10, inputMode: 'numeric', autoComplete: 'tel-national' })}
                 {field('company', 'Company name *', { autoComplete: 'organization' }, 'sm:col-span-2')}
                 <div className="sm:col-span-2 text-xs">
                   <VerifiedEmailField {...enquiry.emailField} id="live-email" label="Email address *" />
                 </div>
+                {selectedServices.includes('Deploy') &&
+                  field('deployCity', 'Deployment city / hub *', {}, 'sm:col-span-2')}
+                {selectedServices.includes('Track Your Vehicle') &&
+                  field('trackVehicleRef', 'Vehicle No. or Shipment Ref * (e.g. AP 03 2026)', {}, 'sm:col-span-2')}
+                {selectedServices.includes('Return Management') &&
+                  field('returnCity', 'Return pickup city', {}, 'sm:col-span-2')}
+                {selectedServices.includes('Customer Complaints CX') &&
+                  field('complaintRef', 'Order / shipment reference', {}, 'sm:col-span-2')}
+                {selectedServices.includes('Procurement') && (
+                  <>
+                    <select
+                      aria-label="Procurement category"
+                      value={form.procurementType}
+                      onChange={(e) => set('procurementType', e.target.value)}
+                      className={inputCls}
+                    >
+                      <option value="Logistics procurement (Truck)">Logistics procurement (Truck)</option>
+                      <option value="Raw material procurement">Raw material procurement</option>
+                    </select>
+                    {field('procurementRoute', 'Pickup → Delivery city')}
+                  </>
+                )}
+                {selectedServices.includes('Portal Demo') && (
+                  <select
+                    aria-label="Demo module"
+                    value={form.demoModule}
+                    onChange={(e) => set('demoModule', e.target.value)}
+                    className={`${inputCls} sm:col-span-2`}
+                  >
+                    <option value="Full GELP Platform">Full GELP Platform</option>
+                    <option value="EMS Field Workforce Portal">EMS Field Workforce Portal</option>
+                    <option value="TMS Transport Portal">TMS Transport Portal</option>
+                  </select>
+                )}
               </div>
 
               {/* Multi-service selection: pre-selected and modifiable */}

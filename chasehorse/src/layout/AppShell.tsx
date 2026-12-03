@@ -26,10 +26,11 @@ import {
   customerNavItems,
   employeeNavItems,
   partnerNavItems,
+  driverNavItems,
   roleMeta,
   NavItem,
 } from '@/config/access';
-import { useRole } from '@/context/RoleContext';
+import { resolveAuthenticatedRole, useRole } from '@/context/RoleContext';
 import { useAuth } from '@/context/AuthContext';
 import { useTms } from '@/context/TmsContext';
 import { Avatar } from '@/components/ui/Avatar';
@@ -79,6 +80,11 @@ export function AppShell() {
   // Pending, rejected, suspended and blocked accounts all see their status (and reason) there.
   if (profile.accountStatus?.toUpperCase() !== 'ACTIVE') {
     return <Navigate to="/pending-approval" replace />;
+  }
+
+  // Every account type has its own portal; an account with no recognised role gets none.
+  if (!resolveAuthenticatedRole(profile.roles)) {
+    return <Navigate to="/no-portal" replace />;
   }
 
   return <AuthedShell />;
@@ -148,13 +154,15 @@ function AuthedShell() {
       list = partnerNavItems;
     } else if (role === 'employee' || role === 'field_worker') {
       list = employeeNavItems;
+    } else if (role === 'driver') {
+      list = driverNavItems;
     } else {
       // Platform Admin & Operations Manager
       list = navItems.filter((n) => n.roles.includes(role));
     }
     const moduleOf = (n: NavItem): ModuleName | null => {
       if (n.to === '/employee/transport') return 'TMS';
-      if (n.section === 'Workforce' || n.section === 'Field Tasks' || n.section === 'My Work') return 'EMS';
+      if (n.section === 'Deploy' || n.section === 'Workforce' || n.section === 'Field Tasks' || n.section === 'My Work') return 'EMS';
       if (n.section === 'Transport' || role === 'partner' || n.to === '/employee/transport') return n.section === 'Account' ? null : 'TMS';
       return null;
     };
@@ -344,7 +352,7 @@ function AuthedShell() {
     // Prefer the signed-in portal's own labels (e.g. "My Tasks" for workers).
     const item =
       items.find(matches) ||
-      [...navItems, ...customerNavItems, ...employeeNavItems, ...partnerNavItems].find(matches);
+      [...navItems, ...customerNavItems, ...employeeNavItems, ...partnerNavItems, ...driverNavItems].find(matches);
 
     if (item) {
       return { title: item.label, section: item.section };

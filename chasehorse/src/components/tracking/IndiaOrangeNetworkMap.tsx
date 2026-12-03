@@ -3,6 +3,7 @@ import { Plus, Minus, Maximize2 } from 'lucide-react';
 import { INDIA_MAP_OUTLINE_PATH } from '@/website/data/indiaPathData';
 import { LOGISTICS_LOCATIONS, type LogisticsLocation } from '@/website/data/logisticsLocations';
 import { projectLatLng } from '@/website/components/maps/indiaProjection';
+import { matchLocation } from '@/website/features/live-market/BookTruckRouteMap';
 import { useTms } from '@/context/TmsContext';
 import { type TmsTrip } from '@/api/tmsData';
 
@@ -160,22 +161,24 @@ export const IndiaOrangeNetworkMap: React.FC<IndiaOrangeNetworkMapProps> = ({
     return (data.trips || []).filter((t) => t.status === 'in_transit' || t.status === 'scheduled');
   }, [data.trips, showCorridors]);
 
-  // City lookup helper
-  const cityCoords = useMemo(() => {
-    const map: Record<string, [number, number]> = {};
-    data.cities.forEach((c) => {
-      if (Number.isFinite(+c.lat) && Number.isFinite(+c.lon)) {
-        map[c.code] = projectLatLng(+c.lat, +c.lon);
-      }
-    });
-    // Fallback known hubs
-    map['del'] = [205.5, 198.3];
-    map['mum'] = [119.0, 387.1];
-    map['hyd'] = [223.1, 425.1];
-    map['kol'] = [406.3, 318.8];
-    map['blr'] = [204.0, 513.5];
-    map['chn'] = [256.2, 512.3];
-    return map;
+  // City lookup helper (supports TMS cities table, 6 major hubs, and full LOGISTICS_LOCATIONS catalogue)
+  const resolveCityPt = useCallback((code: string | null | undefined, name: string | null | undefined): [number, number] | null => {
+    const key = (code || '').trim().toLowerCase();
+    const fromTable = data.cities.find((c) => c.code.toLowerCase() === key);
+    if (fromTable && Number.isFinite(+fromTable.lat) && Number.isFinite(+fromTable.lon)) {
+      return projectLatLng(+fromTable.lat, +fromTable.lon);
+    }
+    const hubMap: Record<string, [number, number]> = {
+      del: [205.5, 198.3],
+      mum: [119.0, 387.1],
+      hyd: [223.1, 425.1],
+      kol: [406.3, 318.8],
+      blr: [204.0, 513.5],
+      chn: [256.2, 512.3],
+    };
+    if (hubMap[key]) return hubMap[key];
+    const matched = matchLocation(name || code || '');
+    return matched ? projectLatLng(matched.lat, matched.lng) : null;
   }, [data.cities]);
 
   return (
@@ -184,7 +187,7 @@ export const IndiaOrangeNetworkMap: React.FC<IndiaOrangeNetworkMapProps> = ({
         position: 'relative',
         width: '100%',
         height: height || '100%',
-        minHeight: compact ? 360 : 540,
+        minHeight: compact ? 320 : 380,
         backgroundColor: '#141412',
         borderRadius: 16,
         overflow: 'hidden',
@@ -296,7 +299,7 @@ export const IndiaOrangeNetworkMap: React.FC<IndiaOrangeNetworkMapProps> = ({
       <svg
         ref={svgRef}
         viewBox={`${box.x} ${box.y} ${box.w} ${box.h}`}
-        style={{ width: '100%', height: '100%', cursor: 'grab' }}
+        style={{ width: '100%', height: '100%', cursor: 'grab', touchAction: 'none' }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
@@ -339,8 +342,8 @@ export const IndiaOrangeNetworkMap: React.FC<IndiaOrangeNetworkMapProps> = ({
 
         {/* Active Truck Corridor Lines */}
         {activeTripsWithCoords.map((trip) => {
-          const fromPt = cityCoords[trip.from_city];
-          const toPt = cityCoords[trip.to_city];
+          const fromPt = resolveCityPt(trip.from_city, trip.from_name);
+          const toPt = resolveCityPt(trip.to_city, trip.to_name);
           if (!fromPt || !toPt) return null;
           const isSelected = selectedTrip?.id === trip.id;
 
@@ -541,83 +544,94 @@ export const IndiaOrangeNetworkMap: React.FC<IndiaOrangeNetworkMapProps> = ({
         </div>
       )}
 
-      {/* Bottom Legend Matching Reference Image 1 */}
+      {/* Bottom Legend + Live Sync Status (wraps cleanly on mobile without overlapping) */}
       <div
         style={{
           position: 'absolute',
-          bottom: 14,
-          left: 14,
+          bottom: 10,
+          left: 10,
+          right: 10,
           zIndex: 10,
           display: 'flex',
           flexWrap: 'wrap',
+          justifyContent: 'space-between',
           alignItems: 'center',
-          gap: 16,
-          backgroundColor: 'rgba(20,20,18,0.92)',
-          border: '1px solid rgba(255,255,255,0.12)',
-          borderRadius: 8,
-          padding: '7px 14px',
-          fontSize: '0.72rem',
-          color: 'rgba(255,255,255,0.85)',
-          boxShadow: '0 4px 16px rgba(0,0,0,0.4)',
+          gap: 8,
+          pointerEvents: 'none',
         }}
       >
-        <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <span
-            style={{
-              width: 10,
-              height: 10,
-              borderRadius: '50%',
-              backgroundColor: '#D9531E',
-              boxShadow: '0 0 0 2px rgba(217,83,30,0.4)',
-              display: 'inline-block',
-            }}
-          />
-          Chasehorse hub
-        </span>
-        <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <span
-            style={{
-              width: 7,
-              height: 7,
-              borderRadius: '50%',
-              backgroundColor: '#D9531E',
-              display: 'inline-block',
-            }}
-          />
-          Potential location
-        </span>
-        <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <span
-            style={{
-              width: 8,
-              height: 8,
-              borderRadius: '50%',
-              backgroundColor: '#FFFFFF',
-              border: '2px solid #D9531E',
-              display: 'inline-block',
-            }}
-          />
-          Path stop
-        </span>
-      </div>
+        <div
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            gap: '8px 14px',
+            backgroundColor: 'rgba(20,20,18,0.92)',
+            border: '1px solid rgba(255,255,255,0.12)',
+            borderRadius: 8,
+            padding: '6px 12px',
+            fontSize: '0.7rem',
+            color: 'rgba(255,255,255,0.85)',
+            boxShadow: '0 4px 16px rgba(0,0,0,0.4)',
+          }}
+        >
+          <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            <span
+              style={{
+                width: 9,
+                height: 9,
+                borderRadius: '50%',
+                backgroundColor: '#D9531E',
+                boxShadow: '0 0 0 2px rgba(217,83,30,0.4)',
+                display: 'inline-block',
+              }}
+            />
+            Chasehorse hub
+          </span>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            <span
+              style={{
+                width: 7,
+                height: 7,
+                borderRadius: '50%',
+                backgroundColor: '#D9531E',
+                display: 'inline-block',
+              }}
+            />
+            Potential location
+          </span>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            <span
+              style={{
+                width: 8,
+                height: 8,
+                borderRadius: '50%',
+                backgroundColor: '#FFFFFF',
+                border: '2px solid #D9531E',
+                display: 'inline-block',
+              }}
+            />
+            Path stop
+          </span>
+        </div>
 
-      {/* Bottom-Right Live Sync Status */}
-      <div
-        style={{
-          position: 'absolute',
-          bottom: 14,
-          right: 14,
-          zIndex: 10,
-          fontSize: '0.68rem',
-          color: 'rgba(255,255,255,0.5)',
-          fontFamily: 'var(--ch-font-mono, monospace)',
-          display: 'flex',
-          alignItems: 'center',
-          gap: 6,
-        }}
-      >
-        <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#22c55e', display: 'inline-block' }} />
-        GPS synced every 5 mins
+        <div
+          style={{
+            fontSize: '0.68rem',
+            color: 'rgba(255,255,255,0.7)',
+            backgroundColor: 'rgba(20,20,18,0.85)',
+            padding: '4px 10px',
+            borderRadius: 8,
+            border: '1px solid rgba(255,255,255,0.08)',
+            fontFamily: 'var(--ch-font-mono, monospace)',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 6,
+          }}
+        >
+          <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#22c55e', display: 'inline-block' }} />
+          GPS synced every 5 mins
+        </div>
       </div>
     </div>
   );

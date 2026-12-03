@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AlertCircle, ArrowRight, CheckCircle2, Loader2, Mail } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
-import { resolveAuthenticatedRole, useRole } from '@/context/RoleContext';
+import { homePathForRoles } from '@/config/access';
 import { FormField } from '@/components/ui/FormField';
 import { PasswordField } from '@/components/ui/PasswordField';
 
@@ -15,7 +15,6 @@ export interface LoginViewProps {
 
 export function LoginView({ onSwitchView, onClose, initialEmail = '', initialMessage = null }: LoginViewProps) {
   const { signIn, resetPassword, profile, refreshProfile, error: authError } = useAuth();
-  const { setRole } = useRole();
   const navigate = useNavigate();
   const [mode, setMode] = useState<'login' | 'forgot'>('login');
   const [email, setEmail] = useState(initialEmail);
@@ -30,9 +29,7 @@ export function LoginView({ onSwitchView, onClose, initialEmail = '', initialMes
       setLocalError(`Account status is ${userProfile.accountStatus}. Please contact Operations.`);
       return;
     }
-    const role = resolveAuthenticatedRole(userProfile?.roles) || 'employee';
-    setRole(role);
-    navigate(role === 'customer' ? '/customer/dashboard' : ['admin', 'operations_manager', 'manager', 'operations'].includes(role) ? '/overview' : '/employee/dashboard', { replace: true });
+    navigate(homePathForRoles(userProfile?.roles), { replace: true });
   };
 
   const submitLogin = async (event: FormEvent) => {

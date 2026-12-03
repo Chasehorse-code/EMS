@@ -41,6 +41,11 @@ public class SupabaseAuthAdmin implements AuthAdmin {
     }
 
     @Override
+    public boolean isConfigured() {
+        return !secretKey.isEmpty();
+    }
+
+    @Override
     public Link invite(String email, Map<String, Object> metadata) {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("type", "invite");
@@ -52,6 +57,11 @@ public class SupabaseAuthAdmin implements AuthAdmin {
     @Override
     public Link passwordLink(String email) {
         return generate(Map.of("type", "recovery", "email", email), "recovery");
+    }
+
+    @Override
+    public Link magicLink(String email) {
+        return generate(Map.of("type", "magiclink", "email", email), "magiclink");
     }
 
     private Link generate(Map<String, Object> body, String type) {

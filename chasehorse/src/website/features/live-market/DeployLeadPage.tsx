@@ -1,8 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { MapPin, X } from 'lucide-react';
-import { DEPLOY_LEAD_FORM } from '../../data/serviceForms';
-import { ServiceFormCard } from '../../components/forms/ServiceForm';
+import { DeployLeadForm } from './DeployLeadForm';
 import { LOGISTICS_LOCATIONS } from '../../data/logisticsLocations';
 import type { LogisticsLocation } from '../../data/logisticsLocations';
 import { findNearby } from '../../lib/geoNetwork';
@@ -124,11 +123,10 @@ export const DeployLeadPage: React.FC = () => {
         </aside>
 
         <div className="lg:col-span-7 lg:col-start-1 lg:row-start-2">
-          <ServiceFormCard
+          <DeployLeadForm
             key={city}
-            def={DEPLOY_LEAD_FORM}
-            initialValues={city ? { location: city } : undefined}
-            onValuesChange={(v) => setTypedLocation(v.location ?? '')}
+            initialCity={city}
+            onLocationChange={setTypedLocation}
           />
         </div>
       </div>

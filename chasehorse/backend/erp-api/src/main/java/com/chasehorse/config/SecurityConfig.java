@@ -44,6 +44,11 @@ public class SecurityConfig {
                 // protected by e-mail ownership verification). POST only.
                 .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/v1/public/enquiries", "/api/v1/public/enquiries/**")
                 .permitAll()
+                // Public OTP config and verification / passwordless login OTP endpoints.
+                .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/v1/public/otp/config")
+                .permitAll()
+                .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/v1/public/otp/**", "/api/v1/public/auth/otp/**")
+                .permitAll()
                 // "Forgot password": always answers the same, whether or not the address has an account.
                 .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/v1/public/password-reset")
                 .permitAll()

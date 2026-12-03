@@ -4,7 +4,7 @@
  * and then submits to the API, which stores it, alerts the team and e-mails the visitor a copy.
  */
 
-const BASE = `${import.meta.env.VITE_API_BASE_URL ?? '/api/v1'}/public/enquiries`;
+const PUBLIC_BASE = `${import.meta.env.VITE_API_BASE_URL ?? '/api/v1'}/public`;
 
 export type EnquiryFormType =
   | 'CONTACT' | 'ENQUIRY_POPUP' | 'HERO_ENQUIRY' | 'NETWORK_ENQUIRY' | 'BLUEPRINT'
@@ -31,20 +31,24 @@ export interface EnquiryReceipt {
   receivedAt: string;
 }
 
+export interface OtpConfig {
+  smsEnabled: boolean;
+  emailEnabled: boolean;
+  validMinutes: number;
+  resendAfterSeconds: number;
+  adminMagicLinkEnabled?: boolean;
+}
+
 export class EnquiryError extends Error {
   constructor(message: string, readonly status: number) {
     super(message);
   }
 }
 
-async function post<T>(path: string, body: unknown): Promise<T> {
+async function requestPublic<T>(path: string, init: RequestInit): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(`${BASE}${path}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    });
+    res = await fetch(`${PUBLIC_BASE}${path}`, init);
   } catch {
     throw new EnquiryError('Could not reach Chasehorse. Check your connection and try again.', 0);
   }
@@ -53,6 +57,46 @@ async function post<T>(path: string, body: unknown): Promise<T> {
     throw new EnquiryError(typeof data?.message === 'string' ? data.message : 'Something went wrong. Please try again.', res.status);
   }
   return data as T;
+}
+
+function post<T>(path: string, body: unknown): Promise<T> {
+  return requestPublic<T>(`/enquiries${path}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+}
+
+export function fetchOtpConfig(): Promise<OtpConfig> {
+  return requestPublic<OtpConfig>('/otp/config', { method: 'GET' });
+}
+
+export function requestMobileCode(phone: string) {
+  return requestPublic<{ phone: string; maskedPhone: string; validMinutes: number; resendAfterSeconds: number }>(
+    '/otp/mobile/send',
+    { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone }) },
+  );
+}
+
+export function verifyMobileCode(phone: string, code: string) {
+  return requestPublic<{ phone: string; token: string; expiresAt: string }>(
+    '/otp/mobile/verify',
+    { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone, code }) },
+  );
+}
+
+export function requestLoginOtp(identifier: string, channel: 'auto' | 'sms' | 'email' = 'auto') {
+  return requestPublic<{ channel: 'sms' | 'email'; maskedTarget: string; smsEnabled: boolean; validMinutes: number; resendAfterSeconds: number }>(
+    '/auth/otp/send',
+    { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identifier, channel }) },
+  );
+}
+
+export function verifyLoginOtp(identifier: string, code: string) {
+  return requestPublic<{ email: string; hashedToken: string; verificationType: string }>(
+    '/auth/otp/verify',
+    { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identifier, code }) },
+  );
 }
 
 export function requestEmailCode(email: string) {
@@ -77,6 +121,21 @@ export function submitEnquiry(payload: EnquiryPayload): Promise<EnquiryReceipt> 
 }
 
 export const isValidEmail = (email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim());
+
+/** Strips non-digits and clamps to 10 digits for mobile inputs. */
+export const formatMobile10Input = (raw: string) => raw.replace(/\D/g, '').slice(0, 10);
+
+/** Normalises a stored mobile string (e.g. "+91 98765 43210") down to 10 digits when pre-filling forms. */
+export const prefillMobile10 = (raw: string) => {
+  const digits = raw.replace(/\D/g, '');
+  if (digits.length === 12 && digits.startsWith('91')) return digits.slice(2);
+  if (digits.length === 11 && digits.startsWith('0')) return digits.slice(1);
+  return digits.slice(0, 10);
+};
+
+/** Mobile numbers must have strictly 10 numeric digits. */
+export const isValidMobile10 = (raw: string) => /^\d{10}$/.test(raw.trim());
+export const MOBILE_10_ERROR = 'Enter a valid 10-digit mobile number.';
 
 /** A company name must contain letters: "3M" or "24Seven Logistics" pass, "12345" does not. */
 export const isValidCompanyName = (name: string) => /\p{L}/u.test(name) && name.trim().length >= 2;

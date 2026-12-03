@@ -17,6 +17,7 @@ export function requestTrackingAccess(input: {
   phone: string;
   gstin: string;
   verificationToken: string;
+  mobileVerificationToken?: string | null;
   next: string;
 }) {
   return http<TrackingAccessResult>('/public/tracking-access', { method: 'POST', body: JSON.stringify(input) });

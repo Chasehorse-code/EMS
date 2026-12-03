@@ -62,7 +62,7 @@ type NavKey =
   | 'f-tasks';
 
 export const TmsLayout: React.FC = () => {
-  const { data, loading, error, activeRole, refresh } = useTms();
+  const { loading, error, activeRole, refresh } = useTms();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -75,6 +75,11 @@ export const TmsLayout: React.FC = () => {
 
   const [currentView, setCurrentView] = useState<NavKey>(getDefaultViewForRole(activeRole));
   const [selectedTripId, setSelectedTripId] = useState<number | null>(null);
+  const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
+
+  useEffect(() => {
+    if (!loading) setHasLoadedOnce(true);
+  }, [loading]);
 
   // Sync route URL to active subpage view
   useEffect(() => {
@@ -185,7 +190,7 @@ export const TmsLayout: React.FC = () => {
 
       {/* Main View Area */}
       <div className={`tms-wrap ${currentView === 'tracking' ? 'full' : ''}`} style={{ flex: 1, minWidth: 0 }}>
-        {loading && !data.trips.length ? (
+        {!hasLoadedOnce && loading ? (
           <div style={{ padding: 60, textAlign: 'center', color: 'var(--muted, #5E5B53)' }}>
             <RefreshCw size={24} className="animate-spin" style={{ margin: '0 auto 12px auto', display: 'block', color: '#D9531E' }} />
             Synchronizing transport intelligence…

@@ -29,6 +29,7 @@ export function resolveAuthenticatedRole(roles: string[] | undefined): Role | nu
   if (assigned.has('CUSTOMER')) return 'customer';
   if (assigned.has('FIELD_WORKER')) return 'field_worker';
   if (assigned.has('EMPLOYEE')) return 'employee';
+  if (assigned.has('DRIVER')) return 'driver';
   return null;
 }
 
@@ -52,6 +53,7 @@ const actorNames: Record<Role, string> = {
   operations: 'Operations Manager',
   field_worker: 'On-Field Worker',
   enquiry_manager: 'Enquiry Desk',
+  driver: 'Driver',
 };
 
 export function RoleProvider({ children }: { children: ReactNode }) {
@@ -64,8 +66,10 @@ export function RoleProvider({ children }: { children: ReactNode }) {
     return resolveAuthenticatedRole(auth.profile?.roles);
   }, [auth.user, auth.profile]);
 
-  // When authenticated, effective role is locked to the backend identity
-  const effectiveRole = authenticatedRole || devRole;
+  // When authenticated, the role comes only from the backend identity. A signed-in account with no
+  // recognised role gets the least-privileged role (no capabilities); AppShell sends it to /no-portal.
+  // The stored dev role (default admin) is never used for a signed-in user.
+  const effectiveRole: Role = auth.user ? (authenticatedRole ?? 'driver') : devRole;
 
   const setRole = useCallback((next: Role) => {
     if (authenticatedRole) {
