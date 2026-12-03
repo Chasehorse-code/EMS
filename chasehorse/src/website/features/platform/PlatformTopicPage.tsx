@@ -65,7 +65,6 @@ export const PlatformTopicPage: React.FC = () => {
   if (!urlTopic) return <Navigate to="/platform" replace />;
 
   const topic = getPlatformTopic(activeSlug) ?? urlTopic;
-  const index = PLATFORM_TOPICS.indexOf(topic);
   const whatsapp = `https://wa.me/917337369111?text=${encodeURIComponent(
     `Hi Chasehorse, I want to know more about GELP — ${topic.title}`
   )}`;
@@ -118,19 +117,11 @@ export const PlatformTopicPage: React.FC = () => {
             backgroundSize: '100% 100%, 32px 32px, 32px 32px',
           }}
         >
-          <div className="relative px-6 py-6 sm:px-8 sm:py-7 space-y-3 max-w-3xl">
-            <div className="flex items-center gap-3">
-              <span className="text-[11px] font-mono font-bold uppercase tracking-widest text-[#C8582F]">
-                Step {index + 1} of {PLATFORM_TOPICS.length}
-              </span>
-              <span className="flex gap-1" aria-hidden>
-                {PLATFORM_TOPICS.map((t, i) => (
-                  <span key={t.slug} className={`h-1.5 rounded-full ${i <= index ? 'w-6 bg-[#C8582F]' : 'w-3 bg-white/20'}`} />
-                ))}
-              </span>
-            </div>
-            <h1 className="font-hero text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] leading-[1.05]">{topic.title}</h1>
-            <p className="text-sm sm:text-[15px] text-[#E2DED5]/80 leading-relaxed max-w-2xl">{topic.intro}</p>
+          {/* One banner for the whole guide (all five sections are on this page) */}
+          <div className="relative px-6 py-6 sm:px-8 sm:py-7 max-w-3xl">
+            <h1 className="font-hero text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] leading-[1.05]">
+              <span className="text-[#C8582F]">GELP</span> – Growth Enabler LOGIWORKX Platform
+            </h1>
           </div>
 
         </motion.section>

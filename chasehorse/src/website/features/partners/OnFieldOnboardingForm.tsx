@@ -4,7 +4,7 @@ import { VerifiedEmailField } from '../../components/enquiries/VerifiedEmailFiel
 import { APP_CONFIG } from '../../lib/config';
 import { useEnquiry } from '../../components/enquiries/useEnquiry';
 import { EnquiryError } from '../../components/enquiries/EnquiryReceiptCard';
-import { COMPANY_NAME_PATTERN, COMPANY_NAME_ERROR, type EnquiryReceipt } from '../../lib/enquiries';
+import { COMPANY_NAME_PATTERN, COMPANY_NAME_ERROR, isValidMobile, cleanMobile, MOBILE_ERROR, MOBILE_INPUT_PROPS, type EnquiryReceipt } from '../../lib/enquiries';
 
 const LANGUAGES = ['English', 'Hindi', 'Telugu', 'Tamil', 'Kannada', 'Malayalam', 'Bengali', 'Gujarati'];
 const TRAVEL_DISTANCES = ['10 km', '15 km', '20 km', 'Within District', 'No Limit'];
@@ -203,6 +203,8 @@ export const OnFieldOnboardingForm: React.FC<{
 
   const set = (key: keyof OnFieldForm) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setF((prev) => ({ ...prev, [key]: e.target.value }));
+  const setMobile = (key: 'phone' | 'altPhone' | 'referencePhone') => (e: React.ChangeEvent<HTMLInputElement>) =>
+    setF((prev) => ({ ...prev, [key]: cleanMobile(e.target.value) }));
   const pick = (key: keyof OnFieldForm, value: string) => setF((prev) => ({ ...prev, [key]: value }));
   const toggle = (key: 'languages' | 'availableDays', value: string) =>
     setF((prev) => ({
@@ -220,10 +222,9 @@ export const OnFieldOnboardingForm: React.FC<{
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const next: Record<string, string> = {};
-    const digits = (s: string) => s.replace(/\D/g, '');
-    if (digits(f.phone).length < 10) next.phone = 'Please enter a valid mobile number (at least 10 digits).';
-    if (f.altPhone && digits(f.altPhone).length < 10) next.altPhone = 'Please enter a valid number or leave it empty.';
-    if (f.referencePhone && digits(f.referencePhone).length < 10) next.referencePhone = 'Please enter a valid number or leave it empty.';
+    if (!isValidMobile(f.phone)) next.phone = MOBILE_ERROR;
+    if (f.altPhone && !isValidMobile(f.altPhone)) next.altPhone = `${MOBILE_ERROR} Or leave it empty.`;
+    if (f.referencePhone && !isValidMobile(f.referencePhone)) next.referencePhone = `${MOBILE_ERROR} Or leave it empty.`;
     if (!/^\d{6}$/.test(f.pincode.trim())) next.pincode = 'Pincode must be 6 digits.';
     if (f.languages.length === 0) next.languages = 'Select at least one language.';
     if (f.ppe.length === 0) next.ppe = 'Select at least one option.';
@@ -272,12 +273,12 @@ export const OnFieldOnboardingForm: React.FC<{
           </label>
           <label className={labelCls}>
             <span>Mobile Number <Req /></span>
-            <input required type="tel" value={f.phone} onChange={set('phone')} placeholder="+91 98765 43210" className={inputCls} autoComplete="tel" />
+            <input required {...MOBILE_INPUT_PROPS} value={f.phone} onChange={setMobile('phone')} className={inputCls} />
             {errorText('phone')}
           </label>
           <label className={labelCls}>
             <span>Alternate contact number</span>
-            <input type="tel" value={f.altPhone} onChange={set('altPhone')} className={inputCls} />
+            <input {...MOBILE_INPUT_PROPS} autoComplete="off" value={f.altPhone} onChange={setMobile('altPhone')} className={inputCls} />
             {errorText('altPhone')}
           </label>
           <label className={labelCls}>
@@ -431,7 +432,7 @@ export const OnFieldOnboardingForm: React.FC<{
           </label>
           <label className={labelCls}>
             <span>Reference Contact Number</span>
-            <input type="tel" value={f.referencePhone} onChange={set('referencePhone')} className={inputCls} />
+            <input {...MOBILE_INPUT_PROPS} autoComplete="off" value={f.referencePhone} onChange={setMobile('referencePhone')} className={inputCls} />
             {errorText('referencePhone')}
           </label>
         </div>
@@ -440,7 +441,7 @@ export const OnFieldOnboardingForm: React.FC<{
       <div className="space-y-3">
         <button
           type="submit"
-          disabled={!enquiry.token || enquiry.submitting}
+          disabled={enquiry.submitting}
           className="w-full sm:w-auto px-8 py-3.5 bg-[#C8582F] text-white font-bold rounded-xl hover:bg-[#AE4A26] transition-colors text-sm shadow-md inline-flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <Send className="w-4 h-4" />

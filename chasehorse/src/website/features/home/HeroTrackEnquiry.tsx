@@ -27,7 +27,7 @@ import { APP_CONFIG } from '../../lib/config';
 import { VerifiedEmailField } from '../../components/enquiries/VerifiedEmailField';
 import { useEnquiry } from '../../components/enquiries/useEnquiry';
 import { EnquiryError } from '../../components/enquiries/EnquiryReceiptCard';
-import { isValidCompanyName, COMPANY_NAME_ERROR } from '../../lib/enquiries';
+import { isValidCompanyName, COMPANY_NAME_ERROR, isValidMobile, cleanMobile, MOBILE_ERROR, MOBILE_INPUT_PROPS } from '../../lib/enquiries';
 import {
   enquiryService,
   REQUEST_STATUSES,
@@ -54,8 +54,7 @@ type Errors = Partial<Record<keyof FormState | 'service', string>>;
 function validate(f: FormState, services: string[]): Errors {
   const e: Errors = {};
   if (!f.name.trim()) e.name = 'Enter your full name.';
-  const digits = f.phone.replace(/\D/g, '');
-  if (digits.length < 10 || digits.length > 13) e.phone = 'Enter a valid mobile number.';
+  if (!isValidMobile(f.phone)) e.phone = MOBILE_ERROR;
   // E-mail is checked (and verified by code) in <VerifiedEmailField />.
   if (!f.company.trim()) e.company = 'Enter your company name.';
   else if (!isValidCompanyName(f.company)) e.company = COMPANY_NAME_ERROR;
@@ -120,7 +119,7 @@ export const HeroTrackEnquiry: React.FC = () => {
   const enquiry = useEnquiry();
 
   const set = (key: keyof FormState, value: string) => {
-    setForm((f) => ({ ...f, [key]: value }));
+    setForm((f) => ({ ...f, [key]: key === 'phone' ? cleanMobile(value) : value }));
     if (errors[key]) setErrors((e) => ({ ...e, [key]: undefined }));
   };
 
@@ -328,15 +327,14 @@ export const HeroTrackEnquiry: React.FC = () => {
                   required
                 />
                 <input
-                  type="tel"
+                  {...MOBILE_INPUT_PROPS}
                   value={trackPhone}
                   onChange={(e) => {
-                    setTrackPhone(e.target.value);
+                    setTrackPhone(cleanMobile(e.target.value));
                     setResult(undefined);
                   }}
                   placeholder="Mobile number"
                   aria-label="Registered mobile number"
-                  autoComplete="tel"
                   className={trackInputCls}
                   required={!/^(ord-|ch-trk-)/i.test(trackId.trim())}
                 />
@@ -560,7 +558,7 @@ export const HeroTrackEnquiry: React.FC = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {field('name', 'Full name *', { autoComplete: 'name' })}
-                {field('phone', 'Mobile number *', { type: 'tel', autoComplete: 'tel', inputMode: 'tel' })}
+                {field('phone', 'Mobile number *', { type: 'tel', autoComplete: 'tel-national', inputMode: 'numeric', maxLength: 10 })}
                 {field('company', 'Company name *', { autoComplete: 'organization' }, 'sm:col-span-2')}
                 <div className="sm:col-span-2 text-xs">
                   <VerifiedEmailField {...enquiry.emailField} id="live-email" label="Email address *" />
@@ -623,7 +621,7 @@ export const HeroTrackEnquiry: React.FC = () => {
               <EnquiryError message={enquiry.error} />
               <button
                 type="submit"
-                disabled={submitting || !enquiry.token}
+                disabled={submitting}
                 className="w-full py-3.5 rounded-xl bg-[#C8582F] hover:bg-[#AE4A26] disabled:opacity-60 disabled:cursor-not-allowed text-white text-sm font-bold flex items-center justify-center gap-2 shadow-lg shadow-[#C8582F]/25 transition-colors"
               >
                 {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}

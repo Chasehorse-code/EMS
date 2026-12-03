@@ -1,9 +1,8 @@
 import React from 'react';
-import { Check, Download, Info } from 'lucide-react';
+import { Check, Info } from 'lucide-react';
 import {
   GOODS_VEHICLES,
   VEHICLE_CATEGORIES,
-  VEHICLE_GUIDE_URL,
   VEHICLE_SELECTION_TIPS,
 } from '../../data/goodsVehicles';
 
@@ -68,13 +67,6 @@ export const VehiclePicker: React.FC<{
           </li>
         ))}
       </ul>
-      <a
-        href={VEHICLE_GUIDE_URL}
-        download
-        className="mt-2 inline-flex items-center gap-1.5 font-bold text-[#C8582F] hover:underline"
-      >
-        <Download className="w-3.5 h-3.5" /> Download the full vehicle guide (Excel)
-      </a>
     </details>
   </div>
 );

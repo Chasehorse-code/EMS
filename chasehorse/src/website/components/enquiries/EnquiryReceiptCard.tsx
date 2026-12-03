@@ -1,6 +1,6 @@
 import React from 'react';
 import { CheckCircle2, MessageCircle } from 'lucide-react';
-import type { EnquiryReceipt } from '../../lib/enquiries';
+import { SERVER_DOWN_MESSAGE, whatsappLink, type EnquiryReceipt } from '../../lib/enquiries';
 
 interface Props {
   receipt: EnquiryReceipt;
@@ -58,5 +58,21 @@ export const EnquiryReceiptCard: React.FC<Props> = ({ receipt, email, whatsappUr
 };
 
 /** Inline error under a submit button. */
-export const EnquiryError: React.FC<{ message: string | null }> = ({ message }) =>
-  message ? <p role="alert" className="text-xs font-semibold text-red-600">{message}</p> : null;
+export const EnquiryError: React.FC<{ message: string | null; whatsappText?: string }> = ({ message, whatsappText }) => {
+  if (!message) return null;
+  return (
+    <div role="alert" className="space-y-2">
+      <p className="text-xs font-semibold text-red-600">{message}</p>
+      {message === SERVER_DOWN_MESSAGE && (
+        <a
+          href={whatsappLink(whatsappText)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-[#25D366] text-white hover:bg-[#1EBE5D] transition-colors"
+        >
+          <MessageCircle className="w-4 h-4" /> Send on WhatsApp
+        </a>
+      )}
+    </div>
+  );
+};

@@ -6,6 +6,7 @@ import confetti from 'canvas-confetti';
 import { VerifiedEmailField } from '../../components/enquiries/VerifiedEmailField';
 import { useEnquiry } from '../../components/enquiries/useEnquiry';
 import { EnquiryError } from '../../components/enquiries/EnquiryReceiptCard';
+import { isValidMobile, cleanMobile, MOBILE_ERROR, MOBILE_INPUT_PROPS } from '../../lib/enquiries';
 
 /** Searchable, filterable list of open roles with the details & apply modal. */
 export const JobsBoard: React.FC<{ initialDept?: string }> = ({ initialDept = 'All' }) => {
@@ -32,6 +33,10 @@ export const JobsBoard: React.FC<{ initialDept?: string }> = ({ initialDept = 'A
   const handleApply = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedJob) return;
+    if (!isValidMobile(applicantPhone)) {
+      enquiry.setError(MOBILE_ERROR);
+      return;
+    }
     const receipt = await enquiry.submit({
       formType: 'CAREERS',
       name: applicantName,
@@ -216,11 +221,10 @@ export const JobsBoard: React.FC<{ initialDept?: string }> = ({ initialDept = 'A
                       <div className="space-y-1">
                         <label className="font-bold text-[#171717]">Phone / WhatsApp *</label>
                         <input
-                          type="tel"
+                          {...MOBILE_INPUT_PROPS}
                           required
                           value={applicantPhone}
-                          onChange={(e) => setApplicantPhone(e.target.value)}
-                          placeholder="+91 98765 43210"
+                          onChange={(e) => setApplicantPhone(cleanMobile(e.target.value))}
                           className="w-full px-3 py-2 bg-white border border-[#E2DED5] rounded-xl focus:outline-none"
                         />
                       </div>
@@ -233,7 +237,7 @@ export const JobsBoard: React.FC<{ initialDept?: string }> = ({ initialDept = 'A
                     <EnquiryError message={enquiry.error} />
                     <button
                       type="submit"
-                      disabled={!enquiry.token || enquiry.submitting}
+                      disabled={enquiry.submitting}
                       className="w-full py-3 bg-[#C8582F] text-white font-bold rounded-xl text-xs hover:bg-[#AE4A26] transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       {enquiry.submitting ? 'Submitting…' : enquiry.token ? 'Submit Job Application' : 'Verify your e-mail to apply'}

@@ -63,6 +63,3 @@ export const VEHICLE_SELECTION_TIPS: { title: string; text: string }[] = [
     text: 'Open-body trucks allow crane loading from the top and sides for construction material or machinery. Closed containers are needed for weather-sensitive freight.',
   },
 ];
-
-/** The source spreadsheet, served from /public for download. */
-export const VEHICLE_GUIDE_URL = '/India_Goods_Vehicle_Types_Guide.xlsx';

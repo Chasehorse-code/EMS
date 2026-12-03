@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Building2, CheckCircle2, Mail, ShieldCheck, User } from 'lucide-react';
 import { VerifiedEmailField } from '../../components/enquiries/VerifiedEmailField';
 import { gstinProblem, normaliseGstin, requestTrackingAccess, type TrackingAccessResult } from './trackingAccess';
+import { isValidEmail, isValidMobile, cleanMobile, MOBILE_ERROR, MOBILE_INPUT_PROPS } from '../../lib/enquiries';
 
 type Step = 'details' | 'verify' | 'gst' | 'done';
 
@@ -42,8 +43,8 @@ export const TrackingAccessFlow: React.FC<{ vehicle: string; nextPath: string }>
     e.preventDefault();
     if (name.trim().length < 2) return setError('Enter your full name.');
     if (company.trim().length < 2) return setError('Enter your company name.');
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email.trim())) return setError('Enter a valid e-mail address.');
-    if (!/^[+0-9 ()-]{10,16}$/.test(phone.trim())) return setError('Enter a valid mobile number, e.g. +91 98765 43210.');
+    if (!isValidEmail(email)) return setError('Enter a valid e-mail address, e.g. name@gmail.com.');
+    if (!isValidMobile(phone)) return setError(MOBILE_ERROR);
     setError('');
     setStep('verify');
   };
@@ -126,7 +127,7 @@ export const TrackingAccessFlow: React.FC<{ vehicle: string; nextPath: string }>
           </label>
           <label className="space-y-1.5">
             <span className={labelCls}>Mobile number *</span>
-            <input id="ta-phone" type="tel" className={inputCls} value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+91 98765 43210" />
+            <input id="ta-phone" {...MOBILE_INPUT_PROPS} className={inputCls} value={phone} onChange={(e) => setPhone(cleanMobile(e.target.value))} />
           </label>
           {error && <p className="sm:col-span-2 text-sm text-[#B3261E]" role="alert">{error}</p>}
           <div className="sm:col-span-2">

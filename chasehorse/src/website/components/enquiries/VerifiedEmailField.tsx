@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, Loader2, Mail, ShieldCheck } from 'lucide-react';
-import { isValidEmail, requestEmailCode, verifyEmailCode } from '../../lib/enquiries';
+import { isValidEmail, requestEmailCode, verifyEmailCode, SERVER_DOWN_MESSAGE, whatsappLink } from '../../lib/enquiries';
 
 export interface VerifiedEmailFieldProps {
   value: string;
@@ -48,7 +48,7 @@ export const VerifiedEmailField: React.FC<VerifiedEmailFieldProps> = ({
   const sendCode = async () => {
     setError(null);
     if (!isValidEmail(value)) {
-      setError('Enter a valid e-mail address first.');
+      setError('Enter a valid e-mail address first, e.g. name@gmail.com.');
       return;
     }
     setStage('sending');
@@ -103,7 +103,7 @@ export const VerifiedEmailField: React.FC<VerifiedEmailFieldProps> = ({
           aria-invalid={showError}
           className={inputCls}
         />
-        {showError && <p role="alert" className="text-[11px] font-semibold text-red-600">Enter a valid e-mail address.</p>}
+        {showError && <p role="alert" className="text-[11px] font-semibold text-red-600">Enter a valid e-mail address, e.g. name@gmail.com.</p>}
       </div>
     );
   }
@@ -182,7 +182,15 @@ export const VerifiedEmailField: React.FC<VerifiedEmailFieldProps> = ({
       )}
 
       {error ? (
-        <p role="alert" className="text-[11px] font-semibold text-red-600">{error}</p>
+        <p role="alert" className="text-[11px] font-semibold text-red-600">
+          {error}
+          {error === SERVER_DOWN_MESSAGE && (
+            <>
+              {' '}
+              <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="underline text-[#1EBE5D]">Open WhatsApp</a>
+            </>
+          )}
+        </p>
       ) : stage === 'idle' && (
         <p className={hintCls}>We'll e-mail you a code to confirm this address before you submit.</p>
       )}

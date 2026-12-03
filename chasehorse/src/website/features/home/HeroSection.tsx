@@ -98,8 +98,8 @@ export const HeroSection: React.FC = () => {
               className="text-[14px] sm:text-[15px] text-[#625E58] leading-[1.75] max-w-lg text-justify"
               style={{ fontFamily: "'Figtree', 'Plus Jakarta Sans', sans-serif" }}
             >
-              Chasehorse integrates the core pillars of logistics: ready-to-deploy
-              talent, ready-to-use digital solutions and a ready sustainability framework. Together they form one platform for industry,
+              Chasehorse integrates the core pillars of logistics: ready-to-deploy talent, ready-to-use digital solutions,
+              reportable sustainability framework and real market access. Together they form one platform for industry,
               bringing a consistent, effective, high-quality customer experience and rapid growth.
             </p>
 

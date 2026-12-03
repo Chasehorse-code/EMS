@@ -5,7 +5,7 @@ import { X, Send, Sparkles, CheckCircle2, MessageSquare } from 'lucide-react';
 import { Service, ThemeId, TierMeta } from './types';
 
 import { APP_CONFIG } from '../../lib/config';
-import { COMPANY_NAME_PATTERN, COMPANY_NAME_ERROR } from '../../lib/enquiries';
+import { COMPANY_NAME_PATTERN, COMPANY_NAME_ERROR, isValidMobile, cleanMobile, MOBILE_ERROR, MOBILE_INPUT_PROPS } from '../../lib/enquiries';
 import { VerifiedEmailField } from '../enquiries/VerifiedEmailField';
 import { useEnquiry } from '../enquiries/useEnquiry';
 import { EnquiryError } from '../enquiries/EnquiryReceiptCard';
@@ -77,9 +77,8 @@ export const BlueprintRequestModal: React.FC<BlueprintRequestModalProps> = ({ is
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const digits = details.phone.replace(/\D/g, '');
-    if (digits.length < 10) {
-      setPhoneError('Please enter a valid mobile number (at least 10 digits).');
+    if (!isValidMobile(details.phone)) {
+      setPhoneError(MOBILE_ERROR);
       return;
     }
     setPhoneError('');
@@ -174,13 +173,11 @@ export const BlueprintRequestModal: React.FC<BlueprintRequestModalProps> = ({ is
                     <span>Mobile Number *</span>
                     <input
                       required
-                      type="tel"
+                      {...MOBILE_INPUT_PROPS}
                       value={details.phone}
-                      onChange={set('phone')}
-                      placeholder="+91 98765 43210"
+                      onChange={(e) => setDetails((d) => ({ ...d, phone: cleanMobile(e.target.value) }))}
                       className={inputCls}
                       style={{ ...inputStyle, borderColor: phoneError ? '#DC2626' : inputStyle.borderColor }}
-                      autoComplete="tel"
                     />
                   </label>
                   <div className="text-xs sm:col-span-2">
@@ -207,7 +204,7 @@ export const BlueprintRequestModal: React.FC<BlueprintRequestModalProps> = ({ is
 
                 <button
                   type="submit"
-                  disabled={!enquiry.token || enquiry.submitting}
+                  disabled={enquiry.submitting}
                   className="w-full py-3.5 rounded-xl font-bold text-sm text-white flex items-center justify-center gap-2 hover:brightness-110 active:scale-[0.99] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                   style={{ backgroundColor: 'var(--acc)', boxShadow: 'var(--glow)' }}
                 >

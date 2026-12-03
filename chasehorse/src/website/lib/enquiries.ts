@@ -37,6 +37,12 @@ export class EnquiryError extends Error {
   }
 }
 
+/** Shown when the server can't be reached or fails: the form offers WhatsApp instead. */
+export const SERVER_DOWN_MESSAGE = "We couldn't send this right now. Please try again in a minute, or message us on WhatsApp.";
+export const WHATSAPP_NUMBER = '917337369111';
+export const whatsappLink = (text = 'Hi Chasehorse, I would like to connect with your team.') =>
+  `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+
 async function post<T>(path: string, body: unknown): Promise<T> {
   let res: Response;
   try {
@@ -46,9 +52,11 @@ async function post<T>(path: string, body: unknown): Promise<T> {
       body: JSON.stringify(body),
     });
   } catch {
-    throw new EnquiryError('Could not reach Chasehorse. Check your connection and try again.', 0);
+    throw new EnquiryError(SERVER_DOWN_MESSAGE, 0);
   }
   const data = await res.json().catch(() => ({}));
+  // Server errors (5xx, or the dev proxy with no backend) never show raw text to visitors.
+  if (res.status >= 500) throw new EnquiryError(SERVER_DOWN_MESSAGE, res.status);
   if (!res.ok) {
     throw new EnquiryError(typeof data?.message === 'string' ? data.message : 'Something went wrong. Please try again.', res.status);
   }
@@ -76,7 +84,26 @@ export function submitEnquiry(payload: EnquiryPayload): Promise<EnquiryReceipt> 
   });
 }
 
-export const isValidEmail = (email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim());
+/** name@domain.tld, e.g. name@gmail.com: letters, digits and . _ % + - before the @, a dotted domain after it. */
+export const isValidEmail = (email: string) =>
+  /^[A-Za-z0-9](?:[A-Za-z0-9._%+-]*[A-Za-z0-9])?@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)*\.[A-Za-z]{2,}$/.test(email.trim()) &&
+  !email.includes('..');
+
+/** Mobile numbers: exactly 10 digits, starting with 6, 7, 8 or 9 (Indian mobile). */
+export const MOBILE_ERROR = 'Enter a valid 10-digit mobile number.';
+export const isValidMobile = (phone: string) => /^[6-9]\d{9}$/.test(phone.trim());
+/** Keeps digits only, at most 10: use in a mobile input's onChange. */
+export const cleanMobile = (raw: string) => raw.replace(/\D/g, '').slice(0, 10);
+/** Props for a mobile <input>: numeric keypad, 10 digits max, native pattern check. */
+export const MOBILE_INPUT_PROPS = {
+  type: 'tel',
+  inputMode: 'numeric',
+  maxLength: 10,
+  pattern: '[6-9][0-9]{9}',
+  title: MOBILE_ERROR,
+  autoComplete: 'tel-national',
+  placeholder: '10-digit mobile number',
+} as const;
 
 /** A company name must contain letters: "3M" or "24Seven Logistics" pass, "12345" does not. */
 export const isValidCompanyName = (name: string) => /\p{L}/u.test(name) && name.trim().length >= 2;

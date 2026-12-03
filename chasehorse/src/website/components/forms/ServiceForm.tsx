@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowRight, MessageCircle, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, MessageCircle, X } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { VerifiedEmailField } from '../enquiries/VerifiedEmailField';
 import { VehiclePicker } from './VehiclePicker';
 import { useEnquiry } from '../enquiries/useEnquiry';
 import { EnquiryError, EnquiryReceiptCard } from '../enquiries/EnquiryReceiptCard';
 import { APP_CONFIG } from '../../lib/config';
-import { isValidCompanyName, COMPANY_NAME_ERROR } from '../../lib/enquiries';
+import { isValidCompanyName, COMPANY_NAME_ERROR, isValidMobile, cleanMobile, MOBILE_ERROR, MOBILE_INPUT_PROPS } from '../../lib/enquiries';
 import { useAuth } from '@/context/AuthContext';
 import { MULTI_SEP, type FieldDef, type FieldRole, type FormDef, type FormValues } from './formTypes';
 
@@ -15,7 +15,6 @@ const inputCls =
   'w-full px-3 py-2.5 text-sm bg-[#FAF8F5] border border-[#E2DED5] text-[#171717] rounded-xl placeholder:text-[#A8A29A] focus:outline-none focus:border-[#C8582F] focus:ring-2 focus:ring-[#C8582F]/15 transition';
 const labelCls = 'block text-xs font-bold text-[#171717] mb-1.5';
 
-const digits = (s: string) => s.replace(/\D/g, '');
 
 /** Checks required fields and formats; returns one message per invalid field key. */
 export function validateFields(fields: FieldDef[], values: FormValues): Record<string, string> {
@@ -27,7 +26,7 @@ export function validateFields(fields: FieldDef[], values: FormValues): Record<s
       continue;
     }
     if (f.role === 'company' && !isValidCompanyName(v)) errors[f.key] = COMPANY_NAME_ERROR;
-    if (f.type === 'tel' &&(digits(v).length < 10 || digits(v).length > 13)) errors[f.key] = 'Enter a valid mobile number.';
+    if (f.type === 'tel' && !isValidMobile(v)) errors[f.key] = MOBILE_ERROR;
     if ((f.type === 'number' || f.type === 'count') && !(Number(v) > 0)) errors[f.key] = 'Enter a number greater than 0.';
   }
   return errors;
@@ -208,11 +207,22 @@ const FieldInput: React.FC<{
         );
         break;
       }
+      if (field.type === 'tel') {
+        control = (
+          <input
+            {...common}
+            {...MOBILE_INPUT_PROPS}
+            value={value}
+            onChange={(e) => onChange(cleanMobile(e.target.value))}
+          />
+        );
+        break;
+      }
       control = (
         <input
           {...common}
           type={type}
-          inputMode={field.type === 'tel' ? 'tel' : field.type === 'number' ? 'numeric' : undefined}
+          inputMode={field.type === 'number' ? 'decimal' : undefined}
           min={field.type === 'number' ? 1 : undefined}
           autoComplete={field.role === 'name' ? 'name' : field.role === 'phone' ? 'tel' : field.role === 'company' ? 'organization' : undefined}
           value={value}
@@ -423,6 +433,9 @@ export const ServiceForm: React.FC<ServiceFormProps> = ({ def, initialValues, ex
   if (def.followUp && onFollowUp) {
     return (
       <div className="space-y-6">
+        <button type="button" onClick={() => setOnFollowUp(false)} aria-label="Back" className="inline-flex items-center gap-1.5 text-xs font-bold text-[#625E58] hover:text-[#C8582F] transition-colors">
+          <ArrowLeft className="w-4 h-4" /> Back
+        </button>
         <div className="flex items-center justify-between gap-3 p-4 rounded-2xl bg-[#FAF8F5] border border-[#E2DED5]">
           <div className="min-w-0">
             <span className="block text-[11px] font-mono font-bold uppercase tracking-wider text-[#C8582F]">{def.followUp.buttonLabel}</span>
@@ -462,7 +475,7 @@ export const ServiceForm: React.FC<ServiceFormProps> = ({ def, initialValues, ex
               key={a.label}
               type="submit"
               value={a.label}
-              disabled={!enquiry.token || enquiry.submitting}
+              disabled={enquiry.submitting}
               className={`flex-1 min-w-[10rem] px-6 py-3.5 rounded-xl text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
                 primary
                   ? 'bg-[#C8582F] text-white hover:bg-[#AE4A26] shadow-md'

@@ -268,7 +268,7 @@ const NEW_TRUCK: FormValues = { trucks: '1' };
 /** Has the visitor started on the extra truck? (Pickup, date and time are carried over, so they don't count.) */
 const startedExtra = (v: FormValues) => ['delivery', 'serviceType', 'vehicle', 'goods', 'weight'].some((k) => (v[k] ?? '').trim() !== '');
 const truckSummary = (v: FormValues) =>
-  [`${v.pickup} → ${v.delivery}`, v.serviceType, `${v.trucks} × ${v.vehicle}`, v.goods, v.weight, `Pickup: ${pickupWhen(v)}`]
+  [`${v.pickup} → ${v.delivery}`, v.serviceType, `${v.trucks} × ${v.vehicle}`, v.goods, v.weight ? `${v.weight} tonnes` : "", `Pickup: ${pickupWhen(v)}`]
     .filter(Boolean)
     .join(' · ');
 
@@ -441,6 +441,9 @@ export const BookTruckFlow: React.FC<{
   if (step === 'contact') {
     return (
       <div className={card}>
+        <button type="button" onClick={backToTrucks} aria-label="Back" className="inline-flex items-center gap-1.5 text-xs font-bold text-[#625E58] hover:text-[#C8582F] transition-colors">
+          <ArrowLeft className="w-4 h-4" /> Back
+        </button>
         <Stepper current={1} />
 
         <div className="space-y-2">

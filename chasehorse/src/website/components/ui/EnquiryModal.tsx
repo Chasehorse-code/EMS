@@ -5,7 +5,7 @@ import confetti from 'canvas-confetti';
 import { VerifiedEmailField } from '../enquiries/VerifiedEmailField';
 import { useEnquiry } from '../enquiries/useEnquiry';
 import { EnquiryError, EnquiryReceiptCard } from '../enquiries/EnquiryReceiptCard';
-import { COMPANY_NAME_PATTERN, COMPANY_NAME_ERROR, type EnquiryFormType } from '../../lib/enquiries';
+import { COMPANY_NAME_PATTERN, COMPANY_NAME_ERROR, isValidMobile, cleanMobile, MOBILE_ERROR, MOBILE_INPUT_PROPS, type EnquiryFormType } from '../../lib/enquiries';
 
 interface EnquiryModalProps {
   isOpen: boolean;
@@ -39,6 +39,10 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isValidMobile(formData.phone)) {
+      enquiry.setError(MOBILE_ERROR);
+      return;
+    }
     const receipt = await enquiry.submit({
       formType,
       name: formData.name,
@@ -145,11 +149,10 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({
                 <div className="space-y-1">
                   <label className="text-xs font-bold text-[#171717]">Mobile Number *</label>
                   <input
-                    type="tel"
+                    {...MOBILE_INPUT_PROPS}
                     required
                     value={formData.phone}
-                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                    placeholder="+91 98765 43210"
+                    onChange={(e) => setFormData({ ...formData, phone: cleanMobile(e.target.value) })}
                     className="w-full px-3 py-2 text-xs bg-white border border-[#E2DED5] rounded-xl focus:outline-none focus:border-[#C8582F]"
                   />
                 </div>
@@ -180,7 +183,7 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({
               <EnquiryError message={enquiry.error} />
               <button
                 type="submit"
-                disabled={!enquiry.token || enquiry.submitting}
+                disabled={enquiry.submitting}
                 className="w-full py-3.5 bg-[#C8582F] text-white font-bold rounded-xl hover:bg-[#AE4A26] transition-colors text-sm shadow-md flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <span>{enquiry.submitting ? 'Submitting…' : enquiry.token ? 'Request Operations Consultation' : 'Verify your e-mail to submit'}</span>

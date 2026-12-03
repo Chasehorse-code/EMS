@@ -52,7 +52,7 @@ export const SiteFooter: React.FC = () => {
         <div className="pt-10 border-t border-white/10">
           <div className="flex flex-col lg:flex-row items-center justify-between gap-6">
             {/* Logo with legal links beside it */}
-            <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
+            <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-12">
               <img
                 src="/images/chasehorse-logiworkx-logo-v3.png"
                 alt="Chasehorse Logiworkx"

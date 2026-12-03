@@ -51,7 +51,7 @@ export function useEnquiry(options: UseEnquiryOptions = {}) {
     setError(null);
     if (testMode) {
       if (!isValidEmail(email)) {
-        setError('Please enter a valid e-mail address.');
+        setError('Enter a valid e-mail address, e.g. name@gmail.com.');
         return null;
       }
       const res: EnquiryReceipt = {
@@ -66,7 +66,7 @@ export function useEnquiry(options: UseEnquiryOptions = {}) {
     }
     if (offline) {
       if (!isValidEmail(email)) {
-        setError('Please enter a valid e-mail address.');
+        setError('Enter a valid e-mail address, e.g. name@gmail.com.');
         return null;
       }
       const reference = `CH-${Date.now().toString(36).toUpperCase().slice(-6)}`;
@@ -80,7 +80,11 @@ export function useEnquiry(options: UseEnquiryOptions = {}) {
       return res;
     }
     if (!verifiedToken) {
-      setError('Please verify your e-mail address with the code we send you.');
+      setError(
+        !email.trim() ? 'Enter your e-mail address and verify it with the code we send you.'
+          : !isValidEmail(email) ? 'Enter a valid e-mail address, e.g. name@gmail.com.'
+          : 'Press "Send code" and enter the code we e-mail you to verify your address.',
+      );
       return null;
     }
     setSubmitting(true);

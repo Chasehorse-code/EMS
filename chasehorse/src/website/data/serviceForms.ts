@@ -53,7 +53,7 @@ export const ONFIELD_SERVICES = [
 const fullName: FieldDef = { key: 'name', label: 'Full Name', type: 'text', required: true, role: 'name', placeholder: 'e.g. Anand Verma' };
 const contactPerson: FieldDef = { key: 'name', label: 'Contact Person', type: 'text', required: true, role: 'name', placeholder: 'e.g. Anand Verma' };
 const company: FieldDef = { key: 'company', label: 'Company Name', type: 'text', required: true, role: 'company', placeholder: 'e.g. Tata Autocomp' };
-const phone: FieldDef = { key: 'phone', label: 'Phone Number', type: 'tel', required: true, role: 'phone', placeholder: '+91 98765 43210' };
+const phone: FieldDef = { key: 'phone', label: 'Mobile Number', type: 'tel', required: true, role: 'phone', placeholder: '10-digit mobile number' };
 const industry: FieldDef = { key: 'industry', label: 'Industry', type: 'select', required: true, options: INDUSTRIES };
 const gstOptional: FieldDef = { key: 'gst', label: 'GST Number', type: 'text', placeholder: 'e.g. 29ABCDE1234F1Z5' };
 
@@ -66,7 +66,7 @@ export const BOOK_TRUCK_RATE_FIELDS: FieldDef[] = [
   { key: 'vehicle', label: 'Vehicle Type', type: 'vehicle', required: true, wide: true, options: GOODS_VEHICLE_NAMES },
   { key: 'trucks', label: 'Number of Trucks', type: 'count', required: true },
   { key: 'goods', label: 'Type of Goods', type: 'text', required: true, placeholder: 'e.g. Auto parts, FMCG cartons' },
-  { key: 'weight', label: 'Approx. Weight (optional)', type: 'text', wide: true, placeholder: 'e.g. 8 tonnes' },
+  { key: 'weight', label: 'Approx. Weight in tonnes', type: 'number', wide: true, placeholder: 'e.g. 8' },
 ];
 
 /** Book Truck, form 2: personal details (the verified e-mail follows the phone). */
