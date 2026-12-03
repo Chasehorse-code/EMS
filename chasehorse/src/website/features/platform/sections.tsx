@@ -53,10 +53,10 @@ const Heading: React.FC<{ eyebrow: string; title: string; text: string; center?:
 // What is GELP?  (brochure: Who We Are)
 // ---------------------------------------------------------------------------
 const LAYERS = [
-  { icon: Users, title: 'Human Interface+', text: 'Vetted on-field CX leads, auditors and supervisors.' },
-  { icon: Cpu, title: 'Technology+', text: 'TMS, online procurement, analytics and automation.' },
-  { icon: Leaf, title: 'ESG-Sustainability', text: 'A ready framework to track and report sustainability.' },
-  { icon: Store, title: 'Market', text: 'Truck booking, terminals and eco partners, live.' },
+  { icon: Users, title: 'Skilled Resources', text: 'Deploys vetted, execution-ready logistics talent on the ground.' },
+  { icon: Cpu, title: 'Smart Technology', text: 'Provides real-time supply chain visibility and intelligent workflow automation.' },
+  { icon: Leaf, title: 'ESG Sustainability', text: 'Integrates ready-to-deploy environmental, social, and governance (ESG) operational frameworks.' },
+  { icon: Store, title: 'Market Access', text: 'Connects businesses directly to broader distribution networks to help scale reach.' },
 ];
 
 export const WhatIsGelpSection: React.FC = () => (
