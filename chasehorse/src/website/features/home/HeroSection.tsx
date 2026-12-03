@@ -10,7 +10,9 @@ import {
 
 export const HeroSection: React.FC = () => {
   return (
-    <section className="relative w-full bg-white pt-6 pb-12 lg:py-6 lg:min-h-[calc(100svh-4rem)] lg:flex lg:items-center overflow-hidden border-b border-[#E2DED5]">
+    <section className="relative w-full bg-white pt-6 pb-12 lg:py-6 lg:min-h-[calc(100svh-4rem)] lg:flex lg:items-center overflow-hidden">
+      {/* Soft divider into the next section: fades out at both ends */}
+      <div aria-hidden className="pointer-events-none absolute bottom-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-[#C8582F]/40 to-transparent" />
       
       {/* Background Subtle Grid Pattern */}
       <div 

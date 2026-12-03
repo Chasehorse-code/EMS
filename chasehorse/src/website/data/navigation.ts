@@ -191,7 +191,7 @@ export const MAIN_NAVIGATION: MainNavItem[] = [
         {
           title: 'Offline Store',
           items: [
-            { title: 'Find Offline Store', description: 'Locate physical HSE depots near your hubs', path: '/hse-shop/offline-stores' },
+            { title: 'Offline Store', description: 'Locate physical HSE depots near your hubs', path: '/hse-shop/offline-stores' },
             { title: 'Request On-site Store', description: 'We deploy and manage a compliant HSE store inside your facility', path: '/hse-shop/request-onsite-store', badge: 'Turnkey' },
             { title: 'Request a Callback', description: 'Our HSE store team will call you back', path: '/hse-shop/request-callback' },
           ],
