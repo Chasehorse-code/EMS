@@ -12,6 +12,7 @@ export const TmsProcurement: React.FC = () => {
   const [awarding, setAwarding] = useState<number | null>(null);
 
   const loads = data.loads.filter(l => (l.load_type || 'freight') === filterType);
+  const orgName = (id?: string | null) => (id ? data.orgs.find(o => o.id === id)?.name : undefined);
 
   const handleAward = async (loadId: number, vendorId: string) => {
     if (!window.confirm('Award this load? A shipment trip will be created immediately.')) return;
@@ -87,7 +88,9 @@ export const TmsProcurement: React.FC = () => {
                   >
                     {isBiddingOpen
                       ? `Bidding active (closes ${fmtT(load.closes_at)})`
-                      : `Awarded to ${load.awarded_vendor_id?.slice(0, 8)}`}
+                      : load.status === 'awarded'
+                      ? `Awarded to ${orgName(load.awarded_vendor_id) ?? 'transporter'}`
+                      : `Bidding ${load.status}`}
                   </span>
                 </div>
               </div>
@@ -115,7 +118,7 @@ export const TmsProcurement: React.FC = () => {
                       {quotes.map((q, idx) => (
                         <tr key={`quote-${q.id}`}>
                           <td>
-                            <strong>{q.vendor_name || `Vendor #${q.vendor_id.slice(0, 8)}`}</strong>
+                            <strong>{q.vendor_name || orgName(q.vendor_id) || 'Transporter'}</strong>
                             {idx === 0 && (
                               <span className="tms-pill tms-p-ok" style={{ marginLeft: 8 }}>
                                 Lowest

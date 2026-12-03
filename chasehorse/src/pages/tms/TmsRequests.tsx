@@ -95,7 +95,7 @@ export const TmsRequests: React.FC = () => {
                     <td>
                       <strong>{r.ref}</strong>
                       <div style={{ fontSize: 12, color: 'var(--tms-mute)' }}>
-                        Client #{r.client_id?.slice(0, 8)}
+                        {data.orgs.find(o => o.id === r.client_id)?.name ?? 'Client company not found'}
                       </div>
                     </td>
                     <td>
