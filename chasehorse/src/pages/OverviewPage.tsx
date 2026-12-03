@@ -96,85 +96,65 @@ export function OverviewPage() {
     );
   }, [allTasks]);
 
-  // Regional Hubs Breakdown
+  // Work by area, built only from real tasks (grouped by their area).
   const hubMetrics = useMemo(() => {
-    const hubs = [
-      {
-        id: 'shamshabad',
-        name: 'Shamshabad Logistics Hub',
-        city: 'Hyderabad',
-        code: 'HYD-01',
-        keyword: 'shamshabad',
-        baseWorkers: 8,
-      },
-      {
-        id: 'autonagar',
-        name: 'Autonagar Logistics Park',
-        city: 'Vijayawada',
-        code: 'BZA-02',
-        keyword: 'autonagar',
-        baseWorkers: 6,
-      },
-      {
-        id: 'tenali',
-        name: 'Tenali Commercial Market',
-        city: 'Guntur',
-        code: 'GNT-01',
-        keyword: 'tenali',
-        baseWorkers: 4,
-      },
-      {
-        id: 'mgroad',
-        name: 'MG Road Commercial Hub',
-        city: 'Vijayawada',
-        code: 'VJA-01',
-        keyword: 'mg road',
-        baseWorkers: 2,
-      },
-    ];
-
-    return hubs.map((h) => {
-      const hubTasks = allTasks.filter((t) =>
-        (t.location.address || t.location.area || '')
-          .toLowerCase()
-          .includes(h.keyword),
-      );
-      const breaches = hubTasks.filter((t) =>
-        t.status !== 'approved' &&
-        t.status !== 'cancelled' &&
-        new Date(t.dueAt).getTime() < Date.now(),
-      ).length;
-      const completed = hubTasks.filter((t) => t.status === 'approved').length;
-
-      let capacityTone: 'brand' | 'warning' | 'danger' | 'success' = 'brand';
-      let capacityPct = 50;
-      let statusText = 'Normal Load';
-
-      if (breaches > 0) {
-        capacityTone = 'danger';
-        capacityPct = 90;
-        statusText = `${breaches} SLA Breached`;
-      } else if (completed === hubTasks.length && hubTasks.length > 0) {
-        capacityTone = 'success';
-        capacityPct = 100;
-        statusText = 'Completed';
-      } else if (hubTasks.length > 0) {
-        capacityTone = 'warning';
-        capacityPct = 75;
-        statusText = 'Underway';
-      }
-
-      return {
-        ...h,
-        tasksCount: hubTasks.length,
-        breaches,
-        activeTasks: hubTasks,
-        capacityTone,
-        capacityPct,
-        statusText,
-      };
+    const byArea = new Map<string, Task[]>();
+    allTasks.forEach((t) => {
+      const area = (t.location.area || '').trim();
+      if (!area) return;
+      byArea.set(area, [...(byArea.get(area) ?? []), t]);
     });
+    return Array.from(byArea.entries())
+      .map(([area, hubTasks]) => {
+        const open = hubTasks.filter((t) => t.status !== 'approved' && t.status !== 'cancelled');
+        const breaches = open.filter((t) => new Date(t.dueAt).getTime() < Date.now()).length;
+        const completed = hubTasks.filter((t) => t.status === 'approved').length;
+        const workers = new Set(open.map((t) => t.assigneeId).filter(Boolean)).size;
+        const capacityTone: 'brand' | 'warning' | 'danger' | 'success' =
+          breaches > 0 ? 'danger' : open.length === 0 ? 'success' : 'warning';
+        const statusText = breaches > 0 ? `${breaches} SLA breached` : open.length === 0 ? 'All done' : 'Underway';
+        return {
+          id: area,
+          name: area,
+          tasksCount: hubTasks.length,
+          openCount: open.length,
+          workers,
+          completed,
+          capacityTone,
+          capacityPct: hubTasks.length ? Math.round((completed / hubTasks.length) * 100) : 0,
+          statusText,
+        };
+      })
+      .sort((a, b) => b.openCount - a.openCount || b.tasksCount - a.tasksCount);
   }, [allTasks]);
+
+  // Transport (TMS) live counts
+  const trips = tms.data.trips ?? [];
+  const tripsOnRoad = trips.filter((t) => t.status === 'in_transit').length;
+  const tripsOpen = trips.filter((t) => t.status !== 'delivered' && t.status !== 'cancelled').length;
+  const podsToVerify = trips.filter(
+    (t) => t.status === 'arrived' && tms.data.docs.some((d) => d.trip_id === t.id && d.kind === 'pod'),
+  ).length;
+  const loadsBidding = (tms.data.loads ?? []).filter((l) => l.status === 'bidding').length;
+  const requestsPending = (tms.data.requests ?? []).filter((r) => r.status === 'pending').length;
+
+  const kyc = stats.data?.pendingEmployeeApprovals ?? 0;
+  const triageItems = [
+    { key: 'kyc', count: kyc, icon: <UserCheck size={18} color="#2563eb" className="admin-triage-item__icon" aria-hidden />,
+      title: `${kyc} worker ${kyc === 1 ? 'approval' : 'approvals'}`, desc: 'New field workers waiting for identity approval.', to: '/employees', action: 'Review' },
+    { key: 'evidence', count: awaitingManager, icon: <Hourglass size={18} color="#d97706" className="admin-triage-item__icon" aria-hidden />,
+      title: `${awaitingManager} task ${awaitingManager === 1 ? 'photo' : 'photos'} to check`, desc: 'Task evidence waiting for a decision.', to: '/approvals', action: 'Verify' },
+    { key: 'approvals', count: pendingApprovalsCount, icon: <ClipboardList size={18} color="#7c3aed" className="admin-triage-item__icon" aria-hidden />,
+      title: `${pendingApprovalsCount} ${pendingApprovalsCount === 1 ? 'task' : 'tasks'} awaiting operations`, desc: 'Approved by the manager, waiting for operations sign-off.', to: '/approvals', action: 'Open' },
+    { key: 'requests', count: requestsPending, icon: <Truck size={18} color="#ea580c" className="admin-triage-item__icon" aria-hidden />,
+      title: `${requestsPending} transport ${requestsPending === 1 ? 'request' : 'requests'} to approve`, desc: 'Customer requirements waiting to open for bidding.', to: '/tms/requests', action: 'Review' },
+    { key: 'bids', count: loadsBidding, icon: <Truck size={18} color="#ea580c" className="admin-triage-item__icon" aria-hidden />,
+      title: `${loadsBidding} ${loadsBidding === 1 ? 'load' : 'loads'} open for quotes`, desc: 'Transporters are quoting; the customer or admin selects one.', to: '/tms/procurement', action: 'View quotes' },
+    { key: 'pods', count: podsToVerify, icon: <Hourglass size={18} color="#16a34a" className="admin-triage-item__icon" aria-hidden />,
+      title: `${podsToVerify} ${podsToVerify === 1 ? 'POD' : 'PODs'} to verify`, desc: 'Delivered trips waiting for POD verification and billing.', to: '/tms/pods', action: 'Verify' },
+    { key: 'gps', count: 0, icon: <Radio size={18} color="#16a34a" className="admin-triage-item__icon" aria-hidden />,
+      title: `${tripsOnRoad} ${tripsOnRoad === 1 ? 'truck' : 'trucks'} on the road`, desc: 'Trips sharing live location from the driver app.', to: '/tms/tracking', action: 'Live map', show: tripsOnRoad > 0 },
+  ].filter((i) => ('show' in i ? i.show : i.count > 0));
 
   // Filtered Tasks for Data Table
   const filteredTasks = useMemo(() => {
@@ -192,8 +172,7 @@ export function OverviewPage() {
 
       // Hub filter
       if (hubFilter !== 'all') {
-        const addr = (t.location.address || t.location.area || '').toLowerCase();
-        if (!addr.includes(hubFilter.toLowerCase())) return false;
+        if ((t.location.area || '').trim() !== hubFilter) return false;
       }
 
       // Priority filter
@@ -266,11 +245,9 @@ export function OverviewPage() {
           <div className="admin-dash-header__meta">
             <span className="admin-dash-header__beacon">
               <span className="admin-dash-header__beacon-dot" aria-hidden />
-              Live Telemetry Active
+              Live data
             </span>
             <span>Operations Command Center</span>
-            <span>•</span>
-            <span>South Region Corridors</span>
           </div>
           <h1 className="admin-dash-header__title">Operations Dashboard</h1>
           <p className="admin-dash-header__desc">
@@ -403,18 +380,18 @@ export function OverviewPage() {
             <div className="admin-kpi-card">
               <div className="admin-kpi-card__head">
                 <span className="admin-kpi-card__label">Freight Loads (TMS)</span>
-                <span className="admin-kpi-card__badge admin-kpi-card__badge--success">
-                  Corridor 100%
+                <span className={`admin-kpi-card__badge ${podsToVerify > 0 ? 'admin-kpi-card__badge--warning' : 'admin-kpi-card__badge--info'}`}>
+                  {podsToVerify > 0 ? `${podsToVerify} POD to verify` : 'TMS Live'}
                 </span>
               </div>
               <div className="admin-kpi-card__value-row">
                 <span className="admin-kpi-card__value">
-                  {Math.max(1, tms.data.trips?.length || 0)}
+                  {tripsOpen}
                 </span>
-                <span className="admin-kpi-card__unit">shipments</span>
+                <span className="admin-kpi-card__unit">open shipments</span>
               </div>
               <div className="admin-kpi-card__sub">
-                <span>Active freight corridor</span>
+                <span>{tripsOnRoad} on the road</span>
                 <span>•</span>
                 <Link to="/tms/tracking" style={{ color: 'var(--color-brand, #ea580c)' }}>
                   Live GPS
@@ -435,7 +412,7 @@ export function OverviewPage() {
                 <span className="admin-kpi-card__unit">specialists</span>
               </div>
               <div className="admin-kpi-card__sub">
-                <span>{s.activeEmployees - s.pendingEmployeeApprovals} active on duty</span>
+                <span>{s.pendingEmployeeApprovals} awaiting approval</span>
                 <span>•</span>
                 <Link to="/employees">Directory</Link>
               </div>
@@ -469,9 +446,9 @@ export function OverviewPage() {
         <div className="admin-panel">
           <div className="admin-panel__header">
             <div>
-              <h2 className="admin-panel__title">Regional Logistics Hubs & Capacity</h2>
+              <h2 className="admin-panel__title">Work by Area</h2>
               <p className="admin-panel__subtitle">
-                Live dispatch allocation and field workforce density across monitored hubs
+                Field tasks grouped by area, with open work and people assigned
               </p>
             </div>
             <Link to="/admin/areas" className="btn btn--ghost btn--sm">
@@ -480,13 +457,18 @@ export function OverviewPage() {
           </div>
 
           <div className="admin-hubs-list">
+            {hubMetrics.length === 0 && (
+              <EmptyState
+                title="No field tasks yet"
+                description="Areas appear here as soon as tasks are created."
+              />
+            )}
             {hubMetrics.map((h) => (
               <div key={h.id} className="admin-hub-item">
                 <div className="admin-hub-item__top">
                   <span className="admin-hub-item__name">
                     <MapPin size={14} color="var(--color-brand, #ea580c)" aria-hidden />
                     {h.name}
-                    <span className="admin-hub-item__code">{h.code}</span>
                   </span>
                   <Badge
                     tone={
@@ -505,9 +487,9 @@ export function OverviewPage() {
 
                 <div className="admin-hub-item__details">
                   <span>
-                    {h.tasksCount} {h.tasksCount === 1 ? 'task dispatch' : 'tasks dispatched'} · {h.baseWorkers} technicians active
+                    {h.openCount} open of {h.tasksCount} {h.tasksCount === 1 ? 'task' : 'tasks'} · {h.workers} {h.workers === 1 ? 'person' : 'people'} assigned
                   </span>
-                  <span>{h.city} Corridor</span>
+                  <span>{h.capacityPct}% done</span>
                 </div>
 
                 <div className="admin-hub-item__progress">
@@ -532,90 +514,30 @@ export function OverviewPage() {
               </p>
             </div>
             <span className="badge badge--warning">
-              {stats.data ? stats.data.pendingEmployeeApprovals + awaitingManager + pendingApprovalsCount : '…'} Open
+              {triageItems.reduce((n, i) => n + i.count, 0)} Open
             </span>
           </div>
 
           <div className="admin-triage-list">
-            {/* 1. Worker KYC Approvals */}
-            <div className="admin-triage-item">
-              <div className="admin-triage-item__left">
-                <UserCheck size={18} color="#2563eb" className="admin-triage-item__icon" aria-hidden />
-                <div>
-                  <div className="admin-triage-item__title">
-                    {stats.data?.pendingEmployeeApprovals ?? 3} Worker KYC Approvals
-                  </div>
-                  <div className="admin-triage-item__desc">
-                    Field technician documents submitted and awaiting identity activation.
-                  </div>
-                </div>
-              </div>
-              <div className="admin-triage-item__action">
-                <Link to="/employees" className="btn btn--secondary btn--sm">
-                  Review
-                </Link>
-              </div>
-            </div>
-
-            {/* 2. Task Evidence Decisions */}
-            <div className="admin-triage-item">
-              <div className="admin-triage-item__left">
-                <Hourglass size={18} color="#d97706" className="admin-triage-item__icon" aria-hidden />
-                <div>
-                  <div className="admin-triage-item__title">
-                    {awaitingManager || 1} Evidence Awaiting Decision
-                  </div>
-                  <div className="admin-triage-item__desc">
-                    Task execution photos & sensor logs awaiting supervisor sign-off.
+            {triageItems.length === 0 && (
+              <EmptyState title="Nothing waiting" description="New approvals, PODs and quotes show up here." />
+            )}
+            {triageItems.map((item) => (
+              <div key={item.key} className="admin-triage-item">
+                <div className="admin-triage-item__left">
+                  {item.icon}
+                  <div>
+                    <div className="admin-triage-item__title">{item.title}</div>
+                    <div className="admin-triage-item__desc">{item.desc}</div>
                   </div>
                 </div>
-              </div>
-              <div className="admin-triage-item__action">
-                <Link to="/approvals" className="btn btn--secondary btn--sm">
-                  Verify
-                </Link>
-              </div>
-            </div>
-
-            {/* 3. Transport Quotation Triage */}
-            <div className="admin-triage-item">
-              <div className="admin-triage-item__left">
-                <Truck size={18} color="#ea580c" className="admin-triage-item__icon" aria-hidden />
-                <div>
-                  <div className="admin-triage-item__title">
-                    {Math.max(1, tms.data.loads?.length || 0)} Freight Bids & Loads
-                  </div>
-                  <div className="admin-triage-item__desc">
-                    Carrier quotation submissions open for freight route allocation.
-                  </div>
+                <div className="admin-triage-item__action">
+                  <Link to={item.to} className="btn btn--secondary btn--sm">
+                    {item.action}
+                  </Link>
                 </div>
               </div>
-              <div className="admin-triage-item__action">
-                <Link to="/tms/procurement" className="btn btn--secondary btn--sm">
-                  View Bids
-                </Link>
-              </div>
-            </div>
-
-            {/* 4. Live Device Telemetry */}
-            <div className="admin-triage-item">
-              <div className="admin-triage-item__left">
-                <Radio size={18} color="#16a34a" className="admin-triage-item__icon" aria-hidden />
-                <div>
-                  <div className="admin-triage-item__title">
-                    20 Background GPS Feeds
-                  </div>
-                  <div className="admin-triage-item__desc">
-                    Active Android devices with verified hardware keys and live breadcrumbs.
-                  </div>
-                </div>
-              </div>
-              <div className="admin-triage-item__action">
-                <Link to="/live-locations" className="btn btn--secondary btn--sm">
-                  Live Map
-                </Link>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
       </div>
@@ -710,11 +632,10 @@ export function OverviewPage() {
               onChange={(e) => setHubFilter(e.target.value)}
               aria-label="Filter by Hub"
             >
-              <option value="all">All Regional Hubs</option>
-              <option value="shamshabad">Shamshabad (HYD)</option>
-              <option value="autonagar">Autonagar (BZA)</option>
-              <option value="tenali">Tenali (GNT)</option>
-              <option value="mg road">MG Road (VJA)</option>
+              <option value="all">All areas</option>
+              {hubMetrics.map((h) => (
+                <option key={h.id} value={h.id}>{h.name}</option>
+              ))}
             </select>
 
             {/* Priority Dropdown */}
