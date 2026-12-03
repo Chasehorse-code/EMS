@@ -8,7 +8,7 @@ import { NetworkMap } from './NetworkMap';
 import { roadRoute } from '../../../lib/roadRoute';
 import { EnquiryModal } from '../../../components/ui/EnquiryModal';
 import { NAV_DROPDOWNS } from '../../../data/navCards';
-import { TERMINAL_HUBS, NETWORK_LIVE_STATS } from '../../../data/liveMarket';
+import { nearbyCountsFor } from '../../../data/networkNearby';
 import { matchLocation } from '../../live-market/BookTruckRouteMap';
 
 // Live Market options: same titles, descriptions and pages as the navbar's Live Market menu
@@ -239,17 +239,20 @@ export const IndiaLogisticsNetwork: React.FC<{
       )}`
     : '';
 
-  const hubCount = LOGISTICS_LOCATIONS.filter((l) => l.chasehorseHub).length;
-  const totalBays = TERMINAL_HUBS.reduce((n, h) => n + h.totalBays, 0);
-  const freeBays = TERMINAL_HUBS.reduce((n, h) => n + h.availableBays, 0);
-  const NETWORK_STATS: { value: string | number; label: string; accent?: boolean }[] = [
-    { value: LOGISTICS_LOCATIONS.length, label: 'Mapped locations' },
-    { value: hubCount, label: 'Chasehorse hub cities', accent: true },
-    { value: TERMINAL_HUBS.length, label: 'Parking terminals' },
-    { value: `${freeBays}/${totalBays}`, label: 'Terminal space (bays free)', accent: true },
-    { value: NETWORK_LIVE_STATS.trucksAvailable, label: 'Trucks available' },
-    { value: NETWORK_LIVE_STATS.liveTrucks, label: 'Live trucks', accent: true },
-    { value: NETWORK_LIVE_STATS.onFieldLeads, label: 'On-field leads' },
+  // Nearby counts: route origin + destination added together when both are mapped cities,
+  // otherwise the selected city (or the route origin). Hidden until a city is entered.
+  const statCities: LogisticsLocation[] =
+    origin && dest && origin.id !== dest.id ? [origin, dest] : selected ? [selected] : origin ? [origin] : [];
+  const counts = useMemo(
+    () => nearbyCountsFor(statCities, radius),
+    [statCities.map((c) => c.id).join('|'), radius] // eslint-disable-line react-hooks/exhaustive-deps
+  );
+  const near = statCities.length > 0;
+  const NETWORK_STATS: { value: number; label: string; accent?: boolean }[] = [
+    { value: counts.leads, label: 'Nearby leads', accent: true },
+    { value: counts.trucks, label: 'Nearby trucks' },
+    { value: counts.terminals, label: 'Nearby terminals' },
+    { value: counts.locations, label: 'Mapped locations in range', accent: true },
   ];
 
   return (
@@ -264,7 +267,7 @@ export const IndiaLogisticsNetwork: React.FC<{
 
       <div className="rounded-3xl overflow-hidden border border-[#2A2A2A] bg-[#0E0E0E] shadow-2xl grid grid-cols-1 lg:grid-cols-12">
         {/* Map */}
-        <div className="lg:col-span-8 h-[480px] sm:h-[600px] lg:h-[760px] border-b lg:border-b-0 lg:border-r border-white/10">
+        <div className="lg:col-span-7 h-[480px] sm:h-[600px] lg:h-[760px] border-b lg:border-b-0 lg:border-r border-white/10">
           <NetworkMap
             locations={LOGISTICS_LOCATIONS}
             hoveredId={hoveredId}
@@ -280,14 +283,14 @@ export const IndiaLogisticsNetwork: React.FC<{
           />
         </div>
 
-        {/* Panel beside the map: Explore and Plan a path in one view, Live Market pinned at the bottom */}
-        <aside className="lg:col-span-4 flex flex-col text-white lg:h-[760px]">
+        {/* Panel beside the map: Find Us Near You and Plan a path in one view, Live Market pinned at the bottom */}
+        <aside className="lg:col-span-5 flex flex-col text-white lg:h-[760px]">
           <div className="flex-1 overflow-y-auto p-4 space-y-4">
-            {/* Explore */}
+            {/* Find Us Near You */}
             <div className="space-y-2.5">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="flex items-center gap-1.5 text-sm font-bold">
-                  <Compass className="w-4 h-4 text-[#C8582F]" /> Explore
+                  <Compass className="w-4 h-4 text-[#C8582F]" /> Find Us Near You
                 </h3>
                 <div role="radiogroup" aria-label="Radius shown on the map" className="flex items-center gap-0.5 p-0.5 rounded-lg bg-white/[0.06]">
                   {RADII.map((r) => (
@@ -342,21 +345,27 @@ export const IndiaLogisticsNetwork: React.FC<{
                     </div>
                   </div>
                 </div>
-              ) : (
-                <div className="text-xs text-white/60">
-                  <div className="grid grid-cols-2 gap-2">
-                    {NETWORK_STATS.map(({ value, label, accent }) => (
-                      <div key={label} className="rounded-xl bg-white/[0.04] border border-white/10 p-2.5">
-                        <div className={`text-lg font-black ${accent ? 'text-[#DB8160]' : 'text-white'}`}>{value}</div>
-                        <div className="text-white/45">{label}</div>
-                      </div>
-                    ))}
-                  </div>
+              ) : null}
+
+              {/* Four counts: within the radius of the entered city (both cities added together on a route) */}
+              {near && (
+              <div className="text-xs text-white/60 space-y-1.5">
+                <div className="text-[11px] text-white/45">
+                  Within {radius} km of {statCities.map((c) => c.name).join(' + ')}
                 </div>
+                <div className="grid grid-cols-2 gap-2">
+                  {NETWORK_STATS.map(({ value, label, accent }) => (
+                    <div key={label} className="rounded-xl bg-white/[0.04] border border-white/10 p-2.5">
+                      <div className={`text-lg font-black ${accent ? 'text-[#DB8160]' : 'text-white'}`}>{value.toLocaleString('en-IN')}</div>
+                      <div className="text-white/45">{label}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
               )}
             </div>
 
-            {/* Path: starts from the place picked in Explore; the destination is typed */}
+            {/* Path: starts from the place picked in Find Us Near You; the destination is typed */}
             {origin && (
             <div className="space-y-2.5 pt-4 border-t border-white/10">
               <div className="flex items-center justify-between">

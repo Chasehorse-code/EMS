@@ -177,8 +177,8 @@ export const NAV_DROPDOWNS: Record<string, NavDropdown> = {
   partners: {
     cards: [
       {
-        title: 'Logistics Professionals',
-        short: 'Experts | On-field Leads | Freshers | Pan India',
+        title: 'Professionals',
+        short: 'Experts | On-field Leads | Freshers',
         description: 'Join us — supervisors, auditors and dock leads in our vetted on-ground network.',
         path: '/partners/on-field',
         cta: 'Register',
