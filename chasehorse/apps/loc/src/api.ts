@@ -21,6 +21,10 @@ export interface Assignment {
   verify_locked?: boolean;
   /** Why dispatch closed the link (for example: the driver was changed). */
   cancel_reason?: string | null;
+  proof_lat?: number | null;
+  proof_lon?: number | null;
+  proof_taken_at?: string | null;
+  proof_place?: string | null;
   details: {
     ref?: string; title?: string; description?: string; address?: string;
     vehicle_no?: string; material?: string; from_name?: string; to_name?: string;
@@ -82,9 +86,14 @@ export const pingBatch = (token: string, points: PingPoint[]) =>
 export const gpsEvent = (token: string, event: 'gps_off' | 'gps_on' | 'permission_revoked') =>
   rpc<string>('loc_gps_event', { p_token: token, p_event: event });
 
-export const completeAssignment = (token: string, fix: { lat: number; lon: number; acc: number | null }, proofPath: string, note: string) =>
+/** Where and when the proof photo was taken (phone GPS and clock at the moment of the photo). */
+export interface PhotoStamp { lat: number | null; lon: number | null; acc: number | null; takenAt: number; place: string | null }
+
+export const completeAssignment = (token: string, fix: { lat: number; lon: number; acc: number | null }, proofPath: string, note: string, stamp?: PhotoStamp) =>
   rpc<Assignment>('loc_complete', {
     p_token: token, p_lat: fix.lat, p_lon: fix.lon, p_proof_path: proofPath, p_note: note, p_acc: fix.acc,
+    p_photo_lat: stamp?.lat ?? null, p_photo_lon: stamp?.lon ?? null, p_photo_acc: stamp?.acc ?? null,
+    p_photo_at: stamp ? new Date(stamp.takenAt).toISOString() : null, p_photo_place: stamp?.place ?? null,
   });
 
 /** Uploads the proof photo to loc/<token>/ (the only folder the app may write) and returns its path. */

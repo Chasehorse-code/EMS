@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { Download, ExternalLink, Eye, FileText, X } from 'lucide-react';
 import { tmsFileUrl } from '@/api/tmsData';
 
@@ -17,7 +17,7 @@ function fileNameFromPath(path: string): string {
 const IMAGE_EXTS = new Set(['png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp', 'avif', 'svg']);
 
 /** Opens a private TMS file through a 5-minute signed link in an in-app preview modal. */
-export function TmsFileButton({ path, label, compact }: { path: string; label: string; compact?: boolean }) {
+export function TmsFileButton({ path, label, compact, caption }: { path: string; label: string; compact?: boolean; caption?: React.ReactNode }) {
   const [busy, setBusy] = useState(false);
   const [open, setOpen] = useState(false);
   const [signedUrl, setSignedUrl] = useState<string | null>(null);
@@ -151,6 +151,7 @@ export function TmsFileButton({ path, label, compact }: { path: string; label: s
                   Preview is unavailable in this view for <strong>{fileName}</strong>. Use <strong>Open in new tab</strong> or <strong>Download</strong> below.
                 </div>
               ) : null}
+              {caption && !error ? <div>{caption}</div> : null}
             </div>
 
             <div className="dialog__foot">

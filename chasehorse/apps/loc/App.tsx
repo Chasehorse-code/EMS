@@ -79,6 +79,14 @@ export default function App() {
     </SafeAreaView>
   );
 
+  // Back to the "paste your link" screen, ready for the next trip.
+  async function forget() {
+    await SecureStore.deleteItemAsync(LAST_TOKEN).catch(() => undefined);
+    setNotice('');
+    setTracking(!!(await activeToken()));
+    setToken(null);
+  }
+
   function renderMain() {
     return token === undefined ? (
         <View style={styles.center}><ActivityIndicator color={colors.brand} size="large" /></View>
@@ -89,7 +97,8 @@ export default function App() {
           key={token}
           token={token}
           notice={notice}
-          onInvalid={async () => { await SecureStore.deleteItemAsync(LAST_TOKEN); setToken(null); }}
+          onInvalid={forget}
+          onNext={forget}
         />
       );
   }

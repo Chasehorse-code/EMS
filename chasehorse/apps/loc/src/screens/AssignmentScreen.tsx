@@ -2,28 +2,41 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Alert, AppState, Image, Linking, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import * as Location from 'expo-location';
-import { getAssignment, ServerError, verifyAssignment, type Assignment } from '../api';
+import * as SecureStore from 'expo-secure-store';
+import { getAssignment, ServerError, verifyAssignment, type Assignment, type PhotoStamp } from '../api';
 import { distanceM } from '../policy';
 import * as queue from '../queue';
-import { completeAndStop, resumeTracking, startTracking, syncClosed, UserFacingError } from '../tracking';
+import { completeAndStop, photoStamp, resumeTracking, startTracking, syncClosed, UserFacingError } from '../tracking';
 import { ago, Banner, Button, Card, colors, formatTime, Row } from '../ui';
 
 const REFRESH_MS = 30_000;
 type Gps = 'ok' | 'gps_off' | 'permission_revoked';
+
+type Proof = { uri: string; stamp: PhotoStamp };
+// The POD photo is kept on the phone until it is submitted, so it survives the app being closed
+// (Android may close the app while the camera is open).
+const proofKey = (token: string) => `loc.pod.${token}`;
+
+/** "12.97165, 77.59456 (±8 m)" */
+function coords(lat?: number | null, lon?: number | null, acc?: number | null): string {
+  if (lat == null || lon == null) return '';
+  return `${lat.toFixed(5)}, ${lon.toFixed(5)}${acc != null ? ` (±${Math.round(acc)} m)` : ''}`;
+}
 
 function errorText(e: unknown): string {
   if (e instanceof UserFacingError || e instanceof ServerError) return e.message;
   return 'No internet connection. Check your network and try again.';
 }
 
-export function AssignmentScreen({ token, notice, onInvalid }: { token: string; notice: string; onInvalid: () => void }) {
+export function AssignmentScreen({ token, notice, onInvalid, onNext }: { token: string; notice: string; onInvalid: () => void; onNext: () => void }) {
   const [assignment, setAssignment] = useState<Assignment | null | undefined>(undefined);
   const [loadError, setLoadError] = useState('');
   const [gps, setGps] = useState<Gps>('ok');
   const [pending, setPending] = useState(0);
   const [busy, setBusy] = useState<'start' | 'complete' | null>(null);
   const [refreshing, setRefreshing] = useState(false);
-  const [photo, setPhoto] = useState<string | null>(null);
+  const [photo, setPhotoState] = useState<Proof | null>(null);
+  const [busyPhoto, setBusyPhoto] = useState(false);
   const [note, setNote] = useState('');
   const [code, setCode] = useState('');
   const [verifyError, setVerifyError] = useState('');
@@ -51,6 +64,27 @@ export function AssignmentScreen({ token, notice, onInvalid }: { token: string; 
     }
     setPending(await queue.pendingCount(token).catch(() => 0));
   }, [token]);
+
+  const setPhoto = useCallback((p: Proof | null) => {
+    setPhotoState(p);
+    if (p) void SecureStore.setItemAsync(proofKey(token), JSON.stringify(p)).catch(() => undefined);
+    else void SecureStore.deleteItemAsync(proofKey(token)).catch(() => undefined);
+  }, [token]);
+
+  // A photo taken just before Android closed the app: restore it (saved copy, or the camera's pending result).
+  useEffect(() => {
+    (async () => {
+      const saved = await SecureStore.getItemAsync(proofKey(token)).catch(() => null);
+      if (saved) { try { setPhotoState(JSON.parse(saved) as Proof); } catch { /* ignore */ } }
+      const pending = await ImagePicker.getPendingResultAsync().catch(() => []);
+      const last = pending[pending.length - 1];
+      if (last && 'assets' in last && !last.canceled && last.assets?.[0]) {
+        setBusyPhoto(true);
+        setPhoto({ uri: last.assets[0].uri, stamp: await photoStamp() });
+        setBusyPhoto(false);
+      }
+    })();
+  }, [token, setPhoto]);
 
   useEffect(() => {
     void refresh();
@@ -86,17 +120,32 @@ export function AssignmentScreen({ token, notice, onInvalid }: { token: string; 
   };
 
   const takePhoto = async () => {
-    const perm = await ImagePicker.requestCameraPermissionsAsync();
-    if (!perm.granted) { Alert.alert('Camera needed', 'Allow the camera to take the proof photo.'); return; }
-    const shot = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.5, allowsEditing: false, exif: false });
-    if (!shot.canceled && shot.assets[0]) setPhoto(shot.assets[0].uri);
+    setBusyPhoto(true);
+    try {
+      const perm = await ImagePicker.requestCameraPermissionsAsync();
+      if (!perm.granted) {
+        Alert.alert('Camera needed', 'Allow the camera for Chasehorse Loc to take the POD photo.', [
+          { text: 'Cancel', style: 'cancel' },
+          { text: 'Open settings', onPress: () => void Linking.openSettings() },
+        ]);
+        return;
+      }
+      const shot = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.5, allowsEditing: false, exif: false });
+      if (shot.canceled || !shot.assets?.[0]) return;
+      // Location and time are recorded the moment the photo is taken.
+      setPhoto({ uri: shot.assets[0].uri, stamp: await photoStamp() });
+    } catch (e) {
+      Alert.alert('Could not take the photo', e instanceof Error && e.message ? e.message : 'Try again.');
+    } finally {
+      setBusyPhoto(false);
+    }
   };
 
   const complete = async () => {
     if (!photo) return;
     setBusy('complete');
     try {
-      setAssignment(await completeAndStop(token, photo, note));
+      setAssignment(await completeAndStop(token, photo.uri, note, photo.stamp));
       setPhoto(null);
       setNote('');
     } catch (e) {
@@ -236,8 +285,19 @@ export function AssignmentScreen({ token, notice, onInvalid }: { token: string; 
                 {isTrip ? 'Take a photo of the signed POD / delivery.' : 'Take a photo of the finished work.'} Location sharing stops after you submit.
               </Text>
             )}
-            {canFinish && photo ? <Image source={{ uri: photo }} style={styles.photo} /> : null}
-            {canFinish ? <Button title={photo ? 'Retake photo' : 'Take POD photo'} kind="secondary" onPress={takePhoto} /> : null}
+            {canFinish && photo ? (
+              <>
+                <Image source={{ uri: photo.uri }} style={styles.photo} />
+                <View style={styles.stamp}>
+                  <Text style={styles.stampText}>Taken {formatTime(photo.stamp.takenAt)}</Text>
+                  {photo.stamp.place ? <Text style={styles.stampText}>{photo.stamp.place}</Text> : null}
+                  <Text style={styles.stampText}>
+                    {coords(photo.stamp.lat, photo.stamp.lon, photo.stamp.acc) || 'Location not found. Your location on submit is used instead.'}
+                  </Text>
+                </View>
+              </>
+            ) : null}
+            {canFinish ? <Button title={busyPhoto ? 'Saving photo location…' : photo ? 'Retake photo' : 'Take POD photo'} kind="secondary" onPress={takePhoto} busy={busyPhoto} /> : null}
             {canFinish && photo ? (
               <>
                 <TextInput value={note} onChangeText={setNote} placeholder="Note (optional)" style={styles.input} multiline />
@@ -249,10 +309,24 @@ export function AssignmentScreen({ token, notice, onInvalid }: { token: string; 
       )}
 
       {assignment.status === 'completed' && (
-        <Banner tone="ok" title="Assignment completed" body={`Completed ${formatTime(assignment.completed_at)}. Location sharing is off. You can close the app.`} />
+        <>
+          <Banner tone="ok" title={isTrip ? 'POD submitted, trip finished' : 'Assignment completed'} body={`Completed ${formatTime(assignment.completed_at)}. Location sharing is off.`} />
+          {assignment.proof_taken_at || assignment.proof_lat != null ? (
+            <Card>
+              <Text style={styles.h}>POD photo</Text>
+              <Row label="Taken" value={formatTime(assignment.proof_taken_at)} />
+              <Row label="Place" value={assignment.proof_place} />
+              <Row label="Location" value={coords(assignment.proof_lat, assignment.proof_lon)} />
+            </Card>
+          ) : null}
+          <Button title="Start next trip" onPress={onNext} />
+        </>
       )}
       {assignment.status === 'cancelled' && (
-        <Banner tone="info" title={assignment.cancel_reason ? 'Driver changed' : 'Assignment cancelled'} body={`${assignment.cancel_reason ?? 'Dispatch cancelled this assignment.'} Location sharing is off.`} />
+        <>
+          <Banner tone="info" title={assignment.cancel_reason ? 'Driver changed' : 'Assignment cancelled'} body={`${assignment.cancel_reason ?? 'Dispatch cancelled this assignment.'} Location sharing is off.`} />
+          <Button title="Open another trip link" kind="secondary" onPress={onNext} />
+        </>
       )}
     </ScrollView>
   );
@@ -267,6 +341,8 @@ const styles = StyleSheet.create({
   h: { fontSize: 17, fontWeight: '700', color: colors.text },
   mute: { fontSize: 14, color: colors.mute, lineHeight: 20 },
   photo: { width: '100%', height: 220, borderRadius: 10, backgroundColor: colors.line },
+  stamp: { backgroundColor: colors.line, borderRadius: 8, padding: 10, gap: 2 },
+  stampText: { fontSize: 13, color: colors.text },
   code: { minHeight: 0, fontSize: 24, letterSpacing: 8, textAlign: 'center', fontWeight: '700' },
   err: { color: colors.warn, fontSize: 13 },
   input: { borderWidth: 1, borderColor: colors.line, borderRadius: 10, padding: 12, minHeight: 56, fontSize: 15, color: colors.text, textAlignVertical: 'top' },

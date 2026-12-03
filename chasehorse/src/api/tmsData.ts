@@ -165,6 +165,13 @@ export interface TmsDocument {
   storage_path: string;
   verified: boolean;
   created_at: string;
+  uploaded_by?: string | null;
+  /** Where and when the driver took the POD photo (Chasehorse Loc app). */
+  photo_lat?: number | null;
+  photo_lon?: number | null;
+  photo_acc_m?: number | null;
+  photo_taken_at?: string | null;
+  photo_place?: string | null;
 }
 
 export interface TmsInvoice {

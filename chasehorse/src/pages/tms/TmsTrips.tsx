@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { TmsFileButton } from '@/components/tms/TmsFileButton';
+import { TmsPhotoStamp } from '@/components/tms/TmsPhotoStamp';
 import { TmsTripActions } from '@/components/tms/TmsTripActions';
 import { useToast } from '@/context/ToastContext';
 import { useTms } from '@/context/TmsContext';
@@ -375,7 +376,8 @@ export const TmsTrips: React.FC<TmsTripsProps> = ({
                   <h2>Verify Proof of Delivery (POD) & Close</h2>
                 </div>
                 {podDoc ? (
-                  <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+                  <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+                    <TmsFileButton path={podDoc.storage_path} label="View POD" caption={<TmsPhotoStamp doc={podDoc} />} />
                     <button
                       className="tms-btn ok"
                       onClick={async () => {
@@ -421,8 +423,9 @@ export const TmsTrips: React.FC<TmsTripsProps> = ({
                         <div style={{ fontSize: 12, color: 'var(--tms-mute)' }}>
                           {doc.storage_path.split('/').pop()} · {fmtT(doc.created_at)}
                         </div>
+                        <TmsPhotoStamp doc={doc} compact />
                       </div>
-                      <TmsFileButton path={doc.storage_path} label="View File" compact />
+                      <TmsFileButton path={doc.storage_path} label="View File" compact caption={<TmsPhotoStamp doc={doc} />} />
                     </div>
                   ))}
                 </div>

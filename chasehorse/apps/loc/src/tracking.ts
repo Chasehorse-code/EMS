@@ -2,7 +2,7 @@ import * as Location from 'expo-location';
 import * as TaskManager from 'expo-task-manager';
 import * as SecureStore from 'expo-secure-store';
 import * as Battery from 'expo-battery';
-import { completeAssignment, gpsEvent, pingBatch, startAssignment, uploadProof, type Assignment, type PingPoint } from './api';
+import { completeAssignment, gpsEvent, pingBatch, startAssignment, uploadProof, type Assignment, type PhotoStamp, type PingPoint } from './api';
 import * as queue from './queue';
 import { SAMPLE_MS, shouldKeep, type Fix } from './policy';
 import { BRAND } from './config';
@@ -203,12 +203,12 @@ export async function resumeTracking(token: string): Promise<'ok' | 'gps_off' | 
 }
 
 /** Complete button: final fix, proof photo upload, server close, then tracking stops. */
-export async function completeAndStop(token: string, photoUri: string, note: string): Promise<Assignment> {
+export async function completeAndStop(token: string, photoUri: string, note: string, stamp?: PhotoStamp): Promise<Assignment> {
   await ensureLocationReady();
   const fix = await currentFix();
   await flush(token);
   const proofPath = await uploadProof(token, photoUri);
-  const assignment = await completeAssignment(token, fix, proofPath, note);
+  const assignment = await completeAssignment(token, fix, proofPath, note, stamp);
   await stopLocal(token);
   return assignment;
 }
@@ -225,4 +225,29 @@ async function stopLocal(token: string): Promise<void> {
 /** Server says the assignment is closed: make sure this phone stops too. */
 export async function syncClosed(token: string): Promise<void> {
   if ((await activeToken()) === token) await stopLocal(token);
+}
+
+/** Location for the proof photo: a fresh fix (max 15 s), else the last known one. Never throws. */
+export async function photoStamp(): Promise<PhotoStamp> {
+  const takenAt = Date.now();
+  let loc: Location.LocationObject | null = null;
+  try {
+    loc = await Promise.race([
+      Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High }),
+      new Promise<null>((resolve) => setTimeout(() => resolve(null), 15_000)),
+    ]);
+  } catch { loc = null; }
+  if (!loc) loc = await Location.getLastKnownPositionAsync({ maxAge: 10 * 60_000 }).catch(() => null);
+  if (!loc) return { lat: null, lon: null, acc: null, takenAt, place: null };
+  const { latitude: lat, longitude: lon, accuracy } = loc.coords;
+  let place: string | null = null;
+  try {
+    const [g] = await Promise.race([
+      Location.reverseGeocodeAsync({ latitude: lat, longitude: lon }),
+      new Promise<Location.LocationGeocodedAddress[]>((resolve) => setTimeout(() => resolve([]), 5_000)),
+    ]);
+    if (g) place = [g.name !== g.street ? g.name : null, g.street, g.district ?? g.subregion, g.city, g.postalCode]
+      .filter((x, i, all) => !!x && all.indexOf(x) === i).join(', ') || null;
+  } catch { place = null; }
+  return { lat, lon, acc: accuracy != null ? Math.round(accuracy) : null, takenAt, place };
 }

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { TmsFileButton } from '@/components/tms/TmsFileButton';
+import { TmsPhotoStamp } from '@/components/tms/TmsPhotoStamp';
 import { useTms } from '@/context/TmsContext';
 import { useToast } from '@/context/ToastContext';
 import { CheckCircle } from 'lucide-react';
@@ -51,8 +52,9 @@ export const TmsPODs: React.FC = () => {
                       <div style={{ fontSize: 12, color: 'var(--tms-mute)', marginTop: 4 }}>
                         {t?.status === 'delivered' ? 'Verified · trip closed' : 'Waiting for Chasehorse verification'}
                       </div>
+                      <TmsPhotoStamp doc={d} />
                     </div>
-                    <TmsFileButton path={d.storage_path} label="View POD" />
+                    <TmsFileButton path={d.storage_path} label="View POD" caption={<TmsPhotoStamp doc={d} />} />
                   </div>
                 );
               })}
@@ -104,11 +106,12 @@ export const TmsPODs: React.FC = () => {
                     <div style={{ fontSize: 12, color: 'var(--tms-mute)', marginTop: 4 }}>
                       Client: {t.client_name} · Vendor: {t.vendor_name} · Truck: {t.vehicle_no || 'N/A'}
                     </div>
+                    {podDoc && <TmsPhotoStamp doc={podDoc} />}
                   </div>
 
                   <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                     {podDoc && (
-                      <TmsFileButton path={podDoc.storage_path} label="View Uploaded POD" />
+                      <TmsFileButton path={podDoc.storage_path} label="View Uploaded POD" caption={<TmsPhotoStamp doc={podDoc} />} />
                     )}
                     <button
                       className="tms-btn ok"
