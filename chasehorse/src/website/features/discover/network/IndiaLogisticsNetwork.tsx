@@ -8,7 +8,7 @@ import { NetworkMap } from './NetworkMap';
 import { roadRoute } from '../../../lib/roadRoute';
 import { EnquiryModal } from '../../../components/ui/EnquiryModal';
 import { NAV_DROPDOWNS } from '../../../data/navCards';
-import { TERMINAL_HUBS, NETWORK_LIVE_STATS } from '../../../data/liveMarket';
+import { nearbyCountsFor } from '../../../data/networkNearby';
 import { matchLocation } from '../../live-market/BookTruckRouteMap';
 
 // Live Market options: same titles, descriptions and pages as the navbar's Live Market menu
@@ -218,6 +218,15 @@ export const IndiaLogisticsNetwork: React.FC<{
   }, [roadKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const hasPath = Boolean(origin && destText.trim());
+  /** Live Market links carry the route (Book Truck) or the city (Deploy) entered on the map. */
+  const city = origin ?? selected;
+  const liveMarketLink = (path: string) => {
+    if (path === '/live-market/book-truck' && hasPath)
+      return `${path}?from=${encodeURIComponent(origin!.name)}&to=${encodeURIComponent(destText.trim())}`;
+    if (path === '/live-market/on-field-lead' && city)
+      return `${path}?city=${encodeURIComponent(city.name)}&loc=${encodeURIComponent(city.id)}`;
+    return path;
+  };
   const routeSummary = hasPath
     ? `${origin!.name} → ${road ? dest!.name : destText.trim()} by road${road ? ` (~${km(road.km)})` : ''}`
     : '';
@@ -227,7 +236,7 @@ export const IndiaLogisticsNetwork: React.FC<{
   const enquiryUrl = hasPath
     ? `https://wa.me/${APP_CONFIG.ENQUIRY_WHATSAPP_NUMBER}?text=${encodeURIComponent(
         [
-          'Hi Chasehorse team! I planned a route on the CH Indian Network on your website.',
+          'Hi Chasehorse team! I planned a route on the CH India Network on your website.',
           '',
           `From: ${origin!.name}, ${origin!.state}`,
           `To: ${destLabel}`,
@@ -239,32 +248,36 @@ export const IndiaLogisticsNetwork: React.FC<{
       )}`
     : '';
 
-  const hubCount = LOGISTICS_LOCATIONS.filter((l) => l.chasehorseHub).length;
-  const totalBays = TERMINAL_HUBS.reduce((n, h) => n + h.totalBays, 0);
-  const freeBays = TERMINAL_HUBS.reduce((n, h) => n + h.availableBays, 0);
-  const NETWORK_STATS: { value: string | number; label: string; accent?: boolean }[] = [
-    { value: LOGISTICS_LOCATIONS.length, label: 'Mapped locations' },
-    { value: hubCount, label: 'Chasehorse hub cities', accent: true },
-    { value: TERMINAL_HUBS.length, label: 'Parking terminals' },
-    { value: `${freeBays}/${totalBays}`, label: 'Terminal space (bays free)', accent: true },
-    { value: NETWORK_LIVE_STATS.trucksAvailable, label: 'Trucks available' },
-    { value: NETWORK_LIVE_STATS.liveTrucks, label: 'Live trucks', accent: true },
-    { value: NETWORK_LIVE_STATS.onFieldLeads, label: 'On-field leads' },
+  // Nearby counts: route origin + destination added together when both are mapped cities,
+  // otherwise the selected city (or the route origin). Hidden until a city is entered.
+  const statCities: LogisticsLocation[] =
+    origin && dest && origin.id !== dest.id ? [origin, dest] : selected ? [selected] : origin ? [origin] : [];
+  const counts = useMemo(
+    () => nearbyCountsFor(statCities, radius),
+    [statCities.map((c) => c.id).join('|'), radius] // eslint-disable-line react-hooks/exhaustive-deps
+  );
+  const near = statCities.length > 0;
+  const NETWORK_STATS: { value: number; label: string; accent?: boolean }[] = [
+    { value: counts.leads, label: 'Nearby leads', accent: true },
+    { value: counts.trucks, label: 'Nearby trucks' },
+    { value: counts.terminals, label: 'Nearby terminals' },
+    { value: counts.locations, label: 'Locations in range', accent: true },
   ];
 
   return (
     <section className="space-y-5">
       <div className="space-y-1.5">
         <span className="text-xs font-mono uppercase tracking-widest text-[#C8582F] font-bold">● Network discovery</span>
-        <h2 className="text-2xl sm:text-3xl font-extrabold text-[#171717] tracking-tight">CH Indian Network</h2>
+        <h2 className="text-2xl sm:text-3xl font-extrabold text-[#171717] tracking-tight">CH India Network</h2>
         <p className="text-sm text-[#625E58] max-w-2xl">
           Explore logistics locations, operational hubs, and potential network opportunities across India.
         </p>
       </div>
 
-      <div className="rounded-3xl overflow-hidden border border-[#2A2A2A] bg-[#0E0E0E] shadow-2xl grid grid-cols-1 lg:grid-cols-12">
+      {/* Hero "Live" button scrolls here; heights fit the screen so the whole map shows */}
+      <div id="network-map-card" className="scroll-mt-20 rounded-3xl overflow-hidden border border-[#2A2A2A] bg-[#0E0E0E] shadow-2xl grid grid-cols-1 lg:grid-cols-12">
         {/* Map */}
-        <div className="lg:col-span-8 h-[480px] sm:h-[600px] lg:h-[760px] border-b lg:border-b-0 lg:border-r border-white/10">
+        <div className="lg:col-span-7 h-[480px] sm:h-[600px] lg:h-[min(760px,calc(100svh-6rem))] border-b lg:border-b-0 lg:border-r border-white/10">
           <NetworkMap
             locations={LOGISTICS_LOCATIONS}
             hoveredId={hoveredId}
@@ -280,15 +293,19 @@ export const IndiaLogisticsNetwork: React.FC<{
           />
         </div>
 
-        {/* Panel beside the map: Explore and Plan a path in one view, Live Market pinned at the bottom */}
-        <aside className="lg:col-span-4 flex flex-col text-white lg:h-[760px]">
+        {/* Panel beside the map: Find Us Near You and the route (step 1), Live Market (step 2) pinned at the bottom */}
+        <aside className="lg:col-span-5 flex flex-col text-white lg:h-[min(760px,calc(100svh-6rem))]">
           <div className="flex-1 overflow-y-auto p-4 space-y-4">
-            {/* Explore */}
+            {/* Find Us Near You */}
             <div className="space-y-2.5">
+              <h3 className="flex items-center gap-1.5 text-sm font-bold">
+                <Compass className="w-4 h-4 text-[#C8582F]" /> Find Us Near You
+              </h3>
+
+              <LocationSearch placeholder="Search a city, port or industrial area" onPick={selectLocation} />
+
               <div className="flex items-center justify-between gap-2">
-                <h3 className="flex items-center gap-1.5 text-sm font-bold">
-                  <Compass className="w-4 h-4 text-[#C8582F]" /> Explore
-                </h3>
+                <span className="text-[11px] text-white/45">Search radius</span>
                 <div role="radiogroup" aria-label="Radius shown on the map" className="flex items-center gap-0.5 p-0.5 rounded-lg bg-white/[0.06]">
                   {RADII.map((r) => (
                     <button
@@ -297,7 +314,7 @@ export const IndiaLogisticsNetwork: React.FC<{
                       role="radio"
                       aria-checked={radius === r}
                       onClick={() => changeRadius(r)}
-                      className={`px-2 py-1 rounded-md text-[11px] font-bold transition-colors ${
+                      className={`px-2.5 py-1 rounded-md text-[11px] font-bold whitespace-nowrap transition-colors ${
                         radius === r ? 'bg-[#C8582F] text-white' : 'text-white/60 hover:text-white'
                       }`}
                     >
@@ -307,9 +324,8 @@ export const IndiaLogisticsNetwork: React.FC<{
                 </div>
               </div>
 
-              <LocationSearch placeholder="Search a city, port or industrial area" onPick={selectLocation} />
-
-              {selected ? (
+              {/* Once a route is started its From box shows the city, so the card is hidden */}
+              {selected && !origin ? (
                 <div className="space-y-3">
                   <div className="rounded-xl bg-white/[0.04] border border-white/10 p-2.5 space-y-2">
                     <div className="flex items-center gap-2">
@@ -322,41 +338,39 @@ export const IndiaLogisticsNetwork: React.FC<{
                         <X className="w-3.5 h-3.5" />
                       </button>
                     </div>
-                    <div className="grid grid-cols-2 gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setOriginId(selected.id);
-                          setDestText('');
-                        }}
-                        className="py-1.5 rounded-lg bg-[#C8582F] hover:bg-[#B44C27] text-[11px] font-bold flex items-center justify-center gap-1"
-                      >
-                        <Route className="w-3.5 h-3.5" /> Plan a route
-                      </button>
-                      <Link
-                        to={`/live-market/on-field-lead?city=${encodeURIComponent(selected.name)}&loc=${encodeURIComponent(selected.id)}`}
-                        className="py-1.5 rounded-lg bg-white/[0.08] hover:bg-white/[0.14] text-[11px] font-bold flex items-center justify-center gap-1 truncate px-1"
-                      >
-                        <UserCheck className="w-3.5 h-3.5 shrink-0" /> <span className="truncate">Deploy On-Field Lead in {selected.name}</span>
-                      </Link>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOriginId(selected.id);
+                        setDestText('');
+                      }}
+                      className="w-full py-1.5 rounded-lg bg-[#C8582F] hover:bg-[#B44C27] text-[11px] font-bold flex items-center justify-center gap-1"
+                    >
+                      <Route className="w-3.5 h-3.5" /> Plan a route
+                    </button>
+                  </div>
+                </div>
+              ) : null}
+
+              {/* Four counts: within the radius of the entered city (both cities added together on a route) */}
+              {near && (
+              <div className="text-xs text-white/60 space-y-1.5">
+                <div className="text-[11px] text-white/45">
+                  Within {radius} km of {statCities.map((c) => c.name).join(' + ')}
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  {NETWORK_STATS.map(({ value, label, accent }) => (
+                    <div key={label} className="rounded-xl bg-white/[0.04] border border-white/10 px-2.5 py-1.5">
+                      <div className={`text-base font-black ${accent ? 'text-[#DB8160]' : 'text-white'}`}>{value.toLocaleString('en-IN')}</div>
+                      <div className="text-white/45">{label}</div>
                     </div>
-                  </div>
+                  ))}
                 </div>
-              ) : (
-                <div className="text-xs text-white/60">
-                  <div className="grid grid-cols-2 gap-2">
-                    {NETWORK_STATS.map(({ value, label, accent }) => (
-                      <div key={label} className="rounded-xl bg-white/[0.04] border border-white/10 p-2.5">
-                        <div className={`text-lg font-black ${accent ? 'text-[#DB8160]' : 'text-white'}`}>{value}</div>
-                        <div className="text-white/45">{label}</div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
+              </div>
               )}
             </div>
 
-            {/* Path: starts from the place picked in Explore; the destination is typed */}
+            {/* Path: starts from the place picked in Find Us Near You; the destination is typed */}
             {origin && (
             <div className="space-y-2.5 pt-4 border-t border-white/10">
               <div className="flex items-center justify-between">
@@ -383,56 +397,62 @@ export const IndiaLogisticsNetwork: React.FC<{
               </div>
 
               {!destText.trim() ? (
-                /* Only one city: send them to Deploy On-Field Lead for that city */
-                <Link
-                  to={`/live-market/on-field-lead?city=${encodeURIComponent(origin.name)}&loc=${encodeURIComponent(origin.id)}`}
-                  className="w-full py-2.5 rounded-xl bg-[#C8582F] hover:bg-[#B44C27] text-white text-sm font-bold flex items-center justify-center gap-2 transition-colors"
-                >
-                  <UserCheck className="w-4 h-4" /> Deploy On-Field Lead in {origin.name}
-                </Link>
+                <p className="text-[11px] text-white/45">Enter where it is going to enquire about this route.</p>
               ) : (
+                /* Step 1: enquire. Step 2 (book a truck, deploy) is the Live Market list below. */
                 <div className="space-y-2.5">
-                  {/* Source and destination set: go to Book Truck with both filled in */}
-                  <Link
-                    to={`/live-market/book-truck?from=${encodeURIComponent(origin.name)}&to=${encodeURIComponent(destText.trim())}`}
-                    className="w-full py-2.5 rounded-xl bg-[#C8582F] hover:bg-[#B44C27] text-white text-sm font-bold flex items-center justify-center gap-2 transition-colors"
-                  >
-                    <Truck className="w-4 h-4" /> Book a truck for this route
-                  </Link>
+                  <div className="flex items-center gap-2">
+                    <span className="shrink-0 w-5 h-5 rounded-full bg-[#C8582F] text-[11px] font-bold flex items-center justify-center">1</span>
+                    <span className="text-[13px] font-bold">Enquire about this route</span>
+                  </div>
                   <button
                     type="button"
                     onClick={() => setEnquiryOpen(true)}
-                    className="w-full py-2 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] text-white text-xs font-bold flex items-center justify-center gap-2 transition-colors"
+                    className="w-full py-2.5 rounded-xl bg-[#C8582F] hover:bg-[#B44C27] text-white text-sm font-bold flex items-center justify-center gap-2 transition-colors"
                   >
-                    <MessageSquare className="w-3.5 h-3.5" /> Enquire about this route
+                    <MessageSquare className="w-4 h-4" /> Send enquiry
                   </button>
                   <a href={enquiryUrl} target="_blank" rel="noopener noreferrer" className="block text-center text-[11px] font-bold text-[#25D366] hover:underline">
                     or chat about it on WhatsApp
                   </a>
+                  <p className="hidden lg:block text-[11px] text-white/45">Next: book a truck or deploy a lead from Live Market below.</p>
                 </div>
               )}
             </div>
             )}
           </div>
 
-          {/* Live Market: Book Truck Now, Deploy On-Field Lead, Live Fleet Tracking */}
-          <div id="network-live-market" className="border-t border-white/10 p-3 space-y-1.5 scroll-mt-24">
-            <span className="block px-1 text-[10px] font-mono font-bold uppercase tracking-widest text-[#C8582F]">Live Market</span>
+          {/* Live Market pinned at the bottom: Book Truck Now, Deploy On-Field Lead, Live Fleet Tracking.
+              With a route entered this is step 2, and the links carry the route / city. */}
+          <div id="network-live-market" className="border-t border-white/10 p-4 space-y-2.5 scroll-mt-24">
+            {hasPath ? (
+              <div className="space-y-0.5">
+                <div className="flex items-center gap-2">
+                  <span className="shrink-0 w-5 h-5 rounded-full bg-[#C8582F] text-[11px] font-bold flex items-center justify-center">2</span>
+                  <span className="text-[13px] font-bold">Book or deploy</span>
+                </div>
+                <p className="pl-7 text-[11px] text-white/45 truncate">{routeSummary.split(' by road')[0]}</p>
+              </div>
+            ) : (
+              <h3 className="flex items-center gap-1.5 text-sm font-bold">
+                <Truck className="w-4 h-4 text-[#C8582F]" /> Live Market
+              </h3>
+            )}
             <ul className="space-y-1.5">
-              {LIVE_MARKET.map(({ title, description, path, icon: Icon }) => (
+              {LIVE_MARKET.map(({ title, short, path, icon: Icon }) => (
                 <li key={path}>
                   <Link
-                    to={path}
+                    to={liveMarketLink(path)}
                     className="group flex items-center gap-2.5 p-2.5 rounded-xl bg-white/[0.04] border border-white/10 hover:border-[#C8582F]/60 hover:bg-white/[0.07] transition-colors"
                   >
-                    <span className="shrink-0 w-8 h-8 rounded-lg bg-[#C8582F] flex items-center justify-center">
-                      <Icon className="w-4 h-4 text-white" />
+                    <span className="shrink-0 w-7 h-7 rounded-lg bg-[#C8582F] flex items-center justify-center">
+                      <Icon className="w-3.5 h-3.5 text-white" />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block text-[13px] font-bold leading-tight">{title}</span>
-                      <span className="block text-[11px] leading-snug text-white/55 line-clamp-2">{description}</span>
+                      <span className="block text-[12px] font-bold leading-tight">{title}</span>
+                      <span className="block mt-0.5 text-[10px] leading-snug text-white/50">{short}</span>
                     </span>
-                    <ArrowRight className="shrink-0 w-4 h-4 text-white/40 group-hover:text-[#C8582F] group-hover:translate-x-0.5 transition-all" />
+                    <ArrowRight className="shrink-0 w-3.5 h-3.5 text-white/40 group-hover:text-[#C8582F] group-hover:translate-x-0.5 transition-all" />
                   </Link>
                 </li>
               ))}
@@ -445,7 +465,7 @@ export const IndiaLogisticsNetwork: React.FC<{
         isOpen={enquiryOpen}
         onClose={() => setEnquiryOpen(false)}
         title="Enquire about this route"
-        defaultService="CH Indian Network corridor"
+        defaultService="CH India Network corridor"
         formType="NETWORK_ENQUIRY"
         extraDetails={corridorDetails}
       />

@@ -220,6 +220,8 @@ export const HeroTrackEnquiry: React.FC = () => {
   const inputCls =
     'w-full px-3.5 py-2 rounded-xl border border-[#E2DED5] bg-white text-sm text-[#171717] placeholder:text-[#A8A29A] outline-none focus:border-[#C8582F] focus:ring-2 focus:ring-[#C8582F]/15 transition';
   const errCls = '!border-red-500';
+  const trackInputCls =
+    'w-full px-2.5 py-1 rounded-lg border border-[#E2DED5] bg-white text-[11px] text-[#171717] placeholder:text-[#A8A29A] outline-none focus:border-[#C8582F] focus:ring-2 focus:ring-[#C8582F]/15 transition';
 
   const field = (
     key: keyof FormState,
@@ -250,7 +252,7 @@ export const HeroTrackEnquiry: React.FC = () => {
   return (
     <div
       className={`mx-auto bg-white rounded-2xl border border-[#E2DED5] shadow-[0_16px_40px_-20px_rgba(23,23,23,0.18)] overflow-hidden transition-[max-width] duration-300 ${
-        open ? 'max-w-[400px]' : 'max-w-[260px]'
+        open ? (tab === 'track' ? 'max-w-[320px]' : 'max-w-[400px]') : 'max-w-[260px]'
       }`}
     >
       {/* Live / Track: two small buttons. Live scrolls down to the India network map; Track opens its panel (click again to close) */}
@@ -270,7 +272,7 @@ export const HeroTrackEnquiry: React.FC = () => {
               onClick={() => {
                 if (id === 'live') {
                   setOpen(false);
-                  (document.getElementById('network-live-market') ?? document.getElementById('network-map'))?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                  (document.getElementById('network-map-card') ?? document.getElementById('network-map'))?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 } else if (active) {
                   setOpen(false);
                 } else {
@@ -302,26 +304,27 @@ export const HeroTrackEnquiry: React.FC = () => {
         transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
         className="overflow-hidden"
       >
-      <div className="px-3 pt-2.5 pb-3">
+      <div className={tab === 'track' ? 'px-2.5 pt-2 pb-2.5' : 'px-3 pt-2.5 pb-3'}>
         {tab === 'track' ? (
           /* ======================= TRACK ======================= */
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <div>
-              <h3 className="font-hero text-[13px] font-extrabold tracking-tight text-[#171717]">Track your request</h3>
-              <p className="text-[12px] text-[#625E58]">Enter your reference ID and the mobile number you registered with.</p>
+              <h3 className="font-hero text-[12px] font-extrabold tracking-tight text-[#171717]">Track your request</h3>
+              <p className="text-[10px] leading-snug text-[#625E58]">Enter your reference ID and registered mobile number.</p>
             </div>
 
-            <form onSubmit={submitTrack} className="space-y-1.5">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+            {/* Reference ID, mobile number and the Track button on one row */}
+            <form onSubmit={submitTrack}>
+              <div className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-1">
                 <input
                   value={trackId}
                   onChange={(e) => {
                     setTrackId(e.target.value);
                     setResult(undefined);
                   }}
-                  placeholder="Reference ID, e.g. CH-REQ-482913"
+                  placeholder="Reference ID"
                   aria-label="Reference ID"
-                  className={inputCls}
+                  className={trackInputCls}
                   required
                 />
                 <input
@@ -331,28 +334,28 @@ export const HeroTrackEnquiry: React.FC = () => {
                     setTrackPhone(e.target.value);
                     setResult(undefined);
                   }}
-                  placeholder="Registered mobile number"
+                  placeholder="Mobile number"
                   aria-label="Registered mobile number"
                   autoComplete="tel"
-                  className={inputCls}
+                  className={trackInputCls}
                   required={!/^(ord-|ch-trk-)/i.test(trackId.trim())}
                 />
-              </div>
               <button
                 type="submit"
                 disabled={tracking}
-                className="w-full py-1.5 rounded-lg bg-[#171717] hover:bg-[#C8582F] disabled:opacity-70 text-white transition-colors flex items-center justify-center gap-2 text-sm font-bold"
+                className="w-full sm:w-auto px-2.5 py-1 rounded-lg bg-[#171717] hover:bg-[#C8582F] disabled:opacity-70 text-white transition-colors flex items-center justify-center gap-1.5 text-[11px] font-bold"
               >
-                {tracking ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
-                Track Request
+                {tracking ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Search className="w-3.5 h-3.5" />}
+                Track
               </button>
+              </div>
             </form>
 
             {result && <TrackResult record={result} />}
 
             {result === null && (
-              <div className="rounded-2xl border border-[#C8582F]/25 bg-[#F7ECE6] p-4 flex gap-3 text-sm">
-                <AlertCircle className="w-5 h-5 text-[#C8582F] shrink-0" />
+              <div className="rounded-xl border border-[#C8582F]/25 bg-[#F7ECE6] p-2.5 flex gap-2 text-[11px] leading-snug">
+                <AlertCircle className="w-4 h-4 text-[#C8582F] shrink-0" />
                 <div className="text-[#625E58]">
                   No request matches <strong className="text-[#171717]">{trackId.trim()}</strong> with that mobile number. Check
                   both, or{' '}
@@ -642,7 +645,7 @@ const TrackResult: React.FC<{ record: ServiceRequestRecord }> = ({ record }) => 
   const stepIndex = REQUEST_STATUSES.indexOf(record.status);
   const done = record.status === 'Completed';
   return (
-    <div className="rounded-2xl border border-[#E2DED5] bg-[#FAF8F5] p-5 space-y-4">
+    <div className="rounded-xl border border-[#E2DED5] bg-[#FAF8F5] p-3 space-y-2.5 text-[11px]">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="text-[11px] font-mono font-bold uppercase tracking-widest text-[#8C877D] break-all">

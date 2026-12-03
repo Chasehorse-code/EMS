@@ -70,7 +70,7 @@ export const DiscoverPage: React.FC = () => {
             { id: 'courses', label: 'Courses & Certifications', icon: GraduationCap },
             { id: 'resources', label: 'SOPs & Resources', icon: BookOpen },
             { id: 'about', label: 'About Chasehorse', icon: Award },
-            { id: 'network', label: 'CH Indian Network', icon: Network },
+            { id: 'network', label: 'CH India Network', icon: Network },
           ].map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;

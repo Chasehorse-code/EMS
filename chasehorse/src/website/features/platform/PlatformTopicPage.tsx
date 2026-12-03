@@ -1,7 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowLeft, ArrowRight, ChevronRight, MessageSquare, LayoutGrid } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ChevronRight, MessageSquare } from 'lucide-react';
 import { EnquiryModal } from '../../components/ui/EnquiryModal';
 import { PLATFORM_TOPICS, getPlatformTopic } from './platformTopics';
 
@@ -12,18 +12,60 @@ export const PlatformTopicPage: React.FC = () => {
   const [enquiryOpen, setEnquiryOpen] = useState(false);
   const activePillRef = useRef<HTMLAnchorElement>(null);
 
+
+  const urlTopic = getPlatformTopic(topicSlug);
+  /** All five sections sit on one page; this is the one being read (scroll-spy). */
+  const [activeSlug, setActiveSlug] = useState(urlTopic?.slug ?? PLATFORM_TOPICS[0].slug);
+  /** While a menu click is scrolling, the scroll-spy waits so the highlight doesn't flicker. */
+  const clickScrolling = useRef(false);
+
   // Keep the active topic pill in view on the mobile topic bar
   useEffect(() => {
-    activePillRef.current?.scrollIntoView({ block: 'nearest', inline: 'center' });
-  }, [topicSlug]);
+    // Scroll only the bar sideways (scrollIntoView would also move the page)
+    const pill = activePillRef.current;
+    const bar = pill?.parentElement;
+    if (pill && bar) bar.scrollTo({ left: pill.offsetLeft - (bar.clientWidth - pill.clientWidth) / 2, behavior: 'smooth' });
+  }, [activeSlug]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const topic = getPlatformTopic(topicSlug);
-  if (!topic) return <Navigate to="/platform" replace />;
+  const goTo = useCallback((slug: string, smooth = true) => {
+    const el = document.getElementById(`gelp-${slug}`);
+    if (!el) return;
+    clickScrolling.current = smooth;
+    setActiveSlug(slug);
+    window.history.replaceState(window.history.state, '', `/platform/${slug}`);
+    el.scrollIntoView({ behavior: smooth ? 'smooth' : ('instant' as ScrollBehavior), block: 'start' });
+    if (smooth) window.setTimeout(() => (clickScrolling.current = false), 900);
+  }, []);
 
+  // Opening /platform/<topic> jumps to that section
+  useEffect(() => {
+    if (urlTopic && urlTopic.slug !== PLATFORM_TOPICS[0].slug) {
+      requestAnimationFrame(() => goTo(urlTopic.slug, false));
+    }
+  }, [urlTopic?.slug]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Scroll-spy: the section crossing the upper third of the screen is the active one
+  useEffect(() => {
+    const els = PLATFORM_TOPICS.map((t) => document.getElementById(`gelp-${t.slug}`)).filter(Boolean) as HTMLElement[];
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (clickScrolling.current) return;
+        const hit = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+        if (!hit) return;
+        const slug = hit.target.id.replace('gelp-', '');
+        setActiveSlug(slug);
+        window.history.replaceState(window.history.state, '', `/platform/${slug}`);
+      },
+      { rootMargin: '-30% 0px -65% 0px' }
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+
+  if (!urlTopic) return <Navigate to="/platform" replace />;
+
+  const topic = getPlatformTopic(activeSlug) ?? urlTopic;
   const index = PLATFORM_TOPICS.indexOf(topic);
-  const prev = PLATFORM_TOPICS[index - 1];
-  const next = PLATFORM_TOPICS[index + 1];
-  const Section = topic.Section;
   const whatsapp = `https://wa.me/917337369111?text=${encodeURIComponent(
     `Hi Chasehorse, I want to know more about GELP — ${topic.title}`
   )}`;
@@ -63,7 +105,6 @@ export const PlatformTopicPage: React.FC = () => {
 
         {/* ================= TOPIC BANNER ================= */}
         <motion.section
-          key={topic.slug}
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
@@ -103,6 +144,10 @@ export const PlatformTopicPage: React.FC = () => {
                 key={t.slug}
                 ref={active ? activePillRef : undefined}
                 to={`/platform/${t.slug}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  goTo(t.slug);
+                }}
                 className={`shrink-0 px-3.5 py-2 rounded-full text-xs font-bold border transition-colors ${
                   active
                     ? 'bg-[#171717] text-white border-[#171717]'
@@ -119,8 +164,9 @@ export const PlatformTopicPage: React.FC = () => {
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
           {/* ================= DESKTOP SIDEBAR ================= */}
-          <aside className="hidden lg:block lg:col-span-3">
-            <div className="sticky top-24 space-y-5">
+          {/* The whole column sticks, so the menu stays on screen while the sections scroll */}
+          <aside className="hidden lg:block lg:col-span-3 self-start sticky top-24">
+            <div className="space-y-5">
               <nav className="bg-white rounded-2xl border border-[#E2DED5] p-2">
                 <Link
                   to="/platform"
@@ -136,7 +182,11 @@ export const PlatformTopicPage: React.FC = () => {
                     <Link
                       key={t.slug}
                       to={`/platform/${t.slug}`}
-                      aria-current={active ? 'page' : undefined}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        goTo(t.slug);
+                      }}
+                      aria-current={active ? 'location' : undefined}
                       className={`relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-colors ${
                         active ? 'bg-[#FAF8F5] text-[#171717] font-bold' : 'text-[#625E58] hover:text-[#171717] hover:bg-[#FAF8F5]'
                       }`}
@@ -161,73 +211,26 @@ export const PlatformTopicPage: React.FC = () => {
 
           {/* ================= CONTENT ================= */}
           <main className="lg:col-span-9 min-w-0">
-            <motion.div
-              key={topic.slug}
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <Section />
-            </motion.div>
+            {/* All five sections, one after another; the menu on the left stays in place */}
+            {PLATFORM_TOPICS.map(({ slug, Section }) => (
+              <div key={slug} id={`gelp-${slug}`} className="scroll-mt-24">
+                <Section />
+              </div>
+            ))}
 
-            {/* Previous / Next */}
-            <nav aria-label="GELP guide" className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {prev ? (
-                <Link
-                  to={`/platform/${prev.slug}`}
-                  className="group flex items-center gap-4 rounded-2xl border border-[#E2DED5] hover:border-[#171717] bg-white p-5 transition-all hover:shadow-lg"
-                >
-                  <span className="shrink-0 w-11 h-11 rounded-full bg-[#FAF8F5] group-hover:bg-[#171717] text-[#171717] group-hover:text-white flex items-center justify-center transition-colors">
-                    <ArrowLeft className="w-5 h-5" />
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block text-[11px] font-mono font-bold uppercase tracking-widest text-[#8C877D]">Previous · Step {index}</span>
-                    <span className="block font-bold text-[#171717] truncate">{prev.title}</span>
-                  </span>
-                </Link>
-              ) : (
-                <Link
-                  to="/platform"
-                  className="group flex items-center gap-4 rounded-2xl border border-[#E2DED5] hover:border-[#171717] bg-white p-5 transition-all hover:shadow-lg"
-                >
-                  <span className="shrink-0 w-11 h-11 rounded-full bg-[#FAF8F5] group-hover:bg-[#171717] text-[#171717] group-hover:text-white flex items-center justify-center transition-colors">
-                    <LayoutGrid className="w-5 h-5" />
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block text-[11px] font-mono font-bold uppercase tracking-widest text-[#8C877D]">Back</span>
-                    <span className="block font-bold text-[#171717]">GELP overview</span>
-                  </span>
-                </Link>
-              )}
-              {next ? (
-                <Link
-                  to={`/platform/${next.slug}`}
-                  className="group flex items-center justify-end gap-4 text-right rounded-2xl bg-[#171717] hover:bg-[#C8582F] text-white p-5 transition-all hover:shadow-lg"
-                >
-                  <span className="min-w-0">
-                    <span className="block text-[11px] font-mono font-bold uppercase tracking-widest text-white/60">Next · Step {index + 2}</span>
-                    <span className="block font-bold truncate">{next.title}</span>
-                  </span>
-                  <span className="shrink-0 w-11 h-11 rounded-full bg-white/10 flex items-center justify-center">
-                    <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-0.5" />
-                  </span>
-                </Link>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setEnquiryOpen(true)}
-                  className="group flex items-center justify-end gap-4 text-right rounded-2xl bg-[#C8582F] hover:bg-[#AE4A26] text-white p-5 transition-all hover:shadow-lg"
-                >
-                  <span className="min-w-0">
-                    <span className="block text-[11px] font-mono font-bold uppercase tracking-widest text-white/70">You&apos;ve finished the guide</span>
-                    <span className="block font-bold">Book a demo to see GELP live</span>
-                  </span>
-                  <span className="shrink-0 w-11 h-11 rounded-full bg-white/15 flex items-center justify-center">
-                    <ArrowRight className="w-5 h-5" />
-                  </span>
-                </button>
-              )}
-            </nav>
+            <button
+              type="button"
+              onClick={() => setEnquiryOpen(true)}
+              className="group w-full flex items-center justify-end gap-4 text-right rounded-2xl bg-[#C8582F] hover:bg-[#AE4A26] text-white p-5 transition-all hover:shadow-lg"
+            >
+              <span className="min-w-0">
+                <span className="block text-[11px] font-mono font-bold uppercase tracking-widest text-white/70">You&apos;ve finished the guide</span>
+                <span className="block font-bold">Book a demo to see GELP live</span>
+              </span>
+              <span className="shrink-0 w-11 h-11 rounded-full bg-white/15 flex items-center justify-center">
+                <ArrowRight className="w-5 h-5" />
+              </span>
+            </button>
           </main>
         </div>
       </div>

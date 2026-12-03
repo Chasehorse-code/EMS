@@ -131,7 +131,7 @@ export const NAV_DROPDOWNS: Record<string, NavDropdown> = {
         path: '/discover/about',
       },
       {
-        title: 'CH Indian Network',
+        title: 'CH India Network',
         short: 'Finders | Hubs | Support',
         description: 'Hubs, locations and routes across India.',
         path: '/discover/network',
@@ -177,8 +177,8 @@ export const NAV_DROPDOWNS: Record<string, NavDropdown> = {
   partners: {
     cards: [
       {
-        title: 'Logistics Professionals',
-        short: 'Experts | On-field Leads | Freshers | Pan India',
+        title: 'Professionals',
+        short: 'Experts | On-field Leads | Freshers',
         description: 'Join us — supervisors, auditors and dock leads in our vetted on-ground network.',
         path: '/partners/on-field',
         cta: 'Register',

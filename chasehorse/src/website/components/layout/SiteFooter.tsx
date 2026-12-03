@@ -1,17 +1,14 @@
 import React, { useState } from 'react';
-import { ArrowRight, MessageSquare, Mail, MapPin, Phone } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, MessageSquare, Mail, Phone } from 'lucide-react';
 import { APP_CONFIG } from '../../lib/config';
 import { EnquiryModal } from '../../components/ui/EnquiryModal';
 
-const HUBS = [
-  { name: 'Bengaluru', hq: true },
-  { name: 'New Delhi' },
-  { name: 'Mumbai' },
-  { name: 'Chennai' },
-  { name: 'Kolkata' },
-  { name: 'Hyderabad' },
+const LEGAL_LINKS = [
+  { label: 'Legal', path: '/legal' },
+  { label: 'Terms & Conditions', path: '/terms' },
+  { label: 'Privacy', path: '/privacy' },
 ];
-
 export const SiteFooter: React.FC = () => {
   const [demoOpen, setDemoOpen] = useState(false);
 
@@ -51,49 +48,28 @@ export const SiteFooter: React.FC = () => {
           </div>
         </div>
 
-        {/* Bottom Bar: brand + contact, operating hubs, copyright */}
+        {/* Bottom Bar: logo + legal links, then phone, e-mail and Support Us */}
         <div className="pt-10 border-t border-white/10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-            {/* Brand */}
-            <div className="lg:col-span-4 flex flex-col items-center lg:items-start gap-4 text-center lg:text-left">
+          <div className="flex flex-col lg:flex-row items-center justify-between gap-6">
+            {/* Logo with legal links beside it */}
+            <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
               <img
                 src="/images/chasehorse-logiworkx-logo-v3.png"
                 alt="Chasehorse Logiworkx"
                 draggable={false}
                 className="h-6 w-auto select-none"
               />
-            </div>
-
-            {/* Operating hubs */}
-            <div className="lg:col-span-8 flex flex-col items-center lg:items-start gap-3">
-              <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-white/50">
-                Operating hubs
-              </span>
-              <ul className="flex flex-wrap justify-center lg:justify-start gap-2">
-                {HUBS.map((hub) => (
-                  <li
-                    key={hub.name}
-                    className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs ${
-                      hub.hq
-                        ? 'border-[#C8582F]/60 bg-[#C8582F]/10 text-white font-semibold'
-                        : 'border-white/15 text-[#E2DED5]/80'
-                    }`}
-                  >
-                    <MapPin className={`w-3 h-3 ${hub.hq ? 'text-[#C8582F]' : 'text-white/40'}`} />
-                    {hub.name}
-                    {hub.hq && <span className="text-[10px] font-bold text-[#C8582F]">HQ</span>}
-                  </li>
+              <nav aria-label="Legal" className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+                {LEGAL_LINKS.map((link) => (
+                  <Link key={link.path} to={link.path} className="text-sm text-[#E2DED5]/70 hover:text-[#C8582F] transition-colors">
+                    {link.label}
+                  </Link>
                 ))}
-              </ul>
+              </nav>
             </div>
-          </div>
 
-          {/* Bottom row: copyright + phone, e-mail and Support Us in one line */}
-          <div className="mt-10 pt-6 border-t border-white/10 flex flex-col lg:flex-row items-center justify-between gap-4">
-            <span className="text-xs text-[#E2DED5]/50 order-2 lg:order-1">
-              © {new Date().getFullYear()} Chasehorse. All rights reserved.
-            </span>
-            <div className="order-1 lg:order-2 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
+            {/* Phone, e-mail and Support Us (where the operating hubs were) */}
+            <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
               <a
                 href={`tel:${APP_CONFIG.SUPPORT_PHONE.replace(/\s/g, '')}`}
                 className="inline-flex items-center gap-2 text-sm font-semibold text-white hover:text-[#C8582F] transition-colors"
@@ -116,6 +92,13 @@ export const SiteFooter: React.FC = () => {
                 <ArrowRight className="w-3.5 h-3.5" />
               </a>
             </div>
+          </div>
+
+          {/* Copyright */}
+          <div className="mt-10 pt-6 border-t border-white/10 text-center lg:text-left">
+            <span className="text-xs text-[#E2DED5]/50">
+              © {new Date().getFullYear()} Chasehorse. All rights reserved.
+            </span>
           </div>
         </div>
 

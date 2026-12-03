@@ -40,6 +40,7 @@ const PartnerApplyPage = page(() => import('../features/partners/PartnerApplyPag
 const CareersPage = page(() => import('../features/careers/CareersPage'), 'CareersPage');
 const CareersTopicPage = page(() => import('../features/careers/CareersTopicPage'), 'CareersTopicPage');
 const ContactPage = page(() => import('../features/home/ContactPage'), 'ContactPage');
+const LegalPage = page(() => import('../features/legal/LegalPage'), 'LegalPage');
 
 // Scroll to top on route change
 export const ScrollToTop: React.FC = () => {
@@ -133,5 +134,10 @@ export const websiteRoutes = (
 
     {/* Contact Us */}
     <Route path="/contact" element={<ContactPage />} />
+
+    {/* Legal (linked from the footer) */}
+    <Route path="/legal" element={<LegalPage topic="legal" />} />
+    <Route path="/terms" element={<LegalPage topic="terms" />} />
+    <Route path="/privacy" element={<LegalPage topic="privacy" />} />
   </>
 );

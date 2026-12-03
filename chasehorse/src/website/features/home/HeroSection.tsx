@@ -31,16 +31,16 @@ export const HeroSection: React.FC = () => {
             {/* Main Editorial Headline */}
             <div className="space-y-4">
               {/* Sub-headline (sits above the headline) */}
-              <p className="flex flex-nowrap items-baseline gap-x-2 whitespace-nowrap text-[clamp(10px,2.4vw,17px)] lg:text-[clamp(13px,1.25vw,17px)] font-bold text-[#171717] tracking-tight">
+              <p className="flex flex-nowrap items-baseline gap-x-2 whitespace-nowrap text-[clamp(10px,2.4vw,17px)] lg:text-[clamp(13px,1.25vw,17px)] font-light text-[#171717] tracking-tight">
                 <span
-                  className="font-normal tracking-[0.08em] text-[#C8582F]"
+                  className="font-light tracking-[0.08em] text-[#C8582F]"
                   style={{ fontFamily: "'Lexend Exa', 'Montserrat', sans-serif" }}
                 >
                   GELP
                 </span>
                 <span aria-hidden className="text-[#8C877D]">&ndash;</span>
                 <span
-                  className="font-normal tracking-[0.08em]"
+                  className="font-light tracking-[0.08em]"
                   style={{ fontFamily: "'Lexend Exa', 'Montserrat', sans-serif" }}
                 >
                   Growth Enabler LOGIWORKX Platform
