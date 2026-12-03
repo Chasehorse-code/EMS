@@ -474,7 +474,7 @@ export const OnFieldOnboardingForm: React.FC<{
       <div className="space-y-3">
         <button
           type="submit"
-          disabled={!enquiry.token || enquiry.submitting}
+          disabled={enquiry.submitting}
           className="w-full sm:w-auto px-8 py-3.5 bg-[#C8582F] text-white font-bold rounded-xl hover:bg-[#AE4A26] transition-colors text-sm shadow-md inline-flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <Send className="w-4 h-4" />

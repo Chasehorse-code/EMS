@@ -201,7 +201,7 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({
               <EnquiryError message={enquiry.error} />
               <button
                 type="submit"
-                disabled={!enquiry.token || enquiry.submitting}
+                disabled={enquiry.submitting}
                 className="w-full py-3.5 bg-[#C8582F] text-white font-bold rounded-xl hover:bg-[#AE4A26] transition-colors text-sm shadow-md flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <span>{enquiry.submitting ? 'Submitting…' : enquiry.token ? 'Request Operations Consultation' : 'Verify your e-mail to submit'}</span>

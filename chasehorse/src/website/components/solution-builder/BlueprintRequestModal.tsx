@@ -223,7 +223,7 @@ export const BlueprintRequestModal: React.FC<BlueprintRequestModalProps> = ({ is
 
                 <button
                   type="submit"
-                  disabled={!enquiry.token || enquiry.submitting}
+                  disabled={enquiry.submitting}
                   className="w-full py-3.5 rounded-xl font-bold text-sm text-white flex items-center justify-center gap-2 hover:brightness-110 active:scale-[0.99] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                   style={{ backgroundColor: 'var(--acc)', boxShadow: 'var(--glow)' }}
                 >

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { SERVICE_TIERS, ALL_SERVICES } from '../../data/services';
-import { ArrowRight, ChevronRight, ShoppingCart, HardHat, FlaskConical, Truck } from 'lucide-react';
+import { ArrowRight, ChevronRight, ShoppingCart, HardHat, Truck } from 'lucide-react';
 
 export const SECTORS_AND_INDUSTRIES = [
   {
@@ -11,13 +11,8 @@ export const SECTORS_AND_INDUSTRIES = [
   },
   {
     icon: HardHat,
-    title: 'Construction',
-    desc: 'Heavy materials and equipment delivered safely to your site. Trained crews handle loading so work never stops.',
-  },
-  {
-    icon: FlaskConical,
-    title: 'Chemicals',
-    desc: 'Safe handling and transport with proper safety checks. Trained staff follow the rules for every load.',
+    title: 'Construction & Chemicals',
+    desc: 'Heavy materials and chemicals delivered safely to your site, with proper safety checks. Trained crews handle every load so work never stops.',
   },
   {
     icon: Truck,
@@ -143,7 +138,7 @@ export const SolutionsPage: React.FC = () => {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
             {SECTORS_AND_INDUSTRIES.map((sec, idx) => {
               const Icon = sec.icon;
               return (

@@ -30,9 +30,9 @@ export const SolutionsTopicPage: React.FC<{ topic: SolutionsTopic }> = ({ topic 
       page = {
         eyebrow: 'By Market Scope',
         title: 'Industries',
-        intro: 'FMCG, construction, chemicals and transportation — Chasehorse runs the ground work for each.',
+        intro: 'FMCG, construction & chemicals and transportation. Chasehorse runs the ground work for each.',
         body: (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {SECTORS_AND_INDUSTRIES.map((ind) => (
               <InfoCard key={ind.title} icon={ind.icon} title={ind.title} text={ind.desc} />
             ))}

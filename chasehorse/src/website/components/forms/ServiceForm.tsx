@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowRight, MessageCircle, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, MessageCircle, X } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { VerifiedEmailField } from '../enquiries/VerifiedEmailField';
 import { VehiclePicker } from './VehiclePicker';
@@ -15,6 +15,8 @@ import {
   isValidMobile10,
   MOBILE_10_ERROR,
   prefillMobile10,
+  MOBILE_INPUT_PROPS,
+  cleanMobile,
 } from '../../lib/enquiries';
 import { gstinProblem } from '../../features/live-market/trackingRules';
 import { useAuth } from '@/context/AuthContext';
@@ -220,12 +222,22 @@ const FieldInput: React.FC<{
         );
         break;
       }
+      if (field.type === 'tel') {
+        control = (
+          <input
+            {...common}
+            {...MOBILE_INPUT_PROPS}
+            value={value}
+            onChange={(e) => onChange(cleanMobile(e.target.value))}
+          />
+        );
+        break;
+      }
       control = (
         <input
           {...common}
           type={type}
-          inputMode={field.type === 'tel' ? 'numeric' : field.type === 'number' ? 'numeric' : undefined}
-          maxLength={field.type === 'tel' ? 10 : undefined}
+          inputMode={field.type === 'number' ? 'decimal' : undefined}
           min={field.type === 'number' ? 1 : undefined}
           autoComplete={field.role === 'name' ? 'name' : field.role === 'phone' ? 'tel-national' : field.role === 'company' ? 'organization' : undefined}
           value={value}
@@ -447,6 +459,9 @@ export const ServiceForm: React.FC<ServiceFormProps> = ({ def, initialValues, ex
   if (def.followUp && onFollowUp) {
     return (
       <div className="space-y-6">
+        <button type="button" onClick={() => setOnFollowUp(false)} aria-label="Back" className="inline-flex items-center gap-1.5 text-xs font-bold text-[#625E58] hover:text-[#C8582F] transition-colors">
+          <ArrowLeft className="w-4 h-4" /> Back
+        </button>
         <div className="flex items-center justify-between gap-3 p-4 rounded-2xl bg-[#FAF8F5] border border-[#E2DED5]">
           <div className="min-w-0">
             <span className="block text-[11px] font-mono font-bold uppercase tracking-wider text-[#C8582F]">{def.followUp.buttonLabel}</span>
@@ -486,7 +501,7 @@ export const ServiceForm: React.FC<ServiceFormProps> = ({ def, initialValues, ex
               key={a.label}
               type="submit"
               value={a.label}
-              disabled={!enquiry.token || enquiry.submitting}
+              disabled={enquiry.submitting}
               className={`flex-1 min-w-[10rem] px-6 py-3.5 rounded-xl text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
                 primary
                   ? 'bg-[#C8582F] text-white hover:bg-[#AE4A26] shadow-md'

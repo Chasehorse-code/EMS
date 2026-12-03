@@ -244,7 +244,7 @@ export const JobsBoard: React.FC<{ initialDept?: string }> = ({ initialDept = 'A
                     <EnquiryError message={enquiry.error} />
                     <button
                       type="submit"
-                      disabled={!enquiry.token || enquiry.submitting}
+                      disabled={enquiry.submitting}
                       className="w-full py-3 bg-[#C8582F] text-white font-bold rounded-xl text-xs hover:bg-[#AE4A26] transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       {enquiry.submitting ? 'Submitting…' : enquiry.token ? 'Submit Job Application' : 'Verify your e-mail to apply'}

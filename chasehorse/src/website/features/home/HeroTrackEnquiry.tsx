@@ -659,7 +659,7 @@ export const HeroTrackEnquiry: React.FC = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {field('name', 'Full name *', { autoComplete: 'name' })}
-                {field('phone', '10-digit mobile *', { type: 'tel', maxLength: 10, inputMode: 'numeric', autoComplete: 'tel-national' })}
+                {field('phone', 'Mobile number *', { type: 'tel', autoComplete: 'tel-national', inputMode: 'numeric', maxLength: 10 })}
                 {field('company', 'Company name *', { autoComplete: 'organization' }, 'sm:col-span-2')}
                 <div className="sm:col-span-2 text-xs">
                   <VerifiedEmailField {...enquiry.emailField} id="live-email" label="Email address *" />
@@ -756,7 +756,7 @@ export const HeroTrackEnquiry: React.FC = () => {
               <EnquiryError message={enquiry.error} />
               <button
                 type="submit"
-                disabled={submitting || !enquiry.token}
+                disabled={submitting}
                 className="w-full py-3.5 rounded-xl bg-[#C8582F] hover:bg-[#AE4A26] disabled:opacity-60 disabled:cursor-not-allowed text-white text-sm font-bold flex items-center justify-center gap-2 shadow-lg shadow-[#C8582F]/25 transition-colors"
               >
                 {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}

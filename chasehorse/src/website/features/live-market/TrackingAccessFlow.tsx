@@ -64,7 +64,7 @@ export const TrackingAccessFlow: React.FC<{ vehicle: string; nextPath: string }>
     e.preventDefault();
     if (name.trim().length < 2) return setError('Enter your full name.');
     if (company.trim().length < 2) return setError('Enter your company name.');
-    if (!isValidEmail(email)) return setError('Enter a valid e-mail address.');
+    if (!isValidEmail(email)) return setError('Enter a valid e-mail address, e.g. name@gmail.com.');
     if (!isValidMobile10(phone)) return setError(MOBILE_10_ERROR);
     setError('');
     setStep('verify');
