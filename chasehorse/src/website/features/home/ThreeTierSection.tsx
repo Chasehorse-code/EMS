@@ -159,12 +159,14 @@ export const ThreeTierSection: React.FC = () => {
     <section 
       id="service-categories" 
       ref={sectionContainerRef}
-      className="relative w-full py-16 lg:py-24 bg-white scroll-mt-16"
+      className="relative w-full py-20 lg:py-32 bg-white scroll-mt-16"
     >
+      {/* Soft divider from the network map above: fades out at both ends */}
+      <div aria-hidden className="pointer-events-none absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-[#C8582F]/40 to-transparent" />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* ================= SECTION HEADER ================= */}
-        <div className="text-center max-w-3xl mx-auto mb-14 space-y-3">
+        <div className="text-center max-w-3xl mx-auto mb-16 lg:mb-20 space-y-4">
           <div className="inline-flex items-center space-x-2 text-xs font-mono font-bold tracking-wider text-[#C8582F] uppercase">
             <span className="w-2.5 h-2.5 border-2 border-[#C8582F] rounded-sm bg-[#C8582F]/20 inline-block" />
             <span>MODULAR SERVICE ARCHITECTURE</span>
@@ -178,7 +180,7 @@ export const ThreeTierSection: React.FC = () => {
         </div>
 
         {/* ================= 3 TIER CARDS GRID ================= */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8 items-stretch relative">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-12 items-stretch relative">
           {TIER_GROUPS.map((group) => {
             const isTierActive = activeTierId === group.tier;
 
@@ -225,9 +227,9 @@ export const ThreeTierSection: React.FC = () => {
                           onFocus={(e) => handleLineMouseEnter(e, service)}
                           onBlur={handleLineMouseLeave}
                           onClick={() => handleLineClick(service)}
-                          className={`py-3.5 px-5 flex items-center justify-between text-xs sm:text-sm font-semibold transition-all duration-150 cursor-pointer outline-none relative group select-none ${
+                          className={`py-4 px-6 flex items-center justify-between text-xs sm:text-sm font-semibold transition-all duration-150 cursor-pointer outline-none relative group select-none ${
                             isHovered
-                              ? 'bg-[#FAF8F5] text-[#C8582F] font-bold pl-7'
+                              ? 'bg-[#FAF8F5] text-[#C8582F] font-bold pl-8'
                               : 'text-[#171717] hover:text-[#C8582F] hover:bg-[#FAF8F5]'
                           }`}
                         >
