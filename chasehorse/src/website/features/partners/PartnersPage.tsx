@@ -26,7 +26,7 @@ export const PartnersPage: React.FC = () => {
               ● GROW WITH INDIA&apos;S PREMIER NETWORK
             </span>
             <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight">
-              Partners & Workforce Network
+              Partners
             </h1>
             <p className="text-sm sm:text-base text-[#E2DED5]/90 leading-relaxed font-light">
               Join hands with Chasehorse. We provide steady freight loads, verified enterprise shippers, guaranteed prompt payment cycles, and on-ground field execution support.
