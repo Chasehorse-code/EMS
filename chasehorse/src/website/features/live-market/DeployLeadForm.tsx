@@ -342,8 +342,6 @@ export const DeployLeadForm: React.FC<{
         whatsappUrl={whatsappUrl(buildWhatsappSummary(enquiry.receipt.reference))}
         onDone={reset}
         doneLabel="Submit another request"
-        redirectTo="/live-market"
-        redirectLabel="Live Market"
       />
     );
   }

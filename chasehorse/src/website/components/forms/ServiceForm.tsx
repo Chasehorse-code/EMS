@@ -416,7 +416,6 @@ export const ServiceForm: React.FC<ServiceFormProps> = ({ def, initialValues, ex
     const redirectMap: Partial<Record<FormDef['formType'], { to: string; label: string }>> = {
       TERMINAL_SPACE: { to: '/live-market', label: 'Live Market' },
       TRIP_FINANCE: { to: '/live-market', label: 'Live Market' },
-      ONFIELD_LEAD: { to: '/live-market', label: 'Live Market' },
       HSE_ONSITE_STORE: { to: '/hse-shop', label: 'HSE Shop' },
       CONTACT: { to: '/', label: 'Home' },
     };

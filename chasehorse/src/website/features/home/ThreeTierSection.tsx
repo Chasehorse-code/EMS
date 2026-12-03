@@ -352,7 +352,7 @@ export const ThreeTierSection: React.FC = () => {
                     to={`/services/${activeService.slug}`}
                     className="flex-1 py-2 px-3 bg-[#C8582F] hover:bg-[#AE4A26] text-white text-xs font-bold rounded-xl transition-all flex items-center justify-center space-x-1 shadow-sm"
                   >
-                    <span>Explore Full Dossier</span>
+                    <span>Explore</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
 
@@ -443,7 +443,7 @@ export const ThreeTierSection: React.FC = () => {
                     to={`/services/${mobileModalService.slug}`}
                     className="flex-1 py-3 bg-[#C8582F] text-white text-xs font-bold rounded-xl text-center shadow-md"
                   >
-                    Explore Full Dossier →
+                    Explore →
                   </Link>
                   <Link
                     to="/design-your-solution"

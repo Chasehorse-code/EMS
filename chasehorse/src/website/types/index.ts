@@ -26,6 +26,21 @@ export interface ServiceItem {
   basePriceDemo?: number;
   indicativePrice?: string;
   pricingUnit?: string;
+  /** Page copy from the final website content document. */
+  tagline?: string;
+  /** Hero side panel: a short benefit title, an optional line under it, and two points. */
+  highlight?: { title: string; subtitle?: string; points: string[] };
+  /** Box under the bottlenecks list. */
+  callout?: { title: string; text: string };
+  /** Section 3: either the phased `workflow` (with `workflowIntro`) or a list of `offerings`. */
+  section3Title?: string;
+  workflowIntro?: string;
+  offeringsIntro?: string;
+  offerings?: { title: string; description: string }[];
+  offeringsNote?: string;
+  deliverablesTitle?: string;
+  outcomesTitle?: string;
+  closingLine?: string;
 }
 
 export interface CityLocation {
