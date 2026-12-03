@@ -4,6 +4,7 @@ import { ArrowLeft, CheckCircle2, Eye, EyeOff, Lock, Mail } from 'lucide-react';
 import { supabase } from '@/config/supabase';
 import { http } from '@/api/httpClient';
 import { ChaseHorseLogo } from '@/components/ui/ChaseHorseLogo';
+import { homePathForRoles } from '@/config/access';
 import { useAuth } from '@/context/AuthContext';
 
 /*
@@ -260,8 +261,21 @@ export function RegistrationClosedPage() {
 
 /** A signed-in, active account that has no portal (no recognised role). Never falls back to another portal. */
 export function NoPortalPage() {
-  const { signOut } = useAuth();
+  const { profile, loading, signOut } = useAuth();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (loading || !profile) return;
+    if (profile.accountStatus?.toUpperCase() !== 'ACTIVE') {
+      navigate('/pending-approval', { replace: true });
+      return;
+    }
+    const target = homePathForRoles(profile.roles);
+    if (target !== '/no-portal') {
+      navigate(target, { replace: true });
+    }
+  }, [loading, profile, navigate]);
+
   return (
     <Shell>
       <h1 style={ui.h1}>No portal for this account yet</h1>

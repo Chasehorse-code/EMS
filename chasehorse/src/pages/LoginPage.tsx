@@ -4,7 +4,8 @@ import { Mail, Lock, Eye, EyeOff, ArrowRight, AlertCircle, ArrowLeft, Smartphone
 import { useAuth, type UserProfile } from '@/context/AuthContext';
 import { supabase } from '@/config/supabase';
 import { EmailOtpStep } from '@/components/auth/EmailOtpStep';
-import { homePathForRoles } from '@/config/access';
+import { homePathForRoles, canAccessPath } from '@/config/access';
+import { resolveAuthenticatedRole } from '@/context/RoleContext';
 import {
   fetchOtpConfig,
   isValidEmail,
@@ -16,10 +17,10 @@ import {
 } from '@/website/lib/enquiries';
 
 /** Where a signed-in user lands. Accounts that aren't ACTIVE go to the status page. */
-function homeFor(profile: UserProfile | null): string {
-  const status = profile?.accountStatus?.toUpperCase();
+function homeFor(profile: UserProfile): string {
+  const status = profile.accountStatus?.toUpperCase();
   if (status && status !== 'ACTIVE') return '/pending-approval';
-  return homePathForRoles(profile?.roles);
+  return homePathForRoles(profile.roles);
 }
 
 export function LoginPage() {
@@ -59,13 +60,19 @@ export function LoginPage() {
   }, [otpCooldown]);
 
   const finishNavigation = (verifiedProfile: UserProfile | null) => {
+    if (!verifiedProfile) {
+      // Wait for AuthContext onAuthStateChange + fetchProfile effect instead of routing with an empty profile.
+      setError('Signed in, but could not load your account profile from the API server. Please try again.');
+      return;
+    }
     setLoginSuccess(true);
     setTimeout(() => {
-      const active = verifiedProfile?.accountStatus?.toUpperCase() === 'ACTIVE';
+      const active = verifiedProfile.accountStatus?.toUpperCase() === 'ACTIVE';
       const nextParam = new URLSearchParams(location.search).get('next');
       const next = nextParam && nextParam.startsWith('/') && !nextParam.startsWith('//') ? nextParam : null;
       const from = next ?? (location.state as { from?: { pathname: string } })?.from?.pathname;
-      if (active && from && from !== '/login') {
+      const role = resolveAuthenticatedRole(verifiedProfile.roles);
+      if (active && from && from !== '/login' && (!role || canAccessPath(role, from))) {
         navigate(from, { replace: true });
         return;
       }
@@ -242,8 +249,8 @@ export function LoginPage() {
 
     setLoading(true);
     try {
-      await signIn(email, password);
-      const verifiedProfile = await refreshProfile();
+      const signedInProfile = await signIn(email, password);
+      const verifiedProfile = signedInProfile ?? await refreshProfile();
       finishNavigation(verifiedProfile);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Invalid credentials. Please verify your email and password.';

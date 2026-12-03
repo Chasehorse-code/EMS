@@ -61,8 +61,8 @@ export interface AuthContextValue {
   profileLoading: boolean;
   /** Auth or profile error message. */
   error: string | null;
-  /** Sign in with email/password. */
-  signIn: (email: string, password: string) => Promise<void>;
+  /** Sign in with email/password; returns the verified server profile. */
+  signIn: (email: string, password: string) => Promise<UserProfile | null>;
   /** Sign up with email/password and rich metadata. */
   signUp: (email: string, password: string, metadata?: SignUpMetadata | string) => Promise<{ needsConfirmation: boolean }>;
   /** Confirm a new account with the 6-digit code e-mailed at sign-up. Signs the user in. */
@@ -339,7 +339,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   /* --- Auth actions ----------------------------------------------- */
 
-  const signIn = useCallback(async (email: string, password: string) => {
+  const signIn = useCallback(async (email: string, password: string): Promise<UserProfile | null> => {
     setError(null);
     const { data, error: e } = await supabase.auth.signInWithPassword({
       email: email.trim().toLowerCase(),
@@ -353,9 +353,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setSession(data.session);
       setUser(data.user);
       if (data.session.access_token) {
-        await fetchProfile(data.session.access_token);
+        return await fetchProfile(data.session.access_token);
       }
     }
+    return null;
   }, [fetchProfile]);
 
   const signUp = useCallback(async (
@@ -479,8 +480,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const refreshProfile = useCallback(async (): Promise<UserProfile | null> => {
-    if (session?.access_token) {
-      return await fetchProfile(session.access_token);
+    const token = session?.access_token
+      ?? (await supabase.auth.getSession()).data.session?.access_token;
+    if (token) {
+      return await fetchProfile(token);
     }
     return null;
   }, [session, fetchProfile]);

@@ -1,16 +1,18 @@
 import React, { useState, useMemo, useCallback } from 'react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import './themes.css';
 import { TierId, Service } from './types';
 import { tiers, services } from './servicesData';
 import { useServiceHover } from './useServiceHover';
 import { TierColumn } from './TierColumn';
 import { SummaryPanel } from './SummaryPanel';
-import { BlueprintRequestModal } from './BlueprintRequestModal';
+import { BlueprintRequestModal, type InitialBlueprintContact } from './BlueprintRequestModal';
 import { ServiceHoverCard } from './ServiceHoverCard';
 
 export interface SolutionBuilderProps {
   initialSelectedIds?: string[];
+  initialContact?: InitialBlueprintContact;
+  onEditContact?: () => void;
 }
 
 /** Services grouped tier → category, preserving the order they appear in servicesData. */
@@ -34,7 +36,11 @@ const tierTotals: Record<string, number> = Object.fromEntries(
   tiers.map((t) => [t.id, services.filter((s) => s.tier === t.id).length])
 );
 
-export const SolutionBuilder: React.FC<SolutionBuilderProps> = ({ initialSelectedIds = [] }) => {
+export const SolutionBuilder: React.FC<SolutionBuilderProps> = ({
+  initialSelectedIds = [],
+  initialContact,
+  onEditContact,
+}) => {
   const theme = 'classic';
 
   // Selection stored strictly as Set<string>
@@ -141,6 +147,28 @@ export const SolutionBuilder: React.FC<SolutionBuilderProps> = ({ initialSelecte
               <p className="mt-5 text-[15px] sm:text-lg leading-relaxed max-w-2xl mx-auto" style={{ color: 'var(--mut)' }}>
                 Pick services from all four tiers and our team will turn your blueprint into a plan for your operations.
               </p>
+
+              {initialContact && (
+                <div
+                  className="mt-4 inline-flex flex-wrap items-center justify-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-medium border"
+                  style={{ background: 'var(--card)', borderColor: 'var(--line)', color: 'var(--ink)' }}
+                >
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                  <span>
+                    Designing for <strong>{initialContact.name}</strong> · {initialContact.company} ({initialContact.email})
+                  </span>
+                  {onEditContact && (
+                    <button
+                      type="button"
+                      onClick={onEditContact}
+                      className="underline font-bold cursor-pointer ml-1"
+                      style={{ color: 'var(--acc)' }}
+                    >
+                      Edit details
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
           </div>
 
@@ -234,6 +262,7 @@ export const SolutionBuilder: React.FC<SolutionBuilderProps> = ({ initialSelecte
           selectedServices={selectedServicesList}
           tiers={tiers}
           theme={theme}
+          initialContact={initialContact}
         />
 
         {/* Mobile / tablet sticky bottom bar */}

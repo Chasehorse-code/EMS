@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { X, Send, Sparkles, CheckCircle2, MessageSquare } from 'lucide-react';
@@ -19,12 +19,21 @@ import { EnquiryError } from '../enquiries/EnquiryReceiptCard';
 
 const BLUEPRINT_WHATSAPP_NUMBER = APP_CONFIG.ENQUIRY_WHATSAPP_NUMBER;
 
+export interface InitialBlueprintContact {
+  name: string;
+  company: string;
+  phone: string;
+  email: string;
+  verificationToken: string;
+}
+
 interface BlueprintRequestModalProps {
   isOpen: boolean;
   onClose: () => void;
   selectedServices: Service[];
   tiers: TierMeta[];
   theme: ThemeId;
+  initialContact?: InitialBlueprintContact;
 }
 
 interface ContactDetails {
@@ -63,12 +72,30 @@ export const buildBlueprintMessage = (details: ContactDetails, services: Service
   return lines.join('\n');
 };
 
-export const BlueprintRequestModal: React.FC<BlueprintRequestModalProps> = ({ isOpen, onClose, selectedServices, tiers, theme }) => {
+export const BlueprintRequestModal: React.FC<BlueprintRequestModalProps> = ({ isOpen, onClose, selectedServices, tiers, theme, initialContact }) => {
   const reduceMotion = useReducedMotion();
-  const [details, setDetails] = useState<ContactDetails>(EMPTY);
+  const [details, setDetails] = useState<ContactDetails>(() =>
+    initialContact
+      ? { ...EMPTY, name: initialContact.name, company: initialContact.company, phone: initialContact.phone, email: initialContact.email }
+      : EMPTY,
+  );
   const [phoneError, setPhoneError] = useState('');
-  const enquiry = useEnquiry();
+  const enquiry = useEnquiry({ verifyEmail: true });
   const sent = enquiry.receipt !== null;
+
+  useEffect(() => {
+    if (!initialContact) return;
+    setDetails((prev) => ({
+      ...prev,
+      name: initialContact.name,
+      company: initialContact.company,
+      phone: initialContact.phone,
+      email: initialContact.email,
+    }));
+    enquiry.setEmail(initialContact.email);
+    enquiry.setToken(initialContact.verificationToken);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialContact?.name, initialContact?.company, initialContact?.phone, initialContact?.email, initialContact?.verificationToken]);
 
   const set = (key: keyof ContactDetails) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setDetails((d) => ({ ...d, [key]: key === 'phone' ? formatMobile10Input(e.target.value) : e.target.value }));
