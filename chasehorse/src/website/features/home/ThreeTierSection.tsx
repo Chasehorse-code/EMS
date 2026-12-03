@@ -13,8 +13,9 @@ import {
 import { ServiceSpotlight } from '../../components/ui/ServiceSpotlight';
 import { ALL_SERVICES } from '../../data/services';
 
-const outcomeFor = (slug: string) =>
-  ALL_SERVICES.find((s) => s.slug === slug)?.expectedOutcomes[0];
+// Card text under the header: the service's tagline (falls back to the short description)
+const taglineFor = (slug: string, fallback: string) =>
+  ALL_SERVICES.find((s) => s.slug === slug)?.tagline ?? fallback;
 
 // Re-export types & data so existing imports remain backwards-compatible
 export { TIER_GROUPS, type ServiceCategoryItem, type TierGroup };
@@ -52,7 +53,7 @@ export const ThreeTierSection: React.FC = () => {
     const anchorY = lineRect.top - containerRect.top + lineRect.height / 2;
     const lineWidth = lineRect.width;
 
-    const cardWidth = cardRef.current ? cardRef.current.offsetWidth : 320;
+    const cardWidth = cardRef.current ? cardRef.current.offsetWidth : 340;
     const cardHeight = cardRef.current ? cardRef.current.offsetHeight : 360;
     const offset = 16; // offset from line edge
     const pad = 16; // boundary margin
@@ -283,7 +284,7 @@ export const ThreeTierSection: React.FC = () => {
                 position: 'absolute',
                 left: `${floatingPlacement.left}px`,
                 top: `${floatingPlacement.top}px`,
-                width: '320px',
+                width: '340px',
                 zIndex: 60,
                 transformOrigin: floatingPlacement.side === 'right' ? '0% 40%' : '100% 40%'
               }}
@@ -311,7 +312,6 @@ export const ThreeTierSection: React.FC = () => {
                 title={activeService.title}
                 category={activeService.category}
                 tierLabel={`Tier ${activeService.tier}`}
-                headline={outcomeFor(activeService.slug)}
                 stats={[
                   { value: activeService.modules.length, label: 'Capabilities' },
                   { value: 6, label: 'Active hubs' },
@@ -323,34 +323,34 @@ export const ThreeTierSection: React.FC = () => {
               <div className="p-4 space-y-3">
 
                 <div className="space-y-1">
-                  <p className="text-xs text-[#625E58] leading-relaxed line-clamp-3">
-                    {activeService.shortDesc}
+                  <p className="text-sm font-semibold text-[#171717] leading-snug">
+                    {taglineFor(activeService.slug, activeService.shortDesc)}
                   </p>
                 </div>
 
                 {/* Included Modules Pill Chips */}
-                <div className="space-y-1.5 pt-1 border-t border-[#E2DED5]/80">
+                <div className="space-y-2 pt-3 border-t border-[#E2DED5]/80">
                   <span className="text-[10px] font-bold text-[#171717] uppercase tracking-wider block">
                     INCLUDED MODULES:
                   </span>
-                  <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto">
+                  <div className="flex flex-wrap gap-1.5">
                     {activeService.modules.map((mod, mIdx) => (
                       <span
                         key={mIdx}
-                        className="px-2 py-0.5 rounded-md bg-[#FAF8F5] border border-[#E2DED5] text-[10px] font-semibold text-[#171717] flex items-center space-x-1"
+                        className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-[#FAF8F5] border border-[#E2DED5] text-[10px] leading-none font-semibold text-[#171717] whitespace-nowrap"
                       >
-                        <span className="w-1 h-1 rounded-full bg-[#C8582F]" />
-                        <span>{mod}</span>
+                        <span className="w-1 h-1 shrink-0 rounded-full bg-[#C8582F]" />
+                        {mod}
                       </span>
                     ))}
                   </div>
                 </div>
 
                 {/* Action Buttons */}
-                <div className="pt-2 flex items-center space-x-2">
+                <div className="pt-1 grid grid-cols-2 gap-2">
                   <Link
                     to={`/services/${activeService.slug}`}
-                    className="flex-1 py-2 px-3 bg-[#C8582F] hover:bg-[#AE4A26] text-white text-xs font-bold rounded-xl transition-all flex items-center justify-center space-x-1 shadow-sm"
+                    className="py-2.5 px-3 bg-[#C8582F] hover:bg-[#AE4A26] text-white text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1 shadow-sm"
                   >
                     <span>Explore</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -358,7 +358,7 @@ export const ThreeTierSection: React.FC = () => {
 
                   <Link
                     to="/design-your-solution"
-                    className="py-2 px-3 bg-[#FAF8F5] hover:bg-white border border-[#E2DED5] text-[#171717] text-xs font-bold rounded-xl transition-colors text-center"
+                    className="py-2.5 px-3 bg-[#FAF8F5] hover:bg-white border border-[#E2DED5] text-[#171717] text-xs font-bold rounded-xl transition-colors flex items-center justify-center"
                   >
                     Add to Builder
                   </Link>
@@ -407,7 +407,6 @@ export const ThreeTierSection: React.FC = () => {
                   title={mobileModalService.title}
                   category={mobileModalService.category}
                   tierLabel={`Tier ${mobileModalService.tier}`}
-                  headline={outcomeFor(mobileModalService.slug)}
                   stats={[
                     { value: mobileModalService.modules.length, label: 'Capabilities' },
                     { value: 6, label: 'Active hubs' },
@@ -417,8 +416,8 @@ export const ThreeTierSection: React.FC = () => {
                 />
 
                 <div className="space-y-1">
-                  <p className="text-xs text-[#625E58] leading-relaxed">
-                    {mobileModalService.shortDesc}
+                  <p className="text-sm font-semibold text-[#171717] leading-snug">
+                    {taglineFor(mobileModalService.slug, mobileModalService.shortDesc)}
                   </p>
                 </div>
 

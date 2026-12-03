@@ -54,7 +54,7 @@ export const FeaturedServicesSection: React.FC = () => {
                     title={service.title}
                     category={service.category}
                     tierLabel={`Tier ${service.tier} • Featured`}
-                    headline={service.expectedOutcomes[0]}
+                    headline={service.tagline ?? service.expectedOutcomes[0]}
                     stats={[
                       { value: service.subservices.length, label: 'Subservices' },
                       { value: service.deliverables.length, label: 'Deliverables' },

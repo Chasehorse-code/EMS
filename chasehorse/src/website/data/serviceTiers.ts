@@ -3,6 +3,8 @@
 // Easy to update: Add, edit, or remove services and modules here.
 // ============================================================================
 
+import { ALL_SERVICES } from './services';
+
 export interface ServiceCategoryItem {
   id: string;
   slug: string;
@@ -24,7 +26,7 @@ export interface TierGroup {
   exploreLink: string;
 }
 
-export const TIER_GROUPS: TierGroup[] = [
+const BASE_TIER_GROUPS: TierGroup[] = [
   {
     tier: 1,
     title: 'Tier 1 → Core Business Services',
@@ -344,3 +346,12 @@ export const TIER_GROUPS: TierGroup[] = [
   }
 ];
 
+// Card modules come from the service pages' own list (services.ts), so the
+// home cards and the /services pages always show the same modules.
+export const TIER_GROUPS: TierGroup[] = BASE_TIER_GROUPS.map((group) => ({
+  ...group,
+  services: group.services.map((svc) => {
+    const page = ALL_SERVICES.find((s) => s.slug === svc.slug);
+    return page && page.subservices.length > 0 ? { ...svc, modules: page.subservices } : svc;
+  }),
+}));
