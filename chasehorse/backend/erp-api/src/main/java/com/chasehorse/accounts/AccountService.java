@@ -200,6 +200,9 @@ public class AccountService {
             hasZone ? BigDecimal.valueOf(req.zoneLat()) : null, hasZone ? BigDecimal.valueOf(req.zoneLng()) : null,
             manager, userId);
         if (type == AccountType.FIELD_WORKER && manager == null) zones.mapUnassignedWorkers();
+        if (type == AccountType.PARTNER || type == AccountType.CUSTOMER) {
+            linkCompany(userId, type == AccountType.PARTNER ? "vendor" : "client", company, name, email, phone);
+        }
 
         jdbc.update("""
             INSERT INTO account_invites (user_id, account_type, invited_by, invited_at, last_sent_at, send_count)
@@ -209,6 +212,21 @@ public class AccountService {
         sendInvite(userId, email, name, type, actor, link, 1);
         audit.log(actor, "ACCOUNT_CREATED", "PROFILE", userId, Map.of("type", type.name(), "email", email));
         return get(userId);
+    }
+
+    /**
+     * Every partner and customer account belongs to exactly one TMS company: the one already registered
+     * with this e-mail, else a new one with the given company name. Never another company's.
+     */
+    private void linkCompany(UUID userId, String kind, String company, String contact, String email, String phone) {
+        UUID org = jdbc.query("SELECT id FROM tms_organizations WHERE kind = ? AND lower(email) = ?",
+            (rs, n) -> rs.getObject(1, UUID.class), kind, email).stream().findFirst().orElse(null);
+        if (org == null) {
+            org = UUID.randomUUID();
+            jdbc.update("INSERT INTO tms_organizations (id, kind, name, contact_name, email, phone) VALUES (?, ?, ?, ?, ?, ?)",
+                org, kind, company, contact, email, phone);
+        }
+        jdbc.update("UPDATE app_profiles SET tms_org_id = ? WHERE id = ?", org, userId);
     }
 
     // ---------------------------------------------------------------- resend

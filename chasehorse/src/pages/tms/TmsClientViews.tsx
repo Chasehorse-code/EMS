@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useTms } from '@/context/TmsContext';
 import { useToast } from '@/context/ToastContext';
-import { inr, fmtT, pct } from '@/api/tmsData';
+import { inr, fmtT, pct, localInput } from '@/api/tmsData';
 import { CITIES, VEHICLES, cityName } from '@/utils/tmsMap';
 import { formatMobile10Input, isValidMobile10, MOBILE_10_ERROR } from '@/website/lib/enquiries';
 import { Plus } from 'lucide-react';
@@ -198,7 +198,7 @@ export const TmsClientNewReq: React.FC<{ onSuccess: () => void; mode?: 'freight'
     ? [...data.cities].sort((a, b) => a.name.localeCompare(b.name))
     : CITIES.map(c => ({ code: c, name: cityName(c) }));
   const terms = data.terms.find(t => t.kind === (reqType === 'material' ? 'client_material' : 'client_freight'));
-  const minWhen = new Date(Date.now() + 60 * 60000).toISOString().slice(0, 16);
+  const minWhen = localInput(new Date(Date.now() + 60 * 60000));
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();

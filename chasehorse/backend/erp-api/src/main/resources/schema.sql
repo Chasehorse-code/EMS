@@ -739,6 +739,8 @@ ALTER TABLE tms_organizations ADD COLUMN IF NOT EXISTS gstin VARCHAR(20);
 ALTER TABLE tms_organizations ADD COLUMN IF NOT EXISTS email VARCHAR(255);
 
 -- V33: Mobile SMS one-time verification codes (for registration, forms, and login OTP)
+ALTER TABLE tms_organizations ADD COLUMN IF NOT EXISTS contact_name VARCHAR(255);
+ALTER TABLE tms_organizations ADD COLUMN IF NOT EXISTS phone VARCHAR(30);
 CREATE TABLE IF NOT EXISTS mobile_otps (
     id             UUID PRIMARY KEY,
     phone          VARCHAR(320) NOT NULL,

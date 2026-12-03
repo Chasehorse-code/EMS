@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useTms } from '@/context/TmsContext';
 import { useToast } from '@/context/ToastContext';
-import { inr, fmtT } from '@/api/tmsData';
+import { inr, fmtT, localInput } from '@/api/tmsData';
 import { cityName, km } from '@/utils/tmsMap';
 
 export const TmsVendorLoads: React.FC = () => {
@@ -13,7 +13,7 @@ export const TmsVendorLoads: React.FC = () => {
   const now = Date.now();
   const openLoads = data.loads.filter(l => l.status === 'bidding');
   const cities = [...data.cities].sort((a, b) => a.name.localeCompare(b.name));
-  const defaultValid = new Date(now + 3 * 86400000).toISOString().slice(0, 16);
+  const defaultValid = localInput(new Date(now + 3 * 86400000));
 
   const handlePlaceBid = async (e: React.FormEvent<HTMLFormElement>, loadId: number, material: boolean) => {
     e.preventDefault();
@@ -98,14 +98,14 @@ export const TmsVendorLoads: React.FC = () => {
                     </>
                   ) : (
                     <label className="tms-field"><span>All-inclusive freight (₹) *</span>
-                      <input name="amount" type="number" min="1" step="100" required defaultValue={myBid?.amount ?? ''} />
+                      <input name="amount" type="number" min="1" step="1" required defaultValue={myBid?.amount ?? ''} />
                     </label>
                   )}
                   <label className="tms-field"><span>{material ? 'Delivery in (days)' : 'Transit days'}</span>
                     <input name="days" type="number" min="0" max="365" defaultValue={myBid?.days ?? ''} />
                   </label>
                   <label className="tms-field"><span>Quote valid until</span>
-                    <input name="valid" type="datetime-local" defaultValue={myBid?.valid_until ? myBid.valid_until.slice(0, 16) : defaultValid} />
+                    <input name="valid" type="datetime-local" defaultValue={myBid?.valid_until ? localInput(new Date(myBid.valid_until)) : defaultValid} />
                   </label>
                   <label className="tms-field tms-quote-form__wide"><span>Notes</span>
                     <input name="notes" maxLength={300} defaultValue={myBid?.notes ?? ''} placeholder={material ? 'Ex-stock, test certificate included' : 'Body type, GPS, insurance'} />

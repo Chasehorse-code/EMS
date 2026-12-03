@@ -49,6 +49,7 @@ export function CreateTaskModal({ isOpen, onClose, onTaskCreated }: CreateTaskMo
   const [geoRadiusMeters, setGeoRadiusMeters] = useState('100');
   const [dueDate, setDueDate] = useState(() => {
     const d = new Date(Date.now() + 2 * 86400000);
+    d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
     return d.toISOString().slice(0, 16);
   });
 

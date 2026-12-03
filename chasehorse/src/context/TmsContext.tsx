@@ -158,42 +158,16 @@ export const TmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       /*  Tenant Isolation: Filter data strictly by actor identity    */
       /* ------------------------------------------------------------- */
       const myId = user?.id || emsProfile?.id;
-      const myEmail = user?.email?.toLowerCase() || '';
-      const myName = emsProfile?.displayName?.toLowerCase() || '';
+      // Trips, requests, invoices and payables belong to a COMPANY (tms_organizations), not to a user.
+      // The database already returns only this company's rows; this is a second check by company id.
+      const myOrg: string | null = serverMe?.org_id ?? null;
 
       if (effectiveRole === 'client') {
-        // Customers only access their own requests, shipments, documents, and invoices
-        if (nextData.requests) {
-          nextData.requests = nextData.requests.filter(
-            (r: any) =>
-              r.client_id === myId ||
-              (r.contact_email && r.contact_email.toLowerCase() === myEmail) ||
-              (r.client_name && myName && r.client_name.toLowerCase().includes(myName))
-          );
-        }
-
-        if (nextData.trips) {
-          const reqIds = new Set((nextData.requests || []).map((r: any) => r.id));
-          nextData.trips = nextData.trips.filter(
-            (t: any) =>
-              t.client_id === myId ||
-              (t.request_id && reqIds.has(t.request_id)) ||
-              (t.client_name && myName && t.client_name.toLowerCase().includes(myName))
-          );
-        }
-
-        if (nextData.docs) {
-          const tripIds = new Set((nextData.trips || []).map((t: any) => t.id));
-          nextData.docs = nextData.docs.filter((d: any) => tripIds.has(d.trip_id));
-        }
-
-        if (nextData.invoices) {
-          nextData.invoices = nextData.invoices.filter(
-            (i: any) =>
-              i.client_id === myId ||
-              (i.client_email && i.client_email.toLowerCase() === myEmail)
-          );
-        }
+        nextData.requests = (nextData.requests || []).filter((r: any) => myOrg && r.client_id === myOrg);
+        nextData.trips = (nextData.trips || []).filter((t: any) => myOrg && t.client_id === myOrg);
+        const tripIds = new Set((nextData.trips || []).map((t: any) => t.id));
+        nextData.docs = (nextData.docs || []).filter((d: any) => tripIds.has(d.trip_id));
+        nextData.invoices = (nextData.invoices || []).filter((i: any) => myOrg && i.client_id === myOrg);
 
         // Never leak confidential bids, transporter payables, or platform contracts to customers
         nextData.quotes = [];
@@ -202,15 +176,13 @@ export const TmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         nextData.contracts = [];
         nextData.automations = [];
       } else if (effectiveRole === 'vendor') {
-        // Transporters / partners only see assigned trips, available open loads, and their own payables
-        if (nextData.trips) {
-          nextData.trips = nextData.trips.filter(
-            (t: any) => t.awarded_vendor_id === myId || (t.vendor_name && myName && t.vendor_name.toLowerCase().includes(myName))
-          );
-        }
-        if (nextData.payables) {
-          nextData.payables = nextData.payables.filter((p: any) => p.vendor_id === myId);
-        }
+        // Transporters / partners: their company's trips, open loads, own quotes and payables only.
+        nextData.trips = (nextData.trips || []).filter((t: any) => myOrg && t.vendor_id === myOrg);
+        const tripIds = new Set((nextData.trips || []).map((t: any) => t.id));
+        nextData.docs = (nextData.docs || []).filter((d: any) => tripIds.has(d.trip_id));
+        nextData.bids = (nextData.bids || []).filter((b: any) => myOrg && b.vendor_id === myOrg);
+        nextData.payables = (nextData.payables || []).filter((p: any) => myOrg && p.vendor_id === myOrg);
+        nextData.requests = [];
         // Partners cannot see customer invoices or administrative automations
         nextData.invoices = [];
         nextData.automations = [];

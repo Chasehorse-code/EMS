@@ -282,6 +282,24 @@ public class PartnerService {
      * Transitions status to APPROVED, activates app_profile, assigns specific partner role.
      */
     @Transactional
+    /** Links an approved partner to a transporter company: theirs by e-mail, else a new one. */
+    private void linkVendorCompany(PartnerProfile p) {
+        boolean linked = !jdbc.query("SELECT 1 FROM app_profiles WHERE id = ? AND tms_org_id IS NOT NULL",
+            (rs, n) -> 1, p.userId()).isEmpty();
+        if (linked) return;
+        String email = p.email() == null ? "" : p.email().trim().toLowerCase(Locale.ROOT);
+        UUID org = email.isEmpty() ? null : jdbc.query("SELECT id FROM tms_organizations WHERE kind = 'vendor' AND lower(email) = ?",
+            (rs, n) -> rs.getObject(1, UUID.class), email).stream().findFirst().orElse(null);
+        if (org == null) {
+            org = UUID.randomUUID();
+            String name = p.companyName() != null && !p.companyName().isBlank() ? p.companyName().trim()
+                : p.contactName() != null && !p.contactName().isBlank() ? p.contactName().trim() : "Transport Partner";
+            jdbc.update("INSERT INTO tms_organizations (id, kind, name, contact_name, email, phone) VALUES (?, 'vendor', ?, ?, ?, ?)",
+                org, name, p.contactName(), email.isEmpty() ? null : email, p.phone());
+        }
+        jdbc.update("UPDATE app_profiles SET tms_org_id = ? WHERE id = ?", org, p.userId());
+    }
+
     public PartnerProfile approve(UUID id, UUID reviewerId) {
         PartnerProfile p = findById(id);
         if ("APPROVED".equalsIgnoreCase(p.status())) {
@@ -315,12 +333,16 @@ public class PartnerService {
                 ON CONFLICT (user_id, role) DO NOTHING
                 """, p.userId(), assignedRole, reviewerId);
 
-            // Also grant PARTNER common role
-            jdbc.update("""
-                INSERT INTO app_role_assignments (user_id, role, granted_by)
-                VALUES (?, 'PARTNER', ?)
-                ON CONFLICT (user_id, role) DO NOTHING
-                """, p.userId(), reviewerId);
+            // Business partners also get the common PARTNER role (transporter portal) and their own TMS
+            // company, so they quote and see trips as themselves. Drivers get the driver portal instead.
+            if (!"DRIVER".equals(assignedRole)) {
+                jdbc.update("""
+                    INSERT INTO app_role_assignments (user_id, role, granted_by)
+                    VALUES (?, 'PARTNER', ?)
+                    ON CONFLICT (user_id, role) DO NOTHING
+                    """, p.userId(), reviewerId);
+                linkVendorCompany(p);
+            }
         }
 
         // 3. Record decision in partner_approvals table

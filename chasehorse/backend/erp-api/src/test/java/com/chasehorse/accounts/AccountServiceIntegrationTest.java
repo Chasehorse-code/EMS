@@ -127,6 +127,15 @@ class AccountServiceIntegrationTest {
             null, "Apex Retail", null, null, null, null, null));
         assertThat(jdbc.queryForList("SELECT role FROM app_role_assignments WHERE user_id = ?", String.class, customer.userId()))
             .containsExactly("CUSTOMER");
+
+        // Each gets its OWN TMS company (never another company's), so quoting and tracking work at once.
+        UUID partnerOrg = jdbc.queryForObject("SELECT tms_org_id FROM app_profiles WHERE id = ?", UUID.class, partner.userId());
+        UUID customerOrg = jdbc.queryForObject("SELECT tms_org_id FROM app_profiles WHERE id = ?", UUID.class, customer.userId());
+        assertThat(partnerOrg).isNotNull().isNotEqualTo(customerOrg);
+        assertThat(jdbc.queryForObject("SELECT kind || ':' || name FROM tms_organizations WHERE id = ?", String.class, partnerOrg))
+            .isEqualTo("vendor:Raju Transport");
+        assertThat(jdbc.queryForObject("SELECT kind || ':' || name FROM tms_organizations WHERE id = ?", String.class, customerOrg))
+            .isEqualTo("client:Apex Retail");
     }
 
     @Test

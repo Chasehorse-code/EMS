@@ -147,7 +147,7 @@ public class DriverService {
         Set<UUID> ids = new LinkedHashSet<>(notifier.admins());
         ids.addAll(jdbc.query("""
             SELECT DISTINCT p.id FROM app_profiles p JOIN app_role_assignments r ON r.user_id = p.id
-            WHERE p.account_status = 'ACTIVE' AND ((r.role = 'VENDOR' AND p.tms_org_id = ?) OR r.role = 'OPERATIONS')
+            WHERE p.account_status = 'ACTIVE' AND ((r.role IN ('VENDOR', 'PARTNER') AND p.tms_org_id = ?) OR r.role = 'OPERATIONS')
             """, (rs, n) -> rs.getObject(1, UUID.class), vendorId));
         return ids;
     }

@@ -243,7 +243,7 @@ public class DeviceService {
         Set<UUID> ids = new LinkedHashSet<>(notifier.staffFor(state, userId));
         ids.addAll(jdbc.query("""
             SELECT v.id FROM tms_drivers d JOIN app_profiles v ON v.tms_org_id = d.vendor_id
-            JOIN app_role_assignments r ON r.user_id = v.id AND r.role = 'VENDOR'
+            JOIN app_role_assignments r ON r.user_id = v.id AND r.role IN ('VENDOR', 'PARTNER')
             WHERE d.user_id = ? AND v.account_status = 'ACTIVE'
             """, (rs, n) -> rs.getObject(1, UUID.class), userId));
         ids.remove(userId);
