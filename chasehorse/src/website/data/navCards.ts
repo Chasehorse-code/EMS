@@ -131,7 +131,7 @@ export const NAV_DROPDOWNS: Record<string, NavDropdown> = {
         path: '/discover/about',
       },
       {
-        title: 'CH Indian Network',
+        title: 'CH India Network',
         short: 'Finders | Hubs | Support',
         description: 'Hubs, locations and routes across India.',
         path: '/discover/network',

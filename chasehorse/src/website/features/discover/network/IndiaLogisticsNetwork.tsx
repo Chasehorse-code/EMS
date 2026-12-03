@@ -227,7 +227,7 @@ export const IndiaLogisticsNetwork: React.FC<{
   const enquiryUrl = hasPath
     ? `https://wa.me/${APP_CONFIG.ENQUIRY_WHATSAPP_NUMBER}?text=${encodeURIComponent(
         [
-          'Hi Chasehorse team! I planned a route on the CH Indian Network on your website.',
+          'Hi Chasehorse team! I planned a route on the CH India Network on your website.',
           '',
           `From: ${origin!.name}, ${origin!.state}`,
           `To: ${destLabel}`,
@@ -256,7 +256,7 @@ export const IndiaLogisticsNetwork: React.FC<{
     <section className="space-y-5">
       <div className="space-y-1.5">
         <span className="text-xs font-mono uppercase tracking-widest text-[#C8582F] font-bold">● Network discovery</span>
-        <h2 className="text-2xl sm:text-3xl font-extrabold text-[#171717] tracking-tight">CH Indian Network</h2>
+        <h2 className="text-2xl sm:text-3xl font-extrabold text-[#171717] tracking-tight">CH India Network</h2>
         <p className="text-sm text-[#625E58] max-w-2xl">
           Explore logistics locations, operational hubs, and potential network opportunities across India.
         </p>
@@ -445,7 +445,7 @@ export const IndiaLogisticsNetwork: React.FC<{
         isOpen={enquiryOpen}
         onClose={() => setEnquiryOpen(false)}
         title="Enquire about this route"
-        defaultService="CH Indian Network corridor"
+        defaultService="CH India Network corridor"
         formType="NETWORK_ENQUIRY"
         extraDetails={corridorDetails}
       />
