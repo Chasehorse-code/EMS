@@ -311,14 +311,14 @@ export const DiscoverPage: React.FC = () => {
                 {/* Founder (photo is a placeholder until a real one is added) */}
                 <figure className="flex flex-col items-center text-center lg:justify-self-end">
                   <div
-                    aria-label="Shyan Gowtham Kumar"
+                    aria-label="Shyan Gowtham Devagiri"
                     className="w-48 h-56 sm:w-60 sm:h-72 rounded-3xl bg-[#171717] text-white flex items-center justify-center text-5xl sm:text-6xl font-extrabold tracking-tight shadow-lg"
                     style={{ backgroundImage: 'radial-gradient(90% 90% at 100% 0%, rgba(200,88,47,0.35) 0%, rgba(200,88,47,0) 60%)' }}
                   >
                     SG
                   </div>
                   <figcaption className="mt-4 space-y-0.5">
-                    <div className="font-extrabold text-lg text-[#171717]">Shyan Gowtham Kumar</div>
+                    <div className="font-extrabold text-lg text-[#171717]">Shyan Gowtham Devagiri</div>
                     <div className="text-sm font-semibold text-[#C8582F]">Founder</div>
                   </figcaption>
                 </figure>

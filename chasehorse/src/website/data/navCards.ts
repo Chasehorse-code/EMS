@@ -126,8 +126,8 @@ export const NAV_DROPDOWNS: Record<string, NavDropdown> = {
     cards: [
       {
         title: 'About Us',
-        short: 'Who We Are',
-        description: 'Who we are and what drives us.',
+        short: 'Vision | Mission | Team',
+        description: 'Our vision, our mission and the team behind Chasehorse.',
         path: '/discover/about',
       },
       {
