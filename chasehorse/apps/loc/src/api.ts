@@ -16,11 +16,19 @@ export interface Assignment {
   started_at: string | null;
   completed_at: string | null;
   last_ping_at: string | null;
+  /** Trip links: the driver must enter the last 4 digits of the registered mobile number before starting. */
+  needs_verification?: boolean;
+  verify_locked?: boolean;
+  /** Why dispatch closed the link (for example: the driver was changed). */
+  cancel_reason?: string | null;
   details: {
     ref?: string; title?: string; description?: string; address?: string;
     vehicle_no?: string; material?: string; from_name?: string; to_name?: string;
     to_lat?: number; to_lon?: number; distance_km?: number; progress_km?: number;
     pickup_at?: string; planned_arrival?: string; due_at?: string;
+    trip_status?: string;
+    /** Trips: finishing is allowed within this distance of the delivery location, or once arrived. */
+    finish_radius_km?: number; km_to_destination?: number | null; can_finish?: boolean;
   };
 }
 
@@ -59,6 +67,9 @@ function rpc<T>(fn: string, args: Record<string, unknown>): Promise<T> {
 }
 
 export const getAssignment = (token: string) => rpc<Assignment | null>('loc_assignment', { p_token: token });
+
+export const verifyAssignment = (token: string, code: string) =>
+  rpc<Assignment>('loc_verify', { p_token: token, p_code: code });
 
 export const startAssignment = (token: string, fix: { lat: number; lon: number; acc: number | null }, battery: number | null) =>
   rpc<Assignment>('loc_start', {

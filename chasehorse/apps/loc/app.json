@@ -3,7 +3,7 @@
     "name": "Chasehorse Loc",
     "slug": "chasehorse-loc",
     "scheme": "chasehorse-loc",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "splash": {
@@ -12,7 +12,7 @@
     },
     "android": {
       "package": "com.chasehorse.loc",
-      "versionCode": 2,
+      "versionCode": 3,
       "intentFilters": [
         {
           "action": "VIEW",

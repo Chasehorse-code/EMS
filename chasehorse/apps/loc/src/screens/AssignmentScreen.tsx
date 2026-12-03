@@ -2,7 +2,8 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Alert, AppState, Image, Linking, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import * as Location from 'expo-location';
-import { getAssignment, ServerError, type Assignment } from '../api';
+import { getAssignment, ServerError, verifyAssignment, type Assignment } from '../api';
+import { distanceM } from '../policy';
 import * as queue from '../queue';
 import { completeAndStop, resumeTracking, startTracking, syncClosed, UserFacingError } from '../tracking';
 import { ago, Banner, Button, Card, colors, formatTime, Row } from '../ui';
@@ -24,13 +25,25 @@ export function AssignmentScreen({ token, notice, onInvalid }: { token: string; 
   const [refreshing, setRefreshing] = useState(false);
   const [photo, setPhoto] = useState<string | null>(null);
   const [note, setNote] = useState('');
+  const [code, setCode] = useState('');
+  const [verifyError, setVerifyError] = useState('');
+  const [busyVerify, setBusyVerify] = useState(false);
+  // Live distance from this phone to the delivery location (km), refreshed with the assignment.
+  const [liveKm, setLiveKm] = useState<number | null>(null);
 
   const refresh = useCallback(async () => {
     try {
       const a = await getAssignment(token);
       setAssignment(a);
       setLoadError('');
-      if (a?.status === 'active') setGps(await resumeTracking(token));
+      if (a?.status === 'active') {
+        setGps(await resumeTracking(token));
+        const d = a.details;
+        if (a.kind === 'trip' && d.to_lat != null && d.to_lon != null) {
+          const here = await Location.getLastKnownPositionAsync({ maxAge: 10 * 60_000 }).catch(() => null);
+          setLiveKm(here ? distanceM({ lat: here.coords.latitude, lon: here.coords.longitude, t: 0 }, { lat: d.to_lat, lon: d.to_lon, t: 0 }) / 1000 : null);
+        }
+      }
       else if (a && (a.status === 'completed' || a.status === 'cancelled')) await syncClosed(token);
     } catch (e) {
       // Offline: keep showing what we have; tracking keeps running in the background regardless.
@@ -55,6 +68,20 @@ export function AssignmentScreen({ token, notice, onInvalid }: { token: string; 
       Alert.alert('Could not start', errorText(e));
     } finally {
       setBusy(null);
+    }
+  };
+
+  const verify = async () => {
+    setBusyVerify(true);
+    setVerifyError('');
+    try {
+      setAssignment(await verifyAssignment(token, code));
+      setCode('');
+    } catch (e) {
+      setVerifyError(errorText(e));
+      void refresh();
+    } finally {
+      setBusyVerify(false);
     }
   };
 
@@ -110,6 +137,11 @@ export function AssignmentScreen({ token, notice, onInvalid }: { token: string; 
   const d = assignment.details;
   const isTrip = assignment.kind === 'trip';
   const title = isTrip ? `${d.from_name ?? ''} → ${d.to_name ?? ''}` : d.title ?? 'Field assignment';
+  // Trips: Finish unlocks near the delivery location (phone GPS, else the last location the server has),
+  // or once the trip was marked arrived. The server checks the same rule again on submit.
+  const radius = d.finish_radius_km ?? 30;
+  const kmLeft = liveKm ?? d.km_to_destination ?? null;
+  const canFinish = !isTrip || d.trip_status === 'arrived' || (kmLeft != null ? kmLeft <= radius : !!d.can_finish);
 
   return (
     <ScrollView
@@ -137,7 +169,30 @@ export function AssignmentScreen({ token, notice, onInvalid }: { token: string; 
         ) : null}
       </Card>
 
-      {assignment.status === 'pending' && (
+      {assignment.status === 'pending' && assignment.needs_verification && (
+        <Card>
+          <Text style={styles.h}>Verify it is you</Text>
+          {assignment.verify_locked ? (
+            <Text style={styles.mute}>Too many wrong tries. Ask your transporter to send the trip link again.</Text>
+          ) : (
+            <>
+              <Text style={styles.mute}>Enter the last 4 digits of your mobile number (the number your transporter gave for this trip).</Text>
+              <TextInput
+                value={code}
+                onChangeText={(v) => { setCode(v.replace(/\D/g, '').slice(0, 4)); setVerifyError(''); }}
+                placeholder="• • • •"
+                keyboardType="number-pad"
+                maxLength={4}
+                style={[styles.input, styles.code]}
+              />
+              {verifyError ? <Text style={styles.err}>{verifyError}</Text> : null}
+              <Button title="Verify" onPress={verify} busy={busyVerify} disabled={code.length !== 4} />
+            </>
+          )}
+        </Card>
+      )}
+
+      {assignment.status === 'pending' && !assignment.needs_verification && (
         <Card>
           <Text style={styles.h}>Start the assignment</Text>
           <Text style={styles.mute}>
@@ -166,16 +221,27 @@ export function AssignmentScreen({ token, notice, onInvalid }: { token: string; 
           )}
 
           <Card>
-            <Text style={styles.h}>Complete the assignment</Text>
-            <Text style={styles.mute}>
-              {isTrip ? 'Take a photo of the signed POD / delivery.' : 'Take a photo of the finished work.'} Location sharing stops after you submit.
-            </Text>
-            {photo ? <Image source={{ uri: photo }} style={styles.photo} /> : null}
-            <Button title={photo ? 'Retake photo' : 'Take proof photo'} kind="secondary" onPress={takePhoto} />
-            {photo ? (
+            <Text style={styles.h}>{isTrip ? 'Finish the trip' : 'Complete the assignment'}</Text>
+            {isTrip && kmLeft != null ? (
+              <Row label="To delivery" value={`${Math.round(kmLeft)} km to ${d.to_name ?? 'the delivery location'}`} />
+            ) : null}
+            {!canFinish ? (
+              <Banner
+                tone="info"
+                title="Finish unlocks at the delivery location"
+                body={`You can upload the POD and finish when you are within ${Math.round(radius)} km of ${d.to_name ?? 'the delivery location'}. Keep driving with location on.`}
+              />
+            ) : (
+              <Text style={styles.mute}>
+                {isTrip ? 'Take a photo of the signed POD / delivery.' : 'Take a photo of the finished work.'} Location sharing stops after you submit.
+              </Text>
+            )}
+            {canFinish && photo ? <Image source={{ uri: photo }} style={styles.photo} /> : null}
+            {canFinish ? <Button title={photo ? 'Retake photo' : 'Take POD photo'} kind="secondary" onPress={takePhoto} /> : null}
+            {canFinish && photo ? (
               <>
                 <TextInput value={note} onChangeText={setNote} placeholder="Note (optional)" style={styles.input} multiline />
-                <Button title="Submit & stop tracking" onPress={complete} busy={busy === 'complete'} disabled={gps !== 'ok'} />
+                <Button title={isTrip ? 'Submit POD & finish trip' : 'Submit & stop tracking'} onPress={complete} busy={busy === 'complete'} disabled={gps !== 'ok'} />
               </>
             ) : null}
           </Card>
@@ -186,7 +252,7 @@ export function AssignmentScreen({ token, notice, onInvalid }: { token: string; 
         <Banner tone="ok" title="Assignment completed" body={`Completed ${formatTime(assignment.completed_at)}. Location sharing is off. You can close the app.`} />
       )}
       {assignment.status === 'cancelled' && (
-        <Banner tone="info" title="Assignment cancelled" body="Dispatch cancelled this assignment. Location sharing is off." />
+        <Banner tone="info" title={assignment.cancel_reason ? 'Driver changed' : 'Assignment cancelled'} body={`${assignment.cancel_reason ?? 'Dispatch cancelled this assignment.'} Location sharing is off.`} />
       )}
     </ScrollView>
   );
@@ -201,5 +267,7 @@ const styles = StyleSheet.create({
   h: { fontSize: 17, fontWeight: '700', color: colors.text },
   mute: { fontSize: 14, color: colors.mute, lineHeight: 20 },
   photo: { width: '100%', height: 220, borderRadius: 10, backgroundColor: colors.line },
+  code: { minHeight: 0, fontSize: 24, letterSpacing: 8, textAlign: 'center', fontWeight: '700' },
+  err: { color: colors.warn, fontSize: 13 },
   input: { borderWidth: 1, borderColor: colors.line, borderRadius: 10, padding: 12, minHeight: 56, fontSize: 15, color: colors.text, textAlignVertical: 'top' },
 });

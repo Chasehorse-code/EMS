@@ -135,6 +135,7 @@ export const TmsTrips: React.FC<TmsTripsProps> = ({
     const waText = encodeURIComponent(
       `Chasehorse trip ${selectedTrip.ref} (${selectedTrip.from_name} to ${selectedTrip.to_name}).\n` +
       `Open this link to start the trip and share location: ${driverWebLink}\n` +
+      `To verify, enter the last 4 digits of your mobile number.\n` +
       `First time? Install the Chasehorse Loc app (Android): ${apkLink}`
     );
     const [locLabel, locColor] = locLink ? LOC_STATE[locLink.tracking_state] : ['', ''];
@@ -259,11 +260,17 @@ export const TmsTrips: React.FC<TmsTripsProps> = ({
             </div>
 
             {/* Assign Truck & Driver */}
-            {canTransport && ['awaiting_vehicle', 'scheduled'].includes(selectedTrip.status) && (
+            {canTransport && ['awaiting_vehicle', 'scheduled', 'in_transit'].includes(selectedTrip.status) && (
               <div className="tms-card">
                 <div className="tms-ch">
-                  <h2>{selectedTrip.vehicle_no ? 'Reassign Truck & Driver' : 'Assign Truck & Driver'}</h2>
+                  <h2>{selectedTrip.vehicle_no ? 'Change Truck / Driver' : 'Assign Truck & Driver'}</h2>
                 </div>
+                {selectedTrip.vehicle_no && (
+                  <p style={{ fontSize: 13, color: 'var(--tms-mute)', margin: '0 0 10px' }}>
+                    Changing the driver's mobile number stops the old driver's link. Send the new link to the new driver; they
+                    verify with the last 4 digits of their mobile number before tracking starts.
+                  </p>
+                )}
                 <form
                   onSubmit={async e => {
                     e.preventDefault();
