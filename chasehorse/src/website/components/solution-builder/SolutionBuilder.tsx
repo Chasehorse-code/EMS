@@ -139,8 +139,7 @@ export const SolutionBuilder: React.FC<SolutionBuilderProps> = ({ initialSelecte
               </h1>
 
               <p className="mt-5 text-[15px] sm:text-lg leading-relaxed max-w-2xl mx-auto" style={{ color: 'var(--mut)' }}>
-                Build your logistics stack from the full Chasehorse catalogue. Pick services across all four tiers —
-                they collect in your blueprint, and our team turns it into a plan for your operations.
+                Pick services from all four tiers and our team will turn your blueprint into a plan for your operations.
               </p>
             </div>
           </div>
