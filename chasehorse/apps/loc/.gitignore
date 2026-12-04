@@ -4,3 +4,9 @@ dist/
 android/
 ios/
 *.apk
+
+# Signing key downloaded from EAS for local builds — never commit
+credentials.json
+credentials/
+*.jks
+*.keystore

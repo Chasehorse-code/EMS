@@ -114,7 +114,7 @@ export const DiscoverPage: React.FC = () => {
         )}
 
         {/* INDIA LOGISTICS NETWORK */}
-        {activeTab === 'network' && <IndiaLogisticsNetwork />}
+        {activeTab === 'network' && <IndiaLogisticsNetwork scrollIntoViewOnOpen />}
 
         {/* TAB 1: COURSES */}
         {activeTab === 'courses' && (

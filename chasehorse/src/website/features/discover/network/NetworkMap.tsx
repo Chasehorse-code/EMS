@@ -125,11 +125,32 @@ export const NetworkMap: React.FC<NetworkMapProps> = ({
     });
   }, []);
 
-  // Wheel zoom (non-passive so the page doesn't scroll while zooming the map)
+  // Wheel: the page keeps scrolling over the map; Ctrl/⌘ + wheel (or a trackpad pinch) zooms it.
+  const [zoomHint, setZoomHint] = useState(false);
+  const hintTimer = useRef<number | undefined>(undefined);
+  // While the page scrolls, the cursor sweeping over points must not trigger hover re-renders.
+  const pageScrolling = useRef(false);
+  useEffect(() => {
+    let t: number | undefined;
+    const onScroll = () => {
+      pageScrolling.current = true;
+      window.clearTimeout(t);
+      t = window.setTimeout(() => { pageScrolling.current = false; }, 150);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => { window.removeEventListener('scroll', onScroll); window.clearTimeout(t); window.clearTimeout(hintTimer.current); };
+  }, []);
+
   useEffect(() => {
     const el = svgRef.current;
     if (!el) return;
     const onWheel = (e: WheelEvent) => {
+      if (!e.ctrlKey && !e.metaKey) {
+        setZoomHint(true);
+        window.clearTimeout(hintTimer.current);
+        hintTimer.current = window.setTimeout(() => setZoomHint(false), 1200);
+        return; // let the page scroll
+      }
       e.preventDefault();
       setBox((b) => {
         const [mx, my] = toMap(e.clientX, e.clientY, b);
@@ -183,9 +204,9 @@ export const NetworkMap: React.FC<NetworkMapProps> = ({
   // Draw order: dim → normal → emphasised → stops → selected/hovered on top
   const ordered = useMemo(() => {
     const rank = (l: LogisticsLocation) =>
-      l.id === selectedId || l.id === hoveredId ? 5 : stopIndex.has(l.id) ? 4 : emphasisIds?.has(l.id) ? 3 : l.chasehorseHub ? 2 : 1;
+      l.id === selectedId ? 5 : stopIndex.has(l.id) ? 4 : emphasisIds?.has(l.id) ? 3 : l.chasehorseHub ? 2 : 1;
     return [...locations].sort((a, b) => rank(a) - rank(b));
-  }, [locations, selectedId, hoveredId, stopIndex, emphasisIds]);
+  }, [locations, selectedId, stopIndex, emphasisIds]);
 
   return (
     <div className="relative w-full h-full select-none">
@@ -207,6 +228,16 @@ export const NetworkMap: React.FC<NetworkMapProps> = ({
       </div>
       )}
 
+      {/* Shown when someone scrolls over the map */}
+      <div
+        aria-hidden
+        className={`pointer-events-none absolute inset-x-0 bottom-4 z-10 flex justify-center transition-opacity duration-300 ${zoomHint ? 'opacity-100' : 'opacity-0'}`}
+      >
+        <span className="rounded-full bg-black/75 px-3 py-1.5 text-[11px] font-semibold text-white">
+          Hold Ctrl and scroll, or use + / −, to zoom the map
+        </span>
+      </div>
+
       {/* Zoom controls */}
       <div className="absolute top-3 right-3 z-10 flex flex-col rounded-lg overflow-hidden border border-white/10 bg-[#141414]/90">
         <button type="button" aria-label="Zoom in" onClick={() => zoomAt(1.5)} className="p-2 text-white/80 hover:bg-white/10 hover:text-white">
@@ -223,11 +254,12 @@ export const NetworkMap: React.FC<NetworkMapProps> = ({
       <svg
         ref={svgRef}
         viewBox={`${box.x} ${box.y} ${box.w} ${box.h}`}
-        className="w-full h-full touch-none cursor-grab active:cursor-grabbing"
+        className="w-full h-full touch-pan-y cursor-grab active:cursor-grabbing"
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerLeave={onPointerUp}
+        onPointerCancel={onPointerUp}
         role="img"
         aria-label="Map of India showing logistics locations as points"
       >
@@ -314,7 +346,7 @@ export const NetworkMap: React.FC<NetworkMapProps> = ({
             <g
               key={l.id}
               className="cursor-pointer"
-              onPointerEnter={() => onHover(l.id)}
+              onPointerEnter={() => { if (!pageScrolling.current) onHover(l.id); }}
               onPointerLeave={() => onHover(null)}
               onClick={() => {
                 if (!justDragged.current) onSelect(l);

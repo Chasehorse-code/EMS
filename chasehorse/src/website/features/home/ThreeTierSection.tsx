@@ -40,6 +40,22 @@ export const ThreeTierSection: React.FC = () => {
   const sectionContainerRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const closeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // While the page scrolls under the cursor, the hover card stays closed so scrolling stays smooth.
+  const pageScrolling = useRef(false);
+  useEffect(() => {
+    let t: ReturnType<typeof setTimeout> | undefined;
+    const onScroll = () => {
+      if (!pageScrolling.current) {
+        pageScrolling.current = true;
+        setActiveService(null);
+        setFloatingPlacement(null);
+      }
+      if (t) clearTimeout(t);
+      t = setTimeout(() => { pageScrolling.current = false; }, 180);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => { window.removeEventListener('scroll', onScroll); if (t) clearTimeout(t); };
+  }, []);
 
   // Position calculation with Floating UI style flip & clamp
   const updatePosition = useCallback((targetEl: HTMLElement, service: ServiceCategoryItem) => {
@@ -93,6 +109,7 @@ export const ThreeTierSection: React.FC = () => {
     service: ServiceCategoryItem
   ) => {
     if (window.innerWidth < 1024) return; // on mobile, use tap modal
+    if (pageScrolling.current) return;
 
     if (closeTimeoutRef.current) {
       clearTimeout(closeTimeoutRef.current);
@@ -192,7 +209,7 @@ export const ThreeTierSection: React.FC = () => {
                   if (!activeService) setActiveTierId(null);
                 }}
                 data-tier-column
-                className={`bg-white rounded-2xl border transition-all duration-300 flex flex-col justify-between overflow-hidden shadow-md relative ${
+                className={`bg-white rounded-2xl border transition-[border-color,box-shadow] duration-300 flex flex-col justify-between overflow-hidden shadow-md relative ${
                   isTierActive
                     ? 'border-[#C8582F] shadow-[0_16px_36px_rgba(200, 88, 47,0.12)] ring-1 ring-[#C8582F]'
                     : 'border-[#E2DED5] hover:border-[#171717]'
@@ -223,6 +240,7 @@ export const ThreeTierSection: React.FC = () => {
                           role="button"
                           aria-label={`Inspect ${service.title}`}
                           onMouseEnter={(e) => handleLineMouseEnter(e, service)}
+                          onMouseMove={(e) => { if (!pageScrolling.current && activeService?.id !== service.id) handleLineMouseEnter(e, service); }}
                           onMouseLeave={handleLineMouseLeave}
                           onFocus={(e) => handleLineMouseEnter(e, service)}
                           onBlur={handleLineMouseLeave}
@@ -235,10 +253,7 @@ export const ThreeTierSection: React.FC = () => {
                         >
                           {/* Active Left Indicator Bar */}
                           {isHovered && (
-                            <motion.span 
-                              layoutId="activeServiceBar"
-                              className="absolute left-0 top-0 bottom-0 w-1.5 bg-[#C8582F]" 
-                            />
+                            <span className="absolute left-0 top-0 bottom-0 w-1.5 bg-[#C8582F]" />
                           )}
 
                           <span className="flex items-center space-x-2">

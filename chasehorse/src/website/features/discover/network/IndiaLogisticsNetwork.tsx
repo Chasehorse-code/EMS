@@ -171,7 +171,19 @@ const DestinationInput: React.FC<{ value: string; onChange: (v: string) => void 
 export const IndiaLogisticsNetwork: React.FC<{
   /** Location to open with (e.g. the city passed to the Deploy On-Field Lead page). */
   initialLocationId?: string;
-}> = ({ initialLocationId }) => {
+  /** Scroll the map card fully into view when the page opens (the CH India Network page). */
+  scrollIntoViewOnOpen?: boolean;
+}> = ({ initialLocationId, scrollIntoViewOnOpen }) => {
+  // On the CH India Network page, show the whole map and panel (not cut off below the screen).
+  React.useEffect(() => {
+    if (!scrollIntoViewOnOpen) return;
+    const t = window.setTimeout(() => {
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      document.getElementById('network-map-card')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    }, 150);
+    return () => window.clearTimeout(t);
+  }, [scrollIntoViewOnOpen]);
+
   /** Radius only changes the circle and highlighted points on the map. */
   const [radius, setRadius] = useState<number>(50);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
