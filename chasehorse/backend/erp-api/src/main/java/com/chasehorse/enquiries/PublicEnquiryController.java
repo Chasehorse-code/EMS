@@ -4,6 +4,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -40,7 +42,8 @@ public class PublicEnquiryController {
         @Size(max = 120) String city,
         @Size(max = 5000) String message,
         Map<String, Object> details,
-        @NotBlank @Size(max = 1000) String verificationToken
+        /** E-mail code token; not needed when signed in (the account's verified e-mail is used). */
+        @Size(max = 1000) String verificationToken
     ) {}
 
     @PostMapping("/email-code")
@@ -54,12 +57,15 @@ public class PublicEnquiryController {
     }
 
     @PostMapping
-    public EnquiryService.Receipt submit(@Valid @RequestBody SubmitRequest body, HttpServletRequest request) {
+    public EnquiryService.Receipt submit(@Valid @RequestBody SubmitRequest body, HttpServletRequest request,
+                                         @AuthenticationPrincipal Jwt jwt) {
+        // Signed-in users are identified by their session, so they need no e-mail code.
+        java.util.UUID accountId = jwt != null && jwt.getSubject() != null ? java.util.UUID.fromString(jwt.getSubject()) : null;
         return enquiries.submit(new EnquiryService.SubmitCommand(
                 body.formType(), body.sourcePage(), body.name(), body.email(), body.phone(), body.company(),
                 body.city(), body.message(), body.details(), body.verificationToken()),
             verification.clientHash(clientAddress(request)),
-            request.getHeader("User-Agent"));
+            request.getHeader("User-Agent"), accountId);
     }
 
     /**

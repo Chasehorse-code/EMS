@@ -15,6 +15,8 @@ export interface VerifiedEmailFieldProps {
   id?: string;
   /** Plain e-mail input with no one-time code (used while forms run without the backend). */
   skipVerification?: boolean;
+  /** Signed in: the account's e-mail is used and cannot be changed here. */
+  signedIn?: boolean;
 }
 
 /**
@@ -23,6 +25,7 @@ export interface VerifiedEmailFieldProps {
  */
 export const VerifiedEmailField: React.FC<VerifiedEmailFieldProps> = ({
   value, onChange, onVerified, token, label = 'Work Email *', placeholder = 'name@company.com', tone = 'light', id, skipVerification = false,
+  signedIn = false,
 }) => {
   const [stage, setStage] = useState<'idle' | 'sending' | 'sent' | 'verifying'>('idle');
   const [code, setCode] = useState('');
@@ -87,6 +90,19 @@ export const VerifiedEmailField: React.FC<VerifiedEmailFieldProps> = ({
     setError(null);
   };
 
+  if (signedIn && value) {
+    return (
+      <div className="space-y-1">
+        <span className={labelCls}>{label}</span>
+        <div className="flex items-center gap-2 px-3 py-2.5 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-900">
+          <ShieldCheck className="w-4 h-4 shrink-0 text-emerald-600" />
+          <span id={fieldId} className="truncate font-semibold">{value}</span>
+        </div>
+        <p className={hintCls}>You're signed in, so no code is needed. A copy goes to this address.</p>
+      </div>
+    );
+  }
+
   if (skipVerification) {
     const showError = value.trim() !== '' && !isValidEmail(value);
     return (
@@ -121,7 +137,7 @@ export const VerifiedEmailField: React.FC<VerifiedEmailFieldProps> = ({
             Change
           </button>
         </div>
-        <p className={hintCls}>E-mail verified. We'll send a copy of your submission here.</p>
+        <p className={hintCls}>E-mail verified. We'll remember it on this device for an hour and send a copy here.</p>
       </div>
     );
   }

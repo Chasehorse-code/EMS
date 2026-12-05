@@ -22,7 +22,8 @@ export interface EnquiryPayload {
   message?: string;
   /** Every other field on the form, labelled as the visitor saw it, e.g. { 'Nearest hub': 'Hyderabad' }. */
   details?: Record<string, string | number | boolean | string[] | null | undefined>;
-  verificationToken: string;
+  /** E-mail code token; omitted when the visitor is signed in (the session identifies them). */
+  verificationToken?: string;
 }
 
 export interface EnquiryReceipt {
@@ -67,10 +68,10 @@ async function requestPublic<T>(path: string, init: RequestInit): Promise<T> {
   return data as T;
 }
 
-function post<T>(path: string, body: unknown): Promise<T> {
+function post<T>(path: string, body: unknown, accessToken?: string): Promise<T> {
   return requestPublic<T>(`/enquiries${path}`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}) },
     body: JSON.stringify(body),
   });
 }
@@ -115,7 +116,8 @@ export function verifyEmailCode(email: string, code: string) {
   return post<{ email: string; token: string; expiresAt: string }>('/email-code/verify', { email, code });
 }
 
-export function submitEnquiry(payload: EnquiryPayload): Promise<EnquiryReceipt> {
+/** Signed-in visitors pass their session token instead of an e-mail code. */
+export function submitEnquiry(payload: EnquiryPayload, accessToken?: string): Promise<EnquiryReceipt> {
   // Drop empty optional details so the stored record and e-mails stay clean.
   const details = Object.fromEntries(
     Object.entries(payload.details ?? {}).filter(([, v]) =>
@@ -125,7 +127,7 @@ export function submitEnquiry(payload: EnquiryPayload): Promise<EnquiryReceipt> 
     ...payload,
     details,
     sourcePage: typeof window !== 'undefined' ? window.location.pathname : undefined,
-  });
+  }, accessToken);
 }
 
 /** name@domain.tld, e.g. name@gmail.com: letters, digits and . _ % + - before the @, a dotted domain after it. */

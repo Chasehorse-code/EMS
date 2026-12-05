@@ -278,4 +278,46 @@ class EnquiryFlowIntegrationTest {
         return new EnquiryService.SubmitCommand("contact", "/contact", "Priya Sharma", email, "+91 98450 12345",
             "Apex Retail", "Hyderabad", "Need 20 auditors <script>alert(1)</script>", details, token);
     }
+
+    // ---------------------------------------------------------------- signed-in requests
+
+    private UUID account(String status, boolean emailVerified) {
+        UUID id = UUID.randomUUID();
+        jdbc.update("INSERT INTO app_profiles (id, display_name, email, phone, company_name, account_status, email_verified_at) "
+                + "VALUES (?, 'Ravi Kumar', 'Ravi.Kumar@Example.com', '9876543210', 'Apex Retail', ?, ?)",
+            id, status, emailVerified ? java.time.OffsetDateTime.now() : null);
+        return id;
+    }
+
+    @Test
+    @DisplayName("A signed-in, active, verified account requests with one click: no code, account details fill the blanks")
+    void signedInSubmitsWithoutCode() {
+        UUID ravi = account("ACTIVE", true);
+        var receipt = enquiries.submit(new EnquiryService.SubmitCommand("BOOK_TRUCK", "/live-market/book-truck",
+            "", "anything@typed.example", "", null, "Guntur", null, Map.of("Truck", "32 ft"), null), "c", "ua", ravi);
+
+        var row = jdbc.queryForMap("SELECT name, email, phone, company FROM enquiries WHERE reference = ?", receipt.reference());
+        assertThat(row.get("EMAIL")).isEqualTo("ravi.kumar@example.com"); // the account's e-mail, never the typed one
+        assertThat(row.get("NAME")).isEqualTo("Ravi Kumar");
+        assertThat(row.get("PHONE")).isEqualTo("9876543210");
+        assertThat(row.get("COMPANY")).isEqualTo("Apex Retail");
+    }
+
+    @Test
+    @DisplayName("An account with an unverified e-mail, or not active, still needs the e-mail code")
+    void unverifiedOrInactiveAccountNeedsCode() {
+        for (UUID id : List.of(account("ACTIVE", false), account("SUSPENDED", true))) {
+            ApiException ex = assertThrows(ApiException.class, () -> enquiries.submit(new EnquiryService.SubmitCommand(
+                "BOOK_TRUCK", "/x", "Ravi", "ravi.kumar@example.com", null, null, null, null, Map.of(), null), "c", "ua", id));
+            assertEquals(HttpStatus.FORBIDDEN, ex.getStatus());
+        }
+    }
+
+    @Test
+    @DisplayName("A visitor without a code token is refused")
+    void visitorNeedsCode() {
+        ApiException ex = assertThrows(ApiException.class, () -> enquiries.submit(new EnquiryService.SubmitCommand(
+            "BOOK_TRUCK", "/x", "Ravi", EMAIL, null, null, null, null, Map.of(), null), "c", "ua", null));
+        assertEquals(HttpStatus.FORBIDDEN, ex.getStatus());
+    }
 }

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ArrowLeft, ArrowRight, Banknote, Check, IdCard, Repeat, Truck, Users, Warehouse } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { VerifiedEmailField } from '../../components/enquiries/VerifiedEmailField';
+import { usePrefillContact, useRememberTyped } from '../../components/enquiries/ContactPrefill';
 import { useEnquiry } from '../../components/enquiries/useEnquiry';
 import { EnquiryError, EnquiryReceiptCard } from '../../components/enquiries/EnquiryReceiptCard';
 import { FieldGrid, scrollToFirstError, toPayloadParts, validateFields, whatsappUrl } from '../../components/forms/ServiceForm';
@@ -59,6 +60,9 @@ export const PartnerNetworkForm: React.FC = () => {
   const [roles, setRoles] = useState<PartnerRole[]>([]);
   const [roleError, setRoleError] = useState('');
   const enquiry = useEnquiry({ offline: APP_CONFIG.PARTNER_FORMS_OFFLINE, verifyEmail: APP_CONFIG.PARTNER_EMAIL_VERIFICATION });
+  usePrefillContact(enquiry.contactDefaults, (d) =>
+    setValues((x) => ({ ...x, name: x.name || d.name, phone: x.phone || d.phone, company: x.company || d.company })));
+  useRememberTyped(enquiry.signedIn, values);
 
   const setCommon = (key: string, v: string) => {
     setValues((p) => ({ ...p, [key]: v }));

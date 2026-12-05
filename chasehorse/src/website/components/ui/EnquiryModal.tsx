@@ -4,6 +4,7 @@ import { X, ShieldCheck, ArrowRight } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { VerifiedEmailField } from '../enquiries/VerifiedEmailField';
 import { useEnquiry } from '../enquiries/useEnquiry';
+import { ContactSummary, usePrefillContact, useRememberTyped } from '../enquiries/ContactPrefill';
 import { EnquiryError, EnquiryReceiptCard } from '../enquiries/EnquiryReceiptCard';
 import {
   COMPANY_NAME_PATTERN,
@@ -43,15 +44,21 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({
   });
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const enquiry = useEnquiry();
+  usePrefillContact(enquiry.contactDefaults, (d) =>
+    setFormData((f) => ({ ...f, name: f.name || d.name, company: f.company || d.company, phone: f.phone || d.phone })));
+  useRememberTyped(enquiry.signedIn, formData);
 
   if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const errs: Record<string, string> = {};
-    if (formData.name.trim().length < 2) errs.name = 'Enter your full name.';
-    if (!isValidCompanyName(formData.company)) errs.company = COMPANY_NAME_ERROR;
-    if (!isValidMobile10(formData.phone)) errs.phone = MOBILE_10_ERROR;
+    // Signed in: the account supplies the contact details.
+    if (!enquiry.signedIn) {
+      if (formData.name.trim().length < 2) errs.name = 'Enter your full name.';
+      if (!isValidCompanyName(formData.company)) errs.company = COMPANY_NAME_ERROR;
+      if (!isValidMobile10(formData.phone)) errs.phone = MOBILE_10_ERROR;
+    }
     setFieldErrors(errs);
     if (Object.keys(errs).length > 0) return;
 
@@ -125,6 +132,10 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({
             </div>
           ) : (
             <form onSubmit={handleSubmit} noValidate className="p-6 space-y-4">
+              {enquiry.signedIn ? (
+                <ContactSummary signedIn remembered={false} name={formData.name} email={enquiry.email} phone={formData.phone} onForget={enquiry.forget} />
+              ) : (
+              <>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1">
                   <label className="text-xs font-bold text-[#171717]">Full Name *</label>
@@ -175,6 +186,12 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({
                   {fieldErrors.phone && <p className="text-[11px] font-semibold text-red-600">{fieldErrors.phone}</p>}
                 </div>
               </div>
+              {enquiry.rememberedVisitor && (
+                <ContactSummary signedIn={false} remembered name={formData.name} email={enquiry.email}
+                  onForget={() => { enquiry.forget(); setFormData((f) => ({ ...f, name: '', company: '', phone: '' })); }} />
+              )}
+              </>
+              )}
 
               <div className="space-y-1">
                 <label className="text-xs font-bold text-[#171717]">Primary Service Area</label>

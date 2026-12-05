@@ -7,12 +7,14 @@ import {
   scrollToFirstError,
   toPayloadParts,
   useAccountDetails,
+  hiddenContactRoles,
   validateFields,
   whatsappUrl,
 } from '../../components/forms/ServiceForm';
 import type { FormValues } from '../../components/forms/formTypes';
 import { VerifiedEmailField } from '../../components/enquiries/VerifiedEmailField';
 import { useEnquiry } from '../../components/enquiries/useEnquiry';
+import { useRememberTyped } from '../../components/enquiries/ContactPrefill';
 import { EnquiryError } from '../../components/enquiries/EnquiryReceiptCard';
 import { BOOK_TRUCK_CONTACT_FIELDS, BOOK_TRUCK_RATE_FIELDS } from '../../data/serviceForms';
 
@@ -292,6 +294,9 @@ export const BookTruckFlow: React.FC<{
   const [step, setStep] = useState<'trucks' | 'contact'>('trucks');
   const enquiry = useEnquiry();
   const account = useAccountDetails();
+  const hiddenRoles = hiddenContactRoles(enquiry.signedIn, account);
+  const contactFields = BOOK_TRUCK_CONTACT_FIELDS.filter((f) => !(f.role && hiddenRoles.includes(f.role)));
+  useRememberTyped(enquiry.signedIn, toPayloadParts(BOOK_TRUCK_CONTACT_FIELDS, contact).main);
 
   const mapTruck = step === 'contact' && trucks[0] ? trucks[0] : truck;
   useEffect(() => {
@@ -357,7 +362,7 @@ export const BookTruckFlow: React.FC<{
   };
 
   const bookNow = async () => {
-    const next = validateFields(BOOK_TRUCK_CONTACT_FIELDS, contact);
+    const next = validateFields(contactFields, contact);
     setErrors(next);
     if (Object.keys(next).length > 0) return scrollToFirstError();
     if (!enquiry.token) {
@@ -494,7 +499,7 @@ export const BookTruckFlow: React.FC<{
 
         <SectionTitle title="Your details" hint="So our team can confirm the booking with you." />
         <FieldGrid
-          fields={BOOK_TRUCK_CONTACT_FIELDS}
+          fields={contactFields}
           values={contact}
           errors={errors}
           idPrefix="book-truck"

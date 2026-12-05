@@ -4,6 +4,7 @@ import { JobOpening } from '../../types';
 import { Search, CheckCircle2, X } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { VerifiedEmailField } from '../../components/enquiries/VerifiedEmailField';
+import { usePrefillContact, useRememberTyped } from '../../components/enquiries/ContactPrefill';
 import { useEnquiry } from '../../components/enquiries/useEnquiry';
 import { EnquiryError } from '../../components/enquiries/EnquiryReceiptCard';
 import { formatMobile10Input, isValidMobile10, MOBILE_10_ERROR } from '../../lib/enquiries';
@@ -19,6 +20,11 @@ export const JobsBoard: React.FC<{ initialDept?: string }> = ({ initialDept = 'A
   const [applicantPhone, setApplicantPhone] = useState('');
   const [formErrors, setFormErrors] = useState<{ name?: string; phone?: string }>({});
   const enquiry = useEnquiry();
+  usePrefillContact(enquiry.contactDefaults, (d) => {
+    setApplicantName((n) => n || d.name);
+    setApplicantPhone((p) => p || d.phone);
+  });
+  useRememberTyped(enquiry.signedIn, { name: applicantName, phone: applicantPhone });
   const [applied, setApplied] = useState(false);
   const [appId, setAppId] = useState('');
 

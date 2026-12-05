@@ -13,6 +13,7 @@ import {
   isValidMobile10,
   MOBILE_10_ERROR,
 } from '../../lib/enquiries';
+import { ContactSummary, usePrefillContact, useRememberTyped } from '../enquiries/ContactPrefill';
 import { VerifiedEmailField } from '../enquiries/VerifiedEmailField';
 import { useEnquiry } from '../enquiries/useEnquiry';
 import { EnquiryError } from '../enquiries/EnquiryReceiptCard';
@@ -82,6 +83,9 @@ export const BlueprintRequestModal: React.FC<BlueprintRequestModalProps> = ({ is
   const [phoneError, setPhoneError] = useState('');
   const enquiry = useEnquiry({ verifyEmail: true });
   const sent = enquiry.receipt !== null;
+  usePrefillContact(enquiry.contactDefaults, (d) =>
+    setDetails((x) => ({ ...x, name: x.name || d.name, company: x.company || d.company, phone: x.phone || d.phone })));
+  useRememberTyped(enquiry.signedIn, details);
 
   useEffect(() => {
     if (!initialContact) return;
@@ -111,7 +115,8 @@ export const BlueprintRequestModal: React.FC<BlueprintRequestModalProps> = ({ is
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (details.name.trim().length < 2) {
+    // Signed in: the account supplies name, phone and e-mail.
+    if (!enquiry.signedIn && details.name.trim().length < 2) {
       setPhoneError('Please enter your full name.');
       return;
     }
@@ -119,7 +124,7 @@ export const BlueprintRequestModal: React.FC<BlueprintRequestModalProps> = ({ is
       setPhoneError(COMPANY_NAME_ERROR);
       return;
     }
-    if (!isValidMobile10(details.phone)) {
+    if (!enquiry.signedIn && !isValidMobile10(details.phone)) {
       setPhoneError(MOBILE_10_ERROR);
       return;
     }
@@ -203,6 +208,12 @@ export const BlueprintRequestModal: React.FC<BlueprintRequestModalProps> = ({ is
 
                 {/* Contact details */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {enquiry.signedIn ? (
+                    <div className="sm:col-span-2">
+                      <ContactSummary signedIn remembered={false} name={details.name} email={enquiry.email} phone={details.phone} onForget={enquiry.forget} tone={theme === 'dark' ? 'dark' : 'light'} />
+                    </div>
+                  ) : (
+                  <>
                   <label className="space-y-1 text-xs font-bold">
                     <span>Full Name *</span>
                     <input required value={details.name} onChange={set('name')} placeholder="e.g. Anand Verma" className={inputCls} style={inputStyle} autoComplete="name" />
@@ -229,6 +240,14 @@ export const BlueprintRequestModal: React.FC<BlueprintRequestModalProps> = ({ is
                   <div className="text-xs sm:col-span-2">
                     <VerifiedEmailField {...enquiry.emailField} id="blueprint-email" label="Email *" tone={theme === 'dark' ? 'dark' : 'light'} />
                   </div>
+                  {enquiry.rememberedVisitor && (
+                    <div className="sm:col-span-2">
+                      <ContactSummary signedIn={false} remembered name={details.name} email={enquiry.email} tone={theme === 'dark' ? 'dark' : 'light'}
+                        onForget={() => { enquiry.forget(); setDetails((x) => ({ ...x, name: '', company: '', phone: '' })); }} />
+                    </div>
+                  )}
+                  </>
+                  )}
                   <label className="space-y-1 text-xs font-bold sm:col-span-2">
                     <span>City</span>
                     <input value={details.city} onChange={set('city')} placeholder="e.g. Bengaluru" className={inputCls} style={inputStyle} autoComplete="address-level2" />

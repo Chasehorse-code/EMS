@@ -60,13 +60,43 @@ public class EnquiryService {
 
     @Transactional
     public Receipt submit(SubmitCommand cmd, String clientHash, String userAgent) {
-        EnquiryFormType type = EnquiryFormType.parse(cmd.formType());
-        String email = verification.requireVerifiedEmail(cmd.verificationToken(), cmd.email());
+        return submit(cmd, clientHash, userAgent, null);
+    }
 
-        String name = required(cmd.name(), "Name", 2, 160);
-        String phone = optional(cmd.phone(), "Phone", 30);
+    /** The signed-in account's contact details (active account, verified e-mail). */
+    private record Account(String email, String name, String phone, String company) {}
+
+    private Account account(UUID accountId) {
+        return jdbc.query(
+                "SELECT email, display_name, phone, company_name FROM app_profiles "
+                    + "WHERE id = ? AND account_status = 'ACTIVE' AND email IS NOT NULL AND email_verified_at IS NOT NULL",
+                (rs, n) -> new Account(rs.getString("email"), rs.getString("display_name"), rs.getString("phone"),
+                    rs.getString("company_name")),
+                accountId)
+            .stream().findFirst().orElse(null);
+    }
+
+    private static boolean blank(String s) {
+        return s == null || s.isBlank();
+    }
+
+    /**
+     * @param accountId the signed-in user, or null for a visitor. An active account with a verified
+     *                  e-mail submits as itself without an e-mail code, and its saved name, phone and
+     *                  company fill any field the form left empty. Visitors need the code token.
+     */
+    @Transactional
+    public Receipt submit(SubmitCommand cmd, String clientHash, String userAgent, UUID accountId) {
+        EnquiryFormType type = EnquiryFormType.parse(cmd.formType());
+        Account acct = accountId != null ? account(accountId) : null;
+        String email = acct != null
+            ? EmailVerificationService.normaliseEmail(acct.email())
+            : verification.requireVerifiedEmail(cmd.verificationToken(), cmd.email());
+
+        String name = required(blank(cmd.name()) && acct != null ? acct.name() : cmd.name(), "Name", 2, 160);
+        String phone = optional(blank(cmd.phone()) && acct != null ? acct.phone() : cmd.phone(), "Phone", 30);
         if (phone != null && !phone.matches("^[+0-9 ()-]{6,30}$")) throw ApiException.badRequest("Enter a valid phone number.");
-        String company = optional(cmd.company(), "Company", 200);
+        String company = optional(blank(cmd.company()) && acct != null ? acct.company() : cmd.company(), "Company", 200);
         // The rebuilt website forms send an address here ("Pickup location", "Site location"), not only a city.
         String city = optional(cmd.city(), "Location", 300);
         String message = optional(cmd.message(), "Message", 5000);

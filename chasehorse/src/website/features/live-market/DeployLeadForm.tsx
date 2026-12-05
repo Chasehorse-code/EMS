@@ -19,8 +19,9 @@ import type { ChecklistDraftItem, ParsedChecklistReport } from '@/utils/checklis
 import { FIELD_SERVICE_OPTIONS, type ChecklistTemplate, type TaskCategory } from '@/types';
 import { VerifiedEmailField } from '../../components/enquiries/VerifiedEmailField';
 import { useEnquiry } from '../../components/enquiries/useEnquiry';
+import { useRememberTyped } from '../../components/enquiries/ContactPrefill';
 import { EnquiryError, EnquiryReceiptCard } from '../../components/enquiries/EnquiryReceiptCard';
-import { scrollToFirstError, useAccountDetails, whatsappUrl } from '../../components/forms/ServiceForm';
+import { hiddenContactRoles, scrollToFirstError, useAccountDetails, whatsappUrl } from '../../components/forms/ServiceForm';
 import { formatMobile10Input, isValidMobile10, MOBILE_10_ERROR } from '../../lib/enquiries';
 
 const ALL_DEPLOY_SERVICES = [
@@ -125,9 +126,14 @@ export const DeployLeadForm: React.FC<{
   const { user } = useAuth();
   const account = useAccountDetails();
   const enquiry = useEnquiry();
+  // Signed in: the account's name and phone are used; those inputs are not shown.
+  const hiddenRoles = hiddenContactRoles(enquiry.signedIn, account);
+  const hideName = hiddenRoles.includes('name');
+  const hidePhone = hiddenRoles.includes('phone');
 
   const [contactPerson, setContactPerson] = useState('');
   const [phone, setPhone] = useState('');
+  useRememberTyped(enquiry.signedIn, { name: contactPerson, phone });
   const [location, setLocation] = useState(initialCity);
   const [landmark, setLandmark] = useState('');
   const [dueAt, setDueAt] = useState(defaultDueAt);
@@ -214,8 +220,8 @@ export const DeployLeadForm: React.FC<{
 
   const validate = (): FormErrors => {
     const errs: FormErrors = {};
-    if (contactPerson.trim().length < 2) errs.contactPerson = 'Enter contact person name.';
-    if (!isValidMobile10(phone)) errs.phone = MOBILE_10_ERROR;
+    if (!hideName && contactPerson.trim().length < 2) errs.contactPerson = 'Enter contact person name.';
+    if (!hidePhone && !isValidMobile10(phone)) errs.phone = MOBILE_10_ERROR;
     if (!location.trim()) errs.location = 'Enter city or operational location.';
     if (!landmark.trim()) errs.landmark = 'Enter site landmark or address.';
     if (!dueAt) {
@@ -362,7 +368,7 @@ export const DeployLeadForm: React.FC<{
       <form onSubmit={handleSubmit} noValidate className="space-y-6">
         {/* Contact Details */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div data-error={errors.contactPerson ? 'true' : undefined}>
+          {!hideName && (<div data-error={errors.contactPerson ? 'true' : undefined}>
             <label htmlFor="dl-contact" className={labelCls}>Contact Person <span className="text-[#C8582F]">*</span></label>
             <input
               id="dl-contact"
@@ -374,9 +380,9 @@ export const DeployLeadForm: React.FC<{
               className={`${inputCls} ${errors.contactPerson ? 'border-red-400' : ''}`}
             />
             {errors.contactPerson && <span className="mt-1 block text-xs font-semibold text-red-600">{errors.contactPerson}</span>}
-          </div>
+          </div>)}
 
-          <div data-error={errors.phone ? 'true' : undefined}>
+          {!hidePhone && (<div data-error={errors.phone ? 'true' : undefined}>
             <label htmlFor="dl-phone" className={labelCls}>Phone Number (10 digits) <span className="text-[#C8582F]">*</span></label>
             <input
               id="dl-phone"
@@ -391,7 +397,7 @@ export const DeployLeadForm: React.FC<{
               className={`${inputCls} ${errors.phone ? 'border-red-400' : ''}`}
             />
             {errors.phone && <span className="mt-1 block text-xs font-semibold text-red-600">{errors.phone}</span>}
-          </div>
+          </div>)}
 
           <div className="sm:col-span-2 text-xs">
             <VerifiedEmailField {...enquiry.emailField} id="dl-email" label="Email ID *" placeholder="name@company.com" />

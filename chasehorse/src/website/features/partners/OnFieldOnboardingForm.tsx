@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Send, MessageSquare, ShieldCheck } from 'lucide-react';
 import { VerifiedEmailField } from '../../components/enquiries/VerifiedEmailField';
 import { APP_CONFIG } from '../../lib/config';
+import { usePrefillContact, useRememberTyped } from '../../components/enquiries/ContactPrefill';
 import { useEnquiry } from '../../components/enquiries/useEnquiry';
 import { EnquiryError } from '../../components/enquiries/EnquiryReceiptCard';
 import {
@@ -208,6 +209,9 @@ export const OnFieldOnboardingForm: React.FC<{
   const [f, setF] = useState<OnFieldForm>(EMPTY);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const enquiry = useEnquiry({ offline: APP_CONFIG.PARTNER_FORMS_OFFLINE, verifyEmail: APP_CONFIG.PARTNER_EMAIL_VERIFICATION });
+  usePrefillContact(enquiry.contactDefaults, (d) =>
+    setF((x) => ({ ...x, name: x.name || d.name, phone: x.phone || d.phone, company: x.company || d.company })));
+  useRememberTyped(enquiry.signedIn, f);
 
   const set = (key: keyof OnFieldForm) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setF((prev) => ({ ...prev, [key]: e.target.value }));

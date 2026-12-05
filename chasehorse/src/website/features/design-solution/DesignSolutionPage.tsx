@@ -1,10 +1,13 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Building2, CheckCircle2, Phone, ShieldCheck, User } from 'lucide-react';
 import '../../components/solution-builder/themes.css';
 import { SolutionBuilder } from '../../components/solution-builder/SolutionBuilder';
 import type { InitialBlueprintContact } from '../../components/solution-builder/BlueprintRequestModal';
 import { VerifiedEmailField } from '../../components/enquiries/VerifiedEmailField';
+import { useEnquiry } from '../../components/enquiries/useEnquiry';
+import { ContactSummary, usePrefillContact, useRememberTyped } from '../../components/enquiries/ContactPrefill';
+import { saveContact } from '../../lib/contactMemory';
 import {
   COMPANY_NAME_ERROR,
   formatMobile10Input,
@@ -24,10 +27,40 @@ export const DesignSolutionPage: React.FC = () => {
   const [name, setName] = useState('');
   const [company, setCompany] = useState('');
   const [phone, setPhone] = useState('');
-  const [email, setEmail] = useState('');
-  const [verificationToken, setVerificationToken] = useState<string | null>(null);
+  // Shared with every website form: e-mail + its verification are remembered for an hour,
+  // and a signed-in account needs no code at all.
+  const enquiry = useEnquiry({ verifyEmail: true });
+  const email = enquiry.email;
+  const verificationToken = enquiry.token;
   const [error, setError] = useState<string | null>(null);
   const [unlockedContact, setUnlockedContact] = useState<InitialBlueprintContact | null>(null);
+
+  usePrefillContact(enquiry.contactDefaults, (d) => {
+    setName((v) => v || d.name);
+    setCompany((v) => v || d.company);
+    setPhone((v) => v || d.phone);
+  });
+  useRememberTyped(enquiry.signedIn, { name, company, phone });
+
+  const unlock = () => {
+    const contact = { name: name.trim(), company: company.trim(), phone: phone.trim(), email: email.trim() };
+    // Remember the details so every other form is pre-filled for the next hour.
+    if (!enquiry.signedIn) saveContact(contact);
+    setUnlockedContact({ ...contact, verificationToken: verificationToken ?? '' });
+  };
+
+  // Everything already known (signed in, or filled and verified in the last hour): open straight away.
+  const autoOpened = useRef(false);
+  useEffect(() => {
+    if (autoOpened.current || unlockedContact) return;
+    const complete = name.trim().length >= 2 && isValidCompanyName(company) && isValidMobile10(phone)
+      && isValidEmail(email) && !!verificationToken;
+    if (complete) {
+      autoOpened.current = true;
+      unlock();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [name, company, phone, email, verificationToken]);
 
   const handleOpenDesigner = (e: React.FormEvent) => {
     e.preventDefault();
@@ -54,13 +87,7 @@ export const DesignSolutionPage: React.FC = () => {
       return;
     }
 
-    setUnlockedContact({
-      name: name.trim(),
-      company: company.trim(),
-      phone: phone.trim(),
-      email: email.trim(),
-      verificationToken,
-    });
+    unlock();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -180,15 +207,23 @@ export const DesignSolutionPage: React.FC = () => {
 
               <div className="text-xs">
                 <VerifiedEmailField
+                  {...enquiry.emailField}
                   id="design-solution-email"
                   label="Mail ID *"
                   placeholder="name@company.com"
-                  value={email}
-                  onChange={(next) => { setEmail(next); setError(null); }}
-                  token={verificationToken}
-                  onVerified={(tok) => { setVerificationToken(tok); setError(null); }}
+                  onChange={(next) => { enquiry.emailField.onChange(next); setError(null); }}
+                  onVerified={(tok) => { enquiry.emailField.onVerified(tok); setError(null); }}
                 />
               </div>
+              {enquiry.rememberedVisitor && (
+                <ContactSummary
+                  signedIn={false}
+                  remembered
+                  name={name}
+                  email={email}
+                  onForget={() => { enquiry.forget(); setName(''); setCompany(''); setPhone(''); }}
+                />
+              )}
 
               {error && (
                 <p className="text-xs font-semibold text-red-600 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5" role="alert">

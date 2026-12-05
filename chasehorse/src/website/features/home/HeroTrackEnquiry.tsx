@@ -27,6 +27,7 @@ import { MOCK_DASHBOARD_DATA } from '../../data/dashboard';
 import { APP_CONFIG } from '../../lib/config';
 import { VerifiedEmailField } from '../../components/enquiries/VerifiedEmailField';
 import { useEnquiry } from '../../components/enquiries/useEnquiry';
+import { ContactSummary, usePrefillContact, useRememberTyped } from '../../components/enquiries/ContactPrefill';
 import { EnquiryError } from '../../components/enquiries/EnquiryReceiptCard';
 import {
   formatMobile10Input,
@@ -72,13 +73,16 @@ const EMPTY_FORM = {
 type FormState = typeof EMPTY_FORM;
 type Errors = Partial<Record<keyof FormState | 'service', string>>;
 
-function validate(f: FormState, services: string[]): Errors {
+function validate(f: FormState, services: string[], signedIn = false): Errors {
   const e: Errors = {};
-  if (f.name.trim().length < 2) e.name = 'Enter your full name.';
-  if (!isValidMobile10(f.phone)) e.phone = MOBILE_10_ERROR;
-  // E-mail is checked (and verified by code) in <VerifiedEmailField />.
-  if (!f.company.trim()) e.company = 'Enter your company name.';
-  else if (!isValidCompanyName(f.company)) e.company = COMPANY_NAME_ERROR;
+  // Signed in: the account supplies name, phone, e-mail and company.
+  if (!signedIn) {
+    if (f.name.trim().length < 2) e.name = 'Enter your full name.';
+    if (!isValidMobile10(f.phone)) e.phone = MOBILE_10_ERROR;
+    // E-mail is checked (and verified by code) in <VerifiedEmailField />.
+    if (!f.company.trim()) e.company = 'Enter your company name.';
+    else if (!isValidCompanyName(f.company)) e.company = COMPANY_NAME_ERROR;
+  }
   if (services.length === 0) e.service = 'Choose at least one service.';
   if (services.includes('Deploy') && !f.deployCity.trim()) e.deployCity = 'Enter deployment city / hub.';
   if (services.includes('Track Your Vehicle')) {
@@ -155,6 +159,9 @@ export const HeroTrackEnquiry: React.FC = () => {
   const [submitted, setSubmitted] = useState<ServiceRequestRecord | null>(null);
   const [copied, setCopied] = useState(false);
   const enquiry = useEnquiry();
+  usePrefillContact(enquiry.contactDefaults, (d) =>
+    setForm((f) => ({ ...f, name: f.name || d.name, phone: f.phone || d.phone, company: f.company || d.company })));
+  useRememberTyped(enquiry.signedIn, form);
 
   useEffect(() => {
     if (!redirectInfo || redirectInfo.seconds === null) return;
@@ -195,7 +202,7 @@ export const HeroTrackEnquiry: React.FC = () => {
 
   const submitRequest = async (e: React.FormEvent) => {
     e.preventDefault();
-    const errs = validate(form, selectedServices);
+    const errs = validate(form, selectedServices, enquiry.signedIn);
     setErrors(errs);
     if (Object.keys(errs).length) {
       const first = Object.keys(errs)[0];
@@ -533,7 +540,7 @@ export const HeroTrackEnquiry: React.FC = () => {
                 type="button"
                 onClick={() => {
                   setSubmitted(null);
-                  setForm(EMPTY_FORM);
+                  setForm({ ...EMPTY_FORM, name: enquiry.contactDefaults.name, phone: enquiry.contactDefaults.phone, company: enquiry.contactDefaults.company });
                   setSelectedServices([]);
                   setStage('services');
                 }}
@@ -651,12 +658,31 @@ export const HeroTrackEnquiry: React.FC = () => {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {field('name', 'Full name *', { autoComplete: 'name' })}
-                {field('phone', 'Mobile number *', { type: 'tel', autoComplete: 'tel-national', inputMode: 'numeric', maxLength: 10 })}
-                {field('company', 'Company name *', { autoComplete: 'organization' }, 'sm:col-span-2')}
-                <div className="sm:col-span-2 text-xs">
-                  <VerifiedEmailField {...enquiry.emailField} id="live-email" label="Email address *" />
-                </div>
+                {enquiry.signedIn ? (
+                  <div className="sm:col-span-2">
+                    <ContactSummary signedIn remembered={false} name={form.name} email={enquiry.email} phone={form.phone} onForget={enquiry.forget} />
+                  </div>
+                ) : (
+                  <>
+                    {field('name', 'Full name *', { autoComplete: 'name' })}
+                    {field('phone', 'Mobile number *', { type: 'tel', autoComplete: 'tel-national', inputMode: 'numeric', maxLength: 10 })}
+                    {field('company', 'Company name *', { autoComplete: 'organization' }, 'sm:col-span-2')}
+                    <div className="sm:col-span-2 text-xs">
+                      <VerifiedEmailField {...enquiry.emailField} id="live-email" label="Email address *" />
+                    </div>
+                    {enquiry.rememberedVisitor && (
+                      <div className="sm:col-span-2">
+                        <ContactSummary
+                          signedIn={false}
+                          remembered
+                          name={form.name}
+                          email={enquiry.email}
+                          onForget={() => { enquiry.forget(); setForm((f) => ({ ...f, name: '', phone: '', company: '' })); }}
+                        />
+                      </div>
+                    )}
+                  </>
+                )}
                 {selectedServices.includes('Deploy') &&
                   field('deployCity', 'Deployment city / hub *', {}, 'sm:col-span-2')}
                 {selectedServices.includes('Track Your Vehicle') &&

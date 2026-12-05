@@ -20,6 +20,8 @@ import {
 } from '../../lib/enquiries';
 import { gstinProblem } from '../../features/live-market/trackingRules';
 import { useAuth } from '@/context/AuthContext';
+import { ContactSummary, useRememberTyped } from '../enquiries/ContactPrefill';
+import { loadContact } from '../../lib/contactMemory';
 import { MULTI_SEP, type FieldDef, type FieldRole, type FormDef, type FormValues } from './formTypes';
 
 const inputCls =
@@ -301,10 +303,21 @@ interface ServiceFormProps {
   onValuesChange?: (values: FormValues) => void;
 }
 
-/** Company / contact / phone / e-mail of the signed-in account, used to pre-fill the matching form fields. */
+/**
+ * Company / contact / phone / e-mail used to pre-fill the matching form fields: the signed-in
+ * account, or (for visitors) the details they entered in a form during the last hour.
+ */
 export function useAccountDetails() {
   const { user, profile } = useAuth();
-  if (!user) return null;
+  if (!user) {
+    const r = loadContact();
+    if (!r.name && !r.phone && !r.company && !r.email) return null;
+    return {
+      source: 'memory' as const,
+      byRole: { name: r.name || undefined, company: r.company || undefined, phone: r.phone || undefined } as Partial<Record<FieldRole, string>>,
+      email: r.email,
+    };
+  }
   const meta = (user.user_metadata ?? {}) as Record<string, string | undefined>;
   // Customer accounts store their display name as "Company (Contact person)".
   const display = profile?.displayName ?? meta.full_name ?? '';
@@ -315,7 +328,13 @@ export function useAccountDetails() {
     company: (meta.company_name ?? (m ? m[1] : '')).trim() || undefined,
     phone: rawPhone ? prefillMobile10(rawPhone) || undefined : undefined,
   };
-  return { byRole, email: (profile?.email ?? user.email ?? '').trim() };
+  return { source: 'account' as const, byRole, email: (profile?.email ?? user.email ?? '').trim() };
+}
+
+/** Signed in: hide the contact fields the account already fills (name, phone, company). */
+export function hiddenContactRoles(signedIn: boolean, account: ReturnType<typeof useAccountDetails>): FieldRole[] {
+  if (!signedIn || account?.source !== 'account') return [];
+  return (['name', 'phone', 'company'] as FieldRole[]).filter((r) => !!account.byRole[r]);
 }
 
 /** A website form built from a {@link FormDef}: fields, verified e-mail, one or more submit actions. */
@@ -328,7 +347,11 @@ export const ServiceForm: React.FC<ServiceFormProps> = ({ def, initialValues, ex
   const enquiry = useEnquiry({ verifyEmail: def.verifyEmail });
   const account = useAccountDetails();
   const whatsappOnly = def.actions.length === 0;
+  // Signed in: contact fields the account fills are not shown or asked for.
+  const hidden = hiddenContactRoles(enquiry.signedIn, account);
+  const visibleFields = def.fields.filter((f) => !(f.role && hidden.includes(f.role)));
   const [onFollowUp, setOnFollowUp] = useState(false);
+  useRememberTyped(enquiry.signedIn, toPayloadParts(def.fields, values).main);
 
   // Fill the common details from the signed-in account, without overwriting anything typed.
   const accountKey = account ? JSON.stringify(account) : '';
@@ -361,7 +384,7 @@ export const ServiceForm: React.FC<ServiceFormProps> = ({ def, initialValues, ex
     }
     const submitter = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
     const action = submitter?.value || def.actions[0].label;
-    const next = validateFields(def.fields, values);
+    const next = validateFields(visibleFields, values);
     setErrors(next);
     if (Object.keys(next).length > 0) {
       scrollToFirstError();
@@ -402,7 +425,7 @@ export const ServiceForm: React.FC<ServiceFormProps> = ({ def, initialValues, ex
 
   /** WhatsApp as the only call to action: check the form first, then open the pre-filled chat. */
   const openWhatsapp = () => {
-    const next = validateFields(onFollowUp && def.followUp ? def.followUp.fields : def.fields, values);
+    const next = validateFields(onFollowUp && def.followUp ? def.followUp.fields : visibleFields, values);
     if (!isValidEmail(enquiry.email)) next.__email = 'Enter a valid e-mail address.';
     setErrors(next);
     if (Object.keys(next).length > 0) {
@@ -445,7 +468,7 @@ export const ServiceForm: React.FC<ServiceFormProps> = ({ def, initialValues, ex
 
   /** Two-step form: check the first step, then open the follow-up questions. */
   const continueToFollowUp = () => {
-    const next = validateFields(def.fields, values);
+    const next = validateFields(visibleFields, values);
     if (!isValidEmail(enquiry.email)) next.__email = 'Enter a valid e-mail address.';
     setErrors(next);
     if (Object.keys(next).length > 0) {
@@ -481,7 +504,7 @@ export const ServiceForm: React.FC<ServiceFormProps> = ({ def, initialValues, ex
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-6">
       <FieldGrid
-        fields={def.fields}
+        fields={visibleFields}
         values={values}
         errors={errors}
         idPrefix={def.id}
@@ -489,6 +512,23 @@ export const ServiceForm: React.FC<ServiceFormProps> = ({ def, initialValues, ex
         emailAfter={def.emailAfter}
         emailSlot={<VerifiedEmailField {...enquiry.emailField} skipVerification={enquiry.emailField.skipVerification || whatsappOnly} id={`${def.id}-email`} label={def.emailLabel ?? 'Email Address *'} />}
       />
+
+      {enquiry.rememberedVisitor && (
+        <ContactSummary
+          signedIn={false}
+          remembered
+          name={values.name ?? ''}
+          email={enquiry.email}
+          onForget={() => {
+            enquiry.forget();
+            setValues((prev) => {
+              const next = { ...prev };
+              for (const f of def.fields) if (f.role === 'name' || f.role === 'phone' || f.role === 'company') next[f.key] = '';
+              return next;
+            });
+          }}
+        />
+      )}
 
       <EnquiryError message={enquiry.error} />
 
