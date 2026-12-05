@@ -26,6 +26,7 @@ const DeployLeadPage = page(() => import('../features/live-market/DeployLeadPage
 const TripFinancePage = page(() => import('../features/live-market/TripFinancePage'), 'TripFinancePage');
 const FreightIndexPage = page(() => import('../features/live-market/FreightIndexPage'), 'FreightIndexPage');
 const LiveTrackingPage = page(() => import('../features/live-market/LiveTrackingPage'), 'LiveTrackingPage');
+const FuelClockPage = page(() => import('../features/live-market/FuelClockPage'), 'FuelClockPage');
 const DiscoverPage = page(() => import('../features/discover/DiscoverPage'), 'DiscoverPage');
 const LocationsPage = page(() => import('../features/discover/LocationsPage'), 'LocationsPage');
 const HseShopPage = page(() => import('../features/hse-shop/HseShopPage'), 'HseShopPage');
@@ -97,6 +98,8 @@ export const websiteRoutes = (
     <Route path="/live-market/freight-index" element={<FreightIndexPage />} />
     <Route path="/live-market/tracking" element={<LiveTrackingPage />} />
     <Route path="/tracking" element={<LiveTrackingPage />} />
+    {/* Unlisted: fuel-price clock status, reachable only by typing the URL */}
+    <Route path="/fuel-clock" element={<FuelClockPage />} />
 
     {/* Discover & Sub-pages */}
     <Route path="/discover" element={<DiscoverPage />} />

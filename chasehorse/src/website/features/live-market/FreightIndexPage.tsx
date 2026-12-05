@@ -9,10 +9,43 @@ import {
   Tooltip, 
   CartesianGrid 
 } from 'recharts';
-import { TrendingUp, Info } from 'lucide-react';
+import { TrendingUp, TrendingDown, Info } from 'lucide-react';
+import { useFuelPrices } from '../../lib/fuelPrices';
+
+function timeAgo(iso: string): string {
+  const mins = Math.round((Date.now() - new Date(iso).getTime()) / 60_000);
+  if (!Number.isFinite(mins)) return '';
+  if (mins < 1) return 'just now';
+  if (mins < 60) return `${mins} min${mins === 1 ? '' : 's'} ago`;
+  const hrs = Math.round(mins / 60);
+  if (hrs < 24) return `${hrs} hr${hrs === 1 ? '' : 's'} ago`;
+  const days = Math.round(hrs / 24);
+  return `${days} day${days === 1 ? '' : 's'} ago`;
+}
+
+const DieselTrend: React.FC<{ changePct: number | null }> = ({ changePct }) => {
+  if (changePct == null || Math.abs(changePct) < 0.01) {
+    return (
+      <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-xs font-bold bg-[#FAF8F5] text-[#625E58]">
+        <span>Stable</span>
+      </span>
+    );
+  }
+  const up = changePct > 0;
+  const Icon = up ? TrendingUp : TrendingDown;
+  return (
+    <span className={`inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-xs font-bold ${up ? 'bg-red-50 text-red-700' : 'bg-green-50 text-green-700'}`}>
+      <Icon className="w-3.5 h-3.5" />
+      <span>{up ? '+' : ''}{changePct.toFixed(2)}%</span>
+    </span>
+  );
+};
 
 export const FreightIndexPage: React.FC = () => {
   const [activeRange, setActiveRange] = useState<'7D' | '30D' | '90D'>('7D');
+  // Re-reads the backend snapshot every minute; falls back to the demo figure until live data exists.
+  const fuel = useFuelPrices().snapshot;
+  const dieselLive = !!fuel?.live && fuel.averagePrice != null;
 
   return (
     <div className="w-full bg-white py-10 lg:py-16">
@@ -46,7 +79,7 @@ export const FreightIndexPage: React.FC = () => {
             <span className="text-xs font-mono uppercase tracking-wider text-[#8C877D]">
               India National Average
             </span>
-            <div className="flex items-baseline space-x-3">
+            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
               <span className="text-3xl sm:text-4xl font-extrabold font-mono text-[#171717]">
                 ₹42.5
               </span>
@@ -63,23 +96,42 @@ export const FreightIndexPage: React.FC = () => {
             <span className="text-xs font-mono uppercase tracking-wider text-[#8C877D]">
               Diesel Fuel Index
             </span>
-            <div className="flex items-baseline space-x-3">
-              <span className="text-3xl sm:text-4xl font-extrabold font-mono text-[#171717]">
-                91.2
-              </span>
-              <span className="text-xs text-[#625E58]">pts</span>
-              <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-xs font-bold bg-[#FAF8F5] text-[#625E58]">
-                <span>Stable</span>
-              </span>
-            </div>
-            <p className="text-[11px] text-[#8C877D]">Direct fuel surcharge correlation factor</p>
+            {dieselLive ? (
+              <>
+                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                  <span className="text-3xl sm:text-4xl font-extrabold font-mono text-[#171717]">
+                    ₹{fuel!.averagePrice!.toFixed(2)}
+                  </span>
+                  <span className="text-xs text-[#625E58]">/ litre</span>
+                  <DieselTrend changePct={fuel!.averageChangePct} />
+                </div>
+                <p className="text-[11px] text-[#8C877D]">
+                  Live avg. diesel price across {fuel!.cityCount} cities
+                  {fuel!.sourceUpdatedAt ? ` · updated ${timeAgo(fuel!.sourceUpdatedAt)}` : ''}
+                </p>
+              </>
+            ) : (
+              <>
+                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                  {/* Demo figure until API Mitra activates Fuel Price for the key; live data replaces it automatically. */}
+                  <span className="text-3xl sm:text-4xl font-extrabold font-mono text-[#171717]">
+                    91.2
+                  </span>
+                  <span className="text-xs text-[#625E58]">pts</span>
+                  <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-xs font-bold bg-[#FAF8F5] text-[#625E58]">
+                    <span>Stable</span>
+                  </span>
+                </div>
+                <p className="text-[11px] text-[#8C877D]">Direct fuel surcharge correlation factor</p>
+              </>
+            )}
           </div>
 
           <div className="bg-white rounded-3xl border border-[#E2DED5] p-6 space-y-2 shadow-sm">
             <span className="text-xs font-mono uppercase tracking-wider text-[#8C877D]">
               Active Lane Capacity
             </span>
-            <div className="flex items-baseline space-x-3">
+            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
               <span className="text-3xl sm:text-4xl font-extrabold font-mono text-[#171717]">
                 125
               </span>
