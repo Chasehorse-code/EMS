@@ -52,6 +52,13 @@ spring:
         jwt:
           issuer-uri: ${SUPABASE_JWT_ISSUER:https://phxybimufcrsnxfepiuz.supabase.co/auth/v1}
 chasehorse:
+  market:
+    fuel:
+      # API Mitra fuel prices (server-only key; never ship it to the browser).
+      base-url: ${APIMITRA_BASE_URL:https://api.apimitra.in}
+      api-key: ${APIMITRA_API_KEY:}
+      # How often the background clock refreshes the snapshot (ISO-8601 duration).
+      refresh-interval: ${FUEL_REFRESH_INTERVAL:PT1M}
   mail:
     # Sending stays off until SMTP credentials are configured; notifications still queue in email_outbox.
     enabled: ${MAIL_ENABLED:false}

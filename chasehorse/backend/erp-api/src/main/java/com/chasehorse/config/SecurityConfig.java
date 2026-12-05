@@ -47,6 +47,9 @@ public class SecurityConfig {
                 // Public OTP config and verification / passwordless login OTP endpoints.
                 .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/v1/public/otp/config")
                 .permitAll()
+                // Live Market data for the website (read-only snapshot; the upstream API key stays server-side).
+                .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/v1/public/market/**")
+                .permitAll()
                 .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/v1/public/otp/**", "/api/v1/public/auth/otp/**")
                 .permitAll()
                 // "Forgot password": always answers the same, whether or not the address has an account.
