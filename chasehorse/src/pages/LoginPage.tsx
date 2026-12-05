@@ -4,6 +4,7 @@ import { Mail, Lock, Eye, EyeOff, ArrowRight, AlertCircle, ArrowLeft, Smartphone
 import { useAuth, type UserProfile } from '@/context/AuthContext';
 import { supabase } from '@/config/supabase';
 import { EmailOtpStep } from '@/components/auth/EmailOtpStep';
+import { AppDriverButton } from '@/components/auth/AppDriverButton';
 import { homePathForRoles, canAccessPath } from '@/config/access';
 import { resolveAuthenticatedRole } from '@/context/RoleContext';
 import {
@@ -851,6 +852,7 @@ export function LoginPage() {
               <ArrowRight size={16} />
             </button>
           </form>
+          <AppDriverButton />
         </div>
 
         {/* Security Footer Note */}

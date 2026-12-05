@@ -9,6 +9,7 @@ import {
 } from 'react';
 import type { Session, User } from '@supabase/supabase-js';
 import { supabase } from '@/config/supabase';
+import { isNativeApp, postToApp } from '@/utils/nativeApp';
 
 /* ------------------------------------------------------------------ */
 /*  Types                                                              */
@@ -496,6 +497,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
     [profile],
   );
+
+  /* --- ChaseHorse app bridge --------------------------------------- */
+  // Inside the mobile app, hand the session to the app so it can find the person's task and keep
+  // sharing location in the background. No-op in a normal browser.
+  useEffect(() => {
+    if (!isNativeApp() || loading) return;
+    if (session?.access_token && session.user) {
+      postToApp({
+        type: 'session',
+        accessToken: session.access_token,
+        userId: session.user.id,
+        role: profile?.roles?.[0] ?? null,
+        name: profile?.displayName ?? null,
+      });
+    } else {
+      postToApp({ type: 'signed-out' });
+    }
+  }, [session?.access_token, session?.user, profile?.roles, profile?.displayName, loading]);
 
   /* --- Value ------------------------------------------------------- */
 

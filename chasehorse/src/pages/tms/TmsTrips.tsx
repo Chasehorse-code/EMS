@@ -137,7 +137,7 @@ export const TmsTrips: React.FC<TmsTripsProps> = ({
       `Chasehorse trip ${selectedTrip.ref} (${selectedTrip.from_name} to ${selectedTrip.to_name}).\n` +
       `Open this link to start the trip and share location: ${driverWebLink}\n` +
       `To verify, enter the last 4 digits of your mobile number.\n` +
-      `First time? Install the Chasehorse Loc app (Android): ${apkLink}`
+      `First time? Install the ChaseHorse app (Android) and tap Driver mode: ${apkLink}`
     );
     const [locLabel, locColor] = locLink ? LOC_STATE[locLink.tracking_state] : ['', ''];
 
@@ -338,7 +338,7 @@ export const TmsTrips: React.FC<TmsTripsProps> = ({
                   )}
                 </div>
                 <p style={{ fontSize: 13, color: 'var(--tms-mute)', margin: '0 0 10px' }}>
-                  Send the link to {selectedTrip.driver_name || 'the driver'}. It opens the Chasehorse Loc app (installed once),
+                  Send the link to {selectedTrip.driver_name || 'the driver'}. It opens Driver mode in the ChaseHorse app (installed once),
                   which shares location every 5–10 minutes until the driver completes the trip with a POD photo.
                 </p>
                 <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>

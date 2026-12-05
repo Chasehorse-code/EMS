@@ -1,14 +1,26 @@
-# ChaseHorse Mobile
+# ChaseHorse app (Android, iOS)
 
-Expo + React Native + TypeScript scaffold for the field-team app.
+One app for everyone. It replaced the separate Chasehorse Loc driver app.
 
-## Run locally
+- **Website inside the app.** Public pages, sign-in and every role's portal are the live website
+  (`EXPO_PUBLIC_WEB_URL`, default https://ems-eta-nine.vercel.app) in a WebView, so the app always
+  matches the website. The website talks to the app through `src/utils/nativeApp.ts` (website side).
+- **Driver mode.** "I'm a driver" on the sign-in page, or any trip link (`/l/<token>`), opens the
+  native Driver mode: 4-digit check, start, background location every 5–10 minutes, Sync now,
+  Finish unlocked near delivery, POD photo with place and time, offline queue, Start next trip.
+- **On-field leads.** After sign-in the app reads the phone's location, finds the person's task
+  (`loc_my_tasks`) and tracks a task in progress in the background (`loc_my_task_link`) until it is
+  submitted or cancelled on the website (the server ends the link, trigger `trg_loc_end_for_task`).
+
+## Run and check
 ```bash
 npm install
 npx expo start --port 8082
+npm run typecheck && npm test
 ```
 
-## Current status
-The screen is a navigation/product foundation only. Supabase authentication, secure token storage, task discovery, evidence uploads and live API calls are not implemented yet. Do not use demo UI as a production workflow.
+## Android build on Windows
+OneDrive locks Gradle files: copy the folder to `C:\b\mobile` first, then `npm ci`,
+`npx expo prebuild -p android`, and `gradlew assembleRelease` in `android/`.
 
-The mobile app must call the Spring Boot API for protected business operations. Never embed a database password, Supabase secret key or service-role key in the app.
+Never put a database password or a Supabase secret/service-role key in the app.

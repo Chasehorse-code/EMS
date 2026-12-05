@@ -2,7 +2,6 @@
   "name": "chasehorse-admin-dashboard",
   "private": true,
   "workspaces": [
-    "apps/mobile",
     "packages/*"
   ],
   "version": "0.1.0",

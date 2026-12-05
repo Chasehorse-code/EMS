@@ -166,7 +166,7 @@ export interface TmsDocument {
   verified: boolean;
   created_at: string;
   uploaded_by?: string | null;
-  /** Where and when the driver took the POD photo (Chasehorse Loc app). */
+  /** Where and when the driver took the POD photo (ChaseHorse app, Driver mode). */
   photo_lat?: number | null;
   photo_lon?: number | null;
   photo_acc_m?: number | null;

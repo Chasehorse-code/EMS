@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
+import { isNativeApp, postToApp } from '@/utils/nativeApp';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { AlertTriangle, CheckCircle2, Download, MapPin, Navigation, Smartphone } from 'lucide-react';
 import { supabase } from '@/config/supabase';
 import { ChaseHorseLogo } from '@/components/ui/ChaseHorseLogo';
-import { useLocApkUrl } from '@/utils/locApp';
+import { APP_PACKAGE, APP_SCHEME, useLocApkUrl } from '@/utils/locApp';
 import '@/styles/tms.css';
 
 interface LocAssignment {
@@ -17,14 +18,13 @@ interface LocAssignment {
   };
 }
 
-const PACKAGE = 'com.chasehorse.loc';
 const linkBtn = { textDecoration: 'none', gap: 8 } as const;
 const fmt = (iso?: string | null) =>
   iso ? new Date(iso).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '—';
 
 /**
- * Landing page of a chasehorse-loc assignment link (/l/<token>), shared from Shipments on WhatsApp.
- * When the app is installed and App Links are verified, Android opens the app and this page is never
+ * Landing page of a tracking link (trip or field task) (/l/<token>), shared from Shipments on WhatsApp.
+ * When the ChaseHorse app is installed and App Links are verified, Android opens the app and this page is never
  * seen. Otherwise it offers "Open in app" (an Android intent that falls back to ?install=1 here when
  * the app is missing) and the APK download, which first copies the link so the freshly installed
  * app can pick it up from the clipboard.
@@ -41,7 +41,12 @@ export function LocLinkPage() {
 
   const link = `${window.location.origin}/l/${token}`;
   const fallback = `${window.location.origin}/l/${token}?install=1`;
-  const intentUrl = `intent://a/${token}#Intent;scheme=chasehorse-loc;package=${PACKAGE};S.browser_fallback_url=${encodeURIComponent(fallback)};end`;
+  const intentUrl = `intent://l/${token}#Intent;scheme=${APP_SCHEME};package=${APP_PACKAGE};S.browser_fallback_url=${encodeURIComponent(fallback)};end`;
+
+  // Already inside the ChaseHorse app: hand the link straight to Driver mode.
+  useEffect(() => {
+    if (validToken && isNativeApp()) postToApp({ type: 'open-driver', token: token.toLowerCase() });
+  }, [token, validToken]);
 
   useEffect(() => {
     if (!validToken) { setAssignment(null); return; }
@@ -109,21 +114,21 @@ export function LocLinkPage() {
             <>
               {!notInstalled && (
                 <section className="drv__card">
-                  <h2>Already have Chasehorse Loc?</h2>
+                  <h2>Already have the ChaseHorse app?</h2>
                   <p className="drv__muted">Open this assignment in the app. Location is shared from the app until you complete the assignment.</p>
-                  <a className="drv__btn" style={linkBtn} href={intentUrl}><Smartphone size={18} aria-hidden /> Open in Chasehorse Loc</a>
+                  <a className="drv__btn" style={linkBtn} href={intentUrl}><Smartphone size={18} aria-hidden /> Open in ChaseHorse</a>
                 </section>
               )}
               <section className="drv__card">
-                <h2>{notInstalled ? 'Install Chasehorse Loc to continue' : 'First time? Install the app'}</h2>
+                <h2>{notInstalled ? 'Install the ChaseHorse app to continue' : 'First time? Install the app'}</h2>
                 <p className="drv__muted">You install it once. Every new assignment link then opens the app directly.</p>
                 <a className="drv__btn" style={linkBtn} href={APK_URL} download onClick={copyLink}>
-                  <Download size={18} aria-hidden /> Download Chasehorse Loc (Android)
+                  <Download size={18} aria-hidden /> Download ChaseHorse (Android)
                 </a>
                 <ol className="drv__muted" style={{ paddingLeft: 20, lineHeight: 1.6, listStyle: 'decimal', marginTop: 14 }}>
                   <li>Tap <b>Download</b>, then open the downloaded file.</li>
                   <li>If Android asks, allow <b>Install unknown apps</b> for your browser, then tap <b>Install</b>.</li>
-                  <li>Open Chasehorse Loc and tap <b>Open this assignment</b>. {copied ? 'Your link is copied, the app will find it.' : 'Or tap this link again.'}</li>
+                  <li>Open ChaseHorse, tap <b>Driver mode</b> on the sign-in screen, then <b>Open this assignment</b>. {copied ? 'Your link is copied, the app will find it.' : 'Or tap this link again.'}</li>
                 </ol>
               </section>
             </>
@@ -131,7 +136,7 @@ export function LocLinkPage() {
             <section className="drv__card">
               <h2>Open this link on your Android phone</h2>
               <p className="drv__muted">
-                Location for this assignment is shared from the Chasehorse Loc app, which runs on Android. Open this link on
+                Location for this assignment is shared from the ChaseHorse app, which runs on Android. Open this link on
                 the phone you will carry during the assignment.
               </p>
               <button type="button" className="drv__btn drv__btn--ghost" onClick={copyLink}>
