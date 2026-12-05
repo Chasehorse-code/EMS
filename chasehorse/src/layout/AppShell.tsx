@@ -687,7 +687,7 @@ function AuthedShell() {
           }}
         >
           {/* Left: Mobile menu & Breadcrumbs */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <div className="topbar__left" style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <button
               type="button"
               className="icon-btn topbar__menu"
@@ -711,6 +711,7 @@ function AuthedShell() {
                 </span>
               )}
               <h2
+                className="topbar__title"
                 style={{
                   margin: 0,
                   fontSize: '0.875rem',
@@ -724,7 +725,7 @@ function AuthedShell() {
           </div>
 
           {/* Search bar */}
-          <form onSubmit={handleSearchSubmit} style={{ flex: '1', maxWidth: '380px', position: 'relative' }}>
+          <form className="topbar__search" onSubmit={handleSearchSubmit} style={{ flex: '1', maxWidth: '380px', position: 'relative' }}>
             <Search
               size={15}
               style={{
@@ -757,11 +758,13 @@ function AuthedShell() {
           </form>
 
           {/* Right Header Actions */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <div className="topbar__actions" style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             {/* Quick Action button for customer / admin */}
             {role === 'customer' ? (
               <Link
                 to="/customer/logistics-procurement"
+                className="topbar__quick"
+                aria-label="Logistics procurement"
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
@@ -776,11 +779,13 @@ function AuthedShell() {
                   boxShadow: '0 2px 4px rgba(217, 83, 30, 0.25)',
                 }}
               >
-                <span>+ Logistics procurement</span>
+                <span>+</span><span className="topbar__quick-label">Logistics procurement</span>
               </Link>
             ) : (role === 'admin' || role === 'operations_manager') ? (
               <Link
                 to="/tms/logistics-procurement"
+                className="topbar__quick"
+                aria-label="New load"
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
@@ -794,7 +799,7 @@ function AuthedShell() {
                   textDecoration: 'none',
                 }}
               >
-                <span>+ New Load</span>
+                <span>+</span><span className="topbar__quick-label">New Load</span>
               </Link>
             ) : null}
 

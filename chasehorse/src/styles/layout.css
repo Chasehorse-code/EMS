@@ -188,8 +188,15 @@
 
 .page-enter {
   display: grid;
+  /* One column that may shrink below its content: a wide table or long title must never widen the
+     whole page on a phone (it scrolls inside its own card instead). */
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
   animation: rise var(--dur) var(--ease);
+}
+
+.page-enter > * {
+  min-width: 0;
 }
 
 .footer {
@@ -341,4 +348,74 @@
 /* Phones: show only the page name in the top bar breadcrumb. */
 @media (max-width: 640px) {
   .crumb-section { display: none !important; }
+}
+
+/* ---------- Phones (also the ChaseHorse app) ---------- */
+.shell__main {
+  min-width: 0;
+  /* Safety net: nothing may widen the page sideways (clip keeps sticky headers working). */
+  overflow-x: clip;
+}
+
+.topbar__quick {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+  .topbar {
+    gap: 8px !important;
+    padding: 8px 12px !important;
+  }
+
+  .topbar__left {
+    gap: 6px !important;
+    min-width: 0;
+    flex: 0 1 auto;
+  }
+
+  .topbar__title {
+    max-width: 34vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .topbar__search {
+    min-width: 36px;
+    flex: 1 1 0 !important;
+  }
+
+  .topbar__search input::placeholder {
+    color: transparent;
+  }
+
+  .topbar__actions {
+    gap: 6px !important;
+    flex-shrink: 0;
+  }
+
+  /* "+" only: the label is read out by screen readers through aria-label. */
+  .topbar__quick-label {
+    display: none;
+  }
+
+  .topbar__quick {
+    padding: 6px 10px !important;
+    font-size: 1rem !important;
+  }
+
+  .content {
+    padding: 12px;
+  }
+}
+
+/* Page header buttons wrap onto a new line instead of running off a phone screen. */
+.page-header__actions {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.page-header__actions > div {
+  flex-wrap: wrap;
 }
